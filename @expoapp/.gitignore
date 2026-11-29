@@ -1,0 +1,72 @@
+# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
+
+# dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Native
+.kotlin/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# Metro
+.metro-health-check*
+
+# debug
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# macOS
+.DS_Store
+*.pem
+
+# local env files
+.env*.local
+
+# typescript
+*.tsbuildinfo
+
+example
+
+# generated native folders
+/ios
+/android
+
+# generated releases
+/generated
+
+# neup.standard files.
+/app/auth
+
+# neup.standard files.
+/@neup/
+/@neup/*
+!/@neup/
+!/@neup/components/
+/@neup/components/*
+!/@neup/components/ui/
+/@neup/components/ui/*
+!/@neup/components/ui/header.tsx
+!/@neup/numberingSystem/
+/@neup/numberingSystem/*
+!/@neup/numberingSystem/.gitignore
+!/@neup/numberingSystem/LICENSE
+!/@neup/numberingSystem/README.md
+!/@neup/numberingSystem/package.json
+!/@neup/numberingSystem/tsconfig.json
+!/@neup/numberingSystem/index.ts
+
+# Only the auth route page is kept in the app. Shared auth implementation and
+# setup live under .neup/auth.
+/app/auth/*
+!/app/auth/index.tsx

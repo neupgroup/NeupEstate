@@ -1,0 +1,62 @@
+{
+  "expo": {
+    "name": "Estate",
+    "slug": "estate",
+    "version": "1.0.0",
+    "userInterfaceStyle": "automatic",
+    "scheme": "neupestate",
+    "plugins": [
+      "./plugins/withAndroidReleaseOptimization",
+      [
+        "expo-router"
+      ],
+      [
+        "expo-secure-store"
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Allow $(PRODUCT_NAME) to record a voice message for Nia."
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#EFEFEF",
+          "image": "./@base/images/icon.png",
+          "resizeMode": "cover",
+          "dark": {
+            "backgroundColor": "#444444",
+            "image": "./@base/images/icon.png"
+          }
+        }
+      ],
+      "expo-sqlite",
+      "expo-status-bar"
+    ],
+    "orientation": "portrait",
+    "icon": "./@base/images/appicon.default.png",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.neup.estate"
+    },
+    "android": {
+      "package": "com.neup.estate",
+      "adaptiveIcon": {
+        "foregroundImage": "./@base/images/appicon.adaptive.png",
+        "backgroundColor": "#FFFFFF",
+        "monochromeImage": "./@base/images/appicon.adaptive.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./@base/images/favicon.png"
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "8c153da2-d6aa-449a-894f-0dee028004ca"
+      }
+    }
+  }
+}

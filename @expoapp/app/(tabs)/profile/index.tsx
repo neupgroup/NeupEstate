@@ -1,0 +1,60 @@
+import { AppPressable as TouchableOpacity } from '@/components/element/touch-feedback';
+import { StatusBar } from 'expo-status-bar';
+import { BaseIcon } from '@/components/element/base-icon';
+import { ActivityIndicator, Animated, Image, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useAuthSession } from '@neup/auth/AuthSessionProvider';
+import { useUserInfo } from '@neup/auth/auth';
+import { getProfile, getInitials } from '@neup/auth/user-info';
+import { useRef, useState } from 'react';
+import { useRouter } from 'expo-router';
+import { Text } from '@neup/components/ui/text';
+import theme from '@base/theme.json';
+import { HeaderFloating } from '@neup/components/ui/header';
+import * as WebBrowser from 'expo-web-browser';
+
+export default function Profile() {
+  const user = useUserInfo();
+  const { loading, error, retry } = useAuthSession();
+  const profile = getProfile(user);
+  const authenticated = user.isAuthenticated;
+  const [failedImage, setFailedImage] = useState<string | null>(null);
+  const [headerHeight, setHeaderHeight] = useState(0);
+  const lastProfile = useRef(profile);
+  const lastAuthenticated = useRef(authenticated);
+  const router = useRouter();
+  const scrollY = useRef(new Animated.Value(0)).current;
+  if (!loading) {
+    lastProfile.current = profile;
+    lastAuthenticated.current = authenticated;
+  }
+  const displayedProfile = loading && lastAuthenticated.current ? lastProfile.current : profile;
+  const displayedAuthenticated = loading && lastAuthenticated.current ? true : authenticated;
+  const initials = displayedProfile.name || displayedProfile.neupid
+    ? (displayedProfile.name || displayedProfile.neupid || '?').split(/\s+/).map((part) => Array.from(part)[0]).slice(0, 2).join('').toUpperCase()
+    : getInitials(user) || '?';
+  const displayName = displayedProfile.name || displayedProfile.neupid || (displayedAuthenticated ? 'Your account' : error ? 'Account unavailable' : 'Guest User');
+  return <SafeAreaView style={s.safe} edges={['top']}><StatusBar style="dark" /><HeaderFloating scrollY={scrollY} headerHeight={headerHeight}><Text name="title2" size={20} lineHeight={27} numberOfLines={1}>{displayName}</Text></HeaderFloating><Animated.ScrollView contentContainerStyle={s.content} showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={loading} onRefresh={() => void retry()} />} onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: false })} scrollEventThrottle={100}>
+    <View style={s.identityRow} onLayout={(event) => setHeaderHeight(event.nativeEvent.layout.y + event.nativeEvent.layout.height)}>
+      <View style={s.avatar}>{displayedProfile.image && failedImage !== displayedProfile.image ? <Image source={{ uri: displayedProfile.image }} style={s.avatarImage} onError={() => setFailedImage(displayedProfile.image)} /> : <Text style={s.avatarText}>{initials}</Text>}</View>
+    </View>
+    <View style={s.details}>
+      <View style={s.nameRow}><Text name="title">{displayName}</Text>{loading && <ActivityIndicator size="small" color="#658b4f" />}</View>
+      {displayedProfile.neupid && <Text name="caption" style={s.handle}>@{displayedProfile.neupid.replace(/^@/, '')}</Text>}
+      {error && <TouchableOpacity onPress={() => void retry()}><Text name="propertyError">{error} Tap to retry.</Text></TouchableOpacity>}
+    </View>
+    {!loading && !displayedAuthenticated && <TouchableOpacity style={s.authCard} activeOpacity={0.8} onPress={() => router.push('/auth')}><View style={s.authCopy}><Text name="title3" style={s.authTitle}>Sign In / Sign Up for Better Experience.</Text><Text name="regular" style={s.authSubtitle}>With Sign In, You can request visits and make inquiries.</Text></View><BaseIcon name="arrow-left" rotation={180} size={15} color="#9aa6a2" /></TouchableOpacity>}
+    <Text name="title2" style={s.sectionHeading}>Properties</Text><View style={s.leads}>{[['Listed Properties', 'Properties listed by you.', '/profile/properties/listed'], ['My Properties', 'Properties owned by you.', '/profile/properties/mine'], ['Saved Properties', 'Properties you saved for later.', '/profile/properties/saved']].map(([title, subtitle, route], index) => <TouchableOpacity key={title} style={[s.leadCard, s.compactLeadCard, index === 0 && s.firstLeadCard, index === 2 && s.lastLeadCard, index < 2 && s.leadSeparator]} activeOpacity={0.8} onPress={() => router.push(route as '/profile/properties/listed' | '/profile/properties/mine' | '/profile/properties/saved')}><View style={s.leadIcon}><BaseIcon name="home" size={18} color="#173d35" /></View><View style={s.leadCopy}><Text name="title3">{title}</Text><Text name="regular" style={s.leadSubtitle}>{subtitle}</Text></View><BaseIcon name="arrow-left" rotation={180} size={15} color="#9aa6a2" /></TouchableOpacity>)}</View>
+    <Text name="title2" style={s.sectionHeading}>Referrals</Text><View style={s.leads}>{[['My Referral Profile', 'Manage your referral details and rewards.', '/referrals/profile'], ['Leads referred by Me', 'View the leads you have referred.', '/referrals'], ['Post a new referral', 'Refer someone who is ready to move.', '/referrals/create']].map(([title, subtitle, route], index) => <TouchableOpacity key={title} style={[s.leadCard, s.compactLeadCard, index === 0 && s.firstLeadCard, index === 2 && s.lastLeadCard, index < 2 && s.leadSeparator]} activeOpacity={0.8} onPress={() => router.push(route as '/referrals' | '/referrals/profile' | '/referrals/create')}><View style={s.leadIcon}><BaseIcon name="referrer" size={18} color="#173d35" /></View><View style={s.leadCopy}><Text name="title3">{title}</Text><Text name="regular" style={s.leadSubtitle}>{subtitle}</Text></View><BaseIcon name="arrow-left" rotation={180} size={15} color="#9aa6a2" /></TouchableOpacity>)}</View>
+    <Text name="title2" style={s.sectionHeading}>Leads and Activities</Text><View style={s.leads}>{[['My Leads', 'See the leads shared with you.', '/profile/leads/my'], ['Team Leads', 'See all the leads your team is working on.', '/profile/leads/team'], ['Base Leads', "See the base leads you can access.", '/profile/leads/base']].map(([title, subtitle, route], index) => <TouchableOpacity key={title} style={[s.leadCard, s.compactLeadCard, index === 0 && s.firstLeadCard, index === 2 && s.lastLeadCard, index < 2 && s.leadSeparator]} activeOpacity={0.8} onPress={() => router.push(route as '/profile/leads/my' | '/profile/leads/team' | '/profile/leads/base')}><View style={s.leadIcon}><BaseIcon name="home" size={18} color="#173d35" /></View><View style={s.leadCopy}><Text name="title3">{title}</Text><Text name="regular" style={s.leadSubtitle}>{subtitle}</Text></View><BaseIcon name="arrow-left" rotation={180} size={15} color="#9aa6a2" /></TouchableOpacity>)}</View>
+    {displayedAuthenticated && <>
+      <Text name="title2" style={s.sectionHeading}>Account</Text><View style={s.leads}><TouchableOpacity style={[s.leadCard, s.compactLeadCard, s.firstLeadCard, s.leadSeparator]} activeOpacity={0.8} onPress={() => router.push('/updates')}><View style={s.leadIcon}><BaseIcon name="bell" size={18} color="#173d35" /></View><View style={s.leadCopy}><Text name="title3">Updates</Text><Text name="regular" style={s.leadSubtitle}>Stay up to date with your account activity.</Text></View><BaseIcon name="arrow-left" rotation={180} size={15} color="#9aa6a2" /></TouchableOpacity><TouchableOpacity style={[s.leadCard, s.compactLeadCard, s.leadSeparator]} activeOpacity={0.8} onPress={() => void WebBrowser.openBrowserAsync('https://neupgroup.com/account/security')}><View style={s.leadIcon}><BaseIcon name="secured" size={18} color="#173d35" /></View><View style={s.leadCopy}><Text name="title3">Security</Text><Text name="regular" style={s.leadSubtitle}>Manage your account security.</Text></View><BaseIcon name="arrow-left" rotation={180} size={15} color="#9aa6a2" /></TouchableOpacity><TouchableOpacity style={[s.leadCard, s.compactLeadCard, s.lastLeadCard]} activeOpacity={0.8} onPress={() => router.push({ pathname: '/auth', params: { step: 'signout' } })}><View style={s.leadIcon}><BaseIcon name="exit" size={18} color="#173d35" /></View><View style={s.leadCopy}><Text name="title3">Signout</Text><Text name="regular" style={s.leadSubtitle}>Sign out of your NeupID account.</Text></View><BaseIcon name="arrow-left" rotation={180} size={15} color="#9aa6a2" /></TouchableOpacity></View>
+    </>}
+    <Text name="title2" style={s.sectionHeading}>App</Text><View style={s.leads}><TouchableOpacity style={[s.leadCard, s.compactLeadCard, s.firstLeadCard, s.lastLeadCard]} activeOpacity={0.8} onPress={() => router.push('/settings')}><View style={s.leadIcon}><BaseIcon name="settings" size={18} color="#173d35" /></View><View style={s.leadCopy}><Text name="title3">Settings</Text><Text name="regular" style={s.leadSubtitle}>Manage your app preferences.</Text></View><BaseIcon name="arrow-left" rotation={180} size={15} color="#9aa6a2" /></TouchableOpacity></View>
+  </Animated.ScrollView></SafeAreaView>;
+}
+
+const s = StyleSheet.create({
+  safe:{flex:1,backgroundColor:'#ffffff'},content:{paddingTop: theme.spacing.space20,paddingBottom: theme.spacing.space28},topBar:{ paddingHorizontal: theme.spacing.space20, paddingTop: theme.spacing.space20, paddingBottom: theme.spacing.space16, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space14 },identityRow:{height:88,paddingHorizontal: theme.spacing.space20,flexDirection:'row',justifyContent:'space-between',alignItems:'center'},avatar:{width:88,height:88,borderRadius:44,backgroundColor:'#173d35',borderWidth:5,borderColor:'#fff',alignItems:'center',justifyContent:'center',marginTop: theme.spacing.space0},avatarImage:{width:'100%',height:'100%',borderRadius:44},avatarText:{color:'#d6e3ca',fontWeight:'900',fontSize:25},details:{paddingHorizontal: theme.spacing.space20},nameRow:{flexDirection:'row',alignItems:'center',gap: theme.spacing.space8},verified:{color:'#4c9b75'},handle:{marginTop: theme.spacing.space2},bio:{color:'#29443d',fontSize:15,lineHeight:22,marginTop: theme.spacing.space17},metaRow:{flexDirection:'row',gap: theme.spacing.space18,marginTop: theme.spacing.space14,flexWrap:'wrap'},meta:{color:'#5f756d',fontSize:13},stats:{flexDirection:'row',gap: theme.spacing.space22,marginTop: theme.spacing.space17},stat:{color:'#70817c',fontSize:14},statStrong:{color:'#173d35',fontWeight:'900'},sectionHeading:{marginHorizontal: theme.spacing.space20,marginTop: theme.spacing.space25,marginBottom: theme.spacing.spaceNeg4},authCard:{marginHorizontal: theme.spacing.space20,marginTop: theme.spacing.space20,padding: theme.spacing.space18,borderRadius:16,backgroundColor:'#eaf2e3',borderWidth:1,borderColor:'#d7e5d2',flexDirection:'row',alignItems:'center'},authCopy:{flex:1},authTitle:{color:'#173d35'},authSubtitle:{color:'#557064',marginTop: theme.spacing.space6},leads:{marginTop: theme.spacing.space12},leadCard:{marginHorizontal: theme.spacing.space20,padding: theme.spacing.space15,backgroundColor:'#fff',borderWidth:1,borderColor:'#e3ebe6',flexDirection:'row',alignItems:'flex-start'},firstLeadCard:{borderTopLeftRadius:16,borderTopRightRadius:16},lastLeadCard:{borderBottomLeftRadius:16,borderBottomRightRadius:16},leadSeparator:{borderBottomWidth:1,borderBottomColor:'#e3ebe6'},leadIcon:{width:42,height:42,borderRadius:13,backgroundColor:'#eaf2e3',alignItems:'center',justifyContent:'center',marginTop: theme.spacing.space0},leadCopy:{flex:1,marginLeft: theme.spacing.space12,alignItems:'flex-start'},leadSubtitle:{marginTop: theme.spacing.space1},
+  compactLeadCard:{padding: theme.spacing.space11}, compactLeadIcon:{width:38,height:38,borderRadius:11}, compactLeadIconText:{fontSize:19}, compactLeadCopy:{marginLeft: theme.spacing.space11}, compactLeadTitle:{fontSize:14}, compactLeadSubtitle:{marginTop: theme.spacing.space3}, compactLeadChevron:{fontSize:23,marginLeft: theme.spacing.space8}
+});

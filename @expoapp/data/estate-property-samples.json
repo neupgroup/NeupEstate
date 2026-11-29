@@ -1,0 +1,236 @@
+{
+  "source": "https://neupgroup.com/estate/bridge/api.v1/properties",
+  "sampledAt": "2026-09-01",
+  "samples": [
+    {
+      "id": "a2657597-8e8a-48b7-a647-612f5cd8eb41",
+      "category": [
+        "HOUSE"
+      ],
+      "purpose": [
+        "SALE"
+      ],
+      "title": "House For Sale at Cozy Homes",
+      "location": {
+        "text": "Imadol, 38",
+        "structured": {
+          "locality": "Imadol",
+          "city": "38",
+          "source": "propertyinnepal_prod"
+        }
+      },
+      "images": [
+        {
+          "url": "https://api.propertyinnepal.com.np/storage/7639/0ntZ9LnzpN8EC45UPOC1em6QUEIffQ-metaYXR0LmV0dWdtTW82MDlZakNIMTM3TmNFOEp5VDVDaGFRUVp0NWNZUkYzQnpZbncuanBlZw==-.jpg",
+          "type": "PHOTO",
+          "isCover": true
+        }
+      ],
+      "amenities": [
+        "road access",
+        "bedroom",
+        "faced",
+        "attached bathroom",
+        "furnishing",
+        "kitchen",
+        "living room",
+        "bathroom",
+        "floor",
+        "house type",
+        "parking",
+        "build year",
+        "pooja room",
+        "store room",
+        "study room",
+        "land size"
+      ],
+      "details": {
+        "house": {
+          "bedrooms": 6,
+          "bathrooms": 5,
+          "livingRooms": 2,
+          "diningRooms": 0,
+          "kitchens": 2,
+          "floors": 3,
+          "carParkingSpots": 3,
+          "bikeParkingSpots": 0,
+          "builtYear": 0,
+          "furnished": true,
+          "details": []
+        }
+      },
+      "price": {
+        "askingAmount": 0,
+        "currency": "NPR",
+        "basis": "6 CRORE 90 LAKH",
+        "unit": "total"
+      }
+    },
+    {
+      "id": "a2618fd0-e316-480b-a9b5-47e8ea5ff294",
+      "category": [
+        "LAND"
+      ],
+      "purpose": [
+        "SALE"
+      ],
+      "title": "Land For Sale at Godwari-Badegaum",
+      "location": {
+        "text": "Godwari, 38"
+      },
+      "images": [
+        {
+          "url": "https://api.propertyinnepal.com.np/storage/7638/HD8KfgVQVenzhhY4e5r3zMaP0ofOmm-metaNmUwMzA5YTItMWViMS00OWYwLThmNWQtYmFmZTVkZDdiMmRlLmpwZWc=-.jpg",
+          "type": "PHOTO",
+          "isCover": true
+        }
+      ],
+      "amenities": [
+        "road access",
+        "faced",
+        "land size"
+      ],
+      "details": {
+        "land": {
+          "area": null,
+          "details": []
+        }
+      },
+      "price": {
+        "currency": "NPR",
+        "basis": "22 LAKH PER AANA",
+        "unit": "total"
+      }
+    },
+    {
+      "id": "a25571ec-a62c-4ac6-968c-8114cb2db664",
+      "category": [
+        "LAND"
+      ],
+      "purpose": [
+        "RENT"
+      ],
+      "title": "Land On Rent",
+      "location": {
+        "text": "Mahalaxmisthan, 38"
+      },
+      "images": [
+        {
+          "url": "https://api.propertyinnepal.com.np/storage/7601/JIg80nC4qXy4989i5f6ZAZuh8sEDyS-metaV2hhdHNBcHAgSW1hZ2UgMjAyNi0wNy0yMyBhdCAxNC4zMi40MCAoMSkuanBlZw==-.jpg",
+          "type": "PHOTO",
+          "isCover": true
+        }
+      ],
+      "amenities": [
+        "road access",
+        "land size"
+      ],
+      "details": {
+        "land": {
+          "area": null,
+          "details": []
+        }
+      },
+      "price": {
+        "currency": "NPR",
+        "basis": "1 LAKH 50 THOUSAND",
+        "unit": "total"
+      }
+    },
+    {
+      "id": "a255706f-79f9-49e2-9288-bf541864e02e",
+      "category": [
+        "HOUSE"
+      ],
+      "purpose": [
+        "RENT"
+      ],
+      "title": "5BHK Bungalow For Rent In Maharajgunj",
+      "location": {
+        "text": "Maharajgunj, 35"
+      },
+      "images": [
+        {
+          "url": "https://api.propertyinnepal.com.np/storage/7594/WcPAm1STzSy2GdPMvv8Fr7xuSQRphE-metaV2hhdHNBcHAgSW1hZ2UgMjAyNi0wNy0yMyBhdCAxNy4yNy41OC5qcGVn-.jpg",
+          "type": "PHOTO",
+          "isCover": true
+        }
+      ],
+      "amenities": [
+        "bedroom",
+        "attached bathroom",
+        "furnishing",
+        "kitchen",
+        "living room",
+        "bathroom",
+        "floor",
+        "land size"
+      ],
+      "details": {
+        "house": {
+          "bedrooms": 5,
+          "bathrooms": 4,
+          "livingRooms": 1,
+          "diningRooms": 0,
+          "kitchens": 1,
+          "floors": 2,
+          "carParkingSpots": 0,
+          "bikeParkingSpots": 0,
+          "builtYear": 0,
+          "furnished": false,
+          "details": []
+        }
+      },
+      "price": {
+        "currency": "NPR",
+        "basis": "1 LAKH 75 THOUSAND",
+        "unit": "total"
+      }
+    },
+    {
+      "id": "a2535be5-881c-46f3-bc53-e9afff3e0314",
+      "category": [
+        "APARTMENT"
+      ],
+      "purpose": [
+        "RENT"
+      ],
+      "title": "1BHK Studio Apartment For Rent",
+      "location": {
+        "text": "Jamal, 38"
+      },
+      "images": [
+        {
+          "url": "https://api.propertyinnepal.com.np/storage/7523/UzM3DWLlkfavafxgO7euiy4zBypOTJ-metaV2hhdHNBcHAgSW1hZ2UgMjAyNi0wNy0yMyBhdCAxMi4yMS4wOCAoMSkuanBlZw==-.jpg",
+          "type": "PHOTO",
+          "isCover": true
+        }
+      ],
+      "amenities": [
+        "bedroom",
+        "furnishing",
+        "kitchen",
+        "living room",
+        "bathroom",
+        "floor",
+        "parking",
+        "house area"
+      ],
+      "details": {
+        "apartment": {
+          "bedrooms": 1,
+          "bathrooms": 1,
+          "onfloor": 0,
+          "builtYear": null,
+          "furnished": true,
+          "details": []
+        }
+      },
+      "price": {
+        "currency": "NPR",
+        "basis": "50 THOUSAND",
+        "unit": "total"
+      }
+    }
+  ]
+}
