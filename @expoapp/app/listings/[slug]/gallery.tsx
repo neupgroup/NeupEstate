@@ -30,9 +30,9 @@ export default function PropertyGallery() {
   useEffect(() => {
     let mounted = true;
     if (!id) return;
-    void logica.estate.listings(String(id)).get()
+    void logica.estate.property(slug).get()
       .then((response) => {
-        if (mounted && response.ok && response.body?.listing) setProperty(response.body.listing);
+        if (mounted && response.ok && response.body?.property) setProperty(response.body.property);
         else if (mounted) setProperty(getStoredProperty(String(id)) as GalleryProperty | null);
       })
       .catch(() => {
@@ -40,7 +40,7 @@ export default function PropertyGallery() {
       })
       .finally(() => { if (mounted) setLoading(false); });
     return () => { mounted = false; };
-  }, [id]);
+  }, [id, slug]);
 
   const openViewer = (index: number) => router.push(`/listings/${encodeURIComponent(slug)}/viewer?imageIndex=${index}`);
 

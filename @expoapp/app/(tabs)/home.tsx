@@ -85,7 +85,7 @@ function featureValue(value: unknown): string {
 // Load the saved property IDs so card hearts match the signed-in account.
 async function loadSavedListingIds(): Promise<Set<string> | null> {
   try {
-    const response = await logica.estate.listings.saved.list({ account: 'me', limit: 100, offset: 0 });
+    const response = await logica.estate.property.saved.list({ account: 'me', limit: 100, offset: 0 });
     const body = response.body as any;
     const records = Array.isArray(body?.data) ? body.data : Array.isArray(body?.saved) ? body.saved : Array.isArray(body?.savedProperties) ? body.savedProperties : [];
     if (!response.ok || body?.success === false) return null;
@@ -139,8 +139,8 @@ export default function Home() {
     setSavingListingIds((current) => new Set(current).add(propertyId));
     try {
       const response = isSaved
-        ? await logica.estate.listings.saved.remove({ propertyId })
-        : await logica.estate.listings.saved.save(propertyId);
+        ? await logica.estate.property.saved.remove({ propertyId })
+        : await logica.estate.property.saved.save(propertyId);
       const body = response.body as any;
       if (!response.ok || body?.success === false) return;
       setSavedListingIds((current) => {
@@ -190,7 +190,7 @@ const loadProperties = async (isRefresh = false) => {
 
   try {
 
-    const response = await logica.estate.listings.list({
+    const response = await logica.estate.property.list({
       limit: PAGE_SIZE,
       offset: requestOffset,
       status: 'active',
@@ -218,7 +218,7 @@ const loadProperties = async (isRefresh = false) => {
 
     const liveHomes: HomeProperty[] = await Promise.all(
       listings
-        .filter((item: any) => String(item?.status ?? '').toLowerCase() === 'active')
+        .filter((item: any) => item && typeof item === 'object' && item.id != null && String(item?.status ?? '').toLowerCase() === 'active')
       .map((item: any) => {
         const image = Array.isArray(item.images)
           ? item.images[0]

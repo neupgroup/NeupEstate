@@ -47,7 +47,7 @@ function useLocationPage(slug: string) {
         const response = await logica.estate.locations.list({ limit: 100, offset: 0 });
         const match = response.ok ? response.body?.data?.find((item) => locationSlugMatches(item, slug)) : undefined;
         if (!match) { if (current) { setLocation(null); setError(true); } return; }
-        const listingResponse = await logica.estate.listings.search({ filters: { location: match.title }, limit: 30 });
+        const listingResponse = await logica.estate.property.search({ location: match.title, limit: 30 });
         if (!current) return;
         setLocation(match as LocationProfile);
         setProperties(listingResponse.ok && Array.isArray(listingResponse.body?.listings) ? listingResponse.body.listings as LocationProperty[] : []);

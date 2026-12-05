@@ -32,8 +32,9 @@ type ListingCardProps = {
 };
 
 // Capitalize a property's display label without changing its remaining casing.
-function capitalizeFirst(value: string): string {
-  return value ? value.charAt(0).toLocaleUpperCase() + value.slice(1) : value;
+function capitalizeFirst(value: unknown, fallback: string): string {
+  const label = typeof value === 'string' ? value.trim() : '';
+  return label ? label.charAt(0).toLocaleUpperCase() + label.slice(1) : fallback;
 }
 
 // Format a property area in the unit selected by the user.
@@ -53,9 +54,13 @@ export function ListingCard({
   onOpen,
   onToggleSaved,
 }: ListingCardProps) {
-  const area = formatArea(property.area, areaUnitPreference) || 'Area unavailable';
+  const safeProperty = property && typeof property === 'object' ? property : {} as ListingCardProperty;
+  const listingType = capitalizeFirst(safeProperty.listingType, 'Property');
+  const purpose = capitalizeFirst(safeProperty.purpose, 'Sale');
+  const location = capitalizeFirst(safeProperty.location, 'Location unavailable');
+  const area = formatArea(safeProperty.area, areaUnitPreference) || 'Area unavailable';
   const { numberingSystem } = useNumberingSystem();
-  const price = formatPropertyPrice(property.price, property.priceArea, property.priceAreaUnit, areaUnitPreference, numberingSystem);
+  const price = formatPropertyPrice(safeProperty.price, safeProperty.priceArea, safeProperty.priceAreaUnit, areaUnitPreference, numberingSystem);
 
   return (
     <View style={styles.card}>
@@ -64,10 +69,10 @@ export function ListingCard({
           style={styles.imageTouchable}
           activeOpacity={0.9}
           accessibilityRole="button"
-          accessibilityLabel={`View ${property.listingType.toLowerCase()} listing`}
+          accessibilityLabel={`View ${listingType.toLocaleLowerCase()} listing`}
           onPress={onOpen}
         >
-          {property.image ? <Image source={{ uri: property.image }} style={styles.image} /> : <View style={styles.imagePlaceholder} />}
+          {typeof safeProperty.image === 'string' && safeProperty.image ? <Image source={{ uri: safeProperty.image }} style={styles.image} /> : <View style={styles.imagePlaceholder} />}
         </TouchableOpacity>
         <TouchableOpacity
           accessibilityRole="button"
@@ -82,10 +87,10 @@ export function ListingCard({
       </View>
       <TouchableOpacity style={styles.cardContent} activeOpacity={0.85} onPress={onOpen}>
         <Text name="caption" style={styles.listingTitle}>
-          {capitalizeFirst(property.listingType)} for {capitalizeFirst(property.purpose)} from {capitalizeFirst(property.location)}
+          {listingType} for {purpose} from {location}
         </Text>
         <Text name="caption" style={styles.listingSummary}>
-          {property.bedrooms || '0'} beds, {property.bathrooms || '0'} bath, {property.kitchens || '0'} kitchen, {area}
+          {safeProperty.bedrooms || '0'} beds, {safeProperty.bathrooms || '0'} bath, {safeProperty.kitchens || '0'} kitchen, {area}
         </Text>
         <Text name="title3" style={styles.listingPrice}>{price}</Text>
       </TouchableOpacity>

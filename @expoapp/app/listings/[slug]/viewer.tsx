@@ -33,9 +33,9 @@ export default function PropertyImageViewer() {
   useEffect(() => {
     let mounted = true;
     if (!id) return;
-    void logica.estate.listings(String(id)).get()
+    void logica.estate.property(slug).get()
       .then((response) => {
-        if (mounted && response.ok && response.body?.listing) setProperty(response.body.listing);
+        if (mounted && response.ok && response.body?.property) setProperty(response.body.property);
         else if (mounted) setProperty(getStoredProperty(String(id)) as ViewerProperty | null);
       })
       .catch(() => {
@@ -43,7 +43,7 @@ export default function PropertyImageViewer() {
       })
       .finally(() => { if (mounted) setLoading(false); });
     return () => { mounted = false; };
-  }, [id]);
+  }, [id, slug]);
 
   useEffect(() => {
     if (loading || images.length === 0) return;

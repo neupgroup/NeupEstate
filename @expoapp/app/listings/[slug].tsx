@@ -88,7 +88,7 @@ function useRelatedListings(property: Record<string, any> | null, currentId: str
       try {
         const [similarResponse, requirementsResponse] = await Promise.all([
           Object.keys(similarFilters).length
-            ? logica.estate.listings.search({ filters: similarFilters, statuses: ['active'], limit: RELATED_LISTING_LIMIT })
+            ? logica.estate.property.search({ ...similarFilters, limit: RELATED_LISTING_LIMIT })
             : Promise.resolve(null),
           logica.estate.requirement.my.list({ limit: 50, offset: 0 }),
         ]);
@@ -103,7 +103,7 @@ function useRelatedListings(property: Record<string, any> | null, currentId: str
         for (const requirement of requirements) {
           const filters = requirementFilters(requirement);
           if (!Object.keys(filters).length) continue;
-          const response = await logica.estate.listings.search({ filters, statuses: ['active'], limit: RELATED_LISTING_LIMIT });
+          const response = await logica.estate.property.search({ ...filters, limit: RELATED_LISTING_LIMIT });
           if (!response.ok || !Array.isArray(response.body?.listings)) continue;
           for (const item of response.body.listings as RelatedListing[]) {
             const itemId = String(item?.id ?? '');
@@ -160,10 +160,11 @@ export default function PropertyDetails() {
   useEffect(() => {
     if (!id) return;
     recordActivity('page.open', `/listings/${slug}`, { source: 'listingPage' });
-    void logica.estate.listings(id).get(PROPERTY_REPRESENTATIVES_INCLUDE).then((response) => {
+    void logica.estate.property(slug).get(PROPERTY_REPRESENTATIVES_INCLUDE).then((response) => {
       console.log('[listing api response]', JSON.stringify(response, null, 2));
-      if (response.ok && response.body?.success && response.body.listing) {
-        const loadedProperty = response.body.listing;
+      const loadedListing = response.body?.property;
+      if (response.ok && response.body?.success && loadedListing) {
+        const loadedProperty = loadedListing;
         setProperty(loadedProperty);
         if (loadedProperty?.id) saveVisitedProperty(loadedProperty);
       } else {
@@ -176,11 +177,11 @@ export default function PropertyDetails() {
       if (storedProperty) setProperty(storedProperty);
       else setError(true);
     }).finally(() => setLoading(false));
-  }, [id]);
+  }, [id, slug]);
 
   useEffect(() => {
     if (!id) return;
-    void logica.estate.listings.saved.list({ account: 'me', limit: 100, offset: 0 }).then((savedResponse) => {
+    void logica.estate.property.saved.list({ account: 'me', limit: 100, offset: 0 }).then((savedResponse) => {
       const body = savedResponse.body as any;
       const records = Array.isArray(body?.data) ? body.data : Array.isArray(body?.saved) ? body.saved : Array.isArray(body?.savedProperties) ? body.savedProperties : [];
       setIsSaved(savedResponse.ok && records.some((item: any) => String(item.propertyId ?? item.property_id ?? item.property?.id) === String(id)));
@@ -192,8 +193,8 @@ export default function PropertyDetails() {
     setSavingAction(true);
     try {
       const response = isSaved
-        ? await logica.estate.listings.saved.remove({ propertyId: String(id) })
-        : await logica.estate.listings.saved.save(String(id));
+        ? await logica.estate.property.saved.remove({ propertyId: String(id) })
+        : await logica.estate.property.saved.save(String(id));
       const body = response.body as any;
       if (!response.ok || body?.success === false) throw new Error(body?.error || 'Unable to update saved property.');
       setIsSaved(!isSaved);

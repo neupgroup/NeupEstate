@@ -6,12 +6,11 @@ import { SectionTitle } from "@/components/home/_components/section-title";
 import type { RequirementsFormValues } from "@/components/profile/user-requirements-form";
 import { getRecentListings } from "@/services/listings/list";
 import { ListingCard } from "@/components/property-card";
-
-// In a real app, you would get this from the user's session.
-const MOCK_USER_ID = "usr-1";
+import { getAuthenticatedMeData } from "@/services/auth/me";
 
 export async function CuratedForYouSection() {
-    const requirementsArray = await getRequirementByUserId(MOCK_USER_ID);
+    const me = await getAuthenticatedMeData();
+    const requirementsArray = me ? await getRequirementByUserId(me.accountId) : null;
     const requirements = Array.isArray(requirementsArray) ? requirementsArray[0] : requirementsArray;
 
     let requirementsForClient: RequirementsFormValues | null = null;

@@ -78,7 +78,7 @@ export default function Search() {
     setLoadingMore(true);
     const nextPage = currentPage.current + 1;
     try {
-      const response = await logica.estate.listings.search({ q: query || undefined, filters: { location: location || undefined }, offset: (nextPage - 1) * SEARCH_PAGE_SIZE, limit: SEARCH_PAGE_SIZE });
+      const response = await logica.estate.property.search({ q: query || undefined, location: location || undefined, page: nextPage, limit: SEARCH_PAGE_SIZE });
       const nextProperties = response.ok && Array.isArray(response.body?.listings) ? response.body.listings : [];
       if (!nextProperties.length) {
         hasMoreRef.current = false;
@@ -107,7 +107,7 @@ export default function Search() {
     setResults([]);
     setTotalCount(null);
     setLoading(true);
-    void logica.estate.listings.search({ q: query || undefined, filters: { location: location || undefined }, limit: SEARCH_PAGE_SIZE })
+    void logica.estate.property.search({ q: query || undefined, location: location || undefined, page: 1, limit: SEARCH_PAGE_SIZE })
       .then((response) => {
         const properties = response.ok && Array.isArray(response.body?.listings) ? response.body.listings : [];
         setResults(properties);

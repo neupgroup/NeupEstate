@@ -32,7 +32,7 @@ export default function Saved() {
       rows.forEach((row) => { if (!latestByProperty.has(row.activity_on)) latestByProperty.set(row.activity_on, row.activity_type); });
       const ids = [...latestByProperty.entries()].filter(([, activityType]) => activityType !== 'property.like.undo').map(([propertyId]) => propertyId).filter(Boolean);
       const loaded = await Promise.all(ids.map(async (id) => {
-        try { const response = await logica.estate.listings(String(id)).get(); if (response.ok && response.body?.success && response.body.listing) { const property = response.body.listing; if (property?.id) return { ...property, id: String(property.id) } as SavedProperty; } } catch (loadError) { }
+        try { const response = await logica.estate.property(`${id}--${id}`).get(); const property = response.body?.property; if (response.ok && response.body?.success && property?.id) return { ...property, id: String(property.id) } as SavedProperty; } catch (loadError) { }
         const stored = getStoredProperty(String(id)); return stored ? { ...stored, id: String(stored.id) } as SavedProperty : null;
       }));
       setProperties(loaded.filter((property): property is SavedProperty => Boolean(property)));

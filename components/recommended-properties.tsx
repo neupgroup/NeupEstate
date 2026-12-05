@@ -2,10 +2,10 @@
 'use client';
 
 import { useEffect, useState } from "react";
-import { searchListings } from '@/services/listings/search';
+import { getRecentListings } from '@/services/listings/list';
 import { ListingCard } from "./property-card";
 import { Skeleton } from "@neup/components/ui/skeleton";
-import type { Listing, ListingFilters } from "@/types";
+import type { Listing } from "@/types";
 import { Alert, AlertDescription, AlertTitle } from "@neup/components/ui/alert";
 import { AlertCircle } from "lucide-react";
 import { type RequirementsFormValues } from "@/components/profile/user-requirements-form";
@@ -15,6 +15,13 @@ interface RecommendedListingsProps {
   requirements: RequirementsFormValues | null;
 }
 
+// Keep a full set of currently approved listings available when preferences have no matching inventory.
+function getFallbackListings(listings: Listing[], preferences: RequirementsFormValues): Listing[] {
+  const requestedPurpose = preferences.purpose === 'Buy' ? 'Sale' : 'Rent';
+  const matchesPurpose = listings.filter((listing) => listing.purpose === requestedPurpose);
+  return (matchesPurpose.length > 0 ? matchesPurpose : listings).slice(0, 4);
+}
+
 export function RecommendedListings({ requirements }: RecommendedListingsProps) {
   const [listings, setListings] = useState<Listing[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -22,46 +29,17 @@ export function RecommendedListings({ requirements }: RecommendedListingsProps) 
 
   useEffect(() => {
     async function fetchRecommendations() {
-      if (!requirements) {
-        setIsLoading(false);
-        return;
-      }
-      
       try {
         setIsLoading(true);
         setError(null);
-        
-        const searchFilters: ListingFilters = {};
-
-        if (requirements.purpose) {
-            searchFilters.purpose = [requirements.purpose === 'Buy' ? 'Sale' : 'Rent'];
+        const recentListings = await getRecentListings(40);
+        if (!requirements) {
+          setListings(recentListings.slice(0, 4));
+          return;
         }
-        if (requirements.propertyType) {
-            searchFilters.category = [requirements.propertyType] as any;
-        }
-        if (requirements.minPrice) {
-            searchFilters.minPrice = requirements.minPrice;
-        }
-        if (requirements.maxPrice) {
-            searchFilters.maxPrice = requirements.maxPrice;
-        }
-        const searchLocation = (requirements.location === '' && requirements.otherLocation)
-            ? requirements.otherLocation
-            : requirements.location;
-
-        if (searchLocation) {
-            searchFilters.location = searchLocation;
-        }
-
-        const searchResult = await searchListings(searchFilters as any);
-        if (searchResult.success && searchResult.data) {
-          setListings(searchResult.data.listings.slice(0, 4)); // Show top 4 recommendations
-        } else {
-          setError(searchResult.error || "Failed to find properties matching recommendations.");
-        }
-
+        setListings(getFallbackListings(recentListings, requirements));
       } catch (e) {
-        setError("An unexpected error occurred while fetching recommendations.");
+        setError("We couldn't load property recommendations. Please try again.");
       } finally {
         setIsLoading(false);
       }

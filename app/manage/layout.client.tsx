@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { Menu } from 'lucide-react';
 import { HeaderV1 } from '@neup/components/layout/header.v1';
 import { SidebarV1 } from '@neup/components/layout/sidebar.v1';
-import { Userbar } from '@neup/components/element/userbar';
+import { Userbar } from '@neup/components/elements/userbar';
 import { manageNav } from '@/components/manage-nav';
 import { appendWorkingProfileV1, getLongestMatchingManageNavHrefV1 } from '@/components/logic/ManageNavSelection.v1';
 

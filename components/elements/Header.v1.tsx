@@ -10,7 +10,7 @@ import { isActivePublicHrefV1 } from "@/components/logic/PublicNavSelection.v1";
 import { appendManageProfileParamV1, getLongestMatchingManageNavHrefV1 } from "@/components/logic/ManageNavSelection.v1";
 import { manageNav } from "@/components/manage-nav";
 import { ProfileV1 } from "@/components/elements/Profile.v1";
-import { Userbar } from "@neup/components/element/userbar";
+import { Userbar } from "@neup/components/elements/userbar";
 import type { SessionUser } from "@neup/core/providers/session";
 
 const publicNavLinks = [

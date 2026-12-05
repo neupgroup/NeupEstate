@@ -296,8 +296,17 @@ export async function getFeaturedListings(limit = 4): Promise<Listing[]> {
  */
 export async function getRecentListings(limit = 4): Promise<Listing[]> {
   try {
-    const records = await prisma.listing.findMany({ where: { status: PROPERTY_STATUS.ACTIVE }, orderBy: { createdAt: 'desc' }, take: limit, include: PROPERTY_INCLUDE });
-    return hydrateListingAccountLabels(records.map(mapRecord));
+    const records = await prisma.listing.findMany({
+      where: {
+        status: PROPERTY_STATUS.ACTIVE,
+        isApproved: true,
+        isDeleted: false,
+      },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      take: Math.max(0, limit),
+      include: PROPERTY_INCLUDE,
+    });
+    return hydrateListingAccountLabels(records.map(mapRecord).filter(onlyActive));
   } catch (e) { return []; }
 }
 

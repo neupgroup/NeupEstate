@@ -177,7 +177,7 @@ function LeadActivities({ leadId, scope }: { leadId: string; scope: LeadScope })
     setLoadingProperties(true);
     setPropertyError(null);
     try {
-      const response = await logica.estate.listings.list({ status: 'active', limit: PROPERTY_PAGE_SIZE, offset });
+      const response = await logica.estate.property.list({ status: ['active'], limit: PROPERTY_PAGE_SIZE, offset });
       const body = response.body as any;
       if (!response.ok || body?.success === false || !Array.isArray(body?.listings)) {
         throw new Error(body?.error || 'Unable to load properties.');
