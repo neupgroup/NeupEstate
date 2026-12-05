@@ -1,6 +1,7 @@
 import { prisma } from '@neup/core/database/prisma';
 
 export type DisplayPreferences = {
+  language: 'en' | 'ne';
   areaUnit: string;
   currency: string;
   numberSystem: string;
@@ -12,6 +13,7 @@ export type DisplayConfiguration = {
 };
 
 const DEFAULT_PREFERENCES: DisplayPreferences = {
+  language: 'en',
   areaUnit: 'aana',
   currency: 'NPR',
   numberSystem: 'Nepali',
@@ -51,6 +53,7 @@ async function getAccountDisplayPreferences(accountId?: string | null): Promise<
   const display = asRecord(preferences.display);
 
   return {
+    language: display.language === 'ne' ? 'ne' : 'en',
     areaUnit: typeof display.areaUnit === 'string' ? display.areaUnit : DEFAULT_PREFERENCES.areaUnit,
     currency: typeof display.currency === 'string' ? display.currency : DEFAULT_PREFERENCES.currency,
     numberSystem: typeof display.numberSystem === 'string' ? display.numberSystem : DEFAULT_PREFERENCES.numberSystem,

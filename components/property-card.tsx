@@ -17,7 +17,7 @@ import { Badge } from "@neup/components/ui/badge";
 import { Heart, Star, MapPin } from "lucide-react";
 import { useState, useTransition, useEffect } from "react";
 import { cn } from "@neup/core/utils";
-import { getHiddenPriceLabel, getPrimaryPrice } from "@/services/listings/price-display";
+import { getHiddenPriceLabel, getPrimaryPrice, hasPositivePrice } from "@/services/listings/price-display";
 import { DisplayArea, DisplayListingPrice } from '@/components/display-preferences';
 import { SafeImage } from "./safe-image";
 import { isSaved, save } from '@/services/listings/single/engage/save';
@@ -151,7 +151,9 @@ export function ListingCard({ property, propertyCount, reviewCount, rating }: Li
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <p className="text-lg font-bold leading-tight text-primary">
-                {hiddenPriceLabel || <DisplayListingPrice amount={primaryPrice} sourceCurrency={property.price.currency} basis={property.price.basis} />}
+                {hiddenPriceLabel || (hasPositivePrice(primaryPrice)
+                  ? <DisplayListingPrice amount={primaryPrice} sourceCurrency={property.price.currency} basis={property.price.basis} />
+                  : 'Price on request')}
               </p>
             </div>
 

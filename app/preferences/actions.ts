@@ -6,6 +6,7 @@ import { Prisma } from '@/prisma/client';
 import { requireAuth } from '@/services/auth/account';
 
 const AREA_UNITS = ['aana', 'ropani', 'paisa', 'daam', 'sqft', 'sqm', 'bigha', 'kattha', 'dhur'] as const;
+const LANGUAGES = ['en', 'ne'] as const;
 const CURRENCIES = ['NPR', 'USD', 'INR'] as const;
 const NUMBER_SYSTEMS = [
   'Indian', 'Nepali', 'Indian.readable', 'Nepali.readable', 'Indian.readable2', 'Nepali.readable2',
@@ -15,15 +16,17 @@ const NUMBER_SYSTEMS = [
 
 /** Validate preference values against options supported by the UI. */
 function validateDisplayPreferences(input: FormData) {
+  const language = String(input.get('language') ?? 'en');
   const areaUnit = String(input.get('areaUnit') ?? '');
   const currency = String(input.get('currency') ?? '');
   const numberSystem = String(input.get('numberSystem') ?? '');
 
+  if (!LANGUAGES.includes(language as (typeof LANGUAGES)[number])) throw new Error('Invalid language');
   if (!AREA_UNITS.includes(areaUnit as (typeof AREA_UNITS)[number])) throw new Error('Invalid area unit');
   if (!CURRENCIES.includes(currency as (typeof CURRENCIES)[number])) throw new Error('Invalid currency');
   if (!NUMBER_SYSTEMS.includes(numberSystem as (typeof NUMBER_SYSTEMS)[number])) throw new Error('Invalid number system');
 
-  return { areaUnit, currency, numberSystem };
+  return { language, areaUnit, currency, numberSystem };
 }
 
 /** Save the signed-in account's default display formats. */

@@ -9,6 +9,7 @@ Shared mapping, include, and normalization helpers for property service modules.
 import { prisma } from '@neup/core/database/prisma';
 import type { Listing } from '@/types';
 import { mapPurposeFromEnum, mapTypeFromEnum } from '@/inapp/database/adapters';
+import { getListingPriceFields } from '@/services/listings/action-helpers';
 
 export interface SavedListingEntry {
   userId: string;
@@ -456,9 +457,10 @@ export function mapRecord(record: any): Listing {
     : [];
   const images = mediaImages;
 
-  const priceAmount = record.priceListed == null ? null : Number(record.priceListed);
-  const priceCurrency = record.priceCurrency ?? null;
-  const priceBasis = record.priceBasis ?? null;
+  const legacyPrice = getListingPriceFields(storedPricing as Parameters<typeof getListingPriceFields>[0]);
+  const priceAmount = record.priceListed == null ? legacyPrice.priceAmount : Number(record.priceListed);
+  const priceCurrency = record.priceCurrency ?? legacyPrice.priceCurrency ?? null;
+  const priceBasis = record.priceBasis ?? legacyPrice.priceBasis ?? null;
   const pricingMetadata = getListingPricingMetadata(storedPricing);
   const pricing = pricingMetadata ?? undefined;
 

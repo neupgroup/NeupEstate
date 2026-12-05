@@ -115,19 +115,35 @@ export function formatDisplayCurrency(
   const hasConversionRate = Boolean(sourceRate && targetRate);
   const convertedAmount = source === target ? amount : hasConversionRate ? amount / sourceRate! * targetRate! : amount;
   const currency = source === target || hasConversionRate ? target : source;
-  const formatter = new Intl.NumberFormat(getLocale(preferences.numberSystem), {
+  const numberSystem = getPriceNumberSystem(preferences, currency);
+  const readablePrice = currency === 'NPR' || preferences.numberSystem.includes('.readable');
+  const formattedNumber = readablePrice
+    ? formatNumberWithPrecision(convertedAmount, numberSystem, maximumFractionDigits)
+    : new Intl.NumberFormat(getLocale(numberSystem), { maximumFractionDigits }).format(convertedAmount);
+
+  if (currency === 'NPR') {
+    const currencyLabel = preferences.language === 'ne' ? 'नेरू' : 'NPR';
+    return `${currencyLabel} ${formattedNumber}`;
+  }
+
+  const formatter = new Intl.NumberFormat(getLocale(numberSystem), {
     style: 'currency',
     currency,
     maximumFractionDigits,
   });
-  if (!preferences.numberSystem.includes('.readable')) return formatter.format(convertedAmount);
-
+  if (!readablePrice) return formatter.format(convertedAmount);
   const parts = formatter.formatToParts(0);
   const numberStart = parts.findIndex((part) => part.type === 'integer');
   const numberEnd = parts.findIndex((part) => part.type === 'fraction');
   const prefix = parts.slice(0, numberStart).map((part) => part.value).join('');
   const suffix = parts.slice(numberEnd >= 0 ? numberEnd + 1 : numberStart + 1).map((part) => part.value).join('');
-  return `${prefix}${formatNumberWithPrecision(convertedAmount, preferences.numberSystem, maximumFractionDigits)}${suffix}`;
+  return `${prefix}${formattedNumber}${suffix}`;
+}
+
+/** Render readable price words in the script selected by the interface language. */
+function getPriceNumberSystem(preferences: DisplayPreferences, currency: string): string {
+  if (currency !== 'NPR' && !preferences.numberSystem.includes('.readable')) return preferences.numberSystem;
+  return preferences.language === 'ne' ? 'Nepali.readable.devanagari' : 'Nepali.readable';
 }
 
 /** Format a number with a selected numbering system for client calculations and charts. */

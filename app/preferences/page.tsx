@@ -6,7 +6,7 @@ import { prisma } from '@neup/core/database/prisma';
 import { requireAuth } from '@/services/auth/account';
 import { saveDisplayPreferences } from './actions';
 
-type DisplayPreferences = { areaUnit: string; currency: string; numberSystem: string };
+type DisplayPreferences = { language: string; areaUnit: string; currency: string; numberSystem: string };
 
 /** Read saved display settings for an account. */
 async function getDisplayPreferences(accountId: string): Promise<DisplayPreferences> {
@@ -16,6 +16,7 @@ async function getDisplayPreferences(accountId: string): Promise<DisplayPreferen
     : {};
   const preferences = moreDetails.preferences ?? {};
   return {
+    language: preferences.display?.language ?? 'en',
     areaUnit: preferences.display?.areaUnit ?? 'aana',
     currency: preferences.display?.currency ?? 'NPR',
     numberSystem: preferences.display?.numberSystem ?? 'Nepali',
@@ -36,6 +37,22 @@ export default async function PreferencesPage() {
       </div>
 
       <form action={saveDisplayPreferences} className="space-y-5">
+        <Card>
+          <CardHeader>
+            <CardTitle>Language</CardTitle>
+            <CardDescription>Choose the language used for currency labels and readable price words.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Select name="language" defaultValue={preferences.language}>
+              <SelectTrigger aria-label="Language"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="en">English</SelectItem>
+                <SelectItem value="ne">नेपाली</SelectItem>
+              </SelectContent>
+            </Select>
+          </CardContent>
+        </Card>
+
         <Card>
           <CardHeader>
             <CardTitle>Number system</CardTitle>
