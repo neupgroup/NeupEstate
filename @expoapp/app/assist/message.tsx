@@ -63,7 +63,7 @@ function ChatSkeleton() {
 export default function AssistMessage() {
   const router = useRouter();
   const { token, authenticated, loading: authLoading } = useAuthSession();
-  const params = useLocalSearchParams<{ chatId?: string; propertyId?: string; intent?: string }>();
+  const params = useLocalSearchParams<{ chatId?: string; propertyId?: string; intent?: string; contextTitle?: string }>();
   const scrollRef = useRef<ScrollViewInstance | null>(null);
   const chatIdRef = useRef<string | null>(params.chatId ?? null);
   const loadingRef = useRef(false);
@@ -148,7 +148,9 @@ export default function AssistMessage() {
     setShowOlderHint(event.nativeEvent.contentOffset.y > 24);
   };
 
-  const pageDescription = params.intent === 'tour'
+  const pageDescription = params.contextTitle
+    ? `Ask Nia about ${params.contextTitle}.`
+    : params.intent === 'tour'
     ? `I can help arrange a tour for property ${params.propertyId ?? ''}.`
     : params.intent === 'message'
       ? `Ask me about property ${params.propertyId ?? ''}.`

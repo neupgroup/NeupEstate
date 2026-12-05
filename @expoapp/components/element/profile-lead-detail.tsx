@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Animated, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Animated, Modal, Pressable, ScrollView, StyleSheet, View, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useAuthSession } from '@neup/auth/AuthSessionProvider';
 import { formatNumber, type NumberingSystem } from '@neup/numbering-system';
@@ -352,6 +352,7 @@ function detailRows(lead: ProfileLeadRecord, numberingSystem: NumberingSystem) {
 export function ProfileLeadDetail({ scope, id }: { scope: LeadScope; id: string }) {
   const { numberingSystem } = useNumberingSystem();
   const router = useRouter();
+  const { token, authenticated } = useAuthSession();
   const user = useUserInfo();
   const { loading: authLoading } = useAuthSession();
   const [lead, setLead] = useState<ProfileLeadRecord | undefined>(() => getRememberedProfileLead(scope, id));
@@ -409,6 +410,23 @@ export function ProfileLeadDetail({ scope, id }: { scope: LeadScope; id: string 
         <View style={styles.card}>
           {rows.map(([label, value]) => <View key={label} style={styles.row}><Text name="caption" style={styles.label}>{label}</Text><Text name="regular" style={styles.value}>{value}</Text></View>)}
         </View>
+        <Button variant="outlined" style={styles.talkToNiaButton} onPress={async () => {
+          try {
+            if (!authenticated || !token) throw new Error('Sign in to use Nia.');
+            const assist = logica.assist({ authAccountToken: token });
+            const response = await assist.chat('closedInOneApp').details({
+              apps: ['61d0b9e7-7e01-435f-8812-19434fe6e552'],
+              title: 'Talk to Nia about this Lead',
+            }).new();
+            if (!response.ok || !response.body.id) throw new Error('Unable to start a conversation.');
+            router.push({ pathname: '/assist/new', params: { chatId: response.body.id, contextTitle: `lead ${leadName(lead)}` } });
+          } catch (error) {
+            const message = error instanceof Error && error.message === 'Sign in to use Nia.'
+              ? error.message
+              : 'We could not start a conversation. Please try again.';
+            Alert.alert('Nia is unavailable', message);
+          }
+        }}><Text name="title3" style={styles.talkToNiaText}>Talk to Nia about this Lead</Text></Button>
         <LeadActivities leadId={String(lead.id ?? lead.leadId ?? lead._id ?? id)} scope={scope} />
       </View>}
     </Animated.ScrollView>
@@ -427,6 +445,8 @@ const styles = StyleSheet.create({
   title: { color: '#173d35' },
   subtitle: { color: '#71817b', marginTop: 0 },
   detailsContent: { paddingHorizontal: theme.spacing.space20 },
+  talkToNiaButton: { marginTop: theme.spacing.space16 },
+  talkToNiaText: { color: '#173d35' },
   card: { backgroundColor: '#fff', borderWidth: 1, borderColor: '#e0e8e3', borderRadius: 14, paddingHorizontal: theme.spacing.space16, marginTop: theme.spacing.space20 },
   row: { flexDirection: 'row', gap: theme.spacing.space12, paddingVertical: theme.spacing.space13, borderBottomWidth: 1, borderBottomColor: '#edf1ee' },
   label: { width: 100, color: '#8b9994' },

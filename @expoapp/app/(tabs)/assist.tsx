@@ -97,12 +97,15 @@ export default function Assist() {
       clearInterval(poll);
     };
   }, [authLoading, authenticated, token]);
-  const openMessage = async () => {
+  const openMessage = async (mode?: 'closedInOneApp', applicationId?: string, title?: string) => {
     if (creatingConversation.current) return;
     creatingConversation.current = true;
     try {
       if (!authenticated || !token) throw new Error('Sign in to use Nia.');
-      const response = await logica.assist({ authAccountToken: token }).chats.create();
+      const assist = logica.assist({ authAccountToken: token });
+      const response = mode
+        ? await assist.chat(mode).details({ apps: applicationId ? [applicationId] : [], title }).new()
+        : await assist.chats.create();
       if (!response.ok || !response.body.id) {
         throw new Error(response.body?.error || `Unable to start a conversation (HTTP ${response.status}).`);
       }
@@ -342,8 +345,13 @@ export default function Assist() {
           {recorderState.isRecording && <Text name="caption" style={s.recordingStatus}>Recording · tap the mic to stop</Text>}
         </View>
         <View style={s.messageHint} {...swipeHandlers.panHandlers}>
-          <Button variant="plain" style={s.messageHintButton} onPress={openMessage} accessibilityLabel="Write a message to Nia">
+          <Button variant="plain" style={s.messageHintButton} onPress={() => void openMessage()} accessibilityLabel="Write a message to Nia">
             <Text name="regular" style={s.hintText}>Write a message to Nia</Text>
+          </Button>
+        </View>
+        <View style={s.messageHint}>
+          <Button variant="outlined" style={s.messageHintButton} onPress={() => void openMessage('closedInOneApp', '61d0b9e7-7e01-435f-8812-19434fe6e552', 'Talk to Nia about my Preferences')}>
+            <Text name="regular" style={s.hintText}>Talk to Nia about my Preferences</Text>
           </Button>
         </View>
         <View style={s.conversationSection}>
