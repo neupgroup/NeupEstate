@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Image, ScrollView, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import logica from '@neup/logica';
+import { getListing } from '@/data/listings';
 import { getStoredProperty } from '@neup/core/database/estate';
 import { Text } from '@neup/components/ui/text';
 import { PageHeader } from '@/components/element/page-header';
@@ -30,9 +30,10 @@ export default function PropertyGallery() {
   useEffect(() => {
     let mounted = true;
     if (!id) return;
-    void logica.estate.property(slug).get()
+    void getListing(slug)
       .then((response) => {
-        if (mounted && response.ok && response.body?.property) setProperty(response.body.property);
+        const listing = response.body?.listing ?? response.body?.property;
+        if (mounted && response.ok && listing) setProperty(listing);
         else if (mounted) setProperty(getStoredProperty(String(id)) as GalleryProperty | null);
       })
       .catch(() => {

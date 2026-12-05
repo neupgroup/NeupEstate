@@ -5,6 +5,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { PageHeader } from '@/components/element/page-header';
 import { ProfilePropertyCard } from '@/components/element/profile-property-card';
 import logica from '@neup/logica';
+import { listListings, normalizeListing } from '@/data/listings';
 import { Text } from '@neup/components/ui/text';
 import theme from '@base/theme.json';
 import { listingPath } from '@/components/element/listing-route';
@@ -134,18 +135,14 @@ export default function ProfilePage() {
         }
 
         const accountType = String(profileRecord?.type ?? type ?? '').toLowerCase();
-        const propertyRequest = {
-          ...(accountType === 'agency' ? { agencyId: resolvedId } : { accountId: resolvedId }),
-          status: ['active'],
-          fields: ['id', 'title', 'description', 'images', 'image', 'location', 'price', 'area', 'areaUnit', 'details'],
-          limit: 10,
-          offset: 0,
-        };
-        const propertyResponse = await logica.estate.property.list(propertyRequest);
+        const propertyResponse = await listListings({
+          ...(accountType === 'agency' ? { agency: resolvedId } : { agent: resolvedId }),
+          status: 'active', limit: 10, offset: 0,
+        });
         if (!propertyResponse.ok || propertyResponse.body?.success === false) {
         } else if (active) {
           const rows = Array.isArray(propertyResponse.body?.listings) ? propertyResponse.body.listings : [];
-          const normalized = rows.filter((item: any) => item?.id != null).slice(0, 10).map((item: any) => ({ ...item, id: String(item.id) }));
+          const normalized = rows.filter((item: any) => item?.slug).slice(0, 10).map(normalizeListing);
           setProperties(normalized);
           setHasMoreProperties(typeof propertyResponse.body?.totalCount === 'number'
             ? propertyResponse.body.totalCount > normalized.length
@@ -174,18 +171,14 @@ export default function ProfilePage() {
     if (!resolvedProfileId || loadingMoreProperties || !hasMoreProperties) return;
     setLoadingMoreProperties(true);
     const accountType = String(profile.type ?? type ?? '').toLowerCase();
-    const request = {
-      ...(accountType === 'agency' ? { agencyId: resolvedProfileId } : { accountId: resolvedProfileId }),
-      status: ['active'],
-      fields: ['id', 'title', 'description', 'images', 'image', 'location', 'price', 'area', 'areaUnit', 'details'],
-      limit: 10,
-      offset: properties.length,
-    };
     try {
-      const response = await logica.estate.property.list(request);
+      const response = await listListings({
+        ...(accountType === 'agency' ? { agency: resolvedProfileId } : { agent: resolvedProfileId }),
+        status: 'active', limit: 10, offset: properties.length,
+      });
       if (!response.ok || response.body?.success === false) throw new Error(response.body?.error || 'Unable to load more properties.');
       const rows = Array.isArray(response.body?.listings) ? response.body.listings : [];
-      const normalized = rows.filter((item: any) => item?.id != null).map((item: any) => ({ ...item, id: String(item.id) }));
+      const normalized = rows.filter((item: any) => item?.slug).map(normalizeListing);
       setProperties((current) => [...current, ...normalized]);
       setHasMoreProperties(typeof response.body?.totalCount === 'number'
         ? properties.length + normalized.length < response.body.totalCount

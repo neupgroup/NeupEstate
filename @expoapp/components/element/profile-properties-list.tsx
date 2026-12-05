@@ -3,8 +3,8 @@ import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, View } from 'r
 import { useRouter } from 'expo-router';
 import { useAuthSession } from '@neup/auth/AuthSessionProvider';
 import { useUserInfo } from '@neup/auth/auth';
-import logica from '@neup/logica';
-import { estateDatabase, getStoredProperty } from '@neup/core/database/estate';
+import { getListing, listAccountListings, listSavedListings, normalizeListing } from '@/data/listings';
+import { getStoredProperty } from '@neup/core/database/estate';
 import { Text } from '@neup/components/ui/text';
 import { PageHeader } from '@/components/element/page-header';
 import { ProfilePropertyCard } from '@/components/element/profile-property-card';
@@ -44,13 +44,6 @@ export function ProfilePropertiesList({ kind }: ProfilePropertyListProps) {
       setLoading(false);
       return;
     }
-    if (kind === 'mine') {
-      setProperties([]);
-      setError('The dedicated My Properties endpoint is not available in the app SDK yet.');
-      setLoading(false);
-      setRefreshing(false);
-      return;
-    }
     if (!refresh && !hasMore.current) return;
 
     requestActive.current = true;
@@ -68,27 +61,28 @@ export function ProfilePropertiesList({ kind }: ProfilePropertyListProps) {
     try {
       if (kind === 'saved') {
         const requestOffset = refresh ? 0 : offset.current;
-        const response = await logica.estate.property.saved.list({ account: 'me', limit: PAGE_SIZE, offset: requestOffset });
+        const response = await listSavedListings({ limit: PAGE_SIZE, offset: requestOffset });
         const body = response.body as any;
         const rows = response.ok && body?.success !== false ? collectionRecords(body) : null;
         if (!rows) throw new Error(body?.error || `Unable to load ${kind} properties.`);
         const loaded = await Promise.all(rows.map(async (record) => {
-          const id = record.propertyId ?? record.property_id ?? record.property?.id;
+          const id = record.slug ?? record.propertyId ?? record.property_id ?? record.property?.slug;
           if (id == null) return null;
           const embeddedProperty = record.property && typeof record.property === 'object' ? record.property : null;
           if (embeddedProperty) return { ...embeddedProperty, id: String(embeddedProperty.id ?? id) } as PropertyRecord;
           try {
-            const listingSlug = String(record.slug ?? record.propertySlug ?? record.property?.slug ?? `${id}--${id}`);
-            const response = await logica.estate.property(listingSlug).get();
+            const listingSlug = String(id);
+            const response = await getListing(listingSlug);
             const body = response.body as any;
             const property = body?.property ?? body?.listing ?? body?.data?.property ?? body?.data?.listing ?? body?.data;
-            if (response.ok && property && typeof property === 'object' && property.id != null) {
-              return { ...property, id: String(property.id) } as PropertyRecord;
+            if (response.ok && property && typeof property === 'object' && property.slug) {
+              return normalizeListing(property) as PropertyRecord;
             }
           } catch (loadError) {
           }
-          const stored = getStoredProperty(String(id));
-          return stored ? { ...stored, id: String(stored.id) } as PropertyRecord : null;
+          const storedId = String(id).split('--').pop() ?? String(id);
+          const stored = getStoredProperty(storedId);
+          return stored ? { ...stored, id: String(stored.id), slug: String(id) } as PropertyRecord : null;
         }));
         const normalized = loaded.filter((property): property is PropertyRecord => Boolean(property));
         setProperties((current) => refresh || requestOffset === 0 ? normalized : [...current, ...normalized]);
@@ -96,23 +90,15 @@ export function ProfilePropertiesList({ kind }: ProfilePropertyListProps) {
         hasMore.current = typeof body?.pagination?.hasMore === 'boolean' ? body.pagination.hasMore : rows.length === PAGE_SIZE;
       } else {
         const requestOffset = refresh ? 0 : offset.current;
-        const response = await logica.estate.property.list({
-          accountId,
-          status: ['drafts', 'pending', 'rejected', 'active', 'sold', 'rented', 'archived', 'awaiting_creation', 'awaiting_deletion'],
-          fields: ['id', 'title', 'description', 'images', 'location', 'price', 'area', 'areaUnit', 'details', 'status'],
-          limit: PAGE_SIZE,
-          offset: requestOffset,
-        });
+        const response = await listAccountListings(accountId, kind === 'mine' ? 'owned' : 'listed', { limit: PAGE_SIZE, offset: requestOffset });
         const rows = response.ok && Array.isArray(response.body?.listings)
           ? response.body.listings as PropertyRecord[]
           : null;
         if (!rows) throw new Error(response.body?.error || 'Unable to load listed properties.');
-        const normalized = rows.filter((item) => item?.id != null).map((item) => ({ ...item, id: String(item.id) }));
+        const normalized = rows.filter((item) => item?.slug || item?.id).map(normalizeListing);
         setProperties((current) => refresh || requestOffset === 0 ? normalized : [...current, ...normalized]);
         offset.current = requestOffset + normalized.length;
-        hasMore.current = typeof response.body?.totalCount === 'number'
-          ? offset.current < response.body.totalCount
-          : normalized.length === PAGE_SIZE;
+        hasMore.current = normalized.length === PAGE_SIZE;
       }
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : 'Unable to load properties.');
@@ -129,7 +115,7 @@ export function ProfilePropertiesList({ kind }: ProfilePropertyListProps) {
   }, [accountLoading, kind, load]);
 
   const loadNextPage = () => {
-    if (kind !== 'mine' && hasMore.current && !requestActive.current) void load(false);
+    if (hasMore.current && !requestActive.current) void load(false);
   };
 
   const title = kind === 'listed' ? 'Listed properties' : kind === 'mine' ? 'My properties' : 'Saved properties';

@@ -11,6 +11,7 @@ import { formatPropertyArea, formatPropertyPrice, getAreaUnitPreference, type Ar
 import { formatNumber, type NumberingSystem } from '@neup/numbering-system';
 import { useNumberingSystem } from '@/components/numbering/NumberingSystemProvider';
 import logica from '@neup/logica';
+import { getListing, listSavedListings, normalizeListing, removeSavedListing, saveListing, searchListings } from '@/data/listings';
 import { Text } from '@neup/components/ui/text';
 import { ImagePagination } from '@neup/components/element/image-pagination';
 import { LocationIcon } from '@/components/element/location-icon';
@@ -58,8 +59,8 @@ function requirementFilters(requirement: Record<string, any>): Record<string, st
   if (location) filters.location = location;
   if (typeof requirement.purpose === 'string' && requirement.purpose.trim()) filters.purpose = requirement.purpose.trim();
   const propertyType = Array.isArray(requirement.propertyType) ? requirement.propertyType.filter(Boolean).map(String) : requirement.propertyType;
-  if (Array.isArray(propertyType) && propertyType.length) filters.propertyType = propertyType.join(',');
-  else if (typeof propertyType === 'string' && propertyType.trim()) filters.propertyType = propertyType.trim();
+  if (Array.isArray(propertyType) && propertyType.length) filters.type = propertyType.join(',');
+  else if (typeof propertyType === 'string' && propertyType.trim()) filters.type = propertyType.trim();
   if (requirement.minBudget != null && requirement.minBudget !== '' && Number.isFinite(Number(requirement.minBudget))) filters.minPrice = Number(requirement.minBudget);
   if (requirement.maxBudget != null && requirement.maxBudget !== '' && Number.isFinite(Number(requirement.maxBudget))) filters.maxPrice = Number(requirement.maxBudget);
   return filters;
@@ -88,12 +89,12 @@ function useRelatedListings(property: Record<string, any> | null, currentId: str
       try {
         const [similarResponse, requirementsResponse] = await Promise.all([
           Object.keys(similarFilters).length
-            ? logica.estate.property.search({ ...similarFilters, limit: RELATED_LISTING_LIMIT })
+            ? searchListings({ ...similarFilters, limit: RELATED_LISTING_LIMIT })
             : Promise.resolve(null),
           logica.estate.requirement.my.list({ limit: 50, offset: 0 }),
         ]);
         const similarItems = similarResponse?.ok && Array.isArray(similarResponse.body?.listings)
-          ? similarResponse.body.listings.filter((item: any) => String(item?.id) !== currentId) as RelatedListing[]
+          ? similarResponse.body.listings.map(normalizeListing).filter((item: any) => String(item?.slug) !== String(activeProperty.slug)) as RelatedListing[]
           : [];
         if (!active) return;
         setSimilar(similarItems.slice(0, RELATED_LISTING_LIMIT));
@@ -103,19 +104,20 @@ function useRelatedListings(property: Record<string, any> | null, currentId: str
         for (const requirement of requirements) {
           const filters = requirementFilters(requirement);
           if (!Object.keys(filters).length) continue;
-          const response = await logica.estate.property.search({ ...filters, limit: RELATED_LISTING_LIMIT });
+          const response = await searchListings({ ...filters, limit: RELATED_LISTING_LIMIT });
           if (!response.ok || !Array.isArray(response.body?.listings)) continue;
-          for (const item of response.body.listings as RelatedListing[]) {
-            const itemId = String(item?.id ?? '');
-            if (!itemId || itemId === currentId) continue;
-            candidates.set(itemId, item);
+          for (const rawItem of response.body.listings as RelatedListing[]) {
+            const item = normalizeListing(rawItem);
+            const itemSlug = String(item?.slug ?? '');
+            if (!itemSlug || itemSlug === activeProperty.slug) continue;
+            candidates.set(itemSlug, item);
             if (candidates.size >= RELATED_LISTING_LIMIT * 2) break;
           }
           if (candidates.size >= RELATED_LISTING_LIMIT * 2) break;
         }
         if (!active) return;
-        const similarIds = new Set(similarItems.map((item) => String(item.id)));
-        setRecommended([...candidates.values()].filter((item) => !similarIds.has(String(item.id))).slice(0, RELATED_LISTING_LIMIT));
+        const similarSlugs = new Set(similarItems.map((item) => String(item.slug)));
+        setRecommended([...candidates.values()].filter((item) => !similarSlugs.has(String(item.slug))).slice(0, RELATED_LISTING_LIMIT));
       } catch {
         if (active) { setSimilar([]); setRecommended([]); }
       } finally {
@@ -160,11 +162,10 @@ export default function PropertyDetails() {
   useEffect(() => {
     if (!id) return;
     recordActivity('page.open', `/listings/${slug}`, { source: 'listingPage' });
-    void logica.estate.property(slug).get(PROPERTY_REPRESENTATIVES_INCLUDE).then((response) => {
-      console.log('[listing api response]', JSON.stringify(response, null, 2));
-      const loadedListing = response.body?.property;
+    void getListing(slug, PROPERTY_REPRESENTATIVES_INCLUDE).then((response) => {
+      const loadedListing = response.body?.listing ?? response.body?.property;
       if (response.ok && response.body?.success && loadedListing) {
-        const loadedProperty = loadedListing;
+        const loadedProperty = { ...loadedListing, id };
         setProperty(loadedProperty);
         if (loadedProperty?.id) saveVisitedProperty(loadedProperty);
       } else {
@@ -181,20 +182,20 @@ export default function PropertyDetails() {
 
   useEffect(() => {
     if (!id) return;
-    void logica.estate.property.saved.list({ account: 'me', limit: 100, offset: 0 }).then((savedResponse) => {
+    void listSavedListings({ limit: 100, offset: 0 }).then((savedResponse) => {
       const body = savedResponse.body as any;
       const records = Array.isArray(body?.data) ? body.data : Array.isArray(body?.saved) ? body.saved : Array.isArray(body?.savedProperties) ? body.savedProperties : [];
-      setIsSaved(savedResponse.ok && records.some((item: any) => String(item.propertyId ?? item.property_id ?? item.property?.id) === String(id)));
+      setIsSaved(savedResponse.ok && records.some((item: any) => String(item.slug ?? item.propertyId ?? item.property_id ?? item.property?.slug) === slug));
     }).catch((loadError) => {});
-  }, [id]);
+  }, [id, slug]);
 
   async function toggleSaved() {
     if (!id || savingAction) return;
     setSavingAction(true);
     try {
       const response = isSaved
-        ? await logica.estate.property.saved.remove({ propertyId: String(id) })
-        : await logica.estate.property.saved.save(String(id));
+        ? await removeSavedListing(slug)
+        : await saveListing(slug);
       const body = response.body as any;
       if (!response.ok || body?.success === false) throw new Error(body?.error || 'Unable to update saved property.');
       setIsSaved(!isSaved);

@@ -4,7 +4,7 @@ import { ActivityIndicator, FlatList, Image, StyleSheet, View, useWindowDimensio
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import logica from '@neup/logica';
+import { getListing } from '@/data/listings';
 import { getStoredProperty } from '@neup/core/database/estate';
 import { Text } from '@neup/components/ui/text';
 import theme from '@base/theme.json';
@@ -33,9 +33,10 @@ export default function PropertyImageViewer() {
   useEffect(() => {
     let mounted = true;
     if (!id) return;
-    void logica.estate.property(slug).get()
+    void getListing(slug)
       .then((response) => {
-        if (mounted && response.ok && response.body?.property) setProperty(response.body.property);
+        const listing = response.body?.listing ?? response.body?.property;
+        if (mounted && response.ok && listing) setProperty(listing);
         else if (mounted) setProperty(getStoredProperty(String(id)) as ViewerProperty | null);
       })
       .catch(() => {

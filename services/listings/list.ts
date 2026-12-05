@@ -74,7 +74,11 @@ export async function getPaginatedListings(opts: {
     const andClauses: any[] = [];
     const ownershipClauses: any[] = [];
 
-    if (!opts.includeInactive) where.status = PROPERTY_STATUS.ACTIVE;
+    if (!opts.includeInactive) {
+      where.status = PROPERTY_STATUS.ACTIVE;
+      where.isApproved = true;
+      where.isDeleted = false;
+    }
     if (opts.excludeArchived && !filters.status) {
       where.status = { not: PROPERTY_STATUS.ARCHIVED };
     }
@@ -280,9 +284,10 @@ export async function getListingDrafts(accountId: string): Promise<ListingDraftS
  */
 export async function getFeaturedListings(limit = 4): Promise<Listing[]> {
   try {
-    const records = await prisma.listing.findMany({ where: { isFeatured: true, status: PROPERTY_STATUS.ACTIVE }, orderBy: { updatedAt: 'desc' }, take: limit, include: PROPERTY_INCLUDE });
+    const publicListingWhere = { status: PROPERTY_STATUS.ACTIVE, isApproved: true, isDeleted: false };
+    const records = await prisma.listing.findMany({ where: { ...publicListingWhere, isFeatured: true }, orderBy: { updatedAt: 'desc' }, take: limit, include: PROPERTY_INCLUDE });
     if (records.length > 0) return hydrateListingAccountLabels(records.map(mapRecord));
-    const fallback = await prisma.listing.findMany({ where: { status: PROPERTY_STATUS.ACTIVE }, orderBy: { updatedAt: 'desc' }, take: limit, include: PROPERTY_INCLUDE });
+    const fallback = await prisma.listing.findMany({ where: publicListingWhere, orderBy: { updatedAt: 'desc' }, take: limit, include: PROPERTY_INCLUDE });
     return hydrateListingAccountLabels(fallback.map(mapRecord));
   } catch (e) { return []; }
 }
@@ -308,6 +313,13 @@ export async function getRecentListings(limit = 4): Promise<Listing[]> {
     });
     return hydrateListingAccountLabels(records.map(mapRecord).filter(onlyActive));
   } catch (e) { return []; }
+}
+
+/** Return personalized public listings, falling back to recent listings when there are no matches. */
+export async function getCuratedListings(filters: ListingFilters = {}, limit = 4): Promise<Listing[]> {
+  const result = await getPaginatedListings({ filters, limit });
+  if (result.listings.length > 0) return result.listings.slice(0, limit);
+  return getRecentListings(limit);
 }
 
 

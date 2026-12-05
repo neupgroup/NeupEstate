@@ -153,7 +153,7 @@ export function ListingCard({ property, propertyCount, reviewCount, rating }: Li
               <p className="text-lg font-bold leading-tight text-primary">
                 {hiddenPriceLabel || (hasPositivePrice(primaryPrice)
                   ? <DisplayListingPrice amount={primaryPrice} sourceCurrency={property.price.currency} basis={property.price.basis} />
-                  : 'Price on request')}
+                  : null)}
               </p>
             </div>
 

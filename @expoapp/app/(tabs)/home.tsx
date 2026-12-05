@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuthSession } from '@neup/auth/AuthSessionProvider';
 import { useUserInfo } from '@neup/auth/auth';
 
-import logica from '@neup/logica';
+import { listListings, listSavedListings, normalizeListing, removeSavedListing, saveListing } from '@/data/listings';
 import { Text } from '@neup/components/ui/text';
 import { PropertyCardSkeleton } from '@/components/element/propertyCard.skeleton';
 import { ListingCard, type ListingCardProperty } from '@/components/element/listing-card';
@@ -62,13 +62,14 @@ function homeListingPurpose(value: unknown): string {
 }
 
 // Read bedroom, bathroom, and area details for the property photo overlay.
-function homePropertyFeatures(listing: Record<string, any>): Pick<HomeProperty, 'bedrooms' | 'bathrooms' | 'kitchens' | 'area'> {
+function homePropertyFeatures(listing: Record<string, any>): Pick<HomeProperty, 'bedrooms' | 'bathrooms' | 'kitchens' | 'area' | 'areaUnit'> {
   const details = listing.details?.house ?? listing.details?.apartment ?? listing.details?.land ?? listing.details?.flat ?? listing.details?.space ?? listing.details ?? {};
   return {
     bedrooms: featureValue(details.bedrooms ?? details.bedroom ?? listing.bedrooms ?? listing.bedroom),
     bathrooms: featureValue(details.bathrooms ?? details.bathroom ?? listing.bathrooms ?? listing.bathroom),
     kitchens: featureValue(details.kitchens ?? details.kitchen ?? listing.kitchens ?? listing.kitchen),
     area: details.area ?? listing.area,
+    areaUnit: details.areaUnit ?? listing.areaUnit,
   };
 }
 
@@ -85,11 +86,11 @@ function featureValue(value: unknown): string {
 // Load the saved property IDs so card hearts match the signed-in account.
 async function loadSavedListingIds(): Promise<Set<string> | null> {
   try {
-    const response = await logica.estate.property.saved.list({ account: 'me', limit: 100, offset: 0 });
+    const response = await listSavedListings({ limit: 100, offset: 0 });
     const body = response.body as any;
     const records = Array.isArray(body?.data) ? body.data : Array.isArray(body?.saved) ? body.saved : Array.isArray(body?.savedProperties) ? body.savedProperties : [];
     if (!response.ok || body?.success === false) return null;
-    return new Set(records.map((record: any) => String(record.propertyId ?? record.property_id ?? record.property?.id ?? '')).filter(Boolean));
+    return new Set(records.map((record: any) => String(record.slug ?? record.propertyId ?? record.property_id ?? record.property?.slug ?? '')).filter(Boolean));
   } catch {
     return null;
   }
@@ -138,15 +139,15 @@ export default function Home() {
     const isSaved = savedListingIds.has(propertyId);
     setSavingListingIds((current) => new Set(current).add(propertyId));
     try {
-      const response = isSaved
-        ? await logica.estate.property.saved.remove({ propertyId })
-        : await logica.estate.property.saved.save(propertyId);
+      const property = properties.find((item) => item.id === propertyId);
+      const slug = property?.slug ?? propertyId;
+      const response = isSaved ? await removeSavedListing(slug) : await saveListing(slug);
       const body = response.body as any;
       if (!response.ok || body?.success === false) return;
       setSavedListingIds((current) => {
         const next = new Set(current);
-        if (isSaved) next.delete(propertyId);
-        else next.add(propertyId);
+        if (isSaved) next.delete(slug);
+        else next.add(slug);
         return next;
       });
       recordActivity(isSaved ? 'property.save.remove' : 'property.save', propertyId, { source: 'homeFeed' });
@@ -190,11 +191,10 @@ const loadProperties = async (isRefresh = false) => {
 
   try {
 
-    const response = await logica.estate.property.list({
+    const response = await listListings({
       limit: PAGE_SIZE,
       offset: requestOffset,
       status: 'active',
-      fields: ['id', 'slug', 'title', 'description', 'images', 'location', 'price', 'status', 'purpose', 'category', 'type', 'propertyType', 'details', 'area', 'areaUnit', 'bedrooms', 'bedroom', 'bathrooms', 'bathroom'],
     });
 
     const responseBody = response.body as any;
@@ -218,14 +218,15 @@ const loadProperties = async (isRefresh = false) => {
 
     const liveHomes: HomeProperty[] = await Promise.all(
       listings
-        .filter((item: any) => item && typeof item === 'object' && item.id != null && String(item?.status ?? '').toLowerCase() === 'active')
+        .filter((item: any) => item && typeof item === 'object' && item.slug && String(item?.status ?? '').toLowerCase() === 'active')
       .map((item: any) => {
+        item = normalizeListing(item);
         const image = Array.isArray(item.images)
           ? item.images[0]
           : item.image;
 
         return {
-          id: String(item.id),
+          id: String(item.slug),
           slug: typeof item.slug === 'string' ? item.slug : typeof item.seo?.slug === 'string' ? item.seo.slug : undefined,
           listingType: homeListingType(item),
           purpose: homeListingPurpose(item.purpose),

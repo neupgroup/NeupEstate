@@ -3,6 +3,7 @@ import { ProfilePropertyCard } from '@/components/element/profile-property-card'
 import { BaseIcon } from '@/components/element/base-icon';
 import { Text } from '@neup/components/ui/text';
 import { logica } from '@neup/logica';
+import { normalizeListing, searchListings } from '@/data/listings';
 import type { EstateLocation } from '@neup/logica/estate/locations';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
@@ -47,10 +48,10 @@ function useLocationPage(slug: string) {
         const response = await logica.estate.locations.list({ limit: 100, offset: 0 });
         const match = response.ok ? response.body?.data?.find((item) => locationSlugMatches(item, slug)) : undefined;
         if (!match) { if (current) { setLocation(null); setError(true); } return; }
-        const listingResponse = await logica.estate.property.search({ location: match.title, limit: 30 });
+        const listingResponse = await searchListings({ location: match.title, limit: 30 });
         if (!current) return;
         setLocation(match as LocationProfile);
-        setProperties(listingResponse.ok && Array.isArray(listingResponse.body?.listings) ? listingResponse.body.listings as LocationProperty[] : []);
+        setProperties(listingResponse.ok && Array.isArray(listingResponse.body?.listings) ? listingResponse.body.listings.map(normalizeListing) as LocationProperty[] : []);
       } catch {
         if (current) setError(true);
       } finally {

@@ -6,6 +6,7 @@ import { formatNumber, type NumberingSystem } from '@neup/numbering-system';
 import { useNumberingSystem } from '@/components/numbering/NumberingSystemProvider';
 import { useUserInfo } from '@neup/auth/auth';
 import logica from '@neup/logica';
+import { listListings, normalizeListing } from '@/data/listings';
 import { Text } from '@neup/components/ui/text';
 import { AppButton as Button } from '@/components/element/app-button';
 import { BaseIcon } from '@/components/element/base-icon';
@@ -177,14 +178,14 @@ function LeadActivities({ leadId, scope }: { leadId: string; scope: LeadScope })
     setLoadingProperties(true);
     setPropertyError(null);
     try {
-      const response = await logica.estate.property.list({ status: ['active'], limit: PROPERTY_PAGE_SIZE, offset });
+      const response = await listListings({ status: 'active', limit: PROPERTY_PAGE_SIZE, offset });
       const body = response.body as any;
       if (!response.ok || body?.success === false || !Array.isArray(body?.listings)) {
         throw new Error(body?.error || 'Unable to load properties.');
       }
       const rows = body.listings
-        .filter((property: any) => property?.id != null)
-        .map((property: any) => ({ ...property, id: String(property.id) })) as PropertyOption[];
+        .filter((property: any) => property?.slug)
+        .map(normalizeListing) as PropertyOption[];
       setProperties((current) => refresh ? rows : [...current, ...rows]);
       propertyOffset.current = offset + body.listings.length;
       setPropertiesHaveMore(typeof body.totalCount === 'number' ? propertyOffset.current < body.totalCount : body.listings.length === PROPERTY_PAGE_SIZE);

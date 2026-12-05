@@ -1,5 +1,5 @@
 import { getRecentListings } from "@/services/listings/list";
-import { ListingCard } from "@/components/estate";
+import { ListingCard } from "@/components/property-card";
 import { Section } from "@/components/home/_components/section";
 import { SectionTitle } from "@/components/home/_components/section-title";
 

@@ -3,6 +3,7 @@ import Area from '@base/icons/land-layer.svg';
 import ArrowLeft from '@base/icons/arrow-left.svg';
 import ArrowLeftBold from '@base/icons/arrow-left-bold.svg';
 import Bed from '@base/icons/bed.svg';
+import Bath from '@base/icons/bath.svg';
 import BellAlert from '@base/icons/bell-alert.svg';
 import Bell from '@base/icons/bell.svg';
 import Call from '@base/icons/call.svg';
@@ -42,6 +43,7 @@ const icons = {
   'arrow-left': ArrowLeft,
   'arrow-left-bold': ArrowLeftBold,
   bed: Bed,
+  bath: Bath,
   'bell-alert': BellAlert,
   bell: Bell,
   call: Call,

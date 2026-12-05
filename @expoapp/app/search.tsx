@@ -5,7 +5,7 @@ import { Input } from '@neup/components/ui/input';
 import { Text } from '@neup/components/ui/text';
 import { BaseIcon } from '@/components/element/base-icon';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import logica from '@neup/logica';
+import { normalizeListing, searchListings } from '@/data/listings';
 import { recordActivity } from '@neup/core/database/estate';
 import { HeaderFloating, HeaderStatic } from '@neup/components/ui/header';
 import theme from '@base/theme.json';
@@ -78,8 +78,8 @@ export default function Search() {
     setLoadingMore(true);
     const nextPage = currentPage.current + 1;
     try {
-      const response = await logica.estate.property.search({ q: query || undefined, location: location || undefined, page: nextPage, limit: SEARCH_PAGE_SIZE });
-      const nextProperties = response.ok && Array.isArray(response.body?.listings) ? response.body.listings : [];
+      const response = await searchListings({ q: query || undefined, location: location || undefined, offset: (nextPage - 1) * SEARCH_PAGE_SIZE, limit: SEARCH_PAGE_SIZE });
+      const nextProperties = response.ok && Array.isArray(response.body?.listings) ? response.body.listings.map(normalizeListing) : [];
       if (!nextProperties.length) {
         hasMoreRef.current = false;
         return;
@@ -107,9 +107,9 @@ export default function Search() {
     setResults([]);
     setTotalCount(null);
     setLoading(true);
-    void logica.estate.property.search({ q: query || undefined, location: location || undefined, page: 1, limit: SEARCH_PAGE_SIZE })
+    void searchListings({ q: query || undefined, location: location || undefined, offset: 0, limit: SEARCH_PAGE_SIZE })
       .then((response) => {
-        const properties = response.ok && Array.isArray(response.body?.listings) ? response.body.listings : [];
+        const properties = response.ok && Array.isArray(response.body?.listings) ? response.body.listings.map(normalizeListing) : [];
         setResults(properties);
         hasMoreRef.current = properties.length === SEARCH_PAGE_SIZE;
         setTotalCount(response.ok && typeof response.body?.totalCount === 'number' ? response.body.totalCount : properties.length);
