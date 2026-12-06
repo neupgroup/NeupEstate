@@ -23,7 +23,7 @@ export default async function LeadAlertsPage() {
                     </p>
                 </div>
                 <Link href="/manage/leads/add">
-                    <Button size="sm" variant="outlined">
+                    <Button size="sm" type="outlined">
                         <Bell className="h-4 w-4 mr-1" />
                         New Lead
                     </Button>

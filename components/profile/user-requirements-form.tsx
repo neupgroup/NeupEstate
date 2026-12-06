@@ -42,7 +42,7 @@ function SingleSelectButtonGroup({ value, onChange, options }: SingleSelectButto
                 <Button
                     key={option}
                     htmlType="button"
-                    variant={value === option ? 'solid' : 'outlined'}
+                    type={value === option ? 'solid' : 'outlined'}
                     onClick={() => onChange(option)}
                     className="capitalize"
                 >
@@ -85,7 +85,7 @@ function MultiSelectButtonGroup({ value, onChange, options }: MultiSelectButtonG
                 <Button
                     key={option}
                     htmlType="button"
-                    variant={(value || []).includes(option) ? 'solid' : 'outlined'}
+                    type={(value || []).includes(option) ? 'solid' : 'outlined'}
                     onClick={() => handleToggle(option)}
                 >
                     {option}
@@ -106,7 +106,7 @@ function LocationButtonGroup({ value, onChange }: LocationButtonGroupProps) {
                 <Button
                     key={loc}
                     htmlType="button"
-                    variant={value === loc ? 'solid' : 'outlined'}
+                    type={value === loc ? 'solid' : 'outlined'}
                     onClick={() => onChange(loc)}
                 >
                     {loc}
@@ -114,7 +114,7 @@ function LocationButtonGroup({ value, onChange }: LocationButtonGroupProps) {
             ))}
              <Button
                 htmlType="button"
-                variant={!PRESET_LOCATIONS.includes(value as any) && value !== '' ? 'solid' : 'outlined'}
+                type={!PRESET_LOCATIONS.includes(value as any) && value !== '' ? 'solid' : 'outlined'}
                 onClick={() => onChange('')}
             >
                 Other
@@ -263,7 +263,7 @@ export function UserRequirementsForm({ initialRequirements, onSave }: UserRequir
 
                 </div>
                 <div className="flex justify-end gap-2 pt-4">
-                    <Button htmlType="button" variant="outlined" onClick={() => router.push('/profile')}>
+                    <Button htmlType="button" type="outlined" onClick={() => router.push('/profile')}>
                         Cancel
                     </Button>
                     <Button htmlType="submit" disabled={isPending}>

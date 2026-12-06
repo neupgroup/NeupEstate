@@ -28,7 +28,7 @@ export function PopularCategories() {
             href={category.href}
             key={category.name}
             className={buttonVariants({
-              variant: "outlined",
+              type:"outlined",
               className: "h-auto w-full flex-col whitespace-normal rounded-lg border-border p-4 text-center text-foreground [&_svg]:size-6",
             })}
           >

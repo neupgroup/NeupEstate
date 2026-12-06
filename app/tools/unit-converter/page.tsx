@@ -212,7 +212,7 @@ export default function UnitConverterPage() {
                   </Select>
                   <Input
                     id="from-value"
-                    type="text"
+                    type="ghost"
                     inputMode="decimal"
                     placeholder="Enter value"
                     value={fromValue}
@@ -237,7 +237,7 @@ export default function UnitConverterPage() {
                   </Select>
                   <Input
                     id="to-value"
-                    type="text"
+                    type="ghost"
                     inputMode="decimal"
                     placeholder="Converted value"
                     value={toValue}

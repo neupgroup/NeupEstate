@@ -206,7 +206,7 @@ export function ListingPhotosSection({ control, fieldChangeNotes, previousImages
                                     </div>
                                     <Button
                                         htmlType="button"
-                                        variant="tinted"
+                                        type="tinted"
                                         size="icon"
                                         onClick={() => remove(index)}
                                         disabled={fields.length <= 1}

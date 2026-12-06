@@ -44,7 +44,7 @@ function ViewRequirements({ requirements, isLoading }: { requirements: Requireme
             <div className="flex justify-between items-center">
               <CardTitle>Requirement Profile #<DisplayNumber value={index + 1} maximumFractionDigits={0} /></CardTitle>
               <Link href={`/profile/requirements?id=${req.id}`}>
-                <Button variant="outlined" size="sm">
+                <Button type="outlined" size="sm">
                   <Plus className="mr-2 h-4 w-4" />
                   Edit
                 </Button>

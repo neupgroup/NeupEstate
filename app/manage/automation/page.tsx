@@ -171,7 +171,7 @@ function SitemapList({
                         <TableCell className="text-right space-x-2">
                              {processingSitemapId === sitemap.id ? (
                                 <Button
-                                    variant="solid" convey="danger"
+                                    type="solid" variant="danger"
                                     size="sm"
                                     onClick={onCancel}
                                 >
@@ -180,7 +180,7 @@ function SitemapList({
                                 </Button>
                              ) : (
                                 <Button 
-                                    variant="outlined"
+                                    type="outlined"
                                     size="sm"
                                     onClick={() => onProcess(sitemap.id)}
                                     disabled={!!processingSitemapId}

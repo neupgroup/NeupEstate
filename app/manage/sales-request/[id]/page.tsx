@@ -14,7 +14,7 @@ export default async function SalesRequestPage({ params }: { params: Promise<{ i
 
     return (
         <div className="space-y-6">
-            <Link href="/manage/sales-requests" type="plain" className="pl-0 text-muted-foreground hover:bg-transparent hover:text-foreground hover:underline">&lt; Go back</Link>
+            <Link href="/manage/sales-requests" type="ghost" className="pl-0 text-muted-foreground hover:bg-transparent hover:text-foreground hover:underline">&lt; Go back</Link>
             <section className="space-y-8">
                 <header className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/15 via-primary/10 to-primary/5 p-5 sm:p-7">
                     <div aria-hidden="true" className="absolute -right-8 -top-12 h-40 w-40 rounded-full bg-primary/10 blur-2xl" />

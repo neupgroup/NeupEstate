@@ -881,7 +881,7 @@ export async function ListingDetails({ id, review = false }: ListingDetailsProps
                                 >
                                     <Button
                                         htmlType="submit"
-                                        variant="text"
+                                        type="ghost"
                                     >
                                         Don&apos;t want to delete, cancel it!
                                     </Button>
@@ -1013,7 +1013,7 @@ export async function ListingDetails({ id, review = false }: ListingDetailsProps
                 <div className="space-y-4">
                     {canEditOwnership && !isCreationDraftView ? (
                         <div className="flex justify-start">
-                            <LinkButton variant="outlined" size="sm" href={`/manage/listings/${property.id}/transfer`}>
+                            <LinkButton type="outlined" size="sm" href={`/manage/listings/${property.id}/transfer`}>
                                 <ArrowLeftRight className="mr-2 h-4 w-4" />
                                 Transfer Listing
                             </LinkButton>
@@ -1065,7 +1065,7 @@ export async function ListingDetails({ id, review = false }: ListingDetailsProps
                         Edit Listing
                     </LinkButton>
                     {resolvedListing && canViewListingLogs ? (
-                        <LinkButton variant="outlined" href={`/manage/listings/${resolvedListing.id}/logs`}>View Logs</LinkButton>
+                        <LinkButton type="outlined" href={`/manage/listings/${resolvedListing.id}/logs`}>View Logs</LinkButton>
                     ) : null}
                     {resolvedListing && currentChange?.status !== "deleting" ? (
                         <form
@@ -1074,7 +1074,7 @@ export async function ListingDetails({ id, review = false }: ListingDetailsProps
                                 await requestListingDeletionAction(resolvedListing.id);
                             }}
                         >
-                            <Button htmlType="submit" variant="outlined">
+                            <Button htmlType="submit" type="outlined">
                                 Request Deletion
                             </Button>
                         </form>

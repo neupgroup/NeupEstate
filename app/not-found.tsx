@@ -38,8 +38,8 @@ export default function NotFound() {
               Try a fresh search or return home.
             </p>
             <div className="mt-8 flex flex-col justify-start gap-3 sm:flex-row">
-              <LinkButton href="/home" variant="solid" preIcon={<Home />}>Back to home</LinkButton>
-              <LinkButton href="/listings" variant="outlined" preIcon={<Search />}>Browse listings</LinkButton>
+              <LinkButton href="/home" type="solid" preIcon={<Home />}>Back to home</LinkButton>
+              <LinkButton href="/listings" type="outlined" preIcon={<Search />}>Browse listings</LinkButton>
             </div>
           </div>
         </div>

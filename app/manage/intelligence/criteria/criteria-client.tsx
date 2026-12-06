@@ -101,7 +101,7 @@ export function IntelligenceCriteriaClient({ criteria, competitors }: { criteria
                   <Plus className="mr-2 h-4 w-4" />
                   Save Criteria
                 </Button>
-                <Button htmlType="button" variant="plain" onClick={() => setIsAddOpen(false)}>
+                <Button htmlType="button" type="ghost" onClick={() => setIsAddOpen(false)}>
                   Cancel
                 </Button>
               </div>
@@ -140,7 +140,7 @@ export function IntelligenceCriteriaClient({ criteria, competitors }: { criteria
                   )}
                 </div>
                 <form action={deleteIntelligenceCriteriaAction.bind(null, item.id)}>
-                  <Button variant="plain" size="icon" htmlType="submit" aria-label="Delete criteria">
+                  <Button type="ghost" size="icon" htmlType="submit" aria-label="Delete criteria">
                     <Trash2 className="h-4 w-4" />
                   </Button>
                 </form>

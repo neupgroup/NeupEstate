@@ -84,7 +84,7 @@ export default async function AgentsPage() {
                 </CardContent>
                 <CardFooter className="mt-auto bg-muted/40 p-4">
                     <Link href={profileHref} className="w-full">
-                        <Button variant="outlined">
+                        <Button type="outlined">
                             <MessageSquare className="mr-2 h-4 w-4"/>
                             Contact Agent
                         </Button>

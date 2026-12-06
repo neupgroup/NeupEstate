@@ -6,7 +6,7 @@ import { Sparkles, ArrowRight } from "lucide-react";
 import { cn } from "@neup/core/utils";
 
 type GuestSigninBannerProps = {
-  variant: "hero" | "inline";
+  variant:"hero" | "inline";
 };
 
 const ACCOUNT_BASE_URL = "https://neupgroup.com/account";

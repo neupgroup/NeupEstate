@@ -106,7 +106,7 @@ export function CompetitionIndexClient({ initialCompetitors }: { initialCompetit
 
               <Button
                 size="sm"
-                variant="plain"
+                type="ghost"
                 disabled={isPending}
                 onClick={() => handleDeleteCompetitor(competitor.id)}
               >

@@ -38,7 +38,7 @@ export function Pagination({ totalPages, currentPage }: PaginationProps) {
     
     if (startPage > 1) {
       pageNumbers.push(
-        <Link href={createPageURL(1)} key="1" className={buttonVariants({ variant: 'plain', size: 'icon' })}>
+        <Link href={createPageURL(1)} key="1" className={buttonVariants({ type:'ghost', size: 'icon' })}>
           1
         </Link>
       );
@@ -54,7 +54,7 @@ export function Pagination({ totalPages, currentPage }: PaginationProps) {
           key={i}
           className={cn(
             buttonVariants({
-              variant: currentPage === i ? 'outlined' : 'plain',
+              type:currentPage === i ? 'outlined' : 'ghost',
               size: 'icon',
             }),
             currentPage === i && 'pointer-events-none bg-accent'
@@ -74,7 +74,7 @@ export function Pagination({ totalPages, currentPage }: PaginationProps) {
             pageNumbers.push(<span key="end-ellipsis" className="px-2">...</span>);
         }
         pageNumbers.push(
-          <Link href={createPageURL(totalPages)} key={totalPages} className={buttonVariants({ variant: 'plain', size: 'icon' })}>
+          <Link href={createPageURL(totalPages)} key={totalPages} className={buttonVariants({ type:'ghost', size: 'icon' })}>
             {totalPages}
           </Link>
         );
@@ -88,7 +88,7 @@ export function Pagination({ totalPages, currentPage }: PaginationProps) {
       <Link
         href={createPageURL(currentPage - 1)}
         className={cn(
-          buttonVariants({ variant: 'outlined', size: 'icon' }),
+          buttonVariants({ type:'outlined', size: 'icon' }),
           currentPage <= 1 && 'pointer-events-none opacity-50'
         )}
         aria-disabled={currentPage <= 1}
@@ -103,7 +103,7 @@ export function Pagination({ totalPages, currentPage }: PaginationProps) {
       <Link
         href={createPageURL(currentPage + 1)}
         className={cn(
-          buttonVariants({ variant: 'outlined', size: 'icon' }),
+          buttonVariants({ type:'outlined', size: 'icon' }),
           currentPage >= totalPages && 'pointer-events-none opacity-50'
         )}
         aria-disabled={currentPage >= totalPages}

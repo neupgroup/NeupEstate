@@ -44,7 +44,7 @@ export function DeleteAccountButton({ accountId, displayName }: DeleteAccountBut
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <Button variant="solid" convey="danger" size="sm">
+        <Button type="solid" variant="danger" size="sm">
           <Trash2 className="mr-2 h-4 w-4" />
           Delete
         </Button>

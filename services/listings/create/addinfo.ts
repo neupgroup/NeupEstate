@@ -2,7 +2,7 @@ import { Prisma, prisma } from '@neup/core/database/prisma';
 import { CreateListingSchema, areaValueToSqm, type ApartmentUnit, type CreateListingFormValues, type CreateListingInput, type LandDetails, type PlotDetails } from '@/types';
 import { resolveListingCreateContext, type ListingCreateContext } from '@/services/listings/create/context';
 import { cleanPricing, firstPositivePrice, formatLocationString, normalizeOwnerEntries } from '@/services/listings/action-helpers';
-import { getListingCreationRequirements, type ListingCreationInitialization } from '@/services/listings/create/initialize';
+import { getListingCreationRequirements, initializeListingCreation, type ListingCreationInitialization } from '@/services/listings/create/initialize';
 
 export type CreateListingContext = Pick<ListingCreateContext, 'actorAccountId'> & { actorId?: string; postingAgencyId?: string | null; workingProfileId?: string | null };
 export type CreateListingResult = { requestId: string };

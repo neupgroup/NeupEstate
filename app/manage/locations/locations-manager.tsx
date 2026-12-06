@@ -87,7 +87,7 @@ export function LocationsManager({
         </select>
         <Input name="postalCode" defaultValue={location?.postalCode ?? ''} placeholder="Postal code" />
         <Input name="status" defaultValue={location?.status ?? 'active'} placeholder="Status" required />
-        <Button type="submit" disabled={isPending}>{location ? 'Save' : 'Add location'}</Button>
+        <Button htmlType="submit" disabled={isPending}>{location ? 'Save' : 'Add location'}</Button>
       </form>
     );
   }
@@ -114,7 +114,7 @@ export function LocationsManager({
               placeholder="Search areas by name, type, or postal code"
               aria-label="Search locations by name, type, or postal code"
             />
-            <Button type="submit" variant="outline">Search</Button>
+            <Button htmlType="submit" type="outlined">Search</Button>
           </form>
           {locations.length === 0 && <p className="text-sm text-muted-foreground">No locations match this search.</p>}
           {locations.map((location) => (
@@ -123,7 +123,7 @@ export function LocationsManager({
               <div className="flex items-center justify-between text-sm text-muted-foreground">
                 <span>{location.status}{location.childOf ? ` · Parent: ${allLocations.find((item) => item.id === location.childOf)?.title ?? 'Unknown'}` : ''}</span>
                 {location.status !== 'inactive' && (
-                  <Button variant="outline" size="sm" disabled={isPending} onClick={() => runAction(() => setLocationInactiveAction(location.id), `${location.title} marked inactive.`)}>Mark inactive</Button>
+                  <Button type="outlined" size="sm" disabled={isPending} onClick={() => runAction(() => setLocationInactiveAction(location.id), `${location.title} marked inactive.`)}>Mark inactive</Button>
                 )}
               </div>
             </div>

@@ -394,7 +394,7 @@ export function CreateLeadForm() {
                             {results.length === 0 && searched && (
                                 <p className="text-sm text-muted-foreground py-2">No clients matched. Create a new one below.</p>
                             )}
-                            <Button htmlType="button" variant="outlined" onClick={chooseNewClient}>
+                            <Button htmlType="button" type="outlined" onClick={chooseNewClient}>
                                 <UserPlus className="h-4 w-4 mr-2" /> Create New Client
                             </Button>
                         </div>
@@ -443,7 +443,7 @@ export function CreateLeadForm() {
                                     ))}
                                 </div>
                                 <div className="flex gap-2">
-                                    <Button htmlType="button" variant="plain" size="sm" onClick={chooseNewClient}>Not this client</Button>
+                                    <Button htmlType="button" type="ghost" size="sm" onClick={chooseNewClient}>Not this client</Button>
                                     <Button htmlType="button" onClick={() => advance(3)}>Continue</Button>
                                 </div>
                             </div>
@@ -530,7 +530,7 @@ export function CreateLeadForm() {
                                                           </div>
                                                           <Button
                                                               htmlType="button"
-                                                              variant="plain"
+                                                              type="ghost"
                                                               size="sm"
                                                               onClick={() => {
                                                                   field.onChange('');

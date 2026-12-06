@@ -5,6 +5,7 @@ import { formatNumber, type NumberingSystem } from '@neup/numbering-system';
 import type { DisplayConfiguration, DisplayPreferences } from '@/services/preferences/display';
 
 const DEFAULT_PREFERENCES: DisplayPreferences = {
+  language: 'en',
   areaUnit: 'aana',
   currency: 'NPR',
   numberSystem: 'Nepali',

@@ -44,7 +44,7 @@ const ToggleButtonGroup = ({ options, value, onChange, multiSelect = true }: { o
                 <Button
                     key={option}
                     htmlType="button"
-                    variant={value.includes(option) ? 'solid' : 'plain'}
+                    type={value.includes(option) ? 'solid' : 'ghost'}
                     onClick={() => handleToggle(option)}
                     className={`h-9 w-full border px-2 text-[13px] capitalize ${value.includes(option) ? 'border-primary bg-primary text-primary-foreground hover:bg-primary/90' : 'border-border bg-background text-foreground hover:bg-muted'}`}
                 >

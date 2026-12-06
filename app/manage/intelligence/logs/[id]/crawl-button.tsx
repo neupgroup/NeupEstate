@@ -62,7 +62,7 @@ export function CrawlSourcesButton({ competitorId }: CrawlButtonProps) {
       <Button
         onClick={handleCrawl}
         disabled={isLoading}
-        variant="solid"
+        type="solid"
         size="sm"
       >
         <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />

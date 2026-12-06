@@ -123,7 +123,7 @@ export function ListingCard({ property, propertyCount, reviewCount, rating }: Li
         </div>
 
         {isMounted ? <Button
-          variant="plain"
+          type="ghost"
           size="icon"
           className={cn(
             "group/heart !absolute !right-3 !top-3 z-10 rounded-full border border-white/80 text-gray-800 shadow-lg backdrop-blur-[2px] transition-colors duration-500",

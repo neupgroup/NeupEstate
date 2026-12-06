@@ -147,7 +147,7 @@ export function EditAgentForm({ agent, users }: EditAgentFormProps) {
                             </Button>
                         ) : (
                             <>
-                                <Button variant="outlined" onClick={handleCancel}>
+                                <Button type="outlined" onClick={handleCancel}>
                                     Cancel
                                 </Button>
                                 <Button htmlType="submit" form="agent-edit-form" disabled={isSaving}>
@@ -157,7 +157,7 @@ export function EditAgentForm({ agent, users }: EditAgentFormProps) {
                         )}
                         <AlertDialog>
                             <AlertDialogTrigger asChild>
-                                <Button variant="solid" convey="danger" disabled={isDeleting}>
+                                <Button type="solid" variant="danger" disabled={isDeleting}>
                                     {isDeleting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Trash2 className="mr-2 h-4 w-4" />}
                                     Delete
                                 </Button>

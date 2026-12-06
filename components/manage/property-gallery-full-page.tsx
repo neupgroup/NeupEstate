@@ -208,7 +208,7 @@ export function ListingGalleryFullPage({
 
         <Button
           htmlType="button"
-          variant="plain"
+          type="ghost"
           size="icon"
           onClick={copyListingLink}
           aria-label="Copy property link"
@@ -218,7 +218,7 @@ export function ListingGalleryFullPage({
 
         <LinkButton
           href={propertyHref}
-          variant="plain"
+          type="ghost"
           size="icon"
           aria-label="Close gallery"
         >
@@ -234,7 +234,7 @@ export function ListingGalleryFullPage({
         {visibleImages.length > 1 && (
           <Button
             htmlType="button"
-            variant="plain"
+            type="ghost"
             size="icon"
             onClick={showPreviousImage}
             disabled={isFirstImage}
@@ -261,7 +261,7 @@ export function ListingGalleryFullPage({
         {visibleImages.length > 1 && (
           <Button
             htmlType="button"
-            variant="plain"
+            type="ghost"
             size="icon"
             onClick={showNextImage}
             disabled={isLastImage}

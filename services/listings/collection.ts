@@ -40,7 +40,7 @@ export async function getListingCollection(input: { query: Record<string, string
       });
       if (!result.success || !result.data) return failure(result.error || 'Property search failed.', 500);
 
-      let listings: Array<Record<string, unknown>> = result.data.listings;
+      let listings: Array<Record<string, unknown>> = result.data.listings.map((listing) => ({ ...listing }));
       if (fields?.length) {
         const propertyIds = result.data.listings.map(({ id }) => id);
         const projected = await listListings({

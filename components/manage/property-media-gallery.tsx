@@ -318,7 +318,7 @@ export function ListingMediaGallery({
       {visibleImages.length > 1 && (
         <LinkButton
           href={galleryHref}
-          variant="tinted"
+          type="tinted"
         >
           <Grid2x2 className="h-4 w-4" />
           Show all photos

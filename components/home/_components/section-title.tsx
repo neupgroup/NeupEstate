@@ -14,7 +14,7 @@ export const SectionTitle = ({ children, href, showMoreButton = false }: { child
         )}
     </div>
     {href && showMoreButton && (
-       <LinkButton href={href} variant="outlined" size="icon">
+       <LinkButton href={href} type="outlined" size="icon">
           <ChevronRight className="h-5 w-5" />
        </LinkButton>
     )}

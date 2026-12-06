@@ -60,7 +60,7 @@ export function ApiRequestButton() {
         <Button 
           onClick={handleFetchBrandAccounts} 
           disabled={loading}
-          variant="outlined"
+          type="outlined"
         >
           {loading ? (
             <>

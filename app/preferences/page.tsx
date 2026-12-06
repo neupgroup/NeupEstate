@@ -126,7 +126,7 @@ export default async function PreferencesPage() {
         </Card>
 
         <div className="flex justify-end">
-          <Button type="submit"><Check className="mr-2 h-4 w-4" />Save preferences</Button>
+          <Button htmlType="submit"><Check className="mr-2 h-4 w-4" />Save preferences</Button>
         </div>
       </form>
     </main>

@@ -134,7 +134,7 @@ export function SearchPageContent({ queryFromPath }: { queryFromPath: string }) 
                 <Button
                   htmlType="submit"
                   size="icon"
-                  variant="plain"
+                  type="ghost"
                   aria-label="Search"
                   className="absolute right-1 top-1/2 h-8 w-8 -translate-y-1/2"
                 >

@@ -537,18 +537,18 @@ export function ProgressiveListingSections({
                         <div className="flex flex-col gap-2 mt-8 mb-6">
                             <div className="flex items-center gap-2">
                                 {activeIndex > 0 && (
-                                    <Button htmlType="button" variant="outlined" size="sm" onClick={handlePrev}>
+                                    <Button htmlType="button" type="outlined" size="sm" onClick={handlePrev}>
                                         <ArrowLeft className="h-4 w-4" />
                                         Back
                                     </Button>
                                 )}
                                 {isLastStep ? (
-                                    <Button htmlType="submit" variant="solid" size="sm" disabled={isSubmitting || submitDisabled}>{submitLabel}</Button>
+                                    <Button htmlType="submit" type="solid" size="sm" disabled={isSubmitting || submitDisabled}>{submitLabel}</Button>
                                 ) : (
                                     <Button
                                         htmlType="button"
                                         size="sm"
-                                        variant={nextError ? "outlined" : "tinted"}
+                                        type={nextError ? "outlined" : "tinted"}
                                         onClick={handleNext}
                                     >
                                         Continue
@@ -561,7 +561,7 @@ export function ProgressiveListingSections({
                                             <Button
                                                 htmlType="button"
                                                 size="sm"
-                                                variant="outlined" convey="danger"
+                                                type="outlined" variant="danger"
                                             >
                                                 <AlertCircle className="h-4 w-4" />
                                                 Cancel
@@ -578,7 +578,7 @@ export function ProgressiveListingSections({
                                                 {canDropCreationDraft && onDropCreationDraft && (
                                                     <AlertDialogAction
                                                         className={cn(
-                                                            buttonVariants({ variant: "solid", convey: "danger" }),
+                                                            buttonVariants({ type:"solid", variant: "danger" }),
                                                             "hover:bg-destructive hover:text-destructive-foreground/80 active:bg-destructive active:text-destructive-foreground/70"
                                                         )}
                                                         disabled={isDroppingCreationDraft}

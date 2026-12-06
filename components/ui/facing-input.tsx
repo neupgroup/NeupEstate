@@ -194,7 +194,7 @@ export function FacingInput({ name, label, variant = "house", className, note }:
                 {note && <p className="text-xs text-muted-foreground">{note}</p>}
 
                 <input
-                    type="text"
+                    type="ghost"
                     value={text}
                     onChange={(event) => {
                         setText(event.target.value);

@@ -110,7 +110,7 @@ export function HeaderV1({
           href={link.href}
           onClick={() => setMenuOpen(false)}
           className={cn(
-            buttonVariants({ variant: "plain", size: "sm" }),
+            buttonVariants({ type:"ghost", size: "sm" }),
             "w-full justify-start text-sm",
             isActive && "bg-primary/15 text-primary hover:bg-primary/20 active:bg-primary/25 font-semibold"
           )}
@@ -137,7 +137,7 @@ export function HeaderV1({
           href={item.external ? item.href : appendManageProfileParamV1(item.href, { selectedProfile, workingProfile })}
           onClick={() => setMenuOpen(false)}
           className={cn(
-            buttonVariants({ variant: "plain", size: "sm" }),
+            buttonVariants({ type:"ghost", size: "sm" }),
             "w-full justify-start text-sm",
             isActive
               ? "bg-primary/15 text-primary hover:bg-primary/20 active:bg-primary/25 font-semibold"
@@ -187,7 +187,7 @@ export function HeaderV1({
               </Link>
             )}
 
-            <Button className="md:hidden" variant="plain" size="icon" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen} aria-label="Toggle menu">
+            <Button className="md:hidden" type="ghost" size="icon" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen} aria-label="Toggle menu">
               {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </Button>
           </div>

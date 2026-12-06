@@ -45,7 +45,7 @@ export function WebhookCallbackDisplay() {
                     />
                     <Button 
                         htmlType="button" 
-                        variant="plain"
+                        type="ghost"
                         size="icon"
                         onClick={handleCopy}
                         disabled={!callbackUrl}

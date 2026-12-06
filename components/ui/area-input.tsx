@@ -388,7 +388,7 @@ export function AreaInput({ label = "Total Area", name = "area", className, note
         {note && <p className="text-xs text-muted-foreground">{note}</p>}
 
         <input
-          type="text"
+          type="ghost"
           value={text}
           onChange={(e) => {
             setText(e.target.value.toLowerCase());

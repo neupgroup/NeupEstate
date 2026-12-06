@@ -42,7 +42,7 @@ export function PriceInput({ value, onChange, wrapperClassName, className, ...pr
     <div className={cn("space-y-1", wrapperClassName)}>
       <Input
         {...props}
-        type="text"
+        type="ghost"
         inputMode="numeric"
         value={formatted}
         onChange={handleChange}

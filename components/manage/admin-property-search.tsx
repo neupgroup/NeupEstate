@@ -172,7 +172,7 @@ export function AdminListingSearch() {
                         {query && (
                             <Button
                                 htmlType="button"
-                                variant="plain"
+                                type="ghost"
                                 size="icon"
                                 onClick={handleClear}
                             >
@@ -182,7 +182,7 @@ export function AdminListingSearch() {
                         )}
                         <Button
                             htmlType="button"
-                            variant="plain"
+                            type="ghost"
                             size="icon"
                             onClick={() => setAdvanced(v => !v)}
                             className={cn(
@@ -375,7 +375,7 @@ export function AdminListingSearch() {
                             Apply Filters
                         </Button>
                         {hasAdvancedFilters && (
-                            <Button htmlType="button" size="sm" variant="plain" onClick={clearAdvanced}>
+                            <Button htmlType="button" size="sm" type="ghost" onClick={clearAdvanced}>
                                 Clear
                             </Button>
                         )}

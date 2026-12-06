@@ -35,7 +35,7 @@ export function StartWithNeupEstate({ showAgentCard = true, showCards = true }: 
                     </div>
                     <LinkButton
                         href="/agents/register"
-                        variant="solid"
+                        type="solid"
                         size="sm"
                     >
                         Get Started
@@ -56,7 +56,7 @@ export function StartWithNeupEstate({ showAgentCard = true, showCards = true }: 
                     </div>
                     <LinkButton
                         href="/agencies/register"
-                        variant="outlined"
+                        type="outlined"
                         size="sm"
                     >
                         Create Profile

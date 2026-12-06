@@ -13,7 +13,7 @@ export async function CuratedForYouSection() {
     const requirements = Array.isArray(requirementsArray) ? requirementsArray[0] : requirementsArray;
     const filters: ListingFilters = {};
     if (requirements?.purpose) filters.purpose = [requirements.purpose.toLowerCase() === 'buy' ? 'Sale' : 'Rent'];
-    const propertyType = requirements?.propertyType.find(Boolean);
+    const propertyType = requirements?.propertyType?.find(Boolean);
     if (propertyType) filters.category = [propertyType as NonNullable<ListingFilters['category']>[number]];
     if (requirements?.minBudget != null) filters.minPrice = requirements.minBudget;
     if (requirements?.maxBudget != null) filters.maxPrice = requirements.maxBudget;

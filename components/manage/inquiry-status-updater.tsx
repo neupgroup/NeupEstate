@@ -32,7 +32,7 @@ export function InquiryStatusUpdater({ inquiryId, currentStatus }: InquiryStatus
   if (currentStatus === 'new') {
     return (
       <Button
-        variant="outlined"
+        type="outlined"
         size="sm"
         onClick={() => handleStatusChange('replied')}
         disabled={isPending}
@@ -50,7 +50,7 @@ export function InquiryStatusUpdater({ inquiryId, currentStatus }: InquiryStatus
   if (currentStatus === 'replied') {
     return (
        <Button
-        variant="solid"
+        type="solid"
         size="sm"
         onClick={() => handleStatusChange('closed')}
         disabled={isPending}
@@ -73,7 +73,7 @@ export function InquiryStatusUpdater({ inquiryId, currentStatus }: InquiryStatus
                 Closed
             </Badge>
             <Button
-                variant="text"
+                type="ghost"
                 size="sm"
                 onClick={() => handleStatusChange('new')}
                 disabled={isPending}
