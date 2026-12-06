@@ -5,6 +5,7 @@ import { firstPositivePrice } from '@/services/listings/action-helpers';
 export type ListingCreationInitialization = {
   creationId: string;
   stage: 'initialized' | 'collecting' | 'ready_for_review';
+  step: 1 | 2 | 3;
   type: string | null;
   purpose: string | null;
   required: ListingCreationRequirement[];
@@ -16,63 +17,118 @@ export type ListingCreationRequirement = {
   options?: string[];
 };
 
+const PURPOSE_OPTIONS = ['Sale', 'Rent', 'Lease', 'Exchange'];
+const CATEGORY_OPTIONS = ['House', 'Bungalow', 'Villa', 'Multiplex', 'Land', 'Apartment', 'Penthouse', 'Commercial Space', 'Shop Space', 'Flat'];
+const PROPERTY_NATURE_OPTIONS = ['Residential', 'Semi-Commercial', 'Commercial', 'Industrial', 'Agricultural'];
+const FACING_OPTIONS = ['North', 'South', 'East', 'West', 'North-East', 'North-West', 'South-East', 'South-West'];
+
+// Build the Step 2 fields shown by the full listing creation form for the selected category.
+function getPropertySpecificRequirements(category: string): ListingCreationRequirement[] {
+  const categoryName = category.toLowerCase();
+  const houseCategories = ['house', 'bungalow', 'villa', 'multiplex'];
+  const dualAreaCategories = [...houseCategories, 'commercial space', 'shop space', 'flat'];
+  const requirements: ListingCreationRequirement[] = [];
+
+  if (dualAreaCategories.includes(categoryName)) {
+    requirements.push(
+      { key: 'area', type: 'object' },
+      { key: 'landDetails.area', type: 'object' },
+      { key: 'facing', type: 'enum', options: FACING_OPTIONS },
+      { key: 'landDetails.facing', type: 'enum', options: FACING_OPTIONS },
+    );
+  } else if (categoryName === 'land') {
+    requirements.push(
+      { key: 'landDetails.area', type: 'object' },
+      { key: 'landDetails.facing', type: 'enum', options: FACING_OPTIONS },
+      { key: 'landDetails.frontage', type: 'number' },
+      { key: 'landDetails.depth', type: 'number' },
+      { key: 'landDetails.usage', type: 'enum', options: ['Vacant', 'Developed', 'Under-Construction'] },
+      { key: 'landDetails.zoning', type: 'enum', options: ['Residential', 'Commercial', 'Industrial', 'Agricultural'] },
+      { key: 'landDetails.topography', type: 'enum', options: ['Flat', 'Hilly', 'Sloped'] },
+    );
+  } else if (['apartment', 'penthouse'].includes(categoryName)) {
+    requirements.push(
+      { key: 'area', type: 'object' },
+      { key: 'facing', type: 'enum', options: FACING_OPTIONS },
+      { key: 'apartmentDetails.onFloor', type: 'number' },
+    );
+  }
+
+  if (houseCategories.includes(categoryName) || ['commercial space', 'shop space', 'flat', 'apartment', 'penthouse'].includes(categoryName)) {
+    requirements.push(
+      { key: 'floors', type: 'number' },
+      { key: 'buildStart', type: 'number' },
+      { key: 'buildCompleted', type: 'number' },
+      { key: 'roadAccess', type: 'number' },
+      { key: 'apartmentDetails.furnishing', type: 'enum', options: ['Furnished', 'Semi-Furnished', 'Unfurnished'] },
+    );
+  } else if (categoryName === 'land') {
+    requirements.push({ key: 'roadAccess', type: 'number' });
+  }
+
+  return requirements;
+}
+
+// Determine the current guided step from the saved values so API clients can render consistent progress.
+export function getListingCreationStep(data: Record<string, unknown>): 1 | 2 | 3 {
+  if (typeof data.purpose !== 'string' || typeof data.category !== 'string' || !Array.isArray(data.types) || data.types.length === 0) return 1;
+  if (typeof data.description !== 'string' || !data.description.trim()) return 2;
+  return 3;
+}
+
 // Describe the minimum next fields using the same listing vocabulary and enums as the form schema.
 export function getListingCreationRequirements(data: Record<string, unknown>): ListingCreationRequirement[] {
-  const requirements: ListingCreationRequirement[] = [];
-  if (typeof data.purpose !== 'string') {
-    requirements.push({ key: 'purpose', type: 'enum', options: ['Sale', 'Rent', 'Lease', 'Exchange'] });
+  const step = getListingCreationStep(data);
+  if (step === 1) {
+    const requirements: ListingCreationRequirement[] = [
+      { key: 'purpose', type: 'enum', options: PURPOSE_OPTIONS },
+      { key: 'type', type: 'enum', options: CATEGORY_OPTIONS },
+      { key: 'types', type: 'array', options: PROPERTY_NATURE_OPTIONS },
+    ];
+    return requirements.filter(({ key }) => key === 'type' ? typeof data.category !== 'string' : key === 'types' ? !Array.isArray(data.types) || data.types.length === 0 : typeof data.purpose !== 'string');
   }
-  if (typeof data.category !== 'string') {
-    requirements.push({ key: 'type', type: 'enum', options: ['House', 'Bungalow', 'Villa', 'Multiplex', 'Land', 'Apartment', 'Penthouse', 'Commercial Space', 'Shop Space', 'Flat'] });
+  if (step === 2) {
+    const requirements: ListingCreationRequirement[] = [
+      { key: 'description', type: 'string' },
+      ...getPropertySpecificRequirements(String(data.category)),
+    ];
+    return requirements;
   }
-  if (requirements.length) return requirements;
 
-  requirements.push(
+  const requirements: ListingCreationRequirement[] = [
     { key: 'title', type: 'string' },
-    { key: 'description', type: 'string' },
-    { key: 'types', type: 'array', options: ['Residential', 'Semi-Commercial', 'Commercial', 'Industrial', 'Agricultural'] },
     { key: 'location', type: 'string' },
-  );
+  ];
 
   const category = String(data.category).toLowerCase();
   if (category === 'house' || category === 'bungalow' || category === 'villa' || category === 'multiplex') {
     requirements.push(
       { key: 'bedrooms', type: 'number' },
       { key: 'bathrooms', type: 'number' },
-      { key: 'floors', type: 'number' },
-      { key: 'area', type: 'object' },
     );
-  } else if (category === 'land') {
-    requirements.push({ key: 'landDetails.area', type: 'object' });
   } else if (category === 'apartment' || category === 'flat' || category === 'penthouse') {
     requirements.push(
       { key: 'bedrooms', type: 'number' },
       { key: 'bathrooms', type: 'number' },
-      { key: 'apartmentDetails', type: 'object' },
-      { key: 'area', type: 'object' },
     );
   }
 
-  if (!data.pricing || typeof data.pricing !== 'object') {
-    requirements.push({ key: 'pricing', type: 'object' });
-  } else {
-    const pricing = data.pricing as Record<string, unknown>;
-    if (!pricing.basis) {
-      const purpose = String(data.purpose).toLowerCase();
-      const category = String(data.category).toLowerCase();
-      const options = category === 'land'
-        ? purpose === 'rent' || purpose === 'lease'
-          ? ['land-rent-unit', 'land-rent-flat', 'land-rent-monthly', 'land-rent-annual-flat']
-          : ['land-sale-unit', 'land-sale-flat', 'land-sale-per-aana', 'land-sale-per-ropani', 'land-sale-per-sqft']
-        : purpose === 'rent' || purpose === 'lease'
-          ? ['house-rent', 'house-rent-monthly', 'house-rent-annual', 'apartment-rent', 'apartment-rent-monthly', 'apartment-rent-annual']
-          : ['house-sale-flat', 'apartment-sale-flat', 'flat-price'];
-      requirements.push({ key: 'pricing.basis', type: 'enum', options });
-    }
-    const displayMode = pricing.priceDisplayMode ?? 'show-price';
-    if (displayMode !== 'price-on-call' && displayMode !== 'offer-yours-first' && firstPositivePrice(pricing as never) <= 0) {
-      requirements.push({ key: 'pricing.listed', type: 'object' });
-    }
+  const pricing = data.pricing && typeof data.pricing === 'object' ? data.pricing as Record<string, unknown> : {};
+  if (!pricing.basis) {
+    const purpose = String(data.purpose).toLowerCase();
+    const category = String(data.category).toLowerCase();
+    const options = category === 'land'
+      ? purpose === 'rent' || purpose === 'lease'
+        ? ['land-rent-unit', 'land-rent-flat', 'land-rent-monthly', 'land-rent-annual-flat']
+        : ['land-sale-unit', 'land-sale-flat', 'land-sale-per-aana', 'land-sale-per-ropani', 'land-sale-per-sqft']
+      : purpose === 'rent' || purpose === 'lease'
+        ? ['house-rent', 'house-rent-monthly', 'house-rent-annual', 'apartment-rent', 'apartment-rent-monthly', 'apartment-rent-annual']
+        : ['house-sale-flat', 'apartment-sale-flat', 'flat-price'];
+    requirements.push({ key: 'pricing.basis', type: 'enum', options });
+  }
+  const displayMode = pricing.priceDisplayMode ?? 'show-price';
+  if (displayMode !== 'price-on-call' && displayMode !== 'offer-yours-first' && firstPositivePrice(pricing as never) <= 0) {
+    requirements.push({ key: 'pricing.listed', type: 'object' });
   }
   return requirements.filter(({ key }) => {
     const value = key.split('.').reduce<unknown>((current, part) =>
@@ -123,6 +179,7 @@ export async function initializeListingCreation(input: {
   return {
     creationId: creation.id,
     stage: 'initialized',
+    step: 1,
     type: null,
     purpose: null,
     required: getListingCreationRequirements(data),

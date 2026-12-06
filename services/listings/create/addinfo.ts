@@ -2,7 +2,7 @@ import { Prisma, prisma } from '@neup/core/database/prisma';
 import { CreateListingSchema, areaValueToSqm, type ApartmentUnit, type CreateListingFormValues, type CreateListingInput, type LandDetails, type PlotDetails } from '@/types';
 import { resolveListingCreateContext, type ListingCreateContext } from '@/services/listings/create/context';
 import { cleanPricing, firstPositivePrice, formatLocationString, normalizeOwnerEntries } from '@/services/listings/action-helpers';
-import { getListingCreationRequirements, initializeListingCreation, type ListingCreationInitialization } from '@/services/listings/create/initialize';
+import { getListingCreationRequirements, getListingCreationStep, initializeListingCreation, type ListingCreationInitialization } from '@/services/listings/create/initialize';
 
 export type CreateListingContext = Pick<ListingCreateContext, 'actorAccountId'> & { actorId?: string; postingAgencyId?: string | null; workingProfileId?: string | null };
 export type CreateListingResult = { requestId: string };
@@ -162,6 +162,7 @@ export async function addListingCreationInfo(input: {
     return {
       creationId: request.id,
       stage: 'ready_for_review',
+      step: 3,
       type: typeof current.category === 'string' ? current.category : null,
       purpose: typeof current.purpose === 'string' ? current.purpose : null,
       required,
@@ -183,6 +184,7 @@ export async function addListingCreationInfo(input: {
   return {
     creationId: request.id,
     stage: complete ? 'ready_for_review' : 'collecting',
+    step: getListingCreationStep(current),
     type: typeof current.category === 'string' ? current.category : null,
     purpose: typeof current.purpose === 'string' ? current.purpose : null,
     required,
@@ -215,6 +217,7 @@ export async function updateGuidedListingCreation(input: {
     return {
       creationId: record.id,
       stage: complete ? 'ready_for_review' : data.stage === 'collecting' ? 'collecting' : 'initialized',
+      step: getListingCreationStep(data),
       type: typeof data.category === 'string' ? data.category : null,
       purpose: typeof data.purpose === 'string' ? data.purpose : null,
       required,

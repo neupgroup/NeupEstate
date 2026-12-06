@@ -23,6 +23,7 @@ export type ListingCreationRequirement = {
 export type ListingCreationResponse = {
   creationId: string;
   stage: 'initialized' | 'collecting' | 'ready_for_review';
+  step: 1 | 2 | 3;
   type: string | null;
   purpose: string | null;
   required: ListingCreationRequirement[];
@@ -30,7 +31,7 @@ export type ListingCreationResponse = {
   complete?: boolean;
 };
 
-type ListingRequest = { path: string; query?: ApiQuery; method?: 'GET' | 'POST' | 'DELETE'; body?: unknown };
+type ListingRequest = { path: string; query?: ApiQuery; method?: 'GET' | 'POST' | 'DELETE'; body?: BodyInit | Record<string, unknown> | unknown[] | null };
 
 export type ListingLocationOption = { id: string; title: string; type: string; parent?: { title: string } | null };
 
@@ -80,7 +81,7 @@ export async function updateGuidedListingCreation(creationId: string, data: Reco
     method: 'POST',
     body: { creationId, data },
   });
-  const body = response.body as ListingResponse & { response?: ListingCreationResponse };
+  const body = response.body as Omit<ListingResponse, 'error'> & { response?: ListingCreationResponse; error?: string | { description?: string } };
   if (!response.ok || body?.success === false || !body?.response) {
     const description = typeof body?.error === 'string'
       ? body.error
