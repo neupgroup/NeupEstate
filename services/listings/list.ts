@@ -79,9 +79,7 @@ export async function getPaginatedListings(opts: {
       where.isApproved = true;
       where.isDeleted = false;
     }
-    if (opts.excludeArchived && !filters.status) {
-      where.status = { not: PROPERTY_STATUS.ARCHIVED };
-    }
+    if (opts.excludeArchived && !filters.status) where.isDeleted = false;
     if (filters.id) where.id = filters.id;
     if (filters.ids?.length) where.id = { in: filters.ids };
     if (filters.status) where.status = mapStatusToEnum(filters.status);
@@ -111,7 +109,7 @@ export async function getPaginatedListings(opts: {
       }
 
       if (normalizedStatuses.includes('draft') || normalizedStatuses.includes('drafts')) {
-        statusConditions.push({ status: { in: [PROPERTY_STATUS.PENDING_CREATION, PROPERTY_STATUS.AWAITING_CREATION] } });
+        statusConditions.push({ status: { in: [PROPERTY_STATUS.PENDING, PROPERTY_STATUS.AWAITING_CREATION] }, draftOwnerId: { not: null } });
       }
       andClauses.push({ OR: statusConditions.length ? statusConditions : [{ id: { in: [] } }] });
     }
@@ -228,7 +226,7 @@ export async function getListingDrafts(accountId: string): Promise<ListingDraftS
   try {
     const [creationDrafts, changeDrafts] = await Promise.all([
       prisma.listing.findMany({
-        where: { draftOwnerId: accountId, status: 'pendingCreation' },
+        where: { draftOwnerId: accountId, status: 'PENDING' },
         orderBy: { updatedAt: 'desc' },
         select: { id: true, title: true, type: true, draftData: true, updatedAt: true, locationRecord: { select: { title: true, parent: { select: { title: true } } } } },
       }),

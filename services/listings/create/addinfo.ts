@@ -164,7 +164,7 @@ export async function addListingCreationInfo(input: {
     where: { id: input.creationId },
     select: { id: true, draftOwnerId: true, status: true, draftData: true },
   });
-  if (!request || request.draftOwnerId !== input.actorAccountId || request.status !== 'pendingCreation') {
+  if (!request || request.draftOwnerId !== input.actorAccountId || request.status !== 'PENDING') {
     throw new Error('Creation request not found or unavailable.');
   }
 
@@ -301,7 +301,7 @@ export async function updateGuidedListingCreation(input: {
   }
   if (!input.patch || Object.keys(input.patch).length === 0) {
     const record = await prisma.listing.findFirst({
-      where: { id: input.creationId, draftOwnerId: input.actorAccountId, status: 'pendingCreation' },
+      where: { id: input.creationId, draftOwnerId: input.actorAccountId, status: 'PENDING' },
       select: { id: true, status: true, draftData: true },
     });
     if (!record) throw Object.assign(new Error('Creation request not found or unavailable.'), { status: 404, code: 'creation_not_found' });
@@ -350,13 +350,13 @@ export async function submitListingCreation(input: CreateListingFormValues, cont
     agency: postingContext.postingAgencyId, listingOwner: validatedData.listingAgentAccountId?.trim() || postingContext.propertyAgentId,
   };
   const existingDraft = targetRequestId
-    ? await prisma.listing.findFirst({ where: { id: targetRequestId, draftOwnerId: actorId, status: { in: ['pendingCreation', 'PENDING'] } } })
+    ? await prisma.listing.findFirst({ where: { id: targetRequestId, draftOwnerId: actorId, status: 'PENDING' } })
     : null;
   if (targetRequestId && !existingDraft) throw new Error('Creation request not found or unavailable.');
   const data = { ...serviceInput, postingAgencyId: postingContext.postingAgencyId, createdById: postingContext.createdById, createdForId: postingContext.createdForId, workingProfileId: postingContext.workingProfileId, transferToId: postingContext.transferToId, created_by: postingContext.createdById, transfer_to: postingContext.transferToId, workingProfileType: postingContext.profileType } as any;
   const listing = existingDraft ?? await createListingDraft({ ownerId: actorId, draftData: data });
   const existingReviewRequest = existingDraft?.status === 'PENDING'
-    ? await prisma.listingChange.findFirst({ where: { propertyId: listing.id, status: 'creation_pending', isApproved: null }, orderBy: { modifiedOn: 'desc' } })
+      ? await prisma.listingChange.findFirst({ where: { propertyId: listing.id, status: 'creation_pending', isApproved: null }, orderBy: { modifiedOn: 'desc' } })
     : null;
   const reviewRequest = await prisma.$transaction(async (transaction) => {
     await transaction.listing.update({
@@ -406,7 +406,7 @@ export async function createListingDraftRequest(input: { actorId: string; postin
  */
 export async function editUncreatedListingDraftRequest(input: { requestId: string; actorId?: string; postingAgencyId?: string | null; workingProfileId?: string | null; data: CreateListingFormValues }) {
   const request = await prisma.listing.findUnique({ where: { id: input.requestId }, select: { id: true, draftOwnerId: true, status: true } });
-  if (!request || !['pendingCreation', 'PENDING'].includes(request.status)) throw new Error('Pending create request not found.');
+  if (!request || request.status !== 'PENDING') throw new Error('Pending create request not found.');
   if (!request.draftOwnerId) throw new Error('The pending listing draft has no owner.');
   if (input.actorId && request.draftOwnerId !== input.actorId) throw new Error('The provided requestId does not belong to the provided accountId.');
   const result = await submitListingCreation(input.data, { actorAccountId: request.draftOwnerId, postingAgencyId: input.postingAgencyId, workingProfileId: input.workingProfileId }, request.id);

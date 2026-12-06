@@ -268,7 +268,7 @@ Fields:
 > media: jsonb, default: '[]'::jsonb; array of {type, url, alt};
 > type: PropertyType;
 > purpose: PropertyPurpose;
-> status: enum(pendingCreation, PENDING, ACTIVE, SOLD, RENTED, ARCHIVED, AWAITING_CREATION, AWAITING_DELETION) NOT NULL, default: 'PENDING';
+> status: enum(PENDING, ACTIVE, SOLD, AWAITING_CREATION, AWAITING_DELETION) NOT NULL, default: 'PENDING';
 > draft_data: jsonb;
 > draft_owner_id: text, INDEX listings_draft_owner_status_idx(draft_owner_id, status);
 > priceBasis: enum(total, perUnit, perMonth, perYear, perUnitPerMonth, perUnitPerYear);

@@ -721,12 +721,12 @@ export async function ListingDetails({ id, review = false }: ListingDetailsProps
     const listingDraftData = listingDraft?.draftData && typeof listingDraft.draftData === 'object' && !Array.isArray(listingDraft.draftData)
         ? listingDraft.draftData as Record<string, any>
         : null;
-    const creationDraft = listingDraft && listingDraftData && ['pendingCreation', 'PENDING'].includes(listingDraft.status)
+    const creationDraft = listingDraft && listingDraftData && listingDraft.status === 'PENDING'
         ? {
             id: listingDraft.id,
             propertyId: listingDraft.id,
             accountId: listingDraft.draftOwnerId,
-            status: listingDraft.status === 'pendingCreation' ? 'creation_draft' : 'creation_pending',
+            status: 'creation_draft',
             isApproved: listingDraft.isApproved,
             data: listingDraftData,
             modifiedOn: listingDraft.updatedAt ?? listingDraft.createdAt,
@@ -809,10 +809,7 @@ export async function ListingDetails({ id, review = false }: ListingDetailsProps
                     data: creationDraft.data as Record<string, any>,
                     createdOn: creationDraft.createdOn.toISOString(),
                     modifiedOn: creationDraft.modifiedOn.toISOString(),
-                    account: creationDraft.account ? {
-                        displayName: creationDraft.account.displayName,
-                        neupId: creationDraft.account.neupId,
-                    } : null,
+                    account: null,
                 }]
                 : []
         : [];

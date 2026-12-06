@@ -681,14 +681,11 @@ exports.PropertyPurpose = exports.$Enums.PropertyPurpose = {
 };
 
 exports.PropertyStatus = exports.$Enums.PropertyStatus = {
-  pendingCreation: 'pendingCreation',
   AWAITING_CREATION: 'AWAITING_CREATION',
   AWAITING_DELETION: 'AWAITING_DELETION',
   PENDING: 'PENDING',
   ACTIVE: 'ACTIVE',
-  SOLD: 'SOLD',
-  RENTED: 'RENTED',
-  ARCHIVED: 'ARCHIVED'
+  SOLD: 'SOLD'
 };
 
 exports.ListingPriceBasis = exports.$Enums.ListingPriceBasis = {

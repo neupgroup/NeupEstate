@@ -13,7 +13,7 @@ export async function getListingDrafts(accountId: string): Promise<ListingDraftS
   try {
     const [creationDrafts, changeDrafts] = await Promise.all([
       prisma.listing.findMany({
-        where: { draftOwnerId: accountId, status: 'pendingCreation' },
+        where: { draftOwnerId: accountId, status: 'PENDING' },
         orderBy: { updatedAt: 'desc' },
         select: { id: true, title: true, type: true, draftData: true, updatedAt: true, locationRecord: { select: { title: true, parent: { select: { title: true } } } } },
       }),

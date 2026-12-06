@@ -35,14 +35,11 @@ enum ListingPriceBasis {
 }
 
 enum PropertyStatus {
-  pendingCreation
   AWAITING_CREATION
   AWAITING_DELETION
   PENDING
   ACTIVE
   SOLD
-  RENTED
-  ARCHIVED
 }
 
 enum PropertyCompetitionStatus {

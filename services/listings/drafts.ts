@@ -15,6 +15,7 @@ import { z } from "zod";
 import { hasPermission, requirePermission } from '@/services/permissions';
 import { PERMISSIONS } from '@/services/permission-names';;
 import { prisma } from '@neup/core/database/prisma';
+import { Prisma } from '@/prisma/client';
 import { resolveListingCreateContext } from '@/services/listings/create/context';
 import { createListingDraft } from '@/services/listings/create/_listingDraft';
 import { mapPurposeToEnum, mapTypeToEnum } from '@/inapp/database/adapters';
@@ -62,7 +63,7 @@ export async function saveListingCreateDraftAction(input: {
           where: {
             id: requestedChangeId,
             draftOwnerId: actorId,
-            status: { in: ['pendingCreation', 'PENDING'] },
+            status: 'PENDING',
           },
         })
       : null;
@@ -86,7 +87,7 @@ export async function saveListingCreateDraftAction(input: {
       ? deepMergeJson(normalizedExistingData, normalizedInputData)
       : normalizedInputData;
     const listingFields = {
-      status: existingDraft?.status === 'PENDING' ? 'PENDING' as const : 'pendingCreation' as const,
+      status: 'PENDING' as const,
       draftData: mergedData as any,
       ...(typeof mergedData.category === 'string' ? { type: mapTypeToEnum(mergedData.category) } : {}),
       ...(typeof mergedData.purpose === 'string' ? { purpose: mapPurposeToEnum(mergedData.purpose) } : {}),
@@ -128,7 +129,7 @@ export async function getCurrentListingCreateDraftAction(changeId?: string | nul
           where: {
             id: requestedChangeId,
             draftOwnerId: actorId,
-            status: { in: ['pendingCreation', 'PENDING'] },
+            status: 'PENDING',
           },
         })
       : null;
@@ -682,7 +683,7 @@ export async function reviewListingChangeAction(input: {
         if (request.propertyId) {
           await updateListingWithExtractedData(createdListingId, requestData as any);
           await approveListing(createdListingId);
-          await prisma.listing.update({ where: { id: createdListingId }, data: { draftData: null, draftOwnerId: null } });
+          await prisma.listing.update({ where: { id: createdListingId }, data: { draftData: Prisma.DbNull, draftOwnerId: null } });
         }
         await createListingLog({
           propertyId: createdListingId,
@@ -765,7 +766,7 @@ export async function reviewListingChangeAction(input: {
     if (['creation_pending', 'creating', 'creation_draft'].includes(request.status) && request.propertyId) {
       await prisma.listing.update({
         where: { id: request.propertyId },
-        data: { status: 'pendingCreation' },
+        data: { status: 'PENDING' },
       });
     }
 
@@ -816,7 +817,7 @@ export async function getListingCreateDraftAction(propertyId: string): Promise<{
       where: { id: propertyId },
       select: { status: true, draftData: true },
     });
-    if (listingDraft && ['pendingCreation', 'PENDING'].includes(listingDraft.status) && listingDraft.draftData) {
+    if (listingDraft && listingDraft.status === 'PENDING' && listingDraft.draftData) {
       return {
         success: true,
         data: (listingDraft.draftData ?? {}) as Partial<CreateListingFormValues>,

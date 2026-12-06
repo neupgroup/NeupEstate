@@ -439,7 +439,7 @@ export async function createListingRecord(d: CreateListingInput & { creatorId?: 
     const created = await createListingRecordWithGeneratedSlug(coreData);
     await replaceListingRepresentatives(created.id, d.agency, d.listingOwner ?? d.agent);
     if (!created.slug) await prisma.listing.update({ where: { id: created.id }, data: { slug: created.id } });
-    await upsertDetailTable(created.id, created.type, d);
+    if (created.type) await upsertDetailTable(created.id, created.type, d);
     await upsertMedia(created.id, d.images ?? []);
 
     await replaceListingOwners(created.id, d.owners);
@@ -462,7 +462,7 @@ export async function addListing(d: Omit<ExtractedListingData, 'embedding'>): Pr
     const created = await createListingRecordWithGeneratedSlug(coreData);
     await replaceListingRepresentatives(created.id, rest.agency, rest.listingOwner ?? rest.agent);
     if (!created.slug) await prisma.listing.update({ where: { id: created.id }, data: { slug: created.id } });
-    await upsertDetailTable(created.id, created.type, rest);
+    if (created.type) await upsertDetailTable(created.id, created.type, rest);
     await upsertMedia(created.id, rest.images ?? []);
     return created.id;
   } catch (e) { throw new Error('Failed to add property.'); }

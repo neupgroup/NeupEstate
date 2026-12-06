@@ -23,7 +23,7 @@ import { parseListingSlugId } from './slug';
 export async function getListingById(id: string, opts: { includeInactive?: boolean } = {}): Promise<Listing | null> {
   try {
     const record = await prisma.listing.findUnique({ where: { id }, include: PROPERTY_INCLUDE });
-    if (!record || record.status === 'pendingCreation' || (record.status === 'PENDING' && record.draftData !== null)) return null;
+    if (!record || (record.status === 'PENDING' && record.draftData !== null)) return null;
     const [p] = await hydrateListingAccountLabels([mapRecord(record)]);
     return opts.includeInactive ? p : (p.isApproved ? p : null);
   } catch (e) { return null; }

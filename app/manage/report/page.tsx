@@ -275,7 +275,7 @@ async function getAgencyReportData(agencyAccountId: string) {
     ...listings.slice(0, 4).map((property) => ({
       id: `property-${property.id}`,
       kind: 'property' as const,
-      title: property.title,
+      title: property.title ?? 'Untitled listing',
       meta: `${property.type} · ${property.purpose} · ${memberNameMap.get(property.representatives[0]?.representativeId || '') ?? 'Unassigned'}`,
       createdAt: property.createdAt,
       href: `/manage/listings/${property.id}`,

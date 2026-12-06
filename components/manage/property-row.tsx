@@ -3,7 +3,7 @@
 import type { Listing } from '@/types';
 import { Badge } from "@neup/components/ui/badge";
 import {
-    CheckCircle, Clock, FileClock, Home, Archive,
+    CheckCircle, Clock, FileClock, Home,
     Building2, LandPlot, Store, Layers,
 } from "lucide-react";
 import { Link } from '@neup/components/ui/link';
@@ -18,8 +18,6 @@ function StatusBadge({ property }: { property: Listing }) {
     if (s === 'AWAITING_DELETION') return <Badge variant="secondary" className="shrink-0 text-[11px]"><Clock className="mr-1 h-3 w-3" />Awaiting Deletion</Badge>;
     if (s === 'PENDING')  return <Badge variant="secondary" className="shrink-0 text-[11px]"><Clock       className="mr-1 h-3 w-3" />Pending</Badge>;
     if (s === 'SOLD')     return <Badge variant="outline"   className="shrink-0 text-[11px] border-green-500 text-green-700"><Home className="mr-1 h-3 w-3" />Sold</Badge>;
-    if (s === 'RENTED')   return <Badge variant="outline"   className="shrink-0 text-[11px] border-blue-500 text-blue-700"><Home className="mr-1 h-3 w-3" />Rented</Badge>;
-    if (s === 'ARCHIVED') return <Badge variant="outline"   className="shrink-0 text-[11px] text-muted-foreground"><Archive className="mr-1 h-3 w-3" />Archived</Badge>;
     return <Badge variant={property.isApproved ? 'default' : 'secondary'} className="shrink-0 text-[11px]">{property.isApproved ? 'Active' : 'Pending'}</Badge>;
 }
 

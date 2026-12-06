@@ -35,14 +35,11 @@ export const PROPERTY_TYPE = {
 export type PropertyType = typeof PROPERTY_TYPE[keyof typeof PROPERTY_TYPE];
 
 export const PROPERTY_STATUS = {
-  PENDING_CREATION: 'pendingCreation',
   AWAITING_CREATION: 'AWAITING_CREATION',
   AWAITING_DELETION: 'AWAITING_DELETION',
   PENDING: 'PENDING',
   ACTIVE: 'ACTIVE',
   SOLD: 'SOLD',
-  RENTED: 'RENTED',
-  ARCHIVED: 'ARCHIVED',
 } as const;
 
 export type PropertyStatus = typeof PROPERTY_STATUS[keyof typeof PROPERTY_STATUS];
@@ -111,7 +108,7 @@ export function mapStatusToEnum(value?: string | null): PropertyStatus {
   switch (value?.trim().toLowerCase().replace(/[\s-]+/g, '_')) {
     case 'pendingcreation':
     case 'pending_creation':
-      return PROPERTY_STATUS.PENDING_CREATION;
+      return PROPERTY_STATUS.PENDING;
     case 'awaiting_creation':
       return PROPERTY_STATUS.AWAITING_CREATION;
     case 'awaiting_deletion':
@@ -124,9 +121,8 @@ export function mapStatusToEnum(value?: string | null): PropertyStatus {
     case 'sold':
       return PROPERTY_STATUS.SOLD;
     case 'rented':
-      return PROPERTY_STATUS.RENTED;
     case 'archived':
-      return PROPERTY_STATUS.ARCHIVED;
+      return PROPERTY_STATUS.SOLD;
     case 'pending':
       return PROPERTY_STATUS.PENDING;
     default:
@@ -136,8 +132,6 @@ export function mapStatusToEnum(value?: string | null): PropertyStatus {
 
 export function mapStatusFromEnum(value?: PropertyStatus | string | null): string {
   switch (value) {
-    case PROPERTY_STATUS.PENDING_CREATION:
-      return 'Pending Creation';
     case PROPERTY_STATUS.AWAITING_CREATION:
       return 'Awaiting Creation';
     case PROPERTY_STATUS.AWAITING_DELETION:
@@ -146,10 +140,6 @@ export function mapStatusFromEnum(value?: PropertyStatus | string | null): strin
       return 'Active';
     case PROPERTY_STATUS.SOLD:
       return 'Sold';
-    case PROPERTY_STATUS.RENTED:
-      return 'Rented';
-    case PROPERTY_STATUS.ARCHIVED:
-      return 'Archived';
     case PROPERTY_STATUS.PENDING:
     default:
       return 'Pending';

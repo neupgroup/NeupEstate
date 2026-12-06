@@ -1,5 +1,6 @@
 "use server";
 import { prisma } from '@neup/core/database/prisma';
+import { Prisma } from '@/prisma/client';
 import { requireIdentity, normalizeListingChangeData } from '@/services/listings/action-helpers';
 import { PERMISSIONS } from '@/services/permission-names';;
 import { requirePermission } from '@/services/permissions';;
@@ -94,14 +95,14 @@ export async function cancelListingChangeDraftAction(changeId: string): Promise<
   try {
     const accountId = await requireIdentity();
     const listingDraft = await prisma.listing.findFirst({
-      where: { id: changeId, draftOwnerId: accountId, status: 'pendingCreation' },
+      where: { id: changeId, draftOwnerId: accountId, status: 'PENDING' },
       select: { id: true },
     });
     if (listingDraft) {
       await requirePermission(PERMISSIONS.estate.listing.create);
       await prisma.listing.update({
         where: { id: listingDraft.id },
-        data: { status: 'ARCHIVED', isDeleted: true, draftData: null, draftOwnerId: null },
+        data: { status: 'PENDING', isDeleted: true, draftData: Prisma.DbNull, draftOwnerId: null },
       });
       return { success: true };
     }
