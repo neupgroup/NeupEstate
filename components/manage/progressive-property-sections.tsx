@@ -210,6 +210,14 @@ export function ProgressiveListingSections({
             fields: ["area", "buildStart", "buildCompleted", "facing", "landDetails.facing", "floors", "onFloor", "landDetails", "plots", "apartmentUnits"],
             render: () => <ListingSpecificsSection control={form.control} category={category} fieldChangeNotes={fieldChangeNotes} />,
         },
+        {
+            id: "location",
+            section: "location",
+            title: "Location Details",
+            description: "Provide the address, geo-coordinates, and nearby landmarks.",
+            fields: ["locationId", "structuredLocation"],
+            render: () => <LocationDetailsSection control={form.control} fieldChangeNotes={fieldChangeNotes} />,
+        },
         ...(categories.includes("Land") ? [] : [{
             id: "rooms",
             section: "space",
@@ -233,14 +241,6 @@ export function ProgressiveListingSections({
             description: "Set the listed price, payment basis, and negotiability.",
             fields: ["pricing"],
             render: () => <PricingDetailsSection control={form.control} fieldChangeNotes={fieldChangeNotes} />,
-        },
-        {
-            id: "location",
-            section: "location",
-            title: "Location Details",
-            description: "Provide the address, geo-coordinates, and nearby landmarks.",
-            fields: ["locationId", "structuredLocation"],
-            render: () => <LocationDetailsSection control={form.control} fieldChangeNotes={fieldChangeNotes} />,
         },
         ...(canEditOwnership ? [{
             id: "owners",

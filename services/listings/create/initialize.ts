@@ -96,8 +96,8 @@ export function getListingCreationRequirements(data: Record<string, unknown>): L
   }
 
   const requirements: ListingCreationRequirement[] = [
-    { key: 'title', type: 'string' },
     { key: 'location', type: 'string' },
+    { key: 'title', type: 'string' },
   ];
 
   const category = String(data.category).toLowerCase();
