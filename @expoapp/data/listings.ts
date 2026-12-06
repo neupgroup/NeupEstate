@@ -21,7 +21,7 @@ export type ListingCreationRequirement = {
   section?: string;
   unit?: string;
   value?: unknown;
-  type: 'string' | 'int' | 'number' | 'boolean' | 'date' | 'datetime' | 'enum' | 'object' | 'array';
+  type: 'string' | 'int' | 'number' | 'boolean' | 'date' | 'date.yyyy' | 'date.yyyymm' | 'date.yyyymmdd' | 'datetime' | 'enum' | 'object' | 'array';
   options?: string[];
 };
 

@@ -18,7 +18,7 @@ export type ListingCreationRequirement = {
   section?: string;
   unit?: string;
   value?: unknown;
-  type: 'string' | 'int' | 'number' | 'boolean' | 'date' | 'datetime' | 'enum' | 'object' | 'array';
+  type: 'string' | 'int' | 'number' | 'boolean' | 'date' | 'date.yyyy' | 'date.yyyymm' | 'date.yyyymmdd' | 'datetime' | 'enum' | 'object' | 'array';
   options?: string[];
 };
 
@@ -40,8 +40,8 @@ function describeRequirements(requirements: ListingCreationRequirement[], data: 
       facing: { fieldCode: isHouse ? 'houseFacing' : isApartment ? 'apartmentFacing' : 'propertyFacing', title: isHouse ? 'House Facing Direction' : isApartment ? 'Apartment Facing Direction' : 'Property Facing Direction', section: 'Facing Direction', type: 'enum' },
       'landDetails.facing': { fieldCode: 'landFacing', title: 'Land Facing Direction', section: 'Facing Direction', type: 'enum' },
       floors: { fieldCode: 'floors', title: 'Number of Floors', section: 'Construction', type: 'int' },
-      buildStart: { fieldCode: 'buildingStarted', title: 'Building Construction Started At', section: 'Construction', type: 'int' },
-      buildCompleted: { fieldCode: 'buildingCompleted', title: 'Building Construction Ended At', section: 'Construction', type: 'int' },
+      buildStart: { fieldCode: 'buildingStarted', title: 'Building Construction Started At', section: 'Construction', type: 'date.yyyy' },
+      buildCompleted: { fieldCode: 'buildingCompleted', title: 'Building Construction Ended At', section: 'Construction', type: 'date.yyyymmdd' },
       roadAccess: { fieldCode: 'roadAccess', title: 'Road Access Width (m)', section: 'Access', unit: 'm', type: 'number' },
       roadType: { fieldCode: 'roadType', title: 'Road Type', section: 'Access', type: 'enum' },
       'landDetails.frontage': { fieldCode: 'landFrontage', title: 'Land Frontage (ft)', section: 'Land Details', unit: 'ft', type: 'number' },
