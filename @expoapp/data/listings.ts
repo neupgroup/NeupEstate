@@ -20,8 +20,9 @@ export type ListingCreationRequirement = {
   title?: string;
   section?: string;
   unit?: string;
+  format?: string;
   value?: unknown;
-  type: 'string' | 'int' | 'number' | 'boolean' | 'date' | 'date.yyyy' | 'date.yyyymm' | 'date.yyyymmdd' | 'datetime' | 'enum' | 'object' | 'array';
+  type: 'string' | 'boolean' | 'date' | 'date.yyyy' | 'date.yyyymm' | 'date.yyyymmdd' | 'datetime' | 'enum' | 'object' | 'array' | `int(${number})` | `decimal(${number},${number})`;
   options?: string[];
 };
 

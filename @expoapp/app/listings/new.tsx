@@ -32,32 +32,84 @@ function normalizeCalendarValue(value: string, format: 'date.yyyy' | 'date.yyyym
   return digits.slice(0, requiredLength);
 }
 
-// Show a native calendar-style selector for year, year-month, and full-date values.
-function CalendarField({ label, value, format, onChange }: { label: string; value: string; format: 'date.yyyy' | 'date.yyyymm' | 'date.yyyymmdd'; onChange: (value: string) => void }) {
+// Accept a real calendar date in YYYY-MM-DD format without modifying the user's text while editing.
+function isValidDateString(value: string): boolean {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim());
+  if (!match) return false;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  return month >= 1 && month <= 12 && day >= 1 && day <= new Date(year, month, 0).getDate();
+}
+
+// Read integer or decimal precision from an API field type such as int(10) or decimal(10,2).
+function getNumericConstraints(type: string): { kind: 'int' | 'decimal'; precision: number; scale: number } | null {
+  const integerMatch = /^int\((\d+)\)$/.exec(type);
+  if (integerMatch) return { kind: 'int', precision: Number(integerMatch[1]), scale: 0 };
+  const decimalMatch = /^decimal\((\d+),(\d+)\)$/.exec(type);
+  if (decimalMatch) return { kind: 'decimal', precision: Number(decimalMatch[1]), scale: Number(decimalMatch[2]) };
+  return null;
+}
+
+// Return whether a typed numeric value fits the field's declared digit precision and scale.
+function isValidNumericValue(value: string, type: string): boolean {
+  const constraints = getNumericConstraints(type);
+  if (!constraints) return false;
+  if (constraints.precision < 1 || (constraints.kind === 'decimal' && (constraints.scale < 0 || constraints.scale >= constraints.precision))) return false;
+  const pattern = constraints.kind === 'int' ? /^\d+$/ : /^\d+(?:\.\d+)?$/;
+  if (!pattern.test(value)) return false;
+  const [whole, fraction = ''] = value.split('.');
+  const integerLimit = constraints.kind === 'int' ? constraints.precision : constraints.precision - constraints.scale;
+  return whole.length <= integerLimit && fraction.length <= constraints.scale;
+}
+
+// Show a calendar that drills from year to month to day according to the requested precision.
+function CalendarField({ label, value, format, onChange }: { label: string; value: string; format: 'date.yyyy' | 'date.yyyymm' | 'date.yyyymmdd' | 'date.string' | 'datetime'; onChange: (value: string) => void }) {
   const now = new Date();
   const [visible, setVisible] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
+  const [hasBlurred, setHasBlurred] = useState(false);
   const [year, setYear] = useState(now.getFullYear());
+  const [yearRangeStart, setYearRangeStart] = useState(now.getFullYear() - 5);
   const [month, setMonth] = useState(now.getMonth());
-  const mode = format === 'date.yyyy' ? 'year' : format === 'date.yyyymm' ? 'month' : 'day';
-  const formattedValue = value.length === 8 ? `${value.slice(0, 4)}-${value.slice(4, 6)}-${value.slice(6, 8)}` : value.length === 6 ? `${value.slice(0, 4)}-${value.slice(4, 6)}` : value;
+  const [calendarStep, setCalendarStep] = useState<'year' | 'month' | 'day'>('year');
+  const formattedValue = value;
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   const firstWeekday = new Date(year, month, 1).getDay();
 
   // Open the calendar with its current value selected when one exists.
   function openCalendar() {
     const digits = value.replace(/\D/g, '');
-    setYear(digits.length >= 4 ? Number(digits.slice(0, 4)) : now.getFullYear());
+    const selectedYear = digits.length >= 4 ? Number(digits.slice(0, 4)) : now.getFullYear();
+    setYear(selectedYear);
+    setYearRangeStart(selectedYear - 5);
     setMonth(digits.length >= 6 ? Number(digits.slice(4, 6)) - 1 : now.getMonth());
+    setCalendarStep('year');
     setVisible(true);
   }
 
-  // Save a selected calendar value in the compact numeric format used by the API.
+  // Finish selection at the precision required by the field.
   function selectDate(day?: number, selectedYear = year, selectedMonth = month) {
     const yearText = String(selectedYear).padStart(4, '0');
     const monthText = String(selectedMonth + 1).padStart(2, '0');
     const dayText = day === undefined ? '' : String(day).padStart(2, '0');
-    onChange(format === 'date.yyyy' ? yearText : format === 'date.yyyymm' ? `${yearText}${monthText}` : `${yearText}${monthText}${dayText}`);
+    const selectedDate = format === 'date.yyyy' ? yearText : format === 'date.yyyymm' ? `${yearText}-${monthText}` : `${yearText}-${monthText}-${dayText}`;
+    onChange(format === 'datetime' ? `${yearText}-${monthText}-${dayText}T00:00` : selectedDate);
     setVisible(false);
+  }
+
+  // Advance from year to month or day, skipping levels the field does not need.
+  function chooseYear(selectedYear: number) {
+    setYear(selectedYear);
+    if (format === 'date.yyyy') selectDate(undefined, selectedYear);
+    else setCalendarStep('month');
+  }
+
+  // Advance from month to day, or finish for year-month fields.
+  function chooseMonth(selectedMonth: number) {
+    setMonth(selectedMonth);
+    if (format === 'date.yyyymm') selectDate(undefined, year, selectedMonth);
+    else setCalendarStep('day');
   }
 
   // Move one month while keeping the displayed year in sync at year boundaries.
@@ -70,20 +122,23 @@ function CalendarField({ label, value, format, onChange }: { label: string; valu
   return <View style={styles.field}>
     <Text style={styles.label}>{label}</Text>
     <View style={styles.calendarInput}>
-      <TextInput value={formattedValue} onChangeText={onChange} style={styles.calendarTextInput} placeholder="YYYY-MM-DD" placeholderTextColor="#9aa6a2" keyboardType="numbers-and-punctuation" accessibilityLabel={`${label}, enter as YYYY-MM-DD`} />
+      <TextInput value={formattedValue} onChangeText={onChange} onFocus={() => setIsFocused(true)} onBlur={() => { setIsFocused(false); setHasBlurred(true); }} style={styles.calendarTextInput} placeholder={format === 'datetime' ? 'YYYY-MM-DDTHH:mm' : 'YYYY-MM-DD'} placeholderTextColor="#9aa6a2" keyboardType="numbers-and-punctuation" accessibilityLabel={`${label}, enter as ${format === 'datetime' ? 'YYYY-MM-DDTHH:mm' : 'YYYY-MM-DD'}`} />
       <Pressable accessibilityRole="button" accessibilityLabel={`Choose ${label} from calendar`} onPress={openCalendar} style={styles.calendarIconButton}><Text style={styles.calendarIcon}>▦</Text></Pressable>
     </View>
+    {format === 'date.string' && hasBlurred && !isFocused && value.trim() && !isValidDateString(value) && <Text style={styles.dateError}>Enter a valid date in YYYY-MM-DD format.</Text>}
     <Modal transparent visible={visible} animationType="fade" onRequestClose={() => setVisible(false)}>
       <View style={styles.calendarBackdrop}>
-        <View style={styles.calendarPanel}>
+        <Pressable accessibilityLabel="Close calendar" style={StyleSheet.absoluteFill} onPress={() => setVisible(false)} />
+        <View style={styles.calendarSheet}>
+          <View style={styles.calendarHandle} />
           <View style={styles.calendarHeader}>
-            {mode !== 'year' && <Pressable accessibilityRole="button" onPress={() => setYear((current) => current - 1)} style={styles.calendarNav}><Text style={styles.calendarNavText}>‹</Text></Pressable>}
-            {mode === 'day' && <Pressable accessibilityRole="button" onPress={() => moveMonth(-1)} style={styles.calendarNav}><Text style={styles.calendarNavText}>‹</Text></Pressable>}
-            <Text style={styles.calendarHeading}>{mode === 'year' ? 'Choose year' : mode === 'month' ? String(year) : `${calendarMonths[month]} ${year}`}</Text>
-            {mode === 'day' && <Pressable accessibilityRole="button" onPress={() => moveMonth(1)} style={styles.calendarNav}><Text style={styles.calendarNavText}>›</Text></Pressable>}
-            {mode !== 'year' && <Pressable accessibilityRole="button" onPress={() => setYear((current) => current + 1)} style={styles.calendarNav}><Text style={styles.calendarNavText}>›</Text></Pressable>}
+            {calendarStep === 'year' && <Pressable accessibilityRole="button" onPress={() => setYearRangeStart((current) => current - 12)} style={styles.calendarNav}><Text style={styles.calendarNavText}>‹</Text></Pressable>}
+            {calendarStep === 'month' && <Pressable accessibilityRole="button" onPress={() => setCalendarStep('year')} style={styles.calendarNav}><Text style={styles.calendarNavText}>‹</Text></Pressable>}
+            {calendarStep === 'day' && <Pressable accessibilityRole="button" onPress={() => setCalendarStep('month')} style={styles.calendarNav}><Text style={styles.calendarNavText}>‹</Text></Pressable>}
+            <Text style={styles.calendarHeading}>{calendarStep === 'year' ? `${yearRangeStart} – ${yearRangeStart + 11}` : calendarStep === 'month' ? `Choose month · ${year}` : `${calendarMonths[month]} ${year}`}</Text>
+            {calendarStep === 'year' && <Pressable accessibilityRole="button" onPress={() => setYearRangeStart((current) => current + 12)} style={styles.calendarNav}><Text style={styles.calendarNavText}>›</Text></Pressable>}
           </View>
-          {mode === 'year' ? <View style={styles.calendarGrid}>{Array.from({ length: 12 }, (_, index) => year - 5 + index).map((item) => <Pressable key={item} onPress={() => selectDate(undefined, item)} style={styles.calendarChoice}><Text style={styles.calendarChoiceText}>{item}</Text></Pressable>)}</View> : mode === 'month' ? <View style={styles.calendarGrid}>{calendarMonths.map((item, index) => <Pressable key={item} onPress={() => selectDate(undefined, year, index)} style={styles.calendarChoice}><Text style={styles.calendarChoiceText}>{item.slice(0, 3)}</Text></Pressable>)}</View> : <>
+          {calendarStep === 'year' ? <View style={styles.calendarGrid}>{Array.from({ length: 12 }, (_, index) => yearRangeStart + index).map((item) => <Pressable key={item} onPress={() => chooseYear(item)} style={styles.calendarChoice}><Text style={styles.calendarChoiceText}>{item}</Text></Pressable>)}</View> : calendarStep === 'month' ? <View style={styles.calendarGrid}>{calendarMonths.map((item, index) => <Pressable key={item} onPress={() => chooseMonth(index)} style={styles.calendarChoice}><Text style={styles.calendarChoiceText}>{item.slice(0, 3)}</Text></Pressable>)}</View> : <>
             <View style={styles.calendarGrid}>{['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((item, index) => <Text key={`${item}-${index}`} style={styles.calendarWeekday}>{item}</Text>)}</View>
             <View style={styles.calendarGrid}>{Array.from({ length: firstWeekday }, (_, index) => <View key={`blank-${index}`} style={styles.calendarDay} />)}{Array.from({ length: daysInMonth }, (_, index) => index + 1).map((day) => <Pressable key={day} onPress={() => selectDate(day)} style={styles.calendarDay}><Text style={styles.calendarChoiceText}>{day}</Text></Pressable>)}</View>
           </>}
@@ -204,6 +259,19 @@ export default function NewProperty() {
       Alert.alert('Add a price', 'Enter the asking price to continue.');
       return;
     }
+    if (requirements.some((requirement) => requirement.format === 'YYYY-MM-DD' && String(form[requirement.fieldCode] ?? '').trim() && !isValidDateString(String(form[requirement.fieldCode])))) {
+      Alert.alert('Enter a valid date', 'Use YYYY-MM-DD for the construction end date.');
+      return;
+    }
+    const invalidNumber = requirements.find((requirement) => {
+      const value = String(form[requirement.fieldCode] ?? '').trim();
+      const isRequired = requirement.type.startsWith('int(') || requirement.type.startsWith('decimal(');
+      return isRequired && (!value || !isValidNumericValue(value, requirement.type));
+    });
+    if (invalidNumber) {
+      Alert.alert('Check the number format', `${invalidNumber.title ?? 'This field'} must match ${invalidNumber.type}.`);
+      return;
+    }
     const invalidDate = requirements.find((requirement) => requirement.type === 'date.yyyy' || requirement.type === 'date.yyyymm' || requirement.type === 'date.yyyymmdd'
       ? normalizeCalendarValue(String(form[requirement.fieldCode] ?? ''), requirement.type) === null
       : false);
@@ -279,7 +347,7 @@ function buildGuidedPatch(requirements: ListingCreationRequirement[], form: Reco
       if (String(form[fieldCode] ?? '').trim()) patch[fieldCode] = Number(form[fieldCode]);
     } else if (type === 'boolean') {
       patch[fieldCode] = form[fieldCode] === 'true';
-    } else if (type === 'number' || type === 'int') {
+    } else if (getNumericConstraints(type)) {
       const value = form[fieldCode];
       if (String(value ?? '').trim()) patch[fieldCode] = Number(value);
     } else if (type === 'date.yyyy' || type === 'date.yyyymm' || type === 'date.yyyymmdd') {
@@ -319,24 +387,25 @@ function GuidedField({ requirement, form, setValue, toggleValue, findLocations, 
     if (key === 'type') return <View key={key}><Text style={styles.label}>{title}</Text><View style={styles.choices}>{(options ?? propertyTypes).map((value) => <Choice key={value} value={value} selected={form[fieldCode] === value} onPress={() => setValue(fieldCode, value)} />)}</View></View>;
     if (key === 'title') return <FormField key={key} label={title} value={String(form.title)} onChangeText={(value) => setValue(key, value)} placeholder="e.g. Bright family home in Lalitpur" />;
     if (key === 'description') return <FormField key={key} label={title} value={String(form.description)} onChangeText={(value) => setValue(key, value)} placeholder="Describe the property and its highlights" multiline />;
-    if (type === 'date.yyyy' || type === 'date.yyyymm' || type === 'date.yyyymmdd') return <CalendarField key={key} label={title} value={String(form[fieldCode] ?? '')} format={type} onChange={(value) => setValue(fieldCode, value)} />;
+    if (requirement.format === 'YYYY-MM-DD') return <CalendarField key={key} label={title} value={String(form[fieldCode] ?? '')} format="date.string" onChange={(value) => setValue(fieldCode, value)} />;
+    if (type === 'date.yyyy' || type === 'date.yyyymm' || type === 'date.yyyymmdd' || type === 'datetime') return <CalendarField key={key} label={title} value={String(form[fieldCode] ?? '')} format={type} onChange={(value) => setValue(fieldCode, value)} />;
     if (type === 'boolean') return <View key={key}><Text style={styles.label}>{title}</Text><View style={styles.choices}>{['true', 'false'].map((value) => <Choice key={value} value={value === 'true' ? 'Yes' : 'No'} selected={form[fieldCode] === value} onPress={() => setValue(fieldCode, value)} />)}</View></View>;
     if (key === 'location') return <View key={key}><FormField label={title} value={String(form[fieldCode])} onChangeText={findLocations} placeholder="Search city, district, or municipality" />{locationLoading && <ActivityIndicator color="#557d54" style={styles.locationLoader} />}{locationOptions.map((location) => <Button key={location.id} variant="outlined" style={styles.locationOption} onPress={() => selectLocation(location)}><Text style={styles.locationOptionText}>{location.title}{location.parent?.title ? `, ${location.parent.title}` : ''}</Text></Button>)}</View>;
-    if (key === 'landDetails.area' || key === 'area') return <FormField key={key} label={title} value={String(form[fieldCode] ?? '')} onChangeText={(value) => setValue(fieldCode, value)} placeholder={type === 'date' ? 'YYYY-MM-DD' : type === 'datetime' ? 'YYYY-MM-DDTHH:mm' : 'Enter area'} keyboardType={type === 'int' ? 'numeric' : type === 'number' ? 'decimal-pad' : 'default'} />;
+    if (key === 'landDetails.area' || key === 'area') return <FormField key={key} label={title} value={String(form[fieldCode] ?? '')} onChangeText={(value) => setValue(fieldCode, value)} placeholder="Enter area" keyboardType={getNumericConstraints(type)?.kind === 'int' ? 'numeric' : getNumericConstraints(type) ? 'decimal-pad' : 'default'} />;
     if (key === 'facing' || key === 'landDetails.facing' || (type === 'enum' && !key.startsWith('pricing'))) {
       return <View key={key}><Text style={styles.label}>{title}</Text><View style={styles.choices}>{(options ?? []).map((value) => <Choice key={value} value={value} selected={form[fieldCode] === value} onPress={() => setValue(fieldCode, value)} />)}</View></View>;
     }
     if (key === 'apartmentDetails.furnishing') return <View key={key}><Text style={styles.label}>{title}</Text><View style={styles.choices}>{(options ?? []).map((value) => <Choice key={value} value={value} selected={form[fieldCode] === value} onPress={() => setValue(fieldCode, value)} />)}</View></View>;
     if (key === 'landDetails.frontage' || key === 'landDetails.depth' || key === 'roadAccess' || key === 'floors' || key === 'buildStart' || key === 'buildCompleted' || key === 'apartmentDetails.onFloor') {
-      return <FormField key={key} label={title} value={String(form[fieldCode] ?? '')} onChangeText={(value) => setValue(fieldCode, value)} placeholder={type === 'date' ? 'YYYY-MM-DD' : type === 'datetime' ? 'YYYY-MM-DDTHH:mm' : 'Enter a number'} keyboardType={type === 'int' ? 'numeric' : type === 'number' ? 'decimal-pad' : 'default'} />;
+      return <FormField key={key} label={title} value={String(form[fieldCode] ?? '')} onChangeText={(value) => setValue(fieldCode, value)} placeholder="Enter a number" keyboardType={getNumericConstraints(type)?.kind === 'int' ? 'numeric' : getNumericConstraints(type) ? 'decimal-pad' : 'default'} />;
     }
     if (key.startsWith('pricing')) {
       if (key === 'pricing.basis') return <View key={key}><Text style={styles.label}>{title}</Text><View style={styles.choices}>{(options ?? []).map((value) => <Choice key={value} value={formatOption(value)} selected={form[fieldCode] === value} onPress={() => setValue(fieldCode, value)} />)}</View></View>;
       if (key === 'pricing.listed') return <FormField key={key} label={title} value={String(form[fieldCode])} onChangeText={(value) => setValue(fieldCode, value)} placeholder="Enter amount" keyboardType="numeric" />;
       return <FormField key={key} label="Price" value={String(form.price)} onChangeText={(value) => setValue('price', value)} placeholder="Enter amount" keyboardType="numeric" />;
     }
-    if (type === 'number' || type === 'int') return <FormField key={key} label={title} value={String(form[fieldCode] ?? '')} onChangeText={(value) => setValue(fieldCode, value)} placeholder="Enter a number" keyboardType={type === 'int' ? 'numeric' : 'decimal-pad'} />;
-    return <FormField key={key} label={title} value={String(form[fieldCode] ?? '')} onChangeText={(value) => setValue(fieldCode, value)} placeholder={type === 'date' ? 'YYYY-MM-DD' : type === 'datetime' ? 'YYYY-MM-DDTHH:mm' : `Enter ${title.toLowerCase()}`} />;
+    if (getNumericConstraints(type)) return <FormField key={key} label={title} value={String(form[fieldCode] ?? '')} onChangeText={(value) => setValue(fieldCode, value)} placeholder={`Enter ${type}`} keyboardType={getNumericConstraints(type)?.kind === 'int' ? 'numeric' : 'decimal-pad'} />;
+    return <FormField key={key} label={title} value={String(form[fieldCode] ?? '')} onChangeText={(value) => setValue(fieldCode, value)} placeholder={`Enter ${title.toLowerCase()}`} />;
   })();
 }
 
@@ -345,4 +414,4 @@ function formatOption(value: string): string {
   return value.replace(/[._-]+/g, ' ').replace(/\b\w/g, (character) => character.toUpperCase());
 }
 
-const styles = StyleSheet.create({ page: { flex: 1, backgroundColor: '#ffffff' }, keyboard: { flex: 1 }, content: { padding: theme.spacing.space20, paddingTop: 0, paddingBottom: theme.spacing.space50 }, pageHeader: { marginHorizontal: -theme.spacing.space20, paddingTop: theme.spacing.space72, paddingHorizontal: theme.spacing.space20, paddingBottom: theme.spacing.space16 }, backButton: { minHeight: 44, paddingHorizontal: theme.spacing.space10, alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space6 }, backLabel: { color: '#173d35' }, pageTitle: { marginTop: theme.spacing.space12 }, floatingTitle: { color: '#173d35' }, stepRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: theme.spacing.space7 }, stepText: { color: '#658b4f', fontSize: 11, letterSpacing: 1.5, fontWeight: '800' }, stepHint: { color: '#9aa6a2', fontSize: 11 }, progressTrack: { height: 5, backgroundColor: '#e1e9e4', borderRadius: 3, marginTop: theme.spacing.space10, marginBottom: theme.spacing.space28, overflow: 'hidden' }, progressFill: { height: 5, backgroundColor: '#87a873', borderRadius: 3 }, title: { marginTop: theme.spacing.space8 }, intro: { marginTop: headingDescriptionGap }, card: { backgroundColor: '#fff', borderRadius: 16, padding: theme.spacing.space16, marginTop: theme.spacing.space24 }, sectionTitle: { color: '#557d54', fontSize: 12, fontWeight: '800', letterSpacing: 0.7, marginTop: theme.spacing.space8, marginBottom: theme.spacing.space10, textTransform: 'uppercase' }, calendarInput: { minHeight: 48, borderWidth: 1, borderColor: '#d7e1dc', borderRadius: 10, paddingLeft: theme.spacing.space13, paddingRight: theme.spacing.space6, flexDirection: 'row', alignItems: 'center' }, calendarTextInput: { flex: 1, minHeight: 46, color: '#173d35' }, calendarIconButton: { width: 40, height: 42, alignItems: 'center', justifyContent: 'center' }, calendarIcon: { color: '#557d54', fontSize: 18 }, calendarBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.38)', justifyContent: 'center', padding: theme.spacing.space20 }, calendarPanel: { backgroundColor: '#fff', borderRadius: 16, padding: theme.spacing.space16 }, calendarHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: theme.spacing.space14 }, calendarHeading: { color: '#173d35', fontSize: 16, fontWeight: '800', flex: 1, textAlign: 'center' }, calendarNav: { width: 34, height: 36, alignItems: 'center', justifyContent: 'center' }, calendarNavText: { color: '#557d54', fontSize: 24 }, calendarGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-around' }, calendarChoice: { width: '30%', minHeight: 48, alignItems: 'center', justifyContent: 'center', borderRadius: 8, marginBottom: theme.spacing.space6, backgroundColor: '#f2f6f1' }, calendarChoiceText: { color: '#173d35', fontSize: 13 }, calendarWeekday: { width: '14%', textAlign: 'center', color: '#71817b', fontWeight: '700', paddingVertical: theme.spacing.space8 }, calendarDay: { width: '14%', minHeight: 40, alignItems: 'center', justifyContent: 'center' }, calendarCancel: { alignSelf: 'flex-end', padding: theme.spacing.space10, marginTop: theme.spacing.space8 }, calendarCancelText: { color: '#557d54', fontWeight: '800' }, label: { color: '#173d35', fontSize: 13, fontWeight: '800', marginBottom: theme.spacing.space9 }, field: { marginBottom: theme.spacing.space14 }, input: { minHeight: 48, borderWidth: 1, borderColor: '#d7e1dc', borderRadius: 10, paddingHorizontal: theme.spacing.space13, color: '#173d35' }, multiline: { minHeight: 110, paddingTop: theme.spacing.space12 }, locationLoader: { marginBottom: theme.spacing.space10 }, locationOption: { padding: theme.spacing.space10, alignItems: 'flex-start', marginBottom: theme.spacing.space6 }, locationOptionText: { color: '#42604b' }, typeLabelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }, multiHint: { color: '#9aa6a2', fontSize: 11, marginBottom: theme.spacing.space9 }, row: { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space10, marginBottom: theme.spacing.space20 }, choices: { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space8, marginBottom: theme.spacing.space20 }, choice: { borderWidth: 1, borderColor: '#d7e1dc', borderRadius: 999, paddingHorizontal: theme.spacing.space13, paddingVertical: theme.spacing.space10 }, choiceActive: { backgroundColor: '#eaf2e3', borderColor: '#a9c59d' }, choiceText: { color: '#71817b', fontSize: 12, fontWeight: '700' }, choiceActiveText: { color: '#42604b', fontSize: 12, fontWeight: '800' }, button: { backgroundColor: '#173d35', borderRadius: 12, paddingVertical: theme.spacing.space15, alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: theme.spacing.space8 }, buttonText: { color: '#d8f36a', fontSize: 14, fontWeight: '800' } });
+const styles = StyleSheet.create({ page: { flex: 1, backgroundColor: '#ffffff' }, keyboard: { flex: 1 }, content: { padding: theme.spacing.space20, paddingTop: 0, paddingBottom: theme.spacing.space50 }, pageHeader: { marginHorizontal: -theme.spacing.space20, paddingTop: theme.spacing.space72, paddingHorizontal: theme.spacing.space20, paddingBottom: theme.spacing.space16 }, backButton: { minHeight: 44, paddingHorizontal: theme.spacing.space10, alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space6 }, backLabel: { color: '#173d35' }, pageTitle: { marginTop: theme.spacing.space12 }, floatingTitle: { color: '#173d35' }, stepRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: theme.spacing.space7 }, stepText: { color: '#658b4f', fontSize: 11, letterSpacing: 1.5, fontWeight: '800' }, stepHint: { color: '#9aa6a2', fontSize: 11 }, progressTrack: { height: 5, backgroundColor: '#e1e9e4', borderRadius: 3, marginTop: theme.spacing.space10, marginBottom: theme.spacing.space28, overflow: 'hidden' }, progressFill: { height: 5, backgroundColor: '#87a873', borderRadius: 3 }, title: { marginTop: theme.spacing.space8 }, intro: { marginTop: headingDescriptionGap }, card: { backgroundColor: '#fff', borderRadius: 16, padding: theme.spacing.space16, marginTop: theme.spacing.space24 }, sectionTitle: { color: '#557d54', fontSize: 12, fontWeight: '800', letterSpacing: 0.7, marginTop: theme.spacing.space8, marginBottom: theme.spacing.space10, textTransform: 'uppercase' }, calendarInput: { minHeight: 48, borderWidth: 1, borderColor: '#d7e1dc', borderRadius: 10, paddingLeft: theme.spacing.space13, paddingRight: theme.spacing.space6, flexDirection: 'row', alignItems: 'center' }, calendarTextInput: { flex: 1, minHeight: 46, color: '#173d35' }, calendarIconButton: { width: 40, height: 42, alignItems: 'center', justifyContent: 'center' }, calendarIcon: { color: '#557d54', fontSize: 18 }, calendarBackdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.38)', justifyContent: 'flex-end' }, calendarSheet: { backgroundColor: '#fff', borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: theme.spacing.space20, paddingBottom: theme.spacing.space24, minHeight: 360 }, calendarHandle: { alignSelf: 'center', width: 38, height: 4, borderRadius: 2, backgroundColor: '#d7e1dc', marginBottom: theme.spacing.space12 }, calendarHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: theme.spacing.space14 }, calendarHeading: { color: '#173d35', fontSize: 16, fontWeight: '800', flex: 1, textAlign: 'center' }, calendarNav: { width: 34, height: 36, alignItems: 'center', justifyContent: 'center' }, calendarNavText: { color: '#557d54', fontSize: 24 }, calendarGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-around' }, calendarChoice: { width: '30%', minHeight: 48, alignItems: 'center', justifyContent: 'center', borderRadius: 8, marginBottom: theme.spacing.space6, backgroundColor: '#f2f6f1' }, calendarChoiceText: { color: '#173d35', fontSize: 13 }, calendarWeekday: { width: '14%', textAlign: 'center', color: '#71817b', fontWeight: '700', paddingVertical: theme.spacing.space8 }, calendarDay: { width: '14%', minHeight: 40, alignItems: 'center', justifyContent: 'center' }, calendarCancel: { alignSelf: 'flex-end', padding: theme.spacing.space10, marginTop: theme.spacing.space8 }, calendarCancelText: { color: '#557d54', fontWeight: '800' }, dateError: { color: '#b42318', fontSize: 12, marginTop: theme.spacing.space6 }, label: { color: '#173d35', fontSize: 13, fontWeight: '800', marginBottom: theme.spacing.space9 }, field: { marginBottom: theme.spacing.space14 }, input: { minHeight: 48, borderWidth: 1, borderColor: '#d7e1dc', borderRadius: 10, paddingHorizontal: theme.spacing.space13, color: '#173d35' }, multiline: { minHeight: 110, paddingTop: theme.spacing.space12 }, locationLoader: { marginBottom: theme.spacing.space10 }, locationOption: { padding: theme.spacing.space10, alignItems: 'flex-start', marginBottom: theme.spacing.space6 }, locationOptionText: { color: '#42604b' }, typeLabelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }, multiHint: { color: '#9aa6a2', fontSize: 11, marginBottom: theme.spacing.space9 }, row: { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space10, marginBottom: theme.spacing.space20 }, choices: { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space8, marginBottom: theme.spacing.space20 }, choice: { borderWidth: 1, borderColor: '#d7e1dc', borderRadius: 999, paddingHorizontal: theme.spacing.space13, paddingVertical: theme.spacing.space10 }, choiceActive: { backgroundColor: '#eaf2e3', borderColor: '#a9c59d' }, choiceText: { color: '#71817b', fontSize: 12, fontWeight: '700' }, choiceActiveText: { color: '#42604b', fontSize: 12, fontWeight: '800' }, button: { backgroundColor: '#173d35', borderRadius: 12, paddingVertical: theme.spacing.space15, alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: theme.spacing.space8 }, buttonText: { color: '#d8f36a', fontSize: 14, fontWeight: '800' } });

@@ -28,6 +28,27 @@ function setNestedValue(target: Record<string, unknown>, path: string, value: un
   if (keys.length) current[keys[keys.length - 1]] = value;
 }
 
+// Read a dotted value from a nested request object.
+function getNestedValue(target: Record<string, unknown>, path: string): unknown {
+  return path.split('.').reduce<unknown>((value, key) => value && typeof value === 'object' ? (value as Record<string, unknown>)[key] : undefined, target);
+}
+
+// Validate a number against the precision and scale declared by its API type.
+function matchesNumericType(value: unknown, type: string): boolean {
+  const integerMatch = /^int\((\d+)\)$/.exec(type);
+  const decimalMatch = /^decimal\((\d+),(\d+)\)$/.exec(type);
+  if (!integerMatch && !decimalMatch) return true;
+  if (integerMatch && Number(integerMatch[1]) < 1) return false;
+  if (decimalMatch && (Number(decimalMatch[1]) < 1 || Number(decimalMatch[2]) < 0 || Number(decimalMatch[2]) >= Number(decimalMatch[1]))) return false;
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) return false;
+  const text = String(value);
+  const [whole, fraction = ''] = text.split('.');
+  if (integerMatch) return Number.isInteger(value) && /^\d+$/.test(text) && whole.length <= Number(integerMatch[1]);
+  const precision = Number(decimalMatch?.[1]);
+  const scale = Number(decimalMatch?.[2]);
+  return /^\d+(?:\.\d+)?$/.test(text) && whole.length <= precision - scale && fraction.length <= scale;
+}
+
 // Resolve a user-facing location name to the internal location record required by listing storage.
 async function resolveListingLocation(value: string, structuredLocation: unknown): Promise<{ locationId: string; structuredLocation?: unknown }> {
   const locationText = value.trim();
@@ -154,6 +175,27 @@ export async function addListingCreationInfo(input: {
     ? { ...guidedFormData }
     : {};
   const incoming = await normalizeListingCreationPatch(input.patch);
+  const validationData = {
+    ...current,
+    ...(incoming.category !== undefined ? { category: incoming.category } : {}),
+    ...(incoming.purpose !== undefined ? { purpose: incoming.purpose } : {}),
+    _guidedStep: input.step ?? getListingCreationStep(current),
+  };
+  const submittedRequirements = getListingCreationRequirements(validationData);
+  for (const requirement of submittedRequirements) {
+    const value = getNestedValue(incoming, requirement.key);
+    if (value !== undefined && !matchesNumericType(
+      (requirement.key === 'area' || requirement.key === 'landDetails.area') && value && typeof value === 'object'
+        ? (value as Record<string, unknown>).sqft
+        : value,
+      requirement.type,
+    )) {
+      throw Object.assign(new Error(`${requirement.title ?? requirement.key} must match ${requirement.type}.`), {
+        code: 'invalid_field_precision',
+        details: { [requirement.fieldCode ?? requirement.key]: [`Expected ${requirement.type}.`] },
+      });
+    }
+  }
   const purposeChanged = typeof incoming.purpose === 'string' && incoming.purpose !== current.purpose;
   const categoryChanged = typeof incoming.category === 'string' && incoming.category !== current.category;
   for (const [key, value] of Object.entries(incoming)) setNestedValue(current, key, value);

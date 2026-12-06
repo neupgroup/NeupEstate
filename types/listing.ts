@@ -304,7 +304,7 @@ export interface Listing {
     area: number;
     facing?: z.infer<typeof LandFacingSchema>;
     buildStart?: number;
-    buildCompleted?: number;
+    buildCompleted?: string;
     purpose: z.infer<typeof ListingPurposeSchema>;
     category: z.infer<typeof ListingCategorySchema>;
     type: z.infer<typeof ListingUsageTypeSchema>;
@@ -370,7 +370,19 @@ export const CreateListingSchema = z.object({
     area: AreaValueSchema,
     facing: LandFacingSchema.optional(),
     buildStart: emptyStringToUndefinedInt,
-    buildCompleted: emptyStringToUndefinedInt,
+    buildCompleted: z.preprocess(
+        (value) => typeof value === 'number'
+            ? /^\d{8}$/.test(String(value))
+                ? `${String(value).slice(0, 4)}-${String(value).slice(4, 6)}-${String(value).slice(6, 8)}`
+                : String(value)
+            : value,
+        z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD for the construction end date.').optional()
+            .refine((value) => {
+                if (!value) return true;
+                const [year, month, day] = value.split('-').map(Number);
+                return month >= 1 && month <= 12 && day >= 1 && day <= new Date(year, month, 0).getDate();
+            }, 'Enter a real calendar date.')
+    ),
 
     // Room Details
     bedrooms: z.coerce.number().int().min(0),

@@ -9,11 +9,15 @@ the current `step` (1–6) with each incremental `data` patch; title and
 description are requested together in the final step. Step 3 collects road
 access and road type, and the former later steps follow one step later. Each `required` field
 includes a storage `key`, form-safe `fieldCode`, display `title`, typed `value`, and
-`type` (`string`, `int`, `number`, `boolean`, `date`, `date.yyyy`,
-`date.yyyymm`, `date.yyyymmdd`, `datetime`, `enum`, `object`, or `array`). The
+`type` (`string`, `int(n)`, `decimal(p,s)`, `boolean`, `date`, `date.yyyy`,
+`date.yyyymm`, `date.yyyymmdd`, `datetime`, `enum`, `object`, or `array`). Date
+strings may include a `format` such as `YYYY-MM-DD` for text input and validation.
 `date.yyyy`, `date.yyyymm`, and `date.yyyymmdd` types render as calendar fields
-and return compact numeric values in YYYY, YYYYMM, and YYYYMMDD format. Fields
-may also include a `section`, `unit`, and enum `options`.
+and return compact numeric values in YYYY, YYYYMM, and YYYYMMDD format. `int(n)`
+allows at most n digits. `decimal(p,s)` allows p total digits, with at most s
+fractional digits (so `decimal(10,2)` allows up to 8 integer digits and 2
+decimal digits). Fields may also include a `section`, `unit`, `format`, and enum
+`options`.
 
 ::public
 GET listing responses include `success`, `listings`, `totalCount`, `limit`,

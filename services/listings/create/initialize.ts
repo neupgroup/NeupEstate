@@ -11,14 +11,17 @@ export type ListingCreationInitialization = {
   required: ListingCreationRequirement[];
 };
 
+export type ListingCreationValueType = 'string' | 'boolean' | 'date' | 'date.yyyy' | 'date.yyyymm' | 'date.yyyymmdd' | 'datetime' | 'enum' | 'object' | 'array' | `int(${number})` | `decimal(${number},${number})`;
+
 export type ListingCreationRequirement = {
   key: string;
   fieldCode?: string;
   title?: string;
   section?: string;
   unit?: string;
+  format?: string;
   value?: unknown;
-  type: 'string' | 'int' | 'number' | 'boolean' | 'date' | 'date.yyyy' | 'date.yyyymm' | 'date.yyyymmdd' | 'datetime' | 'enum' | 'object' | 'array';
+  type: ListingCreationValueType;
   options?: string[];
 };
 
@@ -34,30 +37,30 @@ function describeRequirements(requirements: ListingCreationRequirement[], data: 
     const { key } = requirement;
     const isHouse = houseCategories.includes(String(data.category).toLowerCase());
     const isApartment = ['apartment', 'penthouse'].includes(String(data.category).toLowerCase());
-    const metadata: Record<string, { fieldCode: string; title: string; section?: string; unit?: string; type?: ListingCreationRequirement['type'] }> = {
-      area: { fieldCode: isHouse ? 'houseArea' : isApartment ? 'apartmentArea' : 'propertyArea', title: isHouse ? 'House Built Up Area (sq ft)' : isApartment ? 'Apartment Area (sq ft)' : 'Property Area (sq ft)', section: 'Property Areas', unit: 'sq ft', type: 'number' },
-      'landDetails.area': { fieldCode: 'landArea', title: 'Land Area (sq ft)', section: 'Property Areas', unit: 'sq ft', type: 'number' },
+    const metadata: Record<string, { fieldCode: string; title: string; section?: string; unit?: string; format?: string; type?: ListingCreationRequirement['type'] }> = {
+      area: { fieldCode: isHouse ? 'houseArea' : isApartment ? 'apartmentArea' : 'propertyArea', title: isHouse ? 'House Built Up Area (sq ft)' : isApartment ? 'Apartment Area (sq ft)' : 'Property Area (sq ft)', section: 'Property Areas', unit: 'sq ft', type: 'decimal(10,2)' },
+      'landDetails.area': { fieldCode: 'landArea', title: 'Land Area (sq ft)', section: 'Property Areas', unit: 'sq ft', type: 'decimal(10,2)' },
       facing: { fieldCode: isHouse ? 'houseFacing' : isApartment ? 'apartmentFacing' : 'propertyFacing', title: isHouse ? 'House Facing Direction' : isApartment ? 'Apartment Facing Direction' : 'Property Facing Direction', section: 'Facing Direction', type: 'enum' },
       'landDetails.facing': { fieldCode: 'landFacing', title: 'Land Facing Direction', section: 'Facing Direction', type: 'enum' },
-      floors: { fieldCode: 'floors', title: 'Number of Floors', section: 'Construction', type: 'int' },
+      floors: { fieldCode: 'floors', title: 'Number of Floors', section: 'Construction', type: 'int(2)' },
       buildStart: { fieldCode: 'buildingStarted', title: 'Building Construction Started At', section: 'Construction', type: 'date.yyyy' },
-      buildCompleted: { fieldCode: 'buildingCompleted', title: 'Building Construction Ended At', section: 'Construction', type: 'date.yyyymmdd' },
-      roadAccess: { fieldCode: 'roadAccess', title: 'Road Access Width (m)', section: 'Access', unit: 'm', type: 'number' },
+      buildCompleted: { fieldCode: 'buildingCompleted', title: 'Building Construction Ended At', section: 'Construction', format: 'YYYY-MM-DD', type: 'string' },
+      roadAccess: { fieldCode: 'roadAccess', title: 'Road Access Width (m)', section: 'Access', unit: 'm', type: 'decimal(10,2)' },
       roadType: { fieldCode: 'roadType', title: 'Road Type', section: 'Access', type: 'enum' },
-      'landDetails.frontage': { fieldCode: 'landFrontage', title: 'Land Frontage (ft)', section: 'Land Details', unit: 'ft', type: 'number' },
-      'landDetails.depth': { fieldCode: 'landDepth', title: 'Land Depth (ft)', section: 'Land Details', unit: 'ft', type: 'number' },
+      'landDetails.frontage': { fieldCode: 'landFrontage', title: 'Land Frontage (ft)', section: 'Land Details', unit: 'ft', type: 'decimal(10,2)' },
+      'landDetails.depth': { fieldCode: 'landDepth', title: 'Land Depth (ft)', section: 'Land Details', unit: 'ft', type: 'decimal(10,2)' },
       'landDetails.usage': { fieldCode: 'landUsage', title: 'Land Usage', section: 'Land Details', type: 'enum' },
       'landDetails.zoning': { fieldCode: 'landZoning', title: 'Land Zoning', section: 'Land Details', type: 'enum' },
       'landDetails.topography': { fieldCode: 'landTopography', title: 'Land Topography', section: 'Land Details', type: 'enum' },
       'apartmentDetails.furnishing': { fieldCode: 'furnishing', title: 'Furnishing', section: 'Construction', type: 'enum' },
-      'apartmentDetails.onFloor': { fieldCode: 'onFloor', title: 'On Floor Number', section: 'Construction', type: 'int' },
-      bedrooms: { fieldCode: 'bedrooms', title: 'Bedrooms', section: 'Rooms', type: 'int' },
-      bathrooms: { fieldCode: 'bathrooms', title: 'Bathrooms', section: 'Rooms', type: 'int' },
+      'apartmentDetails.onFloor': { fieldCode: 'onFloor', title: 'On Floor Number', section: 'Construction', type: 'int(2)' },
+      bedrooms: { fieldCode: 'bedrooms', title: 'Bedrooms', section: 'Rooms', type: 'int(2)' },
+      bathrooms: { fieldCode: 'bathrooms', title: 'Bathrooms', section: 'Rooms', type: 'int(2)' },
       purpose: { fieldCode: 'purpose', title: 'I want to', section: 'Basic Information', type: 'enum' },
       type: { fieldCode: 'propertyType', title: 'Property Type', section: 'Basic Information', type: 'enum' },
       types: { fieldCode: 'propertyNature', title: 'Property Nature', section: 'Basic Information', type: 'array' },
       'pricing.basis': { fieldCode: 'priceBasis', title: 'Price Basis', section: 'Pricing', type: 'enum' },
-      'pricing.listed': { fieldCode: 'askingPrice', title: 'Asking Price', section: 'Pricing', type: 'number' },
+      'pricing.listed': { fieldCode: 'askingPrice', title: 'Asking Price', section: 'Pricing', type: 'decimal(14,2)' },
       location: { fieldCode: 'location', title: 'Location', section: 'Location', type: 'string' },
       title: { fieldCode: 'title', title: 'Listing Title', section: 'Listing Copy', type: 'string' },
       description: { fieldCode: 'description', title: 'Description', section: 'Listing Copy', type: 'string' },
@@ -66,6 +69,10 @@ function describeRequirements(requirements: ListingCreationRequirement[], data: 
       current && typeof current === 'object' ? (current as Record<string, unknown>)[part] : undefined, data);
     if ((key === 'area' || key === 'landDetails.area') && value && typeof value === 'object') {
       value = (value as Record<string, unknown>).sqft ?? null;
+    }
+    if (key === 'buildCompleted' && typeof value === 'number') {
+      const digits = String(value);
+      value = digits.length === 8 ? `${digits.slice(0, 4)}-${digits.slice(4, 6)}-${digits.slice(6, 8)}` : digits;
     }
     const fallbackField = key.split('.').pop() ?? key;
     const fallbackCode = fallbackField.replace(/[^A-Za-z0-9_]/g, '');
@@ -87,9 +94,9 @@ function getPropertySpecificRequirements(category: string): ListingCreationRequi
       { key: 'facing', type: 'enum', options: FACING_OPTIONS },
       { key: 'landDetails.area', type: 'object' },
       { key: 'landDetails.facing', type: 'enum', options: FACING_OPTIONS },
-      { key: 'floors', type: 'int' },
-      { key: 'buildStart', type: 'int' },
-      { key: 'buildCompleted', type: 'int' },
+      { key: 'floors', type: 'int(2)' },
+      { key: 'buildStart', type: 'date.yyyy' },
+      { key: 'buildCompleted', type: 'string' },
     );
   } else if (dualAreaCategories.includes(categoryName)) {
     requirements.push({ key: 'area', type: 'object' }, { key: 'facing', type: 'enum', options: FACING_OPTIONS });
@@ -102,7 +109,7 @@ function getPropertySpecificRequirements(category: string): ListingCreationRequi
     requirements.push(
       { key: 'area', type: 'object' },
       { key: 'facing', type: 'enum', options: FACING_OPTIONS },
-      { key: 'apartmentDetails.onFloor', type: 'int' },
+      { key: 'apartmentDetails.onFloor', type: 'int(2)' },
     );
   }
 
@@ -112,7 +119,7 @@ function getPropertySpecificRequirements(category: string): ListingCreationRequi
 // Build the small road access section shown after the property-specific fields.
 function getRoadAccessRequirements(): ListingCreationRequirement[] {
   return [
-    { key: 'roadAccess', type: 'number' },
+    { key: 'roadAccess', type: 'decimal(10,2)' },
     { key: 'roadType', type: 'enum', options: ['Blacktop', 'Gravel', 'Dirt'] },
   ];
 }
@@ -157,8 +164,8 @@ export function getListingCreationRequirements(data: Record<string, unknown>): L
   const category = String(data.category).toLowerCase();
   if (category === 'house' || category === 'bungalow' || category === 'multiplex' || category === 'apartment' || category === 'penthouse') {
     requirements.push(
-      { key: 'bedrooms', type: 'int' },
-      { key: 'bathrooms', type: 'int' },
+      { key: 'bedrooms', type: 'int(2)' },
+      { key: 'bathrooms', type: 'int(2)' },
     );
   }
 
