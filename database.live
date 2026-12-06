@@ -269,9 +269,8 @@ Fields:
 > type: PropertyType NOT NULL;
 > purpose: PropertyPurpose NOT NULL;
 > status: enum(PENDING, ACTIVE, SOLD, RENTED, ARCHIVED, AWAITING_CREATION, AWAITING_DELETION) NOT NULL, default: 'PENDING';
-> currency: varchar(10) NOT NULL;
 > priceBasis: enum(total, perUnit, perMonth, perYear, perUnitPerMonth, perUnitPerYear);
-> priceCurrency: varchar(3), currency code;
+> priceCurrency: varchar(3) NOT NULL, currency code;
 > priceListed: numeric(22,10);
 > priceNegotiable: boolean;
 > geoLocation: varchar(63) NOT NULL;

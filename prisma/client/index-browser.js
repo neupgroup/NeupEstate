@@ -162,7 +162,6 @@ exports.Prisma.ListingScalarFieldEnum = {
   type: 'type',
   purpose: 'purpose',
   status: 'status',
-  currency: 'currency',
   priceBasis: 'priceBasis',
   priceCurrency: 'priceCurrency',
   priceListed: 'priceListed',

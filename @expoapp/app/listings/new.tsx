@@ -181,7 +181,7 @@ function getErrorMessage(error: unknown): string {
 export default function NewProperty() {
   const router = useRouter();
   const [creation, setCreation] = useState<ListingCreationResponse | null>(null);
-  const [form, setForm] = useState<Record<string, string | string[]>>({ purpose: 'Sale', propertyType: 'House', propertyNature: ['Residential'], title: '', description: '', location: '', locationId: '', bedrooms: '0', bathrooms: '0', floors: '', houseArea: '', propertyArea: '', landArea: '', houseFacing: '', propertyFacing: '', landFacing: '', roadAccess: '', landFrontage: '', landDepth: '', landUsage: '', landZoning: '', landTopography: '', buildingStarted: '', buildingCompleted: '', priceBasis: 'house-sale-flat', askingPrice: '', currency: 'NPR', furnishing: '', onFloor: '' });
+  const [form, setForm] = useState<Record<string, string | string[]>>({ purpose: 'Sale', propertyType: 'House', propertyNature: ['Residential'], title: '', description: '', location: '', locationId: '', bedrooms: '0', bathrooms: '0', floors: '', houseArea: '', propertyArea: '', landArea: '', houseFacing: '', propertyFacing: '', landFacing: '', roadAccess: '', landFrontage: '', landDepth: '', landUsage: '', landZoning: '', landTopography: '', buildingStarted: '', buildingCompleted: '', priceBasis: 'house-sale-flat', askingPrice: '', priceCurrency: 'NPR', furnishing: '', onFloor: '' });
   const [locationOptions, setLocationOptions] = useState<ListingLocationOption[]>([]);
   const [locationLoading, setLocationLoading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -331,6 +331,8 @@ function buildGuidedPatch(requirements: ListingCreationRequirement[], form: Reco
       patch.locationId = form.locationId;
     } else if (key === 'pricing.basis') {
       patch[fieldCode] = form.priceBasis;
+    } else if (key === 'pricing.priceCurrency') {
+      patch[fieldCode] = form.priceCurrency;
     } else if (key === 'pricing.listed') {
       patch[fieldCode] = Number(form.askingPrice);
     } else if (key === 'area') {
@@ -401,6 +403,7 @@ function GuidedField({ requirement, form, setValue, toggleValue, findLocations, 
     }
     if (key.startsWith('pricing')) {
       if (key === 'pricing.basis') return <View key={key}><Text style={styles.label}>{title}</Text><View style={styles.choices}>{(options ?? []).map((value) => <Choice key={value} value={formatOption(value)} selected={form[fieldCode] === value} onPress={() => setValue(fieldCode, value)} />)}</View></View>;
+      if (key === 'pricing.priceCurrency') return <View key={key}><Text style={styles.label}>{title}</Text><View style={styles.choices}>{(options ?? ['NPR', 'USD', 'INR']).map((value) => <Choice key={value} value={value} selected={form.priceCurrency === value} onPress={() => setValue('priceCurrency', value)} />)}</View></View>;
       if (key === 'pricing.listed') return <FormField key={key} label={title} value={String(form[fieldCode])} onChangeText={(value) => setValue(fieldCode, value)} placeholder="Enter amount" keyboardType="numeric" />;
       return <FormField key={key} label="Price" value={String(form.price)} onChangeText={(value) => setValue('price', value)} placeholder="Enter amount" keyboardType="numeric" />;
     }

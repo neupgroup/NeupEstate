@@ -48,7 +48,7 @@ const FIELD_LABELS: Record<string, string> = {
     area: "Area",
     "landDetails.area": "Land area",
     "landDetails.facing": "Land facing",
-    "pricing.currency": "Currency",
+    "pricing.priceCurrency": "Currency",
     "pricing.basis": "Price basis",
     "pricing.listed": "Listing price",
     "pricing.basisPrices": "Listing price",

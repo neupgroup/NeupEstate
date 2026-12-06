@@ -145,9 +145,8 @@ model Listing {
   type              PropertyType
   purpose           PropertyPurpose
   status            PropertyStatus     @default(PENDING)
-  currency          String             @db.VarChar(10)
   priceBasis        ListingPriceBasis?
-  priceCurrency     String?            @db.VarChar(3)
+  priceCurrency     String             @db.VarChar(3)
   priceListed       Decimal?           @db.Decimal(22, 10)
   priceNegotiable   Boolean?
   geoLocation       String             @db.VarChar(63)

@@ -59,7 +59,7 @@ const DEFAULT_CREATE_PROPERTY_VALUES: CreateListingFormValues = {
     locationId: '',
     structuredLocation: {},
     pricing: {
-        currency: 'USD',
+        priceCurrency: 'NPR',
         priceDisplayMode: 'show-price',
         listed: 0,
         negotiable: false,

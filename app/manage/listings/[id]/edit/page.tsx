@@ -65,7 +65,7 @@ const DEFAULT_DRAFT_PROPERTY_VALUES: UpdateListingFormValues = {
     locationId: '',
     structuredLocation: {},
     pricing: {
-        currency: 'USD',
+        priceCurrency: 'NPR',
         priceDisplayMode: 'show-price',
         listed: 0,
         negotiable: false,
@@ -114,7 +114,7 @@ function mapCreationDraftToEditableListing(id: string, data: Record<string, any>
         title: typeof data.title === 'string' && data.title.trim() ? data.title : 'Untitled draft property',
         description: typeof data.description === 'string' ? data.description : '',
         price: {
-            currency: typeof data.pricing?.currency === 'string' ? data.pricing.currency : 'NPR',
+            currency: typeof data.pricing?.priceCurrency === 'string' ? data.pricing.priceCurrency : 'NPR',
             basis: data.priceBasis ?? null,
             amount: extractDraftNumber(data.price ?? data.pricing?.listed) || null,
         },
@@ -437,7 +437,7 @@ export default function EditListingPage() {
         if (path === 'owners') return 'Owners';
         if (path === 'pricing.listed') return 'Rental price';
         if (path === 'pricing.priceDisplayMode') return 'Price display mode';
-        if (path === 'pricing.currency') return 'Currency';
+        if (path === 'pricing.priceCurrency') return 'Currency';
         if (path === 'pricing.basis') return 'Price basis';
         if (path.startsWith('pricing.')) return `Pricing ${path.split('.').slice(1).join(' ')}`;
         if (path.startsWith('structuredLocation.')) return `Location ${path.split('.').slice(1).join(' ')}`;

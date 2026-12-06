@@ -174,7 +174,7 @@ function getListingPricingMetadata(value: unknown): Record<string, unknown> | nu
   const {
     listed: _listed, basis: _basis, basisPrices: _basisPrices,
     basisNegotiable: _basisNegotiable, basisNegotiablePrices: _basisNegotiablePrices,
-    basisFrequencies: _basisFrequencies, basisUnits: _basisUnits, currency: _currency,
+    basisFrequencies: _basisFrequencies, basisUnits: _basisUnits, priceCurrency: _priceCurrency,
     ...metadata
   } = value;
   return metadata;

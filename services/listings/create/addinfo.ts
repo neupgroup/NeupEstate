@@ -115,6 +115,7 @@ async function normalizeListingCreationPatch(patch: Record<string, unknown>): Pr
     onFloor: 'apartmentDetails.onFloor',
     priceBasis: 'pricing.basis',
     askingPrice: 'pricing.listed',
+    priceCurrency: 'pricing.priceCurrency',
   };
   for (const [fieldCode, path] of Object.entries(fieldCodePaths)) {
     if (!Object.prototype.hasOwnProperty.call(normalized, fieldCode)) continue;

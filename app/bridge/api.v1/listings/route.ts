@@ -17,7 +17,8 @@ and return compact numeric values in YYYY, YYYYMM, and YYYYMMDD format. `int(n)`
 allows at most n digits. `decimal(p,s)` allows p total digits, with at most s
 fractional digits (so `decimal(10,2)` allows up to 8 integer digits and 2
 decimal digits). Fields may also include a `section`, `unit`, `format`, and enum
-`options`.
+`options`. Pricing includes `priceCurrency` (NPR, USD, or INR), persisted to the
+listing's `priceCurrency` column.
 
 ::public
 GET listing responses include `success`, `listings`, `totalCount`, `limit`,

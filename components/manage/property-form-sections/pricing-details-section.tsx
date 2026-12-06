@@ -203,7 +203,7 @@ export function PricingDetailsSection({ control, fieldChangeNotes }: PricingDeta
         <section className="space-y-10">
             <FormField
                 control={control}
-                name="pricing.currency"
+                name="pricing.priceCurrency"
                 render={({ field }) => (
                     <FormItem>
                         <FormLabel className="text-base font-semibold">Currency</FormLabel>
@@ -219,7 +219,7 @@ export function PricingDetailsSection({ control, fieldChangeNotes }: PricingDeta
                                 ))}
                             </SelectContent>
                         </Select>
-                        {fieldChangeNotes?.["pricing.currency"] && <p className="text-xs text-muted-foreground">{fieldChangeNotes["pricing.currency"]}</p>}
+                        {fieldChangeNotes?.["pricing.priceCurrency"] && <p className="text-xs text-muted-foreground">{fieldChangeNotes["pricing.priceCurrency"]}</p>}
                         <FormMessage />
                     </FormItem>
                 )}

@@ -61,6 +61,7 @@ function describeRequirements(requirements: ListingCreationRequirement[], data: 
       types: { fieldCode: 'propertyNature', title: 'Property Nature', section: 'Basic Information', type: 'array' },
       'pricing.basis': { fieldCode: 'priceBasis', title: 'Price Basis', section: 'Pricing', type: 'enum' },
       'pricing.listed': { fieldCode: 'askingPrice', title: 'Asking Price', section: 'Pricing', type: 'decimal(14,2)' },
+      'pricing.priceCurrency': { fieldCode: 'priceCurrency', title: 'Currency', section: 'Pricing', type: 'enum' },
       location: { fieldCode: 'location', title: 'Location', section: 'Location', type: 'string' },
       title: { fieldCode: 'title', title: 'Listing Title', section: 'Listing Copy', type: 'string' },
       description: { fieldCode: 'description', title: 'Description', section: 'Listing Copy', type: 'string' },
@@ -170,6 +171,9 @@ export function getListingCreationRequirements(data: Record<string, unknown>): L
   }
 
   const pricing = data.pricing && typeof data.pricing === 'object' ? data.pricing as Record<string, unknown> : {};
+  if (!pricing.priceCurrency) {
+    requirements.push({ key: 'pricing.priceCurrency', type: 'enum', options: ['NPR', 'USD', 'INR'] });
+  }
   if (!pricing.basis) {
     const purpose = String(data.purpose).toLowerCase();
     const category = String(data.category).toLowerCase();

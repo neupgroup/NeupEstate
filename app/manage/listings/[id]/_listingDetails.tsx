@@ -668,7 +668,7 @@ function mapCreationDraftToListing(change: {
         onFloor: extractNumber(data.onFloor),
         roadAccess: extractNumber(data.roadAccess),
         price: {
-            currency: typeof pricing?.currency === "string" ? pricing.currency : "NPR",
+            currency: typeof pricing?.priceCurrency === "string" ? pricing.priceCurrency : "NPR",
             basis: typeof data.priceBasis === "string" ? data.priceBasis : null,
             amount: extractNumber(data.price) ?? extractNumber(pricing?.listed),
         },

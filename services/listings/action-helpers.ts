@@ -52,7 +52,7 @@ const PRICE_AREA_SQUARE_METERS: Record<string, number> = {
 };
 
 type ListingPricingInput = {
-  currency?: string | null;
+  priceCurrency?: string | null;
   listed?: number;
   basis?: NonNullable<CreateListingFormValues['pricing']>['basis'];
   basisPrices?: Record<string, number | undefined>;
@@ -72,7 +72,7 @@ export function getListingPriceFields(pricing?: ListingPricingInput, fallbackPri
     : pricing?.basis ?? populatedBases[0]?.[0] as NonNullable<CreateListingFormValues['pricing']>['basis'] | undefined;
   const rawAmount = Number((selectedBasis ? pricing?.basisPrices?.[selectedBasis] : undefined) ?? pricing?.listed ?? fallbackPrice ?? 0);
   if (!Number.isFinite(rawAmount) || rawAmount <= 0) {
-    return { priceBasis: null, priceCurrency: pricing?.currency ?? null, priceAmount: null };
+    return { priceBasis: null, priceCurrency: pricing?.priceCurrency ?? null, priceAmount: null };
   }
 
   const normalizedBasis = (selectedBasis ?? '').toLowerCase();
@@ -99,14 +99,14 @@ export function getListingPriceFields(pricing?: ListingPricingInput, fallbackPri
   let priceAmount = isPerUnit && areaInSquareMeters ? rawAmount / areaInSquareMeters : rawAmount;
   if (frequency === 'quarterly') priceAmount /= 3;
   if (frequency === 'half-yearly' || frequency === 'half yearly') priceAmount /= 6;
-  return { priceBasis, priceCurrency: pricing?.currency ?? 'NPR', priceAmount };
+  return { priceBasis, priceCurrency: pricing?.priceCurrency ?? 'NPR', priceAmount };
 }
 
 // Convert canonical listing prices back to the selected form unit for editing.
 export function getListingFormPricing(property: Listing): CreateListingFormValues['pricing'] {
   const pricing = { ...(property.pricing ?? {}) } as NonNullable<CreateListingFormValues['pricing']>;
   const canonicalAmount = Number(property.price.amount ?? 0);
-  pricing.currency = property.price.currency as NonNullable<typeof pricing.currency>;
+  pricing.priceCurrency = property.price.currency as NonNullable<typeof pricing.priceCurrency>;
 
   if (canonicalAmount > 0 && property.price.basis) {
     const isLand = property.category === 'Land';
@@ -157,7 +157,7 @@ export function cleanPricingMetadata(pricing: unknown): Record<string, unknown> 
   const {
     listed: _listed, basis: _basis, basisPrices: _basisPrices,
     basisNegotiable: _basisNegotiable, basisNegotiablePrices: _basisNegotiablePrices,
-    basisFrequencies: _basisFrequencies, basisUnits: _basisUnits, currency: _currency,
+    basisFrequencies: _basisFrequencies, basisUnits: _basisUnits, priceCurrency: _priceCurrency,
     ...metadata
   } = pricing;
   return metadata;
@@ -402,7 +402,7 @@ export function mapListingToCreateFormValues(property: Listing): Partial<CreateL
     })),
     structuredLocation: property.structuredLocation || {},
     pricing: {
-      currency: 'NPR',
+      priceCurrency: 'NPR',
       priceDisplayMode: 'show-price',
       negotiable: false,
       ...getListingFormPricing(property),

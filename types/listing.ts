@@ -223,7 +223,7 @@ export const StructuredLocationSchema = z.object({
 export type StructuredLocation = z.infer<typeof StructuredLocationSchema>;
 
 export const PricingSchema = z.object({
-    currency: CurrencySchema.default('USD'),
+    priceCurrency: CurrencySchema.default('NPR'),
     priceDisplayMode: z.enum(['show-price', 'price-on-call', 'offer-yours-first']).default('show-price'),
     maximum: emptyStringToUndefinedNumber,
     minimum: emptyStringToUndefinedNumber,
@@ -347,7 +347,7 @@ export interface Listing {
     apartmentUnits?: ApartmentUnit[];
     structuredLocation?: StructuredLocation;
     details?: Record<string, any>;
-    pricing?: Omit<Pricing, 'listed' | 'basis' | 'basisPrices' | 'basisNegotiable' | 'basisNegotiablePrices' | 'basisFrequencies' | 'basisUnits' | 'currency'> & { options?: string[] };
+    pricing?: Omit<Pricing, 'listed' | 'basis' | 'basisPrices' | 'basisNegotiable' | 'basisNegotiablePrices' | 'basisFrequencies' | 'basisUnits' | 'priceCurrency'> & { options?: string[] };
     roadAccessDetails?: RoadAccessDetails;
     distancing?: Distancing;
     earnings?: Earnings;
