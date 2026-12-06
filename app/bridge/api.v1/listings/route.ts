@@ -6,7 +6,11 @@ GET returns a paginated listing collection. `mode=create` initializes an
 authenticated guided listing draft and returns its creation ID and required
 fields. POST initializes or updates an authenticated guided listing draft. Send
 the current `step` (1–5) with each incremental `data` patch; title and
-description are requested together in the final step.
+description are requested together in the final step. Each `required` field
+includes a storage `key`, form-safe `fieldCode`, display `title`, typed `value`, and
+`type` (`string`, `int`, `number`, `boolean`, `date`, `datetime`, `enum`,
+`object`, or `array`). Fields may also include a `section`, `unit`, and enum
+`options`.
 
 ::public
 GET listing responses include `success`, `listings`, `totalCount`, `limit`,

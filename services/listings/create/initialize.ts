@@ -13,7 +13,12 @@ export type ListingCreationInitialization = {
 
 export type ListingCreationRequirement = {
   key: string;
-  type: 'string' | 'number' | 'boolean' | 'enum' | 'object' | 'array';
+  fieldCode?: string;
+  title?: string;
+  section?: string;
+  unit?: string;
+  value?: unknown;
+  type: 'string' | 'int' | 'number' | 'boolean' | 'date' | 'datetime' | 'enum' | 'object' | 'array';
   options?: string[];
 };
 
@@ -21,6 +26,51 @@ const PURPOSE_OPTIONS = ['Sale', 'Rent', 'Lease', 'Exchange'];
 const CATEGORY_OPTIONS = ['House', 'Bungalow', 'Villa', 'Multiplex', 'Land', 'Apartment', 'Penthouse', 'Commercial Space', 'Shop Space', 'Flat'];
 const PROPERTY_NATURE_OPTIONS = ['Residential', 'Semi-Commercial', 'Commercial', 'Industrial', 'Agricultural'];
 const FACING_OPTIONS = ['North', 'South', 'East', 'West', 'North-East', 'North-West', 'South-East', 'South-West'];
+
+// Add stable client-facing field IDs, labels, sections, and current values to API field definitions.
+function describeRequirements(requirements: ListingCreationRequirement[], data: Record<string, unknown>): ListingCreationRequirement[] {
+  const houseCategories = ['house', 'bungalow', 'villa', 'multiplex'];
+  return requirements.map((requirement) => {
+    const { key } = requirement;
+    const isHouse = houseCategories.includes(String(data.category).toLowerCase());
+    const metadata: Record<string, { fieldCode: string; title: string; section?: string; unit?: string; type?: ListingCreationRequirement['type'] }> = {
+      area: { fieldCode: isHouse ? 'houseArea' : 'propertyArea', title: isHouse ? 'House Built Up Area' : 'Property Area', section: 'Property Areas', unit: 'sq ft', type: 'number' },
+      'landDetails.area': { fieldCode: 'landArea', title: 'Land Area', section: 'Property Areas', unit: 'sq ft', type: 'number' },
+      facing: { fieldCode: isHouse ? 'houseFacing' : 'propertyFacing', title: isHouse ? 'House Facing Direction' : 'Property Facing Direction', section: 'Facing Direction', type: 'enum' },
+      'landDetails.facing': { fieldCode: 'landFacing', title: 'Land Facing Direction', section: 'Facing Direction', type: 'enum' },
+      floors: { fieldCode: 'floors', title: 'Floor/s', section: 'Construction', type: 'int' },
+      buildStart: { fieldCode: 'buildingStarted', title: 'Building Started (Year)', section: 'Construction', type: 'int' },
+      buildCompleted: { fieldCode: 'buildingCompleted', title: 'Building Completed (Year)', section: 'Construction', type: 'int' },
+      roadAccess: { fieldCode: 'roadAccess', title: 'Road Access Width', section: 'Access', unit: 'm', type: 'number' },
+      'landDetails.frontage': { fieldCode: 'landFrontage', title: 'Land Frontage', section: 'Land Details', unit: 'ft', type: 'number' },
+      'landDetails.depth': { fieldCode: 'landDepth', title: 'Land Depth', section: 'Land Details', unit: 'ft', type: 'number' },
+      'landDetails.usage': { fieldCode: 'landUsage', title: 'Land Usage', section: 'Land Details', type: 'enum' },
+      'landDetails.zoning': { fieldCode: 'landZoning', title: 'Land Zoning', section: 'Land Details', type: 'enum' },
+      'landDetails.topography': { fieldCode: 'landTopography', title: 'Land Topography', section: 'Land Details', type: 'enum' },
+      'apartmentDetails.furnishing': { fieldCode: 'furnishing', title: 'Furnishing', section: 'Construction', type: 'enum' },
+      'apartmentDetails.onFloor': { fieldCode: 'onFloor', title: 'Floor Number', section: 'Construction', type: 'int' },
+      bedrooms: { fieldCode: 'bedrooms', title: 'Bedrooms', section: 'Rooms', type: 'int' },
+      bathrooms: { fieldCode: 'bathrooms', title: 'Bathrooms', section: 'Rooms', type: 'int' },
+      purpose: { fieldCode: 'purpose', title: 'I want to', section: 'Basic Information', type: 'enum' },
+      type: { fieldCode: 'propertyType', title: 'Property Type', section: 'Basic Information', type: 'enum' },
+      types: { fieldCode: 'propertyNature', title: 'Property Nature', section: 'Basic Information', type: 'array' },
+      'pricing.basis': { fieldCode: 'priceBasis', title: 'Price Basis', section: 'Pricing', type: 'enum' },
+      'pricing.listed': { fieldCode: 'askingPrice', title: 'Asking Price', section: 'Pricing', type: 'number' },
+      location: { fieldCode: 'location', title: 'Location', section: 'Location', type: 'string' },
+      title: { fieldCode: 'title', title: 'Listing Title', section: 'Listing Copy', type: 'string' },
+      description: { fieldCode: 'description', title: 'Description', section: 'Listing Copy', type: 'string' },
+    };
+    let value = key.split('.').reduce<unknown>((current, part) =>
+      current && typeof current === 'object' ? (current as Record<string, unknown>)[part] : undefined, data);
+    if ((key === 'area' || key === 'landDetails.area') && value && typeof value === 'object') {
+      value = (value as Record<string, unknown>).sqft ?? null;
+    }
+    const fallbackField = key.split('.').pop() ?? key;
+    const fallbackCode = fallbackField.replace(/[^A-Za-z0-9_]/g, '');
+    const fallbackTitle = fallbackField.replace(/[._-]+/g, ' ').replace(/\b\w/g, (character) => character.toUpperCase());
+    return { ...requirement, ...(metadata[key] ?? { fieldCode: fallbackCode, title: fallbackTitle }), value: value ?? null };
+  });
+}
 
 // Build the Step 2 fields shown by the full listing creation form for the selected category.
 function getPropertySpecificRequirements(category: string): ListingCreationRequirement[] {
@@ -87,31 +137,31 @@ export function getListingCreationRequirements(data: Record<string, unknown>): L
       { key: 'type', type: 'enum', options: CATEGORY_OPTIONS },
       { key: 'types', type: 'array', options: PROPERTY_NATURE_OPTIONS },
     ];
-    return requirements.filter(({ key }) => key === 'type' ? typeof data.category !== 'string' : key === 'types' ? !Array.isArray(data.types) || data.types.length === 0 : typeof data.purpose !== 'string');
+    return describeRequirements(requirements.filter(({ key }) => key === 'type' ? typeof data.category !== 'string' : key === 'types' ? !Array.isArray(data.types) || data.types.length === 0 : typeof data.purpose !== 'string'), data);
   }
-  if (step === 2) return getPropertySpecificRequirements(String(data.category)).filter(({ key }) => {
+  if (step === 2) return describeRequirements(getPropertySpecificRequirements(String(data.category)).filter(({ key }) => {
     const value = key.split('.').reduce<unknown>((current, part) =>
       current && typeof current === 'object' ? (current as Record<string, unknown>)[part] : undefined, data);
     return value === undefined || value === null || value === '' || (typeof value === 'object' && Object.keys(value as Record<string, unknown>).length === 0);
-  }) as ListingCreationRequirement[];
-  if (step === 3) return [{ key: 'location', type: 'string' }];
-  if (step === 5) return ([
+  }) as ListingCreationRequirement[], data);
+  if (step === 3) return describeRequirements([{ key: 'location', type: 'string' }], data);
+  if (step === 5) return describeRequirements(([
     { key: 'title', type: 'string' },
     { key: 'description', type: 'string' },
-  ] as ListingCreationRequirement[]).filter(({ key }) => typeof data[key] !== 'string' || !(data[key] as string).trim());
+  ] as ListingCreationRequirement[]).filter(({ key }) => typeof data[key] !== 'string' || !(data[key] as string).trim()), data);
 
   const requirements: ListingCreationRequirement[] = [];
 
   const category = String(data.category).toLowerCase();
   if (category === 'house' || category === 'bungalow' || category === 'villa' || category === 'multiplex') {
     requirements.push(
-      { key: 'bedrooms', type: 'number' },
-      { key: 'bathrooms', type: 'number' },
+      { key: 'bedrooms', type: 'int' },
+      { key: 'bathrooms', type: 'int' },
     );
   } else if (category === 'apartment' || category === 'flat' || category === 'penthouse') {
     requirements.push(
-      { key: 'bedrooms', type: 'number' },
-      { key: 'bathrooms', type: 'number' },
+      { key: 'bedrooms', type: 'int' },
+      { key: 'bathrooms', type: 'int' },
     );
   }
 
@@ -132,14 +182,14 @@ export function getListingCreationRequirements(data: Record<string, unknown>): L
   if (displayMode !== 'price-on-call' && displayMode !== 'offer-yours-first' && firstPositivePrice(pricing as never) <= 0) {
     requirements.push({ key: 'pricing.listed', type: 'object' });
   }
-  return requirements.filter(({ key }) => {
+  return describeRequirements(requirements.filter(({ key }) => {
     const value = key.split('.').reduce<unknown>((current, part) =>
       current && typeof current === 'object' ? (current as Record<string, unknown>)[part] : undefined, data);
     if (value === undefined || value === null || value === '') return true;
     if (Array.isArray(value)) return value.length === 0;
     if (typeof value === 'object') return Object.keys(value as Record<string, unknown>).length === 0;
     return false;
-  });
+  }), data);
 }
 
 // Create the actor's initial listing change row and return the first guided-form stage.

@@ -21,10 +21,11 @@ function Choice({ value, selected, onPress }: { value: string; selected: boolean
 }
 
 // Display a labeled text field used by the guided listing steps.
-function FormField({ label, value, onChangeText, placeholder, multiline, keyboardType }: { label: string; value: string; onChangeText: (value: string) => void; placeholder: string; multiline?: boolean; keyboardType?: 'default' | 'numeric' | 'decimal-pad' }) {
+function FormField({ label, value, onChangeText, placeholder, multiline, keyboardType, formatHint }: { label: string; value: string; onChangeText: (value: string) => void; placeholder: string; multiline?: boolean; keyboardType?: 'default' | 'numeric' | 'decimal-pad'; formatHint?: string }) {
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
+      {formatHint && <Text style={styles.formatHint}>{formatHint}</Text>}
       <TextInput
         value={value}
         onChangeText={onChangeText}
@@ -47,7 +48,7 @@ function getErrorMessage(error: unknown): string {
 export default function NewProperty() {
   const router = useRouter();
   const [creation, setCreation] = useState<ListingCreationResponse | null>(null);
-  const [form, setForm] = useState<Record<string, string | string[]>>({ purpose: 'Sale', type: 'House', types: ['Residential'], title: '', description: '', location: '', locationId: '', bedrooms: '0', bathrooms: '0', floors: '', area: '', landArea: '', facing: '', landFacing: '', roadAccess: '', frontage: '', depth: '', usage: '', zoning: '', topography: '', buildStart: '', buildCompleted: '', priceBasis: 'house-sale-flat', price: '', currency: 'NPR', furnishing: '', onFloor: '' });
+  const [form, setForm] = useState<Record<string, string | string[]>>({ purpose: 'Sale', propertyType: 'House', propertyNature: ['Residential'], title: '', description: '', location: '', locationId: '', bedrooms: '0', bathrooms: '0', floors: '', houseArea: '', propertyArea: '', landArea: '', houseFacing: '', propertyFacing: '', landFacing: '', roadAccess: '', landFrontage: '', landDepth: '', landUsage: '', landZoning: '', landTopography: '', buildingStarted: '', buildingCompleted: '', priceBasis: 'house-sale-flat', askingPrice: '', currency: 'NPR', furnishing: '', onFloor: '' });
   const [locationOptions, setLocationOptions] = useState<ListingLocationOption[]>([]);
   const [locationLoading, setLocationLoading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -113,15 +114,15 @@ export default function NewProperty() {
   // Submit the currently visible guided step and use the server's requirements for the next step.
   async function continueCreation() {
     if (saving) return;
-    if (requirements.some(({ key }) => key === 'types') && (form.types as string[]).length === 0) {
+    if (requirements.some(({ fieldCode }) => fieldCode === 'propertyNature') && (form.propertyNature as string[]).length === 0) {
       Alert.alert('Choose a property nature', 'Select at least one property nature to continue.');
       return;
     }
-    if (requirements.some(({ key }) => key === 'location') && !String(form.locationId).trim()) {
+    if (requirements.some(({ fieldCode }) => fieldCode === 'location') && !String(form.locationId).trim()) {
       Alert.alert('Select a location', 'Choose a matching location from the suggestions.');
       return;
     }
-    if (requirements.some(({ key }) => key === 'pricing.listed') && (!String(form.price).trim() || Number(form.price) <= 0)) {
+    if (requirements.some(({ fieldCode }) => fieldCode === 'askingPrice') && (!String(form.askingPrice).trim() || Number(form.askingPrice) <= 0)) {
       Alert.alert('Add a price', 'Enter the asking price to continue.');
       return;
     }
@@ -161,46 +162,48 @@ export default function NewProperty() {
 // Build only the currently requested fields so incremental updates preserve earlier answers.
 function buildGuidedPatch(requirements: ListingCreationRequirement[], form: Record<string, string | string[]>): Record<string, unknown> {
   const patch: Record<string, unknown> = {};
-  for (const { key, type } of requirements) {
+  for (const requirement of requirements) {
+    const { key, type } = requirement;
+    const fieldCode = requirement.fieldCode ?? key;
     if (key === 'purpose') {
-      patch.purpose = form.purpose;
+      patch[fieldCode] = form.purpose;
     } else if (key === 'type') {
-      patch.category = form.type;
+      patch[fieldCode] = form.propertyType;
     } else if (key === 'types') {
-      patch.types = form.types;
+      patch[fieldCode] = form.propertyNature;
     } else if (key === 'title' || key === 'description') {
-      patch[key] = form[key];
+      patch[fieldCode] = form[fieldCode];
     } else if (key === 'location') {
-      patch.location = form.location;
+      patch[fieldCode] = form[fieldCode];
       patch.locationId = form.locationId;
-    } else if (key === 'pricing') {
-      patch.pricing = { currency: form.currency || 'NPR', basis: form.priceBasis, basisPrices: { [String(form.priceBasis)]: Number(form.price) }, priceDisplayMode: 'show-price' };
     } else if (key === 'pricing.basis') {
-      patch['pricing.basis'] = form.priceBasis;
+      patch[fieldCode] = form.priceBasis;
     } else if (key === 'pricing.listed') {
-      patch['pricing.basisPrices'] = { [String(form.priceBasis)]: Number(form.price) };
+      patch[fieldCode] = Number(form.askingPrice);
     } else if (key === 'area') {
-      if (String(form.area).trim()) patch.area = { sqft: Number(form.area) };
+      if (String(form[fieldCode] ?? '').trim()) patch[fieldCode] = { sqft: Number(form[fieldCode]) };
     } else if (key === 'landDetails.area') {
-      if (String(form.landArea).trim()) patch[key] = { sqft: Number(form.landArea) };
+      if (String(form[fieldCode] ?? '').trim()) patch[fieldCode] = { sqft: Number(form[fieldCode]) };
     } else if (key === 'facing') {
-      if (form.facing) patch.facing = form.facing;
+      if (form[fieldCode]) patch[fieldCode] = form[fieldCode];
     } else if (key === 'landDetails.facing') {
-      if (form.landFacing) patch[key] = form.landFacing;
+      if (form[fieldCode]) patch[fieldCode] = form[fieldCode];
     } else if (key === 'apartmentDetails.furnishing') {
-      if (form.furnishing) patch[key] = form.furnishing;
+      if (form[fieldCode]) patch[fieldCode] = form[fieldCode];
     } else if (key === 'apartmentDetails.onFloor') {
-      if (String(form.onFloor).trim()) patch[key] = Number(form.onFloor);
-    } else if (type === 'number') {
-      const value = key === 'landDetails.frontage' ? form.frontage : key === 'landDetails.depth' ? form.depth : form[key];
-      if (String(value ?? '').trim()) patch[key] = Number(value);
+      if (String(form[fieldCode] ?? '').trim()) patch[fieldCode] = Number(form[fieldCode]);
+    } else if (type === 'boolean') {
+      patch[fieldCode] = form[fieldCode] === 'true';
+    } else if (type === 'number' || type === 'int') {
+      const value = form[fieldCode];
+      if (String(value ?? '').trim()) patch[fieldCode] = Number(value);
     } else if (type === 'array') {
-      patch[key] = Array.isArray(form[key]) ? form[key] : [];
+      patch[fieldCode] = Array.isArray(form[fieldCode]) ? form[fieldCode] : [];
     } else if (type === 'enum') {
-      const value = key === 'landDetails.usage' ? form.usage : key === 'landDetails.zoning' ? form.zoning : key === 'landDetails.topography' ? form.topography : form[key];
-      if (typeof value === 'string' && value) patch[key] = value;
-    } else if (typeof form[key] === 'string' && form[key].trim()) {
-      patch[key] = String(form[key]).trim();
+      const value = form[fieldCode];
+      if (typeof value === 'string' && value) patch[fieldCode] = value;
+    } else if (typeof form[fieldCode] === 'string' && form[fieldCode].trim()) {
+      patch[fieldCode] = String(form[fieldCode]).trim();
     }
   }
   return patch;
@@ -208,33 +211,41 @@ function buildGuidedPatch(requirements: ListingCreationRequirement[], form: Reco
 
 // Render fields from the server's current required descriptor list.
 function GuidedFields({ requirements, form, setValue, toggleValue, findLocations, locationOptions, locationLoading, selectLocation }: { requirements: ListingCreationRequirement[]; form: Record<string, string | string[]>; setValue: (key: string, value: string) => void; toggleValue: (key: string, value: string) => void; findLocations: (query: string) => void; locationOptions: ListingLocationOption[]; locationLoading: boolean; selectLocation: (location: ListingLocationOption) => void }) {
-  return <>{requirements.map(({ key, type, options }) => {
-    if (key === 'types') return <View key={key}><Text style={styles.label}>Property nature</Text><View style={styles.choices}>{(options ?? propertyNatures).map((value) => <Choice key={value} value={value} selected={(form.types as string[]).includes(value)} onPress={() => toggleValue('types', value)} />)}</View></View>;
-    if (key === 'purpose') return <View key={key}><Text style={styles.label}>I want to</Text><View style={styles.choices}>{(options ?? purposes).map((value) => <Choice key={value} value={value} selected={form.purpose === value} onPress={() => setValue('purpose', value)} />)}</View></View>;
-    if (key === 'type') return <View key={key}><Text style={styles.label}>Property type</Text><View style={styles.choices}>{(options ?? propertyTypes).map((value) => <Choice key={value} value={value} selected={form.type === value} onPress={() => setValue('type', value)} />)}</View></View>;
-    if (key === 'title') return <FormField key={key} label="Listing title" value={String(form.title)} onChangeText={(value) => setValue(key, value)} placeholder="e.g. Bright family home in Lalitpur" />;
-    if (key === 'description') return <FormField key={key} label="Description" value={String(form.description)} onChangeText={(value) => setValue(key, value)} placeholder="Describe the property and its highlights" multiline />;
-    if (key === 'location') return <View key={key}><FormField label="Location" value={String(form.location)} onChangeText={findLocations} placeholder="Search city, district, or municipality" />{locationLoading && <ActivityIndicator color="#557d54" style={styles.locationLoader} />}{locationOptions.map((location) => <Button key={location.id} variant="outlined" style={styles.locationOption} onPress={() => selectLocation(location)}><Text style={styles.locationOptionText}>{location.title}{location.parent?.title ? `, ${location.parent.title}` : ''}</Text></Button>)}</View>;
-    if (key === 'landDetails.area') return <FormField key={key} label="Land area (sq ft)" value={String(form.landArea)} onChangeText={(value) => setValue('landArea', value)} placeholder="Enter land area" keyboardType="decimal-pad" />;
-    if (key === 'area') return <FormField key={key} label={form.type === 'House' || ['Bungalow', 'Villa', 'Multiplex', 'Commercial Space', 'Shop Space', 'Flat'].includes(String(form.type)) ? 'House area (sq ft)' : 'Total area (sq ft)'} value={String(form.area)} onChangeText={(value) => setValue('area', value)} placeholder="Enter area" keyboardType="decimal-pad" />;
+  return <>{requirements.map((requirement, index) => <View key={requirement.key}>
+    {requirement.section && (index === 0 || requirements[index - 1].section !== requirement.section) && <Text style={styles.sectionTitle}>{requirement.section}</Text>}
+    <GuidedField requirement={requirement} form={form} setValue={setValue} toggleValue={toggleValue} findLocations={findLocations} locationOptions={locationOptions} locationLoading={locationLoading} selectLocation={selectLocation} />
+  </View>)}</>;
+}
+
+// Render one API-described listing field using its storage key, display title, and value type.
+function GuidedField({ requirement, form, setValue, toggleValue, findLocations, locationOptions, locationLoading, selectLocation }: { requirement: ListingCreationRequirement; form: Record<string, string | string[]>; setValue: (key: string, value: string) => void; toggleValue: (key: string, value: string) => void; findLocations: (query: string) => void; locationOptions: ListingLocationOption[]; locationLoading: boolean; selectLocation: (location: ListingLocationOption) => void }) {
+  const { key, type, options } = requirement;
+  const fieldCode = requirement.fieldCode ?? key;
+  const title = requirement.title ?? formatOption(key);
+  return (() => {
+    if (key === 'types') return <View key={key}><Text style={styles.label}>{title}</Text><View style={styles.choices}>{(options ?? propertyNatures).map((value) => <Choice key={value} value={value} selected={(form[fieldCode] as string[]).includes(value)} onPress={() => toggleValue(fieldCode, value)} />)}</View></View>;
+    if (key === 'purpose') return <View key={key}><Text style={styles.label}>{title}</Text><View style={styles.choices}>{(options ?? purposes).map((value) => <Choice key={value} value={value} selected={form[fieldCode] === value} onPress={() => setValue(fieldCode, value)} />)}</View></View>;
+    if (key === 'type') return <View key={key}><Text style={styles.label}>{title}</Text><View style={styles.choices}>{(options ?? propertyTypes).map((value) => <Choice key={value} value={value} selected={form[fieldCode] === value} onPress={() => setValue(fieldCode, value)} />)}</View></View>;
+    if (key === 'title') return <FormField key={key} label={title} value={String(form.title)} onChangeText={(value) => setValue(key, value)} placeholder="e.g. Bright family home in Lalitpur" />;
+    if (key === 'description') return <FormField key={key} label={title} value={String(form.description)} onChangeText={(value) => setValue(key, value)} placeholder="Describe the property and its highlights" multiline />;
+    if (type === 'boolean') return <View key={key}><Text style={styles.label}>{title}</Text><View style={styles.choices}>{['true', 'false'].map((value) => <Choice key={value} value={value === 'true' ? 'Yes' : 'No'} selected={form[fieldCode] === value} onPress={() => setValue(fieldCode, value)} />)}</View></View>;
+    if (key === 'location') return <View key={key}><FormField label={title} value={String(form[fieldCode])} onChangeText={findLocations} placeholder="Search city, district, or municipality" formatHint={requirement.unit} />{locationLoading && <ActivityIndicator color="#557d54" style={styles.locationLoader} />}{locationOptions.map((location) => <Button key={location.id} variant="outlined" style={styles.locationOption} onPress={() => selectLocation(location)}><Text style={styles.locationOptionText}>{location.title}{location.parent?.title ? `, ${location.parent.title}` : ''}</Text></Button>)}</View>;
+    if (key === 'landDetails.area' || key === 'area') return <FormField key={key} label={title} value={String(form[fieldCode] ?? '')} onChangeText={(value) => setValue(fieldCode, value)} placeholder={type === 'date' ? 'YYYY-MM-DD' : type === 'datetime' ? 'YYYY-MM-DDTHH:mm' : 'Enter area'} keyboardType={type === 'int' ? 'numeric' : type === 'number' ? 'decimal-pad' : 'default'} formatHint={requirement.unit} />;
     if (key === 'facing' || key === 'landDetails.facing' || (type === 'enum' && !key.startsWith('pricing'))) {
-      const formKey = key === 'landDetails.facing' ? 'landFacing' : key === 'facing' ? 'facing' : key === 'landDetails.usage' ? 'usage' : key === 'landDetails.zoning' ? 'zoning' : key === 'landDetails.topography' ? 'topography' : key;
-      return <View key={key}><Text style={styles.label}>{key === 'facing' ? 'House facing' : key === 'landDetails.facing' ? 'Land facing' : formatOption(key)}</Text><View style={styles.choices}>{(options ?? []).map((value) => <Choice key={value} value={value} selected={form[formKey] === value} onPress={() => setValue(formKey, value)} />)}</View></View>;
+      return <View key={key}><Text style={styles.label}>{title}</Text><View style={styles.choices}>{(options ?? []).map((value) => <Choice key={value} value={value} selected={form[fieldCode] === value} onPress={() => setValue(fieldCode, value)} />)}</View></View>;
     }
-    if (key === 'apartmentDetails.furnishing') return <View key={key}><Text style={styles.label}>Furnishing</Text><View style={styles.choices}>{(options ?? []).map((value) => <Choice key={value} value={value} selected={form.furnishing === value} onPress={() => setValue('furnishing', value)} />)}</View></View>;
+    if (key === 'apartmentDetails.furnishing') return <View key={key}><Text style={styles.label}>{title}</Text><View style={styles.choices}>{(options ?? []).map((value) => <Choice key={value} value={value} selected={form[fieldCode] === value} onPress={() => setValue(fieldCode, value)} />)}</View></View>;
     if (key === 'landDetails.frontage' || key === 'landDetails.depth' || key === 'roadAccess' || key === 'floors' || key === 'buildStart' || key === 'buildCompleted' || key === 'apartmentDetails.onFloor') {
-      const formKey = key === 'landDetails.frontage' ? 'frontage' : key === 'landDetails.depth' ? 'depth' : key === 'apartmentDetails.onFloor' ? 'onFloor' : key;
-      const label = key === 'landDetails.frontage' ? 'Frontage (ft)' : key === 'landDetails.depth' ? 'Depth (ft)' : key === 'roadAccess' ? 'Road access width (m)' : formatOption(key);
-      return <FormField key={key} label={label} value={String(form[formKey] ?? '')} onChangeText={(value) => setValue(formKey, value)} placeholder="Enter a number" keyboardType="decimal-pad" />;
+      return <FormField key={key} label={title} value={String(form[fieldCode] ?? '')} onChangeText={(value) => setValue(fieldCode, value)} placeholder={type === 'date' ? 'YYYY-MM-DD' : type === 'datetime' ? 'YYYY-MM-DDTHH:mm' : 'Enter a number'} keyboardType={type === 'int' ? 'numeric' : type === 'number' ? 'decimal-pad' : 'default'} formatHint={requirement.unit} />;
     }
     if (key.startsWith('pricing')) {
-      if (key === 'pricing.basis') return <View key={key}><Text style={styles.label}>Price basis</Text><View style={styles.choices}>{(options ?? []).map((value) => <Choice key={value} value={formatOption(value)} selected={form.priceBasis === value} onPress={() => setValue('priceBasis', value)} />)}</View></View>;
-      if (key === 'pricing.listed') return <FormField key={key} label="Asking price (NPR)" value={String(form.price)} onChangeText={(value) => setValue('price', value)} placeholder="Enter amount" keyboardType="numeric" />;
+      if (key === 'pricing.basis') return <View key={key}><Text style={styles.label}>{title}</Text><View style={styles.choices}>{(options ?? []).map((value) => <Choice key={value} value={formatOption(value)} selected={form[fieldCode] === value} onPress={() => setValue(fieldCode, value)} />)}</View></View>;
+      if (key === 'pricing.listed') return <FormField key={key} label={title} value={String(form[fieldCode])} onChangeText={(value) => setValue(fieldCode, value)} placeholder="Enter amount" keyboardType="numeric" formatHint={requirement.unit} />;
       return <FormField key={key} label="Price" value={String(form.price)} onChangeText={(value) => setValue('price', value)} placeholder="Enter amount" keyboardType="numeric" />;
     }
-    if (type === 'number') return <FormField key={key} label={formatOption(key)} value={String(form[key] ?? '')} onChangeText={(value) => setValue(key, value)} placeholder="Enter a number" keyboardType="numeric" />;
-    return <FormField key={key} label={formatOption(key)} value={String(form[key] ?? '')} onChangeText={(value) => setValue(key, value)} placeholder={`Enter ${formatOption(key).toLowerCase()}`} />;
-  })}</>;
+    if (type === 'number' || type === 'int') return <FormField key={key} label={title} value={String(form[fieldCode] ?? '')} onChangeText={(value) => setValue(fieldCode, value)} placeholder="Enter a number" keyboardType={type === 'int' ? 'numeric' : 'decimal-pad'} formatHint={requirement.unit} />;
+    return <FormField key={key} label={title} value={String(form[fieldCode] ?? '')} onChangeText={(value) => setValue(fieldCode, value)} placeholder={type === 'date' ? 'YYYY-MM-DD' : type === 'datetime' ? 'YYYY-MM-DDTHH:mm' : `Enter ${title.toLowerCase()}`} formatHint={requirement.unit} />;
+  })();
 }
 
 // Make schema keys and enum values readable in labels.
@@ -242,4 +253,4 @@ function formatOption(value: string): string {
   return value.replace(/[._-]+/g, ' ').replace(/\b\w/g, (character) => character.toUpperCase());
 }
 
-const styles = StyleSheet.create({ page: { flex: 1, backgroundColor: '#ffffff' }, keyboard: { flex: 1 }, content: { padding: theme.spacing.space20, paddingTop: 0, paddingBottom: theme.spacing.space50 }, pageHeader: { marginHorizontal: -theme.spacing.space20, paddingTop: theme.spacing.space72, paddingHorizontal: theme.spacing.space20, paddingBottom: theme.spacing.space16 }, backButton: { minHeight: 44, paddingHorizontal: theme.spacing.space10, alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space6 }, backLabel: { color: '#173d35' }, pageTitle: { marginTop: theme.spacing.space12 }, floatingTitle: { color: '#173d35' }, stepRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: theme.spacing.space7 }, stepText: { color: '#658b4f', fontSize: 11, letterSpacing: 1.5, fontWeight: '800' }, stepHint: { color: '#9aa6a2', fontSize: 11 }, progressTrack: { height: 5, backgroundColor: '#e1e9e4', borderRadius: 3, marginTop: theme.spacing.space10, marginBottom: theme.spacing.space28, overflow: 'hidden' }, progressFill: { height: 5, backgroundColor: '#87a873', borderRadius: 3 }, title: { marginTop: theme.spacing.space8 }, intro: { marginTop: headingDescriptionGap }, card: { backgroundColor: '#fff', borderRadius: 16, padding: theme.spacing.space16, marginTop: theme.spacing.space24 }, label: { color: '#173d35', fontSize: 13, fontWeight: '800', marginBottom: theme.spacing.space9 }, field: { marginBottom: theme.spacing.space14 }, input: { minHeight: 48, borderWidth: 1, borderColor: '#d7e1dc', borderRadius: 10, paddingHorizontal: theme.spacing.space13, color: '#173d35' }, multiline: { minHeight: 110, paddingTop: theme.spacing.space12 }, locationLoader: { marginBottom: theme.spacing.space10 }, locationOption: { padding: theme.spacing.space10, alignItems: 'flex-start', marginBottom: theme.spacing.space6 }, locationOptionText: { color: '#42604b' }, typeLabelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }, multiHint: { color: '#9aa6a2', fontSize: 11, marginBottom: theme.spacing.space9 }, row: { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space10, marginBottom: theme.spacing.space20 }, choices: { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space8, marginBottom: theme.spacing.space20 }, choice: { borderWidth: 1, borderColor: '#d7e1dc', borderRadius: 999, paddingHorizontal: theme.spacing.space13, paddingVertical: theme.spacing.space10 }, choiceActive: { backgroundColor: '#eaf2e3', borderColor: '#a9c59d' }, choiceText: { color: '#71817b', fontSize: 12, fontWeight: '700' }, choiceActiveText: { color: '#42604b', fontSize: 12, fontWeight: '800' }, button: { backgroundColor: '#173d35', borderRadius: 12, paddingVertical: theme.spacing.space15, alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: theme.spacing.space8 }, buttonText: { color: '#d8f36a', fontSize: 14, fontWeight: '800' } });
+const styles = StyleSheet.create({ page: { flex: 1, backgroundColor: '#ffffff' }, keyboard: { flex: 1 }, content: { padding: theme.spacing.space20, paddingTop: 0, paddingBottom: theme.spacing.space50 }, pageHeader: { marginHorizontal: -theme.spacing.space20, paddingTop: theme.spacing.space72, paddingHorizontal: theme.spacing.space20, paddingBottom: theme.spacing.space16 }, backButton: { minHeight: 44, paddingHorizontal: theme.spacing.space10, alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space6 }, backLabel: { color: '#173d35' }, pageTitle: { marginTop: theme.spacing.space12 }, floatingTitle: { color: '#173d35' }, stepRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: theme.spacing.space7 }, stepText: { color: '#658b4f', fontSize: 11, letterSpacing: 1.5, fontWeight: '800' }, stepHint: { color: '#9aa6a2', fontSize: 11 }, progressTrack: { height: 5, backgroundColor: '#e1e9e4', borderRadius: 3, marginTop: theme.spacing.space10, marginBottom: theme.spacing.space28, overflow: 'hidden' }, progressFill: { height: 5, backgroundColor: '#87a873', borderRadius: 3 }, title: { marginTop: theme.spacing.space8 }, intro: { marginTop: headingDescriptionGap }, card: { backgroundColor: '#fff', borderRadius: 16, padding: theme.spacing.space16, marginTop: theme.spacing.space24 }, sectionTitle: { color: '#557d54', fontSize: 12, fontWeight: '800', letterSpacing: 0.7, marginTop: theme.spacing.space8, marginBottom: theme.spacing.space10, textTransform: 'uppercase' }, formatHint: { color: '#71817b', fontSize: 11, marginTop: -theme.spacing.space6, marginBottom: theme.spacing.space6 }, label: { color: '#173d35', fontSize: 13, fontWeight: '800', marginBottom: theme.spacing.space9 }, field: { marginBottom: theme.spacing.space14 }, input: { minHeight: 48, borderWidth: 1, borderColor: '#d7e1dc', borderRadius: 10, paddingHorizontal: theme.spacing.space13, color: '#173d35' }, multiline: { minHeight: 110, paddingTop: theme.spacing.space12 }, locationLoader: { marginBottom: theme.spacing.space10 }, locationOption: { padding: theme.spacing.space10, alignItems: 'flex-start', marginBottom: theme.spacing.space6 }, locationOptionText: { color: '#42604b' }, typeLabelRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }, multiHint: { color: '#9aa6a2', fontSize: 11, marginBottom: theme.spacing.space9 }, row: { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space10, marginBottom: theme.spacing.space20 }, choices: { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space8, marginBottom: theme.spacing.space20 }, choice: { borderWidth: 1, borderColor: '#d7e1dc', borderRadius: 999, paddingHorizontal: theme.spacing.space13, paddingVertical: theme.spacing.space10 }, choiceActive: { backgroundColor: '#eaf2e3', borderColor: '#a9c59d' }, choiceText: { color: '#71817b', fontSize: 12, fontWeight: '700' }, choiceActiveText: { color: '#42604b', fontSize: 12, fontWeight: '800' }, button: { backgroundColor: '#173d35', borderRadius: 12, paddingVertical: theme.spacing.space15, alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: theme.spacing.space8 }, buttonText: { color: '#d8f36a', fontSize: 14, fontWeight: '800' } });

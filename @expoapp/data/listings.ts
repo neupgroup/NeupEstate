@@ -16,7 +16,12 @@ type ListingResponse = {
 
 export type ListingCreationRequirement = {
   key: string;
-  type: 'string' | 'number' | 'boolean' | 'enum' | 'object' | 'array';
+  fieldCode: string;
+  title?: string;
+  section?: string;
+  unit?: string;
+  value?: unknown;
+  type: 'string' | 'int' | 'number' | 'boolean' | 'date' | 'datetime' | 'enum' | 'object' | 'array';
   options?: string[];
 };
 

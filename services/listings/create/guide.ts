@@ -50,7 +50,7 @@ export async function handleGuidedListingCreation(input: GuidedCreationInput): P
     });
     return {
       status: creationId ? 200 : 201,
-      body: { success: true, response: { ...response, requiredKeys: response.required.map(({ key }) => key) } },
+      body: { success: true, response: { ...response, requiredKeys: response.required.map(({ fieldCode, key }) => fieldCode ?? key) } },
     };
   } catch (error) {
     const failure = error as Error & { status?: number; code?: string; details?: unknown };

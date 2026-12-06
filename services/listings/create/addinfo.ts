@@ -71,6 +71,34 @@ async function resolveListingLocation(value: string, structuredLocation: unknown
 // Normalize category and location aliases, then validate fields supplied in this incremental update.
 async function normalizeListingCreationPatch(patch: Record<string, unknown>): Promise<Record<string, unknown>> {
   const normalized = { ...patch };
+  const fieldCodePaths: Record<string, string> = {
+    propertyType: 'category',
+    propertyNature: 'types',
+    houseArea: 'area',
+    propertyArea: 'area',
+    landArea: 'landDetails.area',
+    houseFacing: 'facing',
+    propertyFacing: 'facing',
+    landFacing: 'landDetails.facing',
+    buildingStarted: 'buildStart',
+    buildingCompleted: 'buildCompleted',
+    landFrontage: 'landDetails.frontage',
+    landDepth: 'landDetails.depth',
+    landUsage: 'landDetails.usage',
+    landZoning: 'landDetails.zoning',
+    landTopography: 'landDetails.topography',
+    furnishing: 'apartmentDetails.furnishing',
+    onFloor: 'apartmentDetails.onFloor',
+    priceBasis: 'pricing.basis',
+    askingPrice: 'pricing.listed',
+  };
+  for (const [fieldCode, path] of Object.entries(fieldCodePaths)) {
+    if (!Object.prototype.hasOwnProperty.call(normalized, fieldCode)) continue;
+    const value = normalized[fieldCode];
+    delete normalized[fieldCode];
+    if (path.includes('.')) setNestedValue(normalized, path, value);
+    else normalized[path] = value;
+  }
   for (const key of Object.keys(normalized)) {
     if (key.includes('.')) {
       const value = normalized[key];
