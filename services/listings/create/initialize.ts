@@ -1,5 +1,6 @@
 import { prisma } from '@neup/core/database/prisma';
 import { resolveListingCreateContext } from '@/services/listings/create/context';
+import { createListingShell } from '@/services/listings/create/_listingShell';
 import { firstPositivePrice } from '@/services/listings/action-helpers';
 
 export type ListingCreationInitialization = {
@@ -222,10 +223,11 @@ export async function initializeListingCreation(input: {
     transferToId: postingContext.transferToId,
     workingProfileType: postingContext.profileType,
   };
+  const listing = await createListingShell();
   const creation = await prisma.listingChange.create({
     data: {
       accountId: input.actorAccountId,
-      propertyId: null,
+      propertyId: listing.id,
       status: 'creation_draft',
       isApproved: null,
       createdById: postingContext.createdById,

@@ -262,19 +262,19 @@ Fields:
 Table: listings, Model: Listing
 Fields:
 > id: uuid PK, NOT NULL, default: gen_random_uuid();
-> slug: text NOT NULL, INDEX listings_slug_idx(slug);
-> title: varchar(255) NOT NULL;
-> description: text NOT NULL;
-> media: jsonb NOT NULL, default: '[]'::jsonb; array of {type, url, alt};
-> type: PropertyType NOT NULL;
-> purpose: PropertyPurpose NOT NULL;
+> slug: text, INDEX listings_slug_idx(slug);
+> title: varchar(255);
+> description: text;
+> media: jsonb, default: '[]'::jsonb; array of {type, url, alt};
+> type: PropertyType;
+> purpose: PropertyPurpose;
 > status: enum(PENDING, ACTIVE, SOLD, RENTED, ARCHIVED, AWAITING_CREATION, AWAITING_DELETION) NOT NULL, default: 'PENDING';
 > priceBasis: enum(total, perUnit, perMonth, perYear, perUnitPerMonth, perUnitPerYear);
-> priceCurrency: varchar(3) NOT NULL, currency code;
+> priceCurrency: varchar(3), currency code;
 > priceListed: numeric(22,10);
 > priceNegotiable: boolean;
-> geoLocation: varchar(63) NOT NULL;
-> location: uuid NOT NULL, references locations.id, ON DELETE RESTRICT, ON UPDATE CASCADE;
+> geoLocation: varchar(63);
+> location: uuid, references locations.id, ON DELETE RESTRICT, ON UPDATE CASCADE;
 > roadAccessDetails: jsonb;
 > distancing: jsonb;
 > earnings: jsonb;
@@ -284,7 +284,7 @@ Fields:
 > metaTags: text[] default ARRAY[]::text[];
 > amenities: text[] default ARRAY[]::text[];
 > createdAt: timestamp(3) NOT NULL, default: CURRENT_TIMESTAMP;
-> updatedAt: timestamp(3) NOT NULL;
+> updatedAt: timestamp(3);
 > isFeatured: boolean NOT NULL, default: false;
 > isApproved: boolean NOT NULL, default: false;
 > isDeleted: boolean NOT NULL, default: false;
@@ -374,7 +374,7 @@ Fields:
 Table: listings_logs, Model: ListingChange
 Fields:
 > id: uuid PK, NOT NULL, default: gen_random_uuid();
-> listing_id: uuid, references listings.id ON DELETE SET NULL;
+> listing_id: uuid NOT NULL, references listings.id ON DELETE RESTRICT ON UPDATE CASCADE;
 > data: jsonb NOT NULL;
 > requested_by: text, references accounts.id ON DELETE SET NULL;
 > status: enum(creation_draft, creation_pending, creating, changing, deleting, approved, accepted, rejected) NOT NULL;

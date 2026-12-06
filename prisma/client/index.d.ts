@@ -9509,19 +9509,19 @@ export namespace Prisma {
 
   export type ListingGroupByOutputType = {
     id: string
-    slug: string
-    title: string
-    description: string
-    media: JsonValue
-    type: $Enums.PropertyType
-    purpose: $Enums.PropertyPurpose
+    slug: string | null
+    title: string | null
+    description: string | null
+    media: JsonValue | null
+    type: $Enums.PropertyType | null
+    purpose: $Enums.PropertyPurpose | null
     status: $Enums.PropertyStatus
     priceBasis: $Enums.ListingPriceBasis | null
-    priceCurrency: string
+    priceCurrency: string | null
     priceListed: Decimal | null
     priceNegotiable: boolean | null
-    geoLocation: string
-    location: string
+    geoLocation: string | null
+    location: string | null
     details: JsonValue | null
     roadAccessDetails: JsonValue | null
     distancing: JsonValue | null
@@ -9532,7 +9532,7 @@ export namespace Prisma {
     metaTags: string[]
     amenities: string[]
     createdAt: Date
-    updatedAt: Date
+    updatedAt: Date | null
     isFeatured: boolean
     isApproved: boolean
     isDeleted: boolean
@@ -9588,7 +9588,7 @@ export namespace Prisma {
     isApproved?: boolean
     isDeleted?: boolean
     customId?: boolean
-    locationRecord?: boolean | LocationDefaultArgs<ExtArgs>
+    locationRecord?: boolean | Listing$locationRecordArgs<ExtArgs>
     houseDetail?: boolean | Listing$houseDetailArgs<ExtArgs>
     apartmentDetail?: boolean | Listing$apartmentDetailArgs<ExtArgs>
     landDetail?: boolean | Listing$landDetailArgs<ExtArgs>
@@ -9635,7 +9635,7 @@ export namespace Prisma {
     isApproved?: boolean
     isDeleted?: boolean
     customId?: boolean
-    locationRecord?: boolean | LocationDefaultArgs<ExtArgs>
+    locationRecord?: boolean | Listing$locationRecordArgs<ExtArgs>
   }, ExtArgs["result"]["listing"]>
 
   export type ListingSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -9668,7 +9668,7 @@ export namespace Prisma {
     isApproved?: boolean
     isDeleted?: boolean
     customId?: boolean
-    locationRecord?: boolean | LocationDefaultArgs<ExtArgs>
+    locationRecord?: boolean | Listing$locationRecordArgs<ExtArgs>
   }, ExtArgs["result"]["listing"]>
 
   export type ListingSelectScalar = {
@@ -9705,7 +9705,7 @@ export namespace Prisma {
 
   export type ListingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "slug" | "title" | "description" | "media" | "type" | "purpose" | "status" | "priceBasis" | "priceCurrency" | "priceListed" | "priceNegotiable" | "geoLocation" | "location" | "details" | "roadAccessDetails" | "distancing" | "earnings" | "landDetails" | "plots" | "apartmentDetails" | "metaTags" | "amenities" | "createdAt" | "updatedAt" | "isFeatured" | "isApproved" | "isDeleted" | "customId", ExtArgs["result"]["listing"]>
   export type ListingInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    locationRecord?: boolean | LocationDefaultArgs<ExtArgs>
+    locationRecord?: boolean | Listing$locationRecordArgs<ExtArgs>
     houseDetail?: boolean | Listing$houseDetailArgs<ExtArgs>
     apartmentDetail?: boolean | Listing$apartmentDetailArgs<ExtArgs>
     landDetail?: boolean | Listing$landDetailArgs<ExtArgs>
@@ -9722,16 +9722,16 @@ export namespace Prisma {
     _count?: boolean | ListingCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type ListingIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    locationRecord?: boolean | LocationDefaultArgs<ExtArgs>
+    locationRecord?: boolean | Listing$locationRecordArgs<ExtArgs>
   }
   export type ListingIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    locationRecord?: boolean | LocationDefaultArgs<ExtArgs>
+    locationRecord?: boolean | Listing$locationRecordArgs<ExtArgs>
   }
 
   export type $ListingPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "Listing"
     objects: {
-      locationRecord: Prisma.$LocationPayload<ExtArgs>
+      locationRecord: Prisma.$LocationPayload<ExtArgs> | null
       houseDetail: Prisma.$ListingHousePayload<ExtArgs> | null
       apartmentDetail: Prisma.$ListingApartmentPayload<ExtArgs> | null
       landDetail: Prisma.$PropertyLandDetailPayload<ExtArgs> | null
@@ -9748,19 +9748,19 @@ export namespace Prisma {
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
-      slug: string
-      title: string
-      description: string
-      media: Prisma.JsonValue
-      type: $Enums.PropertyType
-      purpose: $Enums.PropertyPurpose
+      slug: string | null
+      title: string | null
+      description: string | null
+      media: Prisma.JsonValue | null
+      type: $Enums.PropertyType | null
+      purpose: $Enums.PropertyPurpose | null
       status: $Enums.PropertyStatus
       priceBasis: $Enums.ListingPriceBasis | null
-      priceCurrency: string
+      priceCurrency: string | null
       priceListed: Prisma.Decimal | null
       priceNegotiable: boolean | null
-      geoLocation: string
-      location: string
+      geoLocation: string | null
+      location: string | null
       details: Prisma.JsonValue | null
       roadAccessDetails: Prisma.JsonValue | null
       distancing: Prisma.JsonValue | null
@@ -9771,7 +9771,7 @@ export namespace Prisma {
       metaTags: string[]
       amenities: string[]
       createdAt: Date
-      updatedAt: Date
+      updatedAt: Date | null
       isFeatured: boolean
       isApproved: boolean
       isDeleted: boolean
@@ -10170,7 +10170,7 @@ export namespace Prisma {
    */
   export interface Prisma__ListingClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
-    locationRecord<T extends LocationDefaultArgs<ExtArgs> = {}>(args?: Subset<T, LocationDefaultArgs<ExtArgs>>): Prisma__LocationClient<$Result.GetResult<Prisma.$LocationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    locationRecord<T extends Listing$locationRecordArgs<ExtArgs> = {}>(args?: Subset<T, Listing$locationRecordArgs<ExtArgs>>): Prisma__LocationClient<$Result.GetResult<Prisma.$LocationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     houseDetail<T extends Listing$houseDetailArgs<ExtArgs> = {}>(args?: Subset<T, Listing$houseDetailArgs<ExtArgs>>): Prisma__ListingHouseClient<$Result.GetResult<Prisma.$ListingHousePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     apartmentDetail<T extends Listing$apartmentDetailArgs<ExtArgs> = {}>(args?: Subset<T, Listing$apartmentDetailArgs<ExtArgs>>): Prisma__ListingApartmentClient<$Result.GetResult<Prisma.$ListingApartmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     landDetail<T extends Listing$landDetailArgs<ExtArgs> = {}>(args?: Subset<T, Listing$landDetailArgs<ExtArgs>>): Prisma__PropertyLandDetailClient<$Result.GetResult<Prisma.$PropertyLandDetailPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
@@ -10465,7 +10465,7 @@ export namespace Prisma {
     /**
      * The data needed to create a Listing.
      */
-    data: XOR<ListingCreateInput, ListingUncheckedCreateInput>
+    data?: XOR<ListingCreateInput, ListingUncheckedCreateInput>
   }
 
   /**
@@ -10640,6 +10640,25 @@ export namespace Prisma {
      * Limit how many Listings to delete.
      */
     limit?: number
+  }
+
+  /**
+   * Listing.locationRecord
+   */
+  export type Listing$locationRecordArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Location
+     */
+    select?: LocationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Location
+     */
+    omit?: LocationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LocationInclude<ExtArgs> | null
+    where?: LocationWhereInput
   }
 
   /**
@@ -20212,7 +20231,7 @@ export namespace Prisma {
 
   export type ListingChangeGroupByOutputType = {
     id: string
-    propertyId: string | null
+    propertyId: string
     accountId: string | null
     createdById: string | null
     createdForId: string | null
@@ -20257,7 +20276,7 @@ export namespace Prisma {
     modifiedOn?: boolean
     approvedBy?: boolean
     approvedOn?: boolean
-    property?: boolean | ListingChange$propertyArgs<ExtArgs>
+    property?: boolean | ListingDefaultArgs<ExtArgs>
     account?: boolean | ListingChange$accountArgs<ExtArgs>
     createdBy?: boolean | ListingChange$createdByArgs<ExtArgs>
     createdFor?: boolean | ListingChange$createdForArgs<ExtArgs>
@@ -20278,7 +20297,7 @@ export namespace Prisma {
     modifiedOn?: boolean
     approvedBy?: boolean
     approvedOn?: boolean
-    property?: boolean | ListingChange$propertyArgs<ExtArgs>
+    property?: boolean | ListingDefaultArgs<ExtArgs>
     account?: boolean | ListingChange$accountArgs<ExtArgs>
     createdBy?: boolean | ListingChange$createdByArgs<ExtArgs>
     createdFor?: boolean | ListingChange$createdForArgs<ExtArgs>
@@ -20299,7 +20318,7 @@ export namespace Prisma {
     modifiedOn?: boolean
     approvedBy?: boolean
     approvedOn?: boolean
-    property?: boolean | ListingChange$propertyArgs<ExtArgs>
+    property?: boolean | ListingDefaultArgs<ExtArgs>
     account?: boolean | ListingChange$accountArgs<ExtArgs>
     createdBy?: boolean | ListingChange$createdByArgs<ExtArgs>
     createdFor?: boolean | ListingChange$createdForArgs<ExtArgs>
@@ -20324,21 +20343,21 @@ export namespace Prisma {
 
   export type ListingChangeOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "propertyId" | "accountId" | "createdById" | "createdForId" | "workingProfileId" | "data" | "status" | "isApproved" | "createdOn" | "modifiedOn" | "approvedBy" | "approvedOn", ExtArgs["result"]["listingChange"]>
   export type ListingChangeInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    property?: boolean | ListingChange$propertyArgs<ExtArgs>
+    property?: boolean | ListingDefaultArgs<ExtArgs>
     account?: boolean | ListingChange$accountArgs<ExtArgs>
     createdBy?: boolean | ListingChange$createdByArgs<ExtArgs>
     createdFor?: boolean | ListingChange$createdForArgs<ExtArgs>
     workingProfile?: boolean | ListingChange$workingProfileArgs<ExtArgs>
   }
   export type ListingChangeIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    property?: boolean | ListingChange$propertyArgs<ExtArgs>
+    property?: boolean | ListingDefaultArgs<ExtArgs>
     account?: boolean | ListingChange$accountArgs<ExtArgs>
     createdBy?: boolean | ListingChange$createdByArgs<ExtArgs>
     createdFor?: boolean | ListingChange$createdForArgs<ExtArgs>
     workingProfile?: boolean | ListingChange$workingProfileArgs<ExtArgs>
   }
   export type ListingChangeIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    property?: boolean | ListingChange$propertyArgs<ExtArgs>
+    property?: boolean | ListingDefaultArgs<ExtArgs>
     account?: boolean | ListingChange$accountArgs<ExtArgs>
     createdBy?: boolean | ListingChange$createdByArgs<ExtArgs>
     createdFor?: boolean | ListingChange$createdForArgs<ExtArgs>
@@ -20348,7 +20367,7 @@ export namespace Prisma {
   export type $ListingChangePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "ListingChange"
     objects: {
-      property: Prisma.$ListingPayload<ExtArgs> | null
+      property: Prisma.$ListingPayload<ExtArgs>
       account: Prisma.$AccountPayload<ExtArgs> | null
       createdBy: Prisma.$AccountPayload<ExtArgs> | null
       createdFor: Prisma.$AccountPayload<ExtArgs> | null
@@ -20356,7 +20375,7 @@ export namespace Prisma {
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
-      propertyId: string | null
+      propertyId: string
       accountId: string | null
       createdById: string | null
       createdForId: string | null
@@ -20762,7 +20781,7 @@ export namespace Prisma {
    */
   export interface Prisma__ListingChangeClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
-    property<T extends ListingChange$propertyArgs<ExtArgs> = {}>(args?: Subset<T, ListingChange$propertyArgs<ExtArgs>>): Prisma__ListingClient<$Result.GetResult<Prisma.$ListingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    property<T extends ListingDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ListingDefaultArgs<ExtArgs>>): Prisma__ListingClient<$Result.GetResult<Prisma.$ListingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     account<T extends ListingChange$accountArgs<ExtArgs> = {}>(args?: Subset<T, ListingChange$accountArgs<ExtArgs>>): Prisma__AccountClient<$Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     createdBy<T extends ListingChange$createdByArgs<ExtArgs> = {}>(args?: Subset<T, ListingChange$createdByArgs<ExtArgs>>): Prisma__AccountClient<$Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     createdFor<T extends ListingChange$createdForArgs<ExtArgs> = {}>(args?: Subset<T, ListingChange$createdForArgs<ExtArgs>>): Prisma__AccountClient<$Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
@@ -21207,25 +21226,6 @@ export namespace Prisma {
      * Limit how many ListingChanges to delete.
      */
     limit?: number
-  }
-
-  /**
-   * ListingChange.property
-   */
-  export type ListingChange$propertyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Listing
-     */
-    select?: ListingSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Listing
-     */
-    omit?: ListingOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: ListingInclude<ExtArgs> | null
-    where?: ListingWhereInput
   }
 
   /**
@@ -57635,19 +57635,19 @@ export namespace Prisma {
     OR?: ListingWhereInput[]
     NOT?: ListingWhereInput | ListingWhereInput[]
     id?: UuidFilter<"Listing"> | string
-    slug?: StringFilter<"Listing"> | string
-    title?: StringFilter<"Listing"> | string
-    description?: StringFilter<"Listing"> | string
-    media?: JsonFilter<"Listing">
-    type?: EnumPropertyTypeFilter<"Listing"> | $Enums.PropertyType
-    purpose?: EnumPropertyPurposeFilter<"Listing"> | $Enums.PropertyPurpose
+    slug?: StringNullableFilter<"Listing"> | string | null
+    title?: StringNullableFilter<"Listing"> | string | null
+    description?: StringNullableFilter<"Listing"> | string | null
+    media?: JsonNullableFilter<"Listing">
+    type?: EnumPropertyTypeNullableFilter<"Listing"> | $Enums.PropertyType | null
+    purpose?: EnumPropertyPurposeNullableFilter<"Listing"> | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFilter<"Listing"> | $Enums.PropertyStatus
     priceBasis?: EnumListingPriceBasisNullableFilter<"Listing"> | $Enums.ListingPriceBasis | null
-    priceCurrency?: StringFilter<"Listing"> | string
+    priceCurrency?: StringNullableFilter<"Listing"> | string | null
     priceListed?: DecimalNullableFilter<"Listing"> | Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: BoolNullableFilter<"Listing"> | boolean | null
-    geoLocation?: StringFilter<"Listing"> | string
-    location?: UuidFilter<"Listing"> | string
+    geoLocation?: StringNullableFilter<"Listing"> | string | null
+    location?: UuidNullableFilter<"Listing"> | string | null
     details?: JsonNullableFilter<"Listing">
     roadAccessDetails?: JsonNullableFilter<"Listing">
     distancing?: JsonNullableFilter<"Listing">
@@ -57658,12 +57658,12 @@ export namespace Prisma {
     metaTags?: StringNullableListFilter<"Listing">
     amenities?: StringNullableListFilter<"Listing">
     createdAt?: DateTimeFilter<"Listing"> | Date | string
-    updatedAt?: DateTimeFilter<"Listing"> | Date | string
+    updatedAt?: DateTimeNullableFilter<"Listing"> | Date | string | null
     isFeatured?: BoolFilter<"Listing"> | boolean
     isApproved?: BoolFilter<"Listing"> | boolean
     isDeleted?: BoolFilter<"Listing"> | boolean
     customId?: StringNullableFilter<"Listing"> | string | null
-    locationRecord?: XOR<LocationScalarRelationFilter, LocationWhereInput>
+    locationRecord?: XOR<LocationNullableScalarRelationFilter, LocationWhereInput> | null
     houseDetail?: XOR<ListingHouseNullableScalarRelationFilter, ListingHouseWhereInput> | null
     apartmentDetail?: XOR<ListingApartmentNullableScalarRelationFilter, ListingApartmentWhereInput> | null
     landDetail?: XOR<PropertyLandDetailNullableScalarRelationFilter, PropertyLandDetailWhereInput> | null
@@ -57681,19 +57681,19 @@ export namespace Prisma {
 
   export type ListingOrderByWithRelationInput = {
     id?: SortOrder
-    slug?: SortOrder
-    title?: SortOrder
-    description?: SortOrder
-    media?: SortOrder
-    type?: SortOrder
-    purpose?: SortOrder
+    slug?: SortOrderInput | SortOrder
+    title?: SortOrderInput | SortOrder
+    description?: SortOrderInput | SortOrder
+    media?: SortOrderInput | SortOrder
+    type?: SortOrderInput | SortOrder
+    purpose?: SortOrderInput | SortOrder
     status?: SortOrder
     priceBasis?: SortOrderInput | SortOrder
-    priceCurrency?: SortOrder
+    priceCurrency?: SortOrderInput | SortOrder
     priceListed?: SortOrderInput | SortOrder
     priceNegotiable?: SortOrderInput | SortOrder
-    geoLocation?: SortOrder
-    location?: SortOrder
+    geoLocation?: SortOrderInput | SortOrder
+    location?: SortOrderInput | SortOrder
     details?: SortOrderInput | SortOrder
     roadAccessDetails?: SortOrderInput | SortOrder
     distancing?: SortOrderInput | SortOrder
@@ -57704,7 +57704,7 @@ export namespace Prisma {
     metaTags?: SortOrder
     amenities?: SortOrder
     createdAt?: SortOrder
-    updatedAt?: SortOrder
+    updatedAt?: SortOrderInput | SortOrder
     isFeatured?: SortOrder
     isApproved?: SortOrder
     isDeleted?: SortOrder
@@ -57730,19 +57730,19 @@ export namespace Prisma {
     AND?: ListingWhereInput | ListingWhereInput[]
     OR?: ListingWhereInput[]
     NOT?: ListingWhereInput | ListingWhereInput[]
-    slug?: StringFilter<"Listing"> | string
-    title?: StringFilter<"Listing"> | string
-    description?: StringFilter<"Listing"> | string
-    media?: JsonFilter<"Listing">
-    type?: EnumPropertyTypeFilter<"Listing"> | $Enums.PropertyType
-    purpose?: EnumPropertyPurposeFilter<"Listing"> | $Enums.PropertyPurpose
+    slug?: StringNullableFilter<"Listing"> | string | null
+    title?: StringNullableFilter<"Listing"> | string | null
+    description?: StringNullableFilter<"Listing"> | string | null
+    media?: JsonNullableFilter<"Listing">
+    type?: EnumPropertyTypeNullableFilter<"Listing"> | $Enums.PropertyType | null
+    purpose?: EnumPropertyPurposeNullableFilter<"Listing"> | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFilter<"Listing"> | $Enums.PropertyStatus
     priceBasis?: EnumListingPriceBasisNullableFilter<"Listing"> | $Enums.ListingPriceBasis | null
-    priceCurrency?: StringFilter<"Listing"> | string
+    priceCurrency?: StringNullableFilter<"Listing"> | string | null
     priceListed?: DecimalNullableFilter<"Listing"> | Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: BoolNullableFilter<"Listing"> | boolean | null
-    geoLocation?: StringFilter<"Listing"> | string
-    location?: UuidFilter<"Listing"> | string
+    geoLocation?: StringNullableFilter<"Listing"> | string | null
+    location?: UuidNullableFilter<"Listing"> | string | null
     details?: JsonNullableFilter<"Listing">
     roadAccessDetails?: JsonNullableFilter<"Listing">
     distancing?: JsonNullableFilter<"Listing">
@@ -57753,12 +57753,12 @@ export namespace Prisma {
     metaTags?: StringNullableListFilter<"Listing">
     amenities?: StringNullableListFilter<"Listing">
     createdAt?: DateTimeFilter<"Listing"> | Date | string
-    updatedAt?: DateTimeFilter<"Listing"> | Date | string
+    updatedAt?: DateTimeNullableFilter<"Listing"> | Date | string | null
     isFeatured?: BoolFilter<"Listing"> | boolean
     isApproved?: BoolFilter<"Listing"> | boolean
     isDeleted?: BoolFilter<"Listing"> | boolean
     customId?: StringNullableFilter<"Listing"> | string | null
-    locationRecord?: XOR<LocationScalarRelationFilter, LocationWhereInput>
+    locationRecord?: XOR<LocationNullableScalarRelationFilter, LocationWhereInput> | null
     houseDetail?: XOR<ListingHouseNullableScalarRelationFilter, ListingHouseWhereInput> | null
     apartmentDetail?: XOR<ListingApartmentNullableScalarRelationFilter, ListingApartmentWhereInput> | null
     landDetail?: XOR<PropertyLandDetailNullableScalarRelationFilter, PropertyLandDetailWhereInput> | null
@@ -57776,19 +57776,19 @@ export namespace Prisma {
 
   export type ListingOrderByWithAggregationInput = {
     id?: SortOrder
-    slug?: SortOrder
-    title?: SortOrder
-    description?: SortOrder
-    media?: SortOrder
-    type?: SortOrder
-    purpose?: SortOrder
+    slug?: SortOrderInput | SortOrder
+    title?: SortOrderInput | SortOrder
+    description?: SortOrderInput | SortOrder
+    media?: SortOrderInput | SortOrder
+    type?: SortOrderInput | SortOrder
+    purpose?: SortOrderInput | SortOrder
     status?: SortOrder
     priceBasis?: SortOrderInput | SortOrder
-    priceCurrency?: SortOrder
+    priceCurrency?: SortOrderInput | SortOrder
     priceListed?: SortOrderInput | SortOrder
     priceNegotiable?: SortOrderInput | SortOrder
-    geoLocation?: SortOrder
-    location?: SortOrder
+    geoLocation?: SortOrderInput | SortOrder
+    location?: SortOrderInput | SortOrder
     details?: SortOrderInput | SortOrder
     roadAccessDetails?: SortOrderInput | SortOrder
     distancing?: SortOrderInput | SortOrder
@@ -57799,7 +57799,7 @@ export namespace Prisma {
     metaTags?: SortOrder
     amenities?: SortOrder
     createdAt?: SortOrder
-    updatedAt?: SortOrder
+    updatedAt?: SortOrderInput | SortOrder
     isFeatured?: SortOrder
     isApproved?: SortOrder
     isDeleted?: SortOrder
@@ -57816,19 +57816,19 @@ export namespace Prisma {
     OR?: ListingScalarWhereWithAggregatesInput[]
     NOT?: ListingScalarWhereWithAggregatesInput | ListingScalarWhereWithAggregatesInput[]
     id?: UuidWithAggregatesFilter<"Listing"> | string
-    slug?: StringWithAggregatesFilter<"Listing"> | string
-    title?: StringWithAggregatesFilter<"Listing"> | string
-    description?: StringWithAggregatesFilter<"Listing"> | string
-    media?: JsonWithAggregatesFilter<"Listing">
-    type?: EnumPropertyTypeWithAggregatesFilter<"Listing"> | $Enums.PropertyType
-    purpose?: EnumPropertyPurposeWithAggregatesFilter<"Listing"> | $Enums.PropertyPurpose
+    slug?: StringNullableWithAggregatesFilter<"Listing"> | string | null
+    title?: StringNullableWithAggregatesFilter<"Listing"> | string | null
+    description?: StringNullableWithAggregatesFilter<"Listing"> | string | null
+    media?: JsonNullableWithAggregatesFilter<"Listing">
+    type?: EnumPropertyTypeNullableWithAggregatesFilter<"Listing"> | $Enums.PropertyType | null
+    purpose?: EnumPropertyPurposeNullableWithAggregatesFilter<"Listing"> | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusWithAggregatesFilter<"Listing"> | $Enums.PropertyStatus
     priceBasis?: EnumListingPriceBasisNullableWithAggregatesFilter<"Listing"> | $Enums.ListingPriceBasis | null
-    priceCurrency?: StringWithAggregatesFilter<"Listing"> | string
+    priceCurrency?: StringNullableWithAggregatesFilter<"Listing"> | string | null
     priceListed?: DecimalNullableWithAggregatesFilter<"Listing"> | Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: BoolNullableWithAggregatesFilter<"Listing"> | boolean | null
-    geoLocation?: StringWithAggregatesFilter<"Listing"> | string
-    location?: UuidWithAggregatesFilter<"Listing"> | string
+    geoLocation?: StringNullableWithAggregatesFilter<"Listing"> | string | null
+    location?: UuidNullableWithAggregatesFilter<"Listing"> | string | null
     details?: JsonNullableWithAggregatesFilter<"Listing">
     roadAccessDetails?: JsonNullableWithAggregatesFilter<"Listing">
     distancing?: JsonNullableWithAggregatesFilter<"Listing">
@@ -57839,7 +57839,7 @@ export namespace Prisma {
     metaTags?: StringNullableListFilter<"Listing">
     amenities?: StringNullableListFilter<"Listing">
     createdAt?: DateTimeWithAggregatesFilter<"Listing"> | Date | string
-    updatedAt?: DateTimeWithAggregatesFilter<"Listing"> | Date | string
+    updatedAt?: DateTimeNullableWithAggregatesFilter<"Listing"> | Date | string | null
     isFeatured?: BoolWithAggregatesFilter<"Listing"> | boolean
     isApproved?: BoolWithAggregatesFilter<"Listing"> | boolean
     isDeleted?: BoolWithAggregatesFilter<"Listing"> | boolean
@@ -58421,7 +58421,7 @@ export namespace Prisma {
     OR?: ListingChangeWhereInput[]
     NOT?: ListingChangeWhereInput | ListingChangeWhereInput[]
     id?: UuidFilter<"ListingChange"> | string
-    propertyId?: UuidNullableFilter<"ListingChange"> | string | null
+    propertyId?: UuidFilter<"ListingChange"> | string
     accountId?: StringNullableFilter<"ListingChange"> | string | null
     createdById?: StringNullableFilter<"ListingChange"> | string | null
     createdForId?: StringNullableFilter<"ListingChange"> | string | null
@@ -58433,7 +58433,7 @@ export namespace Prisma {
     modifiedOn?: DateTimeFilter<"ListingChange"> | Date | string
     approvedBy?: StringNullableFilter<"ListingChange"> | string | null
     approvedOn?: DateTimeNullableFilter<"ListingChange"> | Date | string | null
-    property?: XOR<ListingNullableScalarRelationFilter, ListingWhereInput> | null
+    property?: XOR<ListingScalarRelationFilter, ListingWhereInput>
     account?: XOR<AccountNullableScalarRelationFilter, AccountWhereInput> | null
     createdBy?: XOR<AccountNullableScalarRelationFilter, AccountWhereInput> | null
     createdFor?: XOR<AccountNullableScalarRelationFilter, AccountWhereInput> | null
@@ -58442,7 +58442,7 @@ export namespace Prisma {
 
   export type ListingChangeOrderByWithRelationInput = {
     id?: SortOrder
-    propertyId?: SortOrderInput | SortOrder
+    propertyId?: SortOrder
     accountId?: SortOrderInput | SortOrder
     createdById?: SortOrderInput | SortOrder
     createdForId?: SortOrderInput | SortOrder
@@ -58466,7 +58466,7 @@ export namespace Prisma {
     AND?: ListingChangeWhereInput | ListingChangeWhereInput[]
     OR?: ListingChangeWhereInput[]
     NOT?: ListingChangeWhereInput | ListingChangeWhereInput[]
-    propertyId?: UuidNullableFilter<"ListingChange"> | string | null
+    propertyId?: UuidFilter<"ListingChange"> | string
     accountId?: StringNullableFilter<"ListingChange"> | string | null
     createdById?: StringNullableFilter<"ListingChange"> | string | null
     createdForId?: StringNullableFilter<"ListingChange"> | string | null
@@ -58478,7 +58478,7 @@ export namespace Prisma {
     modifiedOn?: DateTimeFilter<"ListingChange"> | Date | string
     approvedBy?: StringNullableFilter<"ListingChange"> | string | null
     approvedOn?: DateTimeNullableFilter<"ListingChange"> | Date | string | null
-    property?: XOR<ListingNullableScalarRelationFilter, ListingWhereInput> | null
+    property?: XOR<ListingScalarRelationFilter, ListingWhereInput>
     account?: XOR<AccountNullableScalarRelationFilter, AccountWhereInput> | null
     createdBy?: XOR<AccountNullableScalarRelationFilter, AccountWhereInput> | null
     createdFor?: XOR<AccountNullableScalarRelationFilter, AccountWhereInput> | null
@@ -58487,7 +58487,7 @@ export namespace Prisma {
 
   export type ListingChangeOrderByWithAggregationInput = {
     id?: SortOrder
-    propertyId?: SortOrderInput | SortOrder
+    propertyId?: SortOrder
     accountId?: SortOrderInput | SortOrder
     createdById?: SortOrderInput | SortOrder
     createdForId?: SortOrderInput | SortOrder
@@ -58509,7 +58509,7 @@ export namespace Prisma {
     OR?: ListingChangeScalarWhereWithAggregatesInput[]
     NOT?: ListingChangeScalarWhereWithAggregatesInput | ListingChangeScalarWhereWithAggregatesInput[]
     id?: UuidWithAggregatesFilter<"ListingChange"> | string
-    propertyId?: UuidNullableWithAggregatesFilter<"ListingChange"> | string | null
+    propertyId?: UuidWithAggregatesFilter<"ListingChange"> | string
     accountId?: StringNullableWithAggregatesFilter<"ListingChange"> | string | null
     createdById?: StringNullableWithAggregatesFilter<"ListingChange"> | string | null
     createdForId?: StringNullableWithAggregatesFilter<"ListingChange"> | string | null
@@ -61075,18 +61075,18 @@ export namespace Prisma {
 
   export type ListingCreateInput = {
     id?: string
-    slug: string
-    title: string
-    description: string
-    media?: JsonNullValueInput | InputJsonValue
-    type: $Enums.PropertyType
-    purpose: $Enums.PropertyPurpose
+    slug?: string | null
+    title?: string | null
+    description?: string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: $Enums.PropertyType | null
+    purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
     priceBasis?: $Enums.ListingPriceBasis | null
-    priceCurrency: string
+    priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: boolean | null
-    geoLocation: string
+    geoLocation?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -61097,12 +61097,12 @@ export namespace Prisma {
     metaTags?: ListingCreatemetaTagsInput | string[]
     amenities?: ListingCreateamenitiesInput | string[]
     createdAt?: Date | string
-    updatedAt?: Date | string
+    updatedAt?: Date | string | null
     isFeatured?: boolean
     isApproved?: boolean
     isDeleted?: boolean
     customId?: string | null
-    locationRecord: LocationCreateNestedOneWithoutListingsInput
+    locationRecord?: LocationCreateNestedOneWithoutListingsInput
     houseDetail?: ListingHouseCreateNestedOneWithoutPropertyInput
     apartmentDetail?: ListingApartmentCreateNestedOneWithoutPropertyInput
     landDetail?: PropertyLandDetailCreateNestedOneWithoutPropertyInput
@@ -61120,19 +61120,19 @@ export namespace Prisma {
 
   export type ListingUncheckedCreateInput = {
     id?: string
-    slug: string
-    title: string
-    description: string
-    media?: JsonNullValueInput | InputJsonValue
-    type: $Enums.PropertyType
-    purpose: $Enums.PropertyPurpose
+    slug?: string | null
+    title?: string | null
+    description?: string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: $Enums.PropertyType | null
+    purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
     priceBasis?: $Enums.ListingPriceBasis | null
-    priceCurrency: string
+    priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: boolean | null
-    geoLocation: string
-    location: string
+    geoLocation?: string | null
+    location?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -61143,7 +61143,7 @@ export namespace Prisma {
     metaTags?: ListingCreatemetaTagsInput | string[]
     amenities?: ListingCreateamenitiesInput | string[]
     createdAt?: Date | string
-    updatedAt?: Date | string
+    updatedAt?: Date | string | null
     isFeatured?: boolean
     isApproved?: boolean
     isDeleted?: boolean
@@ -61165,18 +61165,18 @@ export namespace Prisma {
 
   export type ListingUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
-    slug?: StringFieldUpdateOperationsInput | string
-    title?: StringFieldUpdateOperationsInput | string
-    description?: StringFieldUpdateOperationsInput | string
-    media?: JsonNullValueInput | InputJsonValue
-    type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
-    purpose?: EnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose
+    slug?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
+    purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
-    priceCurrency?: StringFieldUpdateOperationsInput | string
+    priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    geoLocation?: StringFieldUpdateOperationsInput | string
+    geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -61187,12 +61187,12 @@ export namespace Prisma {
     metaTags?: ListingUpdatemetaTagsInput | string[]
     amenities?: ListingUpdateamenitiesInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     isFeatured?: BoolFieldUpdateOperationsInput | boolean
     isApproved?: BoolFieldUpdateOperationsInput | boolean
     isDeleted?: BoolFieldUpdateOperationsInput | boolean
     customId?: NullableStringFieldUpdateOperationsInput | string | null
-    locationRecord?: LocationUpdateOneRequiredWithoutListingsNestedInput
+    locationRecord?: LocationUpdateOneWithoutListingsNestedInput
     houseDetail?: ListingHouseUpdateOneWithoutPropertyNestedInput
     apartmentDetail?: ListingApartmentUpdateOneWithoutPropertyNestedInput
     landDetail?: PropertyLandDetailUpdateOneWithoutPropertyNestedInput
@@ -61210,19 +61210,19 @@ export namespace Prisma {
 
   export type ListingUncheckedUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
-    slug?: StringFieldUpdateOperationsInput | string
-    title?: StringFieldUpdateOperationsInput | string
-    description?: StringFieldUpdateOperationsInput | string
-    media?: JsonNullValueInput | InputJsonValue
-    type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
-    purpose?: EnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose
+    slug?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
+    purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
-    priceCurrency?: StringFieldUpdateOperationsInput | string
+    priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    geoLocation?: StringFieldUpdateOperationsInput | string
-    location?: StringFieldUpdateOperationsInput | string
+    geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -61233,7 +61233,7 @@ export namespace Prisma {
     metaTags?: ListingUpdatemetaTagsInput | string[]
     amenities?: ListingUpdateamenitiesInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     isFeatured?: BoolFieldUpdateOperationsInput | boolean
     isApproved?: BoolFieldUpdateOperationsInput | boolean
     isDeleted?: BoolFieldUpdateOperationsInput | boolean
@@ -61255,19 +61255,19 @@ export namespace Prisma {
 
   export type ListingCreateManyInput = {
     id?: string
-    slug: string
-    title: string
-    description: string
-    media?: JsonNullValueInput | InputJsonValue
-    type: $Enums.PropertyType
-    purpose: $Enums.PropertyPurpose
+    slug?: string | null
+    title?: string | null
+    description?: string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: $Enums.PropertyType | null
+    purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
     priceBasis?: $Enums.ListingPriceBasis | null
-    priceCurrency: string
+    priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: boolean | null
-    geoLocation: string
-    location: string
+    geoLocation?: string | null
+    location?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -61278,7 +61278,7 @@ export namespace Prisma {
     metaTags?: ListingCreatemetaTagsInput | string[]
     amenities?: ListingCreateamenitiesInput | string[]
     createdAt?: Date | string
-    updatedAt?: Date | string
+    updatedAt?: Date | string | null
     isFeatured?: boolean
     isApproved?: boolean
     isDeleted?: boolean
@@ -61287,18 +61287,18 @@ export namespace Prisma {
 
   export type ListingUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
-    slug?: StringFieldUpdateOperationsInput | string
-    title?: StringFieldUpdateOperationsInput | string
-    description?: StringFieldUpdateOperationsInput | string
-    media?: JsonNullValueInput | InputJsonValue
-    type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
-    purpose?: EnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose
+    slug?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
+    purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
-    priceCurrency?: StringFieldUpdateOperationsInput | string
+    priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    geoLocation?: StringFieldUpdateOperationsInput | string
+    geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -61309,7 +61309,7 @@ export namespace Prisma {
     metaTags?: ListingUpdatemetaTagsInput | string[]
     amenities?: ListingUpdateamenitiesInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     isFeatured?: BoolFieldUpdateOperationsInput | boolean
     isApproved?: BoolFieldUpdateOperationsInput | boolean
     isDeleted?: BoolFieldUpdateOperationsInput | boolean
@@ -61318,19 +61318,19 @@ export namespace Prisma {
 
   export type ListingUncheckedUpdateManyInput = {
     id?: StringFieldUpdateOperationsInput | string
-    slug?: StringFieldUpdateOperationsInput | string
-    title?: StringFieldUpdateOperationsInput | string
-    description?: StringFieldUpdateOperationsInput | string
-    media?: JsonNullValueInput | InputJsonValue
-    type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
-    purpose?: EnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose
+    slug?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
+    purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
-    priceCurrency?: StringFieldUpdateOperationsInput | string
+    priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    geoLocation?: StringFieldUpdateOperationsInput | string
-    location?: StringFieldUpdateOperationsInput | string
+    geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -61341,7 +61341,7 @@ export namespace Prisma {
     metaTags?: ListingUpdatemetaTagsInput | string[]
     amenities?: ListingUpdateamenitiesInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     isFeatured?: BoolFieldUpdateOperationsInput | boolean
     isApproved?: BoolFieldUpdateOperationsInput | boolean
     isDeleted?: BoolFieldUpdateOperationsInput | boolean
@@ -61948,7 +61948,7 @@ export namespace Prisma {
     modifiedOn?: Date | string
     approvedBy?: string | null
     approvedOn?: Date | string | null
-    property?: ListingCreateNestedOneWithoutChangesInput
+    property: ListingCreateNestedOneWithoutChangesInput
     account?: AccountCreateNestedOneWithoutPropertyChangesInput
     createdBy?: AccountCreateNestedOneWithoutCreatedListingChangesInput
     createdFor?: AccountCreateNestedOneWithoutPropertyChangesForProfileInput
@@ -61957,7 +61957,7 @@ export namespace Prisma {
 
   export type ListingChangeUncheckedCreateInput = {
     id?: string
-    propertyId?: string | null
+    propertyId: string
     accountId?: string | null
     createdById?: string | null
     createdForId?: string | null
@@ -61980,7 +61980,7 @@ export namespace Prisma {
     modifiedOn?: DateTimeFieldUpdateOperationsInput | Date | string
     approvedBy?: NullableStringFieldUpdateOperationsInput | string | null
     approvedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    property?: ListingUpdateOneWithoutChangesNestedInput
+    property?: ListingUpdateOneRequiredWithoutChangesNestedInput
     account?: AccountUpdateOneWithoutPropertyChangesNestedInput
     createdBy?: AccountUpdateOneWithoutCreatedListingChangesNestedInput
     createdFor?: AccountUpdateOneWithoutPropertyChangesForProfileNestedInput
@@ -61989,7 +61989,7 @@ export namespace Prisma {
 
   export type ListingChangeUncheckedUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
-    propertyId?: NullableStringFieldUpdateOperationsInput | string | null
+    propertyId?: StringFieldUpdateOperationsInput | string
     accountId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
     createdForId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -62005,7 +62005,7 @@ export namespace Prisma {
 
   export type ListingChangeCreateManyInput = {
     id?: string
-    propertyId?: string | null
+    propertyId: string
     accountId?: string | null
     createdById?: string | null
     createdForId?: string | null
@@ -62032,7 +62032,7 @@ export namespace Prisma {
 
   export type ListingChangeUncheckedUpdateManyInput = {
     id?: StringFieldUpdateOperationsInput | string
-    propertyId?: NullableStringFieldUpdateOperationsInput | string | null
+    propertyId?: StringFieldUpdateOperationsInput | string
     accountId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
     createdForId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -64982,18 +64982,18 @@ export namespace Prisma {
     _max?: NestedJsonFilter<$PrismaModel>
   }
 
-  export type EnumPropertyTypeFilter<$PrismaModel = never> = {
-    equals?: $Enums.PropertyType | EnumPropertyTypeFieldRefInput<$PrismaModel>
-    in?: $Enums.PropertyType[] | ListEnumPropertyTypeFieldRefInput<$PrismaModel>
-    notIn?: $Enums.PropertyType[] | ListEnumPropertyTypeFieldRefInput<$PrismaModel>
-    not?: NestedEnumPropertyTypeFilter<$PrismaModel> | $Enums.PropertyType
+  export type EnumPropertyTypeNullableFilter<$PrismaModel = never> = {
+    equals?: $Enums.PropertyType | EnumPropertyTypeFieldRefInput<$PrismaModel> | null
+    in?: $Enums.PropertyType[] | ListEnumPropertyTypeFieldRefInput<$PrismaModel> | null
+    notIn?: $Enums.PropertyType[] | ListEnumPropertyTypeFieldRefInput<$PrismaModel> | null
+    not?: NestedEnumPropertyTypeNullableFilter<$PrismaModel> | $Enums.PropertyType | null
   }
 
-  export type EnumPropertyPurposeFilter<$PrismaModel = never> = {
-    equals?: $Enums.PropertyPurpose | EnumPropertyPurposeFieldRefInput<$PrismaModel>
-    in?: $Enums.PropertyPurpose[] | ListEnumPropertyPurposeFieldRefInput<$PrismaModel>
-    notIn?: $Enums.PropertyPurpose[] | ListEnumPropertyPurposeFieldRefInput<$PrismaModel>
-    not?: NestedEnumPropertyPurposeFilter<$PrismaModel> | $Enums.PropertyPurpose
+  export type EnumPropertyPurposeNullableFilter<$PrismaModel = never> = {
+    equals?: $Enums.PropertyPurpose | EnumPropertyPurposeFieldRefInput<$PrismaModel> | null
+    in?: $Enums.PropertyPurpose[] | ListEnumPropertyPurposeFieldRefInput<$PrismaModel> | null
+    notIn?: $Enums.PropertyPurpose[] | ListEnumPropertyPurposeFieldRefInput<$PrismaModel> | null
+    not?: NestedEnumPropertyPurposeNullableFilter<$PrismaModel> | $Enums.PropertyPurpose | null
   }
 
   export type EnumPropertyStatusFilter<$PrismaModel = never> = {
@@ -65034,14 +65034,20 @@ export namespace Prisma {
     isEmpty?: boolean
   }
 
+  export type DateTimeNullableFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
+  }
+
   export type BoolFilter<$PrismaModel = never> = {
     equals?: boolean | BooleanFieldRefInput<$PrismaModel>
     not?: NestedBoolFilter<$PrismaModel> | boolean
-  }
-
-  export type LocationScalarRelationFilter = {
-    is?: LocationWhereInput
-    isNot?: LocationWhereInput
   }
 
   export type ListingHouseNullableScalarRelationFilter = {
@@ -65208,24 +65214,24 @@ export namespace Prisma {
     priceListed?: SortOrder
   }
 
-  export type EnumPropertyTypeWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: $Enums.PropertyType | EnumPropertyTypeFieldRefInput<$PrismaModel>
-    in?: $Enums.PropertyType[] | ListEnumPropertyTypeFieldRefInput<$PrismaModel>
-    notIn?: $Enums.PropertyType[] | ListEnumPropertyTypeFieldRefInput<$PrismaModel>
-    not?: NestedEnumPropertyTypeWithAggregatesFilter<$PrismaModel> | $Enums.PropertyType
-    _count?: NestedIntFilter<$PrismaModel>
-    _min?: NestedEnumPropertyTypeFilter<$PrismaModel>
-    _max?: NestedEnumPropertyTypeFilter<$PrismaModel>
+  export type EnumPropertyTypeNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.PropertyType | EnumPropertyTypeFieldRefInput<$PrismaModel> | null
+    in?: $Enums.PropertyType[] | ListEnumPropertyTypeFieldRefInput<$PrismaModel> | null
+    notIn?: $Enums.PropertyType[] | ListEnumPropertyTypeFieldRefInput<$PrismaModel> | null
+    not?: NestedEnumPropertyTypeNullableWithAggregatesFilter<$PrismaModel> | $Enums.PropertyType | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedEnumPropertyTypeNullableFilter<$PrismaModel>
+    _max?: NestedEnumPropertyTypeNullableFilter<$PrismaModel>
   }
 
-  export type EnumPropertyPurposeWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: $Enums.PropertyPurpose | EnumPropertyPurposeFieldRefInput<$PrismaModel>
-    in?: $Enums.PropertyPurpose[] | ListEnumPropertyPurposeFieldRefInput<$PrismaModel>
-    notIn?: $Enums.PropertyPurpose[] | ListEnumPropertyPurposeFieldRefInput<$PrismaModel>
-    not?: NestedEnumPropertyPurposeWithAggregatesFilter<$PrismaModel> | $Enums.PropertyPurpose
-    _count?: NestedIntFilter<$PrismaModel>
-    _min?: NestedEnumPropertyPurposeFilter<$PrismaModel>
-    _max?: NestedEnumPropertyPurposeFilter<$PrismaModel>
+  export type EnumPropertyPurposeNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.PropertyPurpose | EnumPropertyPurposeFieldRefInput<$PrismaModel> | null
+    in?: $Enums.PropertyPurpose[] | ListEnumPropertyPurposeFieldRefInput<$PrismaModel> | null
+    notIn?: $Enums.PropertyPurpose[] | ListEnumPropertyPurposeFieldRefInput<$PrismaModel> | null
+    not?: NestedEnumPropertyPurposeNullableWithAggregatesFilter<$PrismaModel> | $Enums.PropertyPurpose | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedEnumPropertyPurposeNullableFilter<$PrismaModel>
+    _max?: NestedEnumPropertyPurposeNullableFilter<$PrismaModel>
   }
 
   export type EnumPropertyStatusWithAggregatesFilter<$PrismaModel = never> = {
@@ -65270,6 +65276,20 @@ export namespace Prisma {
     _count?: NestedIntNullableFilter<$PrismaModel>
     _min?: NestedBoolNullableFilter<$PrismaModel>
     _max?: NestedBoolNullableFilter<$PrismaModel>
+  }
+
+  export type DateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableWithAggregatesFilter<$PrismaModel> | Date | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedDateTimeNullableFilter<$PrismaModel>
+    _max?: NestedDateTimeNullableFilter<$PrismaModel>
   }
 
   export type BoolWithAggregatesFilter<$PrismaModel = never> = {
@@ -65724,22 +65744,6 @@ export namespace Prisma {
     not?: NestedEnumListingLogStatusFilter<$PrismaModel> | $Enums.ListingLogStatus
   }
 
-  export type DateTimeNullableFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
-    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
-  }
-
-  export type ListingNullableScalarRelationFilter = {
-    is?: ListingWhereInput | null
-    isNot?: ListingWhereInput | null
-  }
-
   export type ListingChangeCountOrderByAggregateInput = {
     id?: SortOrder
     propertyId?: SortOrder
@@ -65794,20 +65798,6 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumListingLogStatusFilter<$PrismaModel>
     _max?: NestedEnumListingLogStatusFilter<$PrismaModel>
-  }
-
-  export type DateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
-    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeNullableWithAggregatesFilter<$PrismaModel> | Date | string | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedDateTimeNullableFilter<$PrismaModel>
-    _max?: NestedDateTimeNullableFilter<$PrismaModel>
   }
 
   export type AgencyMapListRelationFilter = {
@@ -67968,12 +67958,12 @@ export namespace Prisma {
     connect?: ListingsRepresentativesWhereUniqueInput | ListingsRepresentativesWhereUniqueInput[]
   }
 
-  export type EnumPropertyTypeFieldUpdateOperationsInput = {
-    set?: $Enums.PropertyType
+  export type NullableEnumPropertyTypeFieldUpdateOperationsInput = {
+    set?: $Enums.PropertyType | null
   }
 
-  export type EnumPropertyPurposeFieldUpdateOperationsInput = {
-    set?: $Enums.PropertyPurpose
+  export type NullableEnumPropertyPurposeFieldUpdateOperationsInput = {
+    set?: $Enums.PropertyPurpose | null
   }
 
   export type EnumPropertyStatusFieldUpdateOperationsInput = {
@@ -68006,14 +67996,20 @@ export namespace Prisma {
     push?: string | string[]
   }
 
+  export type NullableDateTimeFieldUpdateOperationsInput = {
+    set?: Date | string | null
+  }
+
   export type BoolFieldUpdateOperationsInput = {
     set?: boolean
   }
 
-  export type LocationUpdateOneRequiredWithoutListingsNestedInput = {
+  export type LocationUpdateOneWithoutListingsNestedInput = {
     create?: XOR<LocationCreateWithoutListingsInput, LocationUncheckedCreateWithoutListingsInput>
     connectOrCreate?: LocationCreateOrConnectWithoutListingsInput
     upsert?: LocationUpsertWithoutListingsInput
+    disconnect?: LocationWhereInput | boolean
+    delete?: LocationWhereInput | boolean
     connect?: LocationWhereUniqueInput
     update?: XOR<XOR<LocationUpdateToOneWithWhereWithoutListingsInput, LocationUpdateWithoutListingsInput>, LocationUncheckedUpdateWithoutListingsInput>
   }
@@ -68558,16 +68554,10 @@ export namespace Prisma {
     set?: $Enums.ListingLogStatus
   }
 
-  export type NullableDateTimeFieldUpdateOperationsInput = {
-    set?: Date | string | null
-  }
-
-  export type ListingUpdateOneWithoutChangesNestedInput = {
+  export type ListingUpdateOneRequiredWithoutChangesNestedInput = {
     create?: XOR<ListingCreateWithoutChangesInput, ListingUncheckedCreateWithoutChangesInput>
     connectOrCreate?: ListingCreateOrConnectWithoutChangesInput
     upsert?: ListingUpsertWithoutChangesInput
-    disconnect?: ListingWhereInput | boolean
-    delete?: ListingWhereInput | boolean
     connect?: ListingWhereUniqueInput
     update?: XOR<XOR<ListingUpdateToOneWithWhereWithoutChangesInput, ListingUpdateWithoutChangesInput>, ListingUncheckedUpdateWithoutChangesInput>
   }
@@ -69881,18 +69871,18 @@ export namespace Prisma {
     not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
   }
 
-  export type NestedEnumPropertyTypeFilter<$PrismaModel = never> = {
-    equals?: $Enums.PropertyType | EnumPropertyTypeFieldRefInput<$PrismaModel>
-    in?: $Enums.PropertyType[] | ListEnumPropertyTypeFieldRefInput<$PrismaModel>
-    notIn?: $Enums.PropertyType[] | ListEnumPropertyTypeFieldRefInput<$PrismaModel>
-    not?: NestedEnumPropertyTypeFilter<$PrismaModel> | $Enums.PropertyType
+  export type NestedEnumPropertyTypeNullableFilter<$PrismaModel = never> = {
+    equals?: $Enums.PropertyType | EnumPropertyTypeFieldRefInput<$PrismaModel> | null
+    in?: $Enums.PropertyType[] | ListEnumPropertyTypeFieldRefInput<$PrismaModel> | null
+    notIn?: $Enums.PropertyType[] | ListEnumPropertyTypeFieldRefInput<$PrismaModel> | null
+    not?: NestedEnumPropertyTypeNullableFilter<$PrismaModel> | $Enums.PropertyType | null
   }
 
-  export type NestedEnumPropertyPurposeFilter<$PrismaModel = never> = {
-    equals?: $Enums.PropertyPurpose | EnumPropertyPurposeFieldRefInput<$PrismaModel>
-    in?: $Enums.PropertyPurpose[] | ListEnumPropertyPurposeFieldRefInput<$PrismaModel>
-    notIn?: $Enums.PropertyPurpose[] | ListEnumPropertyPurposeFieldRefInput<$PrismaModel>
-    not?: NestedEnumPropertyPurposeFilter<$PrismaModel> | $Enums.PropertyPurpose
+  export type NestedEnumPropertyPurposeNullableFilter<$PrismaModel = never> = {
+    equals?: $Enums.PropertyPurpose | EnumPropertyPurposeFieldRefInput<$PrismaModel> | null
+    in?: $Enums.PropertyPurpose[] | ListEnumPropertyPurposeFieldRefInput<$PrismaModel> | null
+    notIn?: $Enums.PropertyPurpose[] | ListEnumPropertyPurposeFieldRefInput<$PrismaModel> | null
+    not?: NestedEnumPropertyPurposeNullableFilter<$PrismaModel> | $Enums.PropertyPurpose | null
   }
 
   export type NestedEnumPropertyStatusFilter<$PrismaModel = never> = {
@@ -69925,29 +69915,40 @@ export namespace Prisma {
     not?: NestedBoolNullableFilter<$PrismaModel> | boolean | null
   }
 
+  export type NestedDateTimeNullableFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
+  }
+
   export type NestedBoolFilter<$PrismaModel = never> = {
     equals?: boolean | BooleanFieldRefInput<$PrismaModel>
     not?: NestedBoolFilter<$PrismaModel> | boolean
   }
 
-  export type NestedEnumPropertyTypeWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: $Enums.PropertyType | EnumPropertyTypeFieldRefInput<$PrismaModel>
-    in?: $Enums.PropertyType[] | ListEnumPropertyTypeFieldRefInput<$PrismaModel>
-    notIn?: $Enums.PropertyType[] | ListEnumPropertyTypeFieldRefInput<$PrismaModel>
-    not?: NestedEnumPropertyTypeWithAggregatesFilter<$PrismaModel> | $Enums.PropertyType
-    _count?: NestedIntFilter<$PrismaModel>
-    _min?: NestedEnumPropertyTypeFilter<$PrismaModel>
-    _max?: NestedEnumPropertyTypeFilter<$PrismaModel>
+  export type NestedEnumPropertyTypeNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.PropertyType | EnumPropertyTypeFieldRefInput<$PrismaModel> | null
+    in?: $Enums.PropertyType[] | ListEnumPropertyTypeFieldRefInput<$PrismaModel> | null
+    notIn?: $Enums.PropertyType[] | ListEnumPropertyTypeFieldRefInput<$PrismaModel> | null
+    not?: NestedEnumPropertyTypeNullableWithAggregatesFilter<$PrismaModel> | $Enums.PropertyType | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedEnumPropertyTypeNullableFilter<$PrismaModel>
+    _max?: NestedEnumPropertyTypeNullableFilter<$PrismaModel>
   }
 
-  export type NestedEnumPropertyPurposeWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: $Enums.PropertyPurpose | EnumPropertyPurposeFieldRefInput<$PrismaModel>
-    in?: $Enums.PropertyPurpose[] | ListEnumPropertyPurposeFieldRefInput<$PrismaModel>
-    notIn?: $Enums.PropertyPurpose[] | ListEnumPropertyPurposeFieldRefInput<$PrismaModel>
-    not?: NestedEnumPropertyPurposeWithAggregatesFilter<$PrismaModel> | $Enums.PropertyPurpose
-    _count?: NestedIntFilter<$PrismaModel>
-    _min?: NestedEnumPropertyPurposeFilter<$PrismaModel>
-    _max?: NestedEnumPropertyPurposeFilter<$PrismaModel>
+  export type NestedEnumPropertyPurposeNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.PropertyPurpose | EnumPropertyPurposeFieldRefInput<$PrismaModel> | null
+    in?: $Enums.PropertyPurpose[] | ListEnumPropertyPurposeFieldRefInput<$PrismaModel> | null
+    notIn?: $Enums.PropertyPurpose[] | ListEnumPropertyPurposeFieldRefInput<$PrismaModel> | null
+    not?: NestedEnumPropertyPurposeNullableWithAggregatesFilter<$PrismaModel> | $Enums.PropertyPurpose | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedEnumPropertyPurposeNullableFilter<$PrismaModel>
+    _max?: NestedEnumPropertyPurposeNullableFilter<$PrismaModel>
   }
 
   export type NestedEnumPropertyStatusWithAggregatesFilter<$PrismaModel = never> = {
@@ -69992,6 +69993,20 @@ export namespace Prisma {
     _count?: NestedIntNullableFilter<$PrismaModel>
     _min?: NestedBoolNullableFilter<$PrismaModel>
     _max?: NestedBoolNullableFilter<$PrismaModel>
+  }
+
+  export type NestedDateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableWithAggregatesFilter<$PrismaModel> | Date | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedDateTimeNullableFilter<$PrismaModel>
+    _max?: NestedDateTimeNullableFilter<$PrismaModel>
   }
 
   export type NestedBoolWithAggregatesFilter<$PrismaModel = never> = {
@@ -70080,17 +70095,6 @@ export namespace Prisma {
     not?: NestedEnumListingLogStatusFilter<$PrismaModel> | $Enums.ListingLogStatus
   }
 
-  export type NestedDateTimeNullableFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
-    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
-  }
-
   export type NestedEnumListingLogStatusWithAggregatesFilter<$PrismaModel = never> = {
     equals?: $Enums.ListingLogStatus | EnumListingLogStatusFieldRefInput<$PrismaModel>
     in?: $Enums.ListingLogStatus[] | ListEnumListingLogStatusFieldRefInput<$PrismaModel>
@@ -70099,20 +70103,6 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumListingLogStatusFilter<$PrismaModel>
     _max?: NestedEnumListingLogStatusFilter<$PrismaModel>
-  }
-
-  export type NestedDateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
-    in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    notIn?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
-    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
-    not?: NestedDateTimeNullableWithAggregatesFilter<$PrismaModel> | Date | string | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedDateTimeNullableFilter<$PrismaModel>
-    _max?: NestedDateTimeNullableFilter<$PrismaModel>
   }
 
   export type NestedIntNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -70270,18 +70260,18 @@ export namespace Prisma {
 
   export type ListingCreateWithoutLocationRecordInput = {
     id?: string
-    slug: string
-    title: string
-    description: string
-    media?: JsonNullValueInput | InputJsonValue
-    type: $Enums.PropertyType
-    purpose: $Enums.PropertyPurpose
+    slug?: string | null
+    title?: string | null
+    description?: string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: $Enums.PropertyType | null
+    purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
     priceBasis?: $Enums.ListingPriceBasis | null
-    priceCurrency: string
+    priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: boolean | null
-    geoLocation: string
+    geoLocation?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -70292,7 +70282,7 @@ export namespace Prisma {
     metaTags?: ListingCreatemetaTagsInput | string[]
     amenities?: ListingCreateamenitiesInput | string[]
     createdAt?: Date | string
-    updatedAt?: Date | string
+    updatedAt?: Date | string | null
     isFeatured?: boolean
     isApproved?: boolean
     isDeleted?: boolean
@@ -70314,18 +70304,18 @@ export namespace Prisma {
 
   export type ListingUncheckedCreateWithoutLocationRecordInput = {
     id?: string
-    slug: string
-    title: string
-    description: string
-    media?: JsonNullValueInput | InputJsonValue
-    type: $Enums.PropertyType
-    purpose: $Enums.PropertyPurpose
+    slug?: string | null
+    title?: string | null
+    description?: string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: $Enums.PropertyType | null
+    purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
     priceBasis?: $Enums.ListingPriceBasis | null
-    priceCurrency: string
+    priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: boolean | null
-    geoLocation: string
+    geoLocation?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -70336,7 +70326,7 @@ export namespace Prisma {
     metaTags?: ListingCreatemetaTagsInput | string[]
     amenities?: ListingCreateamenitiesInput | string[]
     createdAt?: Date | string
-    updatedAt?: Date | string
+    updatedAt?: Date | string | null
     isFeatured?: boolean
     isApproved?: boolean
     isDeleted?: boolean
@@ -70449,19 +70439,19 @@ export namespace Prisma {
     OR?: ListingScalarWhereInput[]
     NOT?: ListingScalarWhereInput | ListingScalarWhereInput[]
     id?: UuidFilter<"Listing"> | string
-    slug?: StringFilter<"Listing"> | string
-    title?: StringFilter<"Listing"> | string
-    description?: StringFilter<"Listing"> | string
-    media?: JsonFilter<"Listing">
-    type?: EnumPropertyTypeFilter<"Listing"> | $Enums.PropertyType
-    purpose?: EnumPropertyPurposeFilter<"Listing"> | $Enums.PropertyPurpose
+    slug?: StringNullableFilter<"Listing"> | string | null
+    title?: StringNullableFilter<"Listing"> | string | null
+    description?: StringNullableFilter<"Listing"> | string | null
+    media?: JsonNullableFilter<"Listing">
+    type?: EnumPropertyTypeNullableFilter<"Listing"> | $Enums.PropertyType | null
+    purpose?: EnumPropertyPurposeNullableFilter<"Listing"> | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFilter<"Listing"> | $Enums.PropertyStatus
     priceBasis?: EnumListingPriceBasisNullableFilter<"Listing"> | $Enums.ListingPriceBasis | null
-    priceCurrency?: StringFilter<"Listing"> | string
+    priceCurrency?: StringNullableFilter<"Listing"> | string | null
     priceListed?: DecimalNullableFilter<"Listing"> | Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: BoolNullableFilter<"Listing"> | boolean | null
-    geoLocation?: StringFilter<"Listing"> | string
-    location?: UuidFilter<"Listing"> | string
+    geoLocation?: StringNullableFilter<"Listing"> | string | null
+    location?: UuidNullableFilter<"Listing"> | string | null
     details?: JsonNullableFilter<"Listing">
     roadAccessDetails?: JsonNullableFilter<"Listing">
     distancing?: JsonNullableFilter<"Listing">
@@ -70472,7 +70462,7 @@ export namespace Prisma {
     metaTags?: StringNullableListFilter<"Listing">
     amenities?: StringNullableListFilter<"Listing">
     createdAt?: DateTimeFilter<"Listing"> | Date | string
-    updatedAt?: DateTimeFilter<"Listing"> | Date | string
+    updatedAt?: DateTimeNullableFilter<"Listing"> | Date | string | null
     isFeatured?: BoolFilter<"Listing"> | boolean
     isApproved?: BoolFilter<"Listing"> | boolean
     isDeleted?: BoolFilter<"Listing"> | boolean
@@ -70785,7 +70775,7 @@ export namespace Prisma {
     modifiedOn?: Date | string
     approvedBy?: string | null
     approvedOn?: Date | string | null
-    property?: ListingCreateNestedOneWithoutChangesInput
+    property: ListingCreateNestedOneWithoutChangesInput
     createdBy?: AccountCreateNestedOneWithoutCreatedListingChangesInput
     createdFor?: AccountCreateNestedOneWithoutPropertyChangesForProfileInput
     workingProfile?: AccountCreateNestedOneWithoutPropertyChangesByWorkingProfileInput
@@ -70793,7 +70783,7 @@ export namespace Prisma {
 
   export type ListingChangeUncheckedCreateWithoutAccountInput = {
     id?: string
-    propertyId?: string | null
+    propertyId: string
     createdById?: string | null
     createdForId?: string | null
     workingProfileId?: string | null
@@ -70825,7 +70815,7 @@ export namespace Prisma {
     modifiedOn?: Date | string
     approvedBy?: string | null
     approvedOn?: Date | string | null
-    property?: ListingCreateNestedOneWithoutChangesInput
+    property: ListingCreateNestedOneWithoutChangesInput
     account?: AccountCreateNestedOneWithoutPropertyChangesInput
     createdFor?: AccountCreateNestedOneWithoutPropertyChangesForProfileInput
     workingProfile?: AccountCreateNestedOneWithoutPropertyChangesByWorkingProfileInput
@@ -70833,7 +70823,7 @@ export namespace Prisma {
 
   export type ListingChangeUncheckedCreateWithoutCreatedByInput = {
     id?: string
-    propertyId?: string | null
+    propertyId: string
     accountId?: string | null
     createdForId?: string | null
     workingProfileId?: string | null
@@ -70865,7 +70855,7 @@ export namespace Prisma {
     modifiedOn?: Date | string
     approvedBy?: string | null
     approvedOn?: Date | string | null
-    property?: ListingCreateNestedOneWithoutChangesInput
+    property: ListingCreateNestedOneWithoutChangesInput
     account?: AccountCreateNestedOneWithoutPropertyChangesInput
     createdBy?: AccountCreateNestedOneWithoutCreatedListingChangesInput
     workingProfile?: AccountCreateNestedOneWithoutPropertyChangesByWorkingProfileInput
@@ -70873,7 +70863,7 @@ export namespace Prisma {
 
   export type ListingChangeUncheckedCreateWithoutCreatedForInput = {
     id?: string
-    propertyId?: string | null
+    propertyId: string
     accountId?: string | null
     createdById?: string | null
     workingProfileId?: string | null
@@ -70905,7 +70895,7 @@ export namespace Prisma {
     modifiedOn?: Date | string
     approvedBy?: string | null
     approvedOn?: Date | string | null
-    property?: ListingCreateNestedOneWithoutChangesInput
+    property: ListingCreateNestedOneWithoutChangesInput
     account?: AccountCreateNestedOneWithoutPropertyChangesInput
     createdBy?: AccountCreateNestedOneWithoutCreatedListingChangesInput
     createdFor?: AccountCreateNestedOneWithoutPropertyChangesForProfileInput
@@ -70913,7 +70903,7 @@ export namespace Prisma {
 
   export type ListingChangeUncheckedCreateWithoutWorkingProfileInput = {
     id?: string
-    propertyId?: string | null
+    propertyId: string
     accountId?: string | null
     createdById?: string | null
     createdForId?: string | null
@@ -71239,7 +71229,7 @@ export namespace Prisma {
     OR?: ListingChangeScalarWhereInput[]
     NOT?: ListingChangeScalarWhereInput | ListingChangeScalarWhereInput[]
     id?: UuidFilter<"ListingChange"> | string
-    propertyId?: UuidNullableFilter<"ListingChange"> | string | null
+    propertyId?: UuidFilter<"ListingChange"> | string
     accountId?: StringNullableFilter<"ListingChange"> | string | null
     createdById?: StringNullableFilter<"ListingChange"> | string | null
     createdForId?: StringNullableFilter<"ListingChange"> | string | null
@@ -72101,18 +72091,18 @@ export namespace Prisma {
 
   export type ListingCreateWithoutLinksInput = {
     id?: string
-    slug: string
-    title: string
-    description: string
-    media?: JsonNullValueInput | InputJsonValue
-    type: $Enums.PropertyType
-    purpose: $Enums.PropertyPurpose
+    slug?: string | null
+    title?: string | null
+    description?: string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: $Enums.PropertyType | null
+    purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
     priceBasis?: $Enums.ListingPriceBasis | null
-    priceCurrency: string
+    priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: boolean | null
-    geoLocation: string
+    geoLocation?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -72123,12 +72113,12 @@ export namespace Prisma {
     metaTags?: ListingCreatemetaTagsInput | string[]
     amenities?: ListingCreateamenitiesInput | string[]
     createdAt?: Date | string
-    updatedAt?: Date | string
+    updatedAt?: Date | string | null
     isFeatured?: boolean
     isApproved?: boolean
     isDeleted?: boolean
     customId?: string | null
-    locationRecord: LocationCreateNestedOneWithoutListingsInput
+    locationRecord?: LocationCreateNestedOneWithoutListingsInput
     houseDetail?: ListingHouseCreateNestedOneWithoutPropertyInput
     apartmentDetail?: ListingApartmentCreateNestedOneWithoutPropertyInput
     landDetail?: PropertyLandDetailCreateNestedOneWithoutPropertyInput
@@ -72145,19 +72135,19 @@ export namespace Prisma {
 
   export type ListingUncheckedCreateWithoutLinksInput = {
     id?: string
-    slug: string
-    title: string
-    description: string
-    media?: JsonNullValueInput | InputJsonValue
-    type: $Enums.PropertyType
-    purpose: $Enums.PropertyPurpose
+    slug?: string | null
+    title?: string | null
+    description?: string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: $Enums.PropertyType | null
+    purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
     priceBasis?: $Enums.ListingPriceBasis | null
-    priceCurrency: string
+    priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: boolean | null
-    geoLocation: string
-    location: string
+    geoLocation?: string | null
+    location?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -72168,7 +72158,7 @@ export namespace Prisma {
     metaTags?: ListingCreatemetaTagsInput | string[]
     amenities?: ListingCreateamenitiesInput | string[]
     createdAt?: Date | string
-    updatedAt?: Date | string
+    updatedAt?: Date | string | null
     isFeatured?: boolean
     isApproved?: boolean
     isDeleted?: boolean
@@ -72194,18 +72184,18 @@ export namespace Prisma {
 
   export type ListingCreateWithoutLinkedByInput = {
     id?: string
-    slug: string
-    title: string
-    description: string
-    media?: JsonNullValueInput | InputJsonValue
-    type: $Enums.PropertyType
-    purpose: $Enums.PropertyPurpose
+    slug?: string | null
+    title?: string | null
+    description?: string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: $Enums.PropertyType | null
+    purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
     priceBasis?: $Enums.ListingPriceBasis | null
-    priceCurrency: string
+    priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: boolean | null
-    geoLocation: string
+    geoLocation?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -72216,12 +72206,12 @@ export namespace Prisma {
     metaTags?: ListingCreatemetaTagsInput | string[]
     amenities?: ListingCreateamenitiesInput | string[]
     createdAt?: Date | string
-    updatedAt?: Date | string
+    updatedAt?: Date | string | null
     isFeatured?: boolean
     isApproved?: boolean
     isDeleted?: boolean
     customId?: string | null
-    locationRecord: LocationCreateNestedOneWithoutListingsInput
+    locationRecord?: LocationCreateNestedOneWithoutListingsInput
     houseDetail?: ListingHouseCreateNestedOneWithoutPropertyInput
     apartmentDetail?: ListingApartmentCreateNestedOneWithoutPropertyInput
     landDetail?: PropertyLandDetailCreateNestedOneWithoutPropertyInput
@@ -72238,19 +72228,19 @@ export namespace Prisma {
 
   export type ListingUncheckedCreateWithoutLinkedByInput = {
     id?: string
-    slug: string
-    title: string
-    description: string
-    media?: JsonNullValueInput | InputJsonValue
-    type: $Enums.PropertyType
-    purpose: $Enums.PropertyPurpose
+    slug?: string | null
+    title?: string | null
+    description?: string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: $Enums.PropertyType | null
+    purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
     priceBasis?: $Enums.ListingPriceBasis | null
-    priceCurrency: string
+    priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: boolean | null
-    geoLocation: string
-    location: string
+    geoLocation?: string | null
+    location?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -72261,7 +72251,7 @@ export namespace Prisma {
     metaTags?: ListingCreatemetaTagsInput | string[]
     amenities?: ListingCreateamenitiesInput | string[]
     createdAt?: Date | string
-    updatedAt?: Date | string
+    updatedAt?: Date | string | null
     isFeatured?: boolean
     isApproved?: boolean
     isDeleted?: boolean
@@ -72298,18 +72288,18 @@ export namespace Prisma {
 
   export type ListingUpdateWithoutLinksInput = {
     id?: StringFieldUpdateOperationsInput | string
-    slug?: StringFieldUpdateOperationsInput | string
-    title?: StringFieldUpdateOperationsInput | string
-    description?: StringFieldUpdateOperationsInput | string
-    media?: JsonNullValueInput | InputJsonValue
-    type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
-    purpose?: EnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose
+    slug?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
+    purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
-    priceCurrency?: StringFieldUpdateOperationsInput | string
+    priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    geoLocation?: StringFieldUpdateOperationsInput | string
+    geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -72320,12 +72310,12 @@ export namespace Prisma {
     metaTags?: ListingUpdatemetaTagsInput | string[]
     amenities?: ListingUpdateamenitiesInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     isFeatured?: BoolFieldUpdateOperationsInput | boolean
     isApproved?: BoolFieldUpdateOperationsInput | boolean
     isDeleted?: BoolFieldUpdateOperationsInput | boolean
     customId?: NullableStringFieldUpdateOperationsInput | string | null
-    locationRecord?: LocationUpdateOneRequiredWithoutListingsNestedInput
+    locationRecord?: LocationUpdateOneWithoutListingsNestedInput
     houseDetail?: ListingHouseUpdateOneWithoutPropertyNestedInput
     apartmentDetail?: ListingApartmentUpdateOneWithoutPropertyNestedInput
     landDetail?: PropertyLandDetailUpdateOneWithoutPropertyNestedInput
@@ -72342,19 +72332,19 @@ export namespace Prisma {
 
   export type ListingUncheckedUpdateWithoutLinksInput = {
     id?: StringFieldUpdateOperationsInput | string
-    slug?: StringFieldUpdateOperationsInput | string
-    title?: StringFieldUpdateOperationsInput | string
-    description?: StringFieldUpdateOperationsInput | string
-    media?: JsonNullValueInput | InputJsonValue
-    type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
-    purpose?: EnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose
+    slug?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
+    purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
-    priceCurrency?: StringFieldUpdateOperationsInput | string
+    priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    geoLocation?: StringFieldUpdateOperationsInput | string
-    location?: StringFieldUpdateOperationsInput | string
+    geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -72365,7 +72355,7 @@ export namespace Prisma {
     metaTags?: ListingUpdatemetaTagsInput | string[]
     amenities?: ListingUpdateamenitiesInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     isFeatured?: BoolFieldUpdateOperationsInput | boolean
     isApproved?: BoolFieldUpdateOperationsInput | boolean
     isDeleted?: BoolFieldUpdateOperationsInput | boolean
@@ -72397,18 +72387,18 @@ export namespace Prisma {
 
   export type ListingUpdateWithoutLinkedByInput = {
     id?: StringFieldUpdateOperationsInput | string
-    slug?: StringFieldUpdateOperationsInput | string
-    title?: StringFieldUpdateOperationsInput | string
-    description?: StringFieldUpdateOperationsInput | string
-    media?: JsonNullValueInput | InputJsonValue
-    type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
-    purpose?: EnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose
+    slug?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
+    purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
-    priceCurrency?: StringFieldUpdateOperationsInput | string
+    priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    geoLocation?: StringFieldUpdateOperationsInput | string
+    geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -72419,12 +72409,12 @@ export namespace Prisma {
     metaTags?: ListingUpdatemetaTagsInput | string[]
     amenities?: ListingUpdateamenitiesInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     isFeatured?: BoolFieldUpdateOperationsInput | boolean
     isApproved?: BoolFieldUpdateOperationsInput | boolean
     isDeleted?: BoolFieldUpdateOperationsInput | boolean
     customId?: NullableStringFieldUpdateOperationsInput | string | null
-    locationRecord?: LocationUpdateOneRequiredWithoutListingsNestedInput
+    locationRecord?: LocationUpdateOneWithoutListingsNestedInput
     houseDetail?: ListingHouseUpdateOneWithoutPropertyNestedInput
     apartmentDetail?: ListingApartmentUpdateOneWithoutPropertyNestedInput
     landDetail?: PropertyLandDetailUpdateOneWithoutPropertyNestedInput
@@ -72441,19 +72431,19 @@ export namespace Prisma {
 
   export type ListingUncheckedUpdateWithoutLinkedByInput = {
     id?: StringFieldUpdateOperationsInput | string
-    slug?: StringFieldUpdateOperationsInput | string
-    title?: StringFieldUpdateOperationsInput | string
-    description?: StringFieldUpdateOperationsInput | string
-    media?: JsonNullValueInput | InputJsonValue
-    type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
-    purpose?: EnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose
+    slug?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
+    purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
-    priceCurrency?: StringFieldUpdateOperationsInput | string
+    priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    geoLocation?: StringFieldUpdateOperationsInput | string
-    location?: StringFieldUpdateOperationsInput | string
+    geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -72464,7 +72454,7 @@ export namespace Prisma {
     metaTags?: ListingUpdatemetaTagsInput | string[]
     amenities?: ListingUpdateamenitiesInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     isFeatured?: BoolFieldUpdateOperationsInput | boolean
     isApproved?: BoolFieldUpdateOperationsInput | boolean
     isDeleted?: BoolFieldUpdateOperationsInput | boolean
@@ -72485,18 +72475,18 @@ export namespace Prisma {
 
   export type ListingCreateWithoutHouseDetailInput = {
     id?: string
-    slug: string
-    title: string
-    description: string
-    media?: JsonNullValueInput | InputJsonValue
-    type: $Enums.PropertyType
-    purpose: $Enums.PropertyPurpose
+    slug?: string | null
+    title?: string | null
+    description?: string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: $Enums.PropertyType | null
+    purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
     priceBasis?: $Enums.ListingPriceBasis | null
-    priceCurrency: string
+    priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: boolean | null
-    geoLocation: string
+    geoLocation?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -72507,12 +72497,12 @@ export namespace Prisma {
     metaTags?: ListingCreatemetaTagsInput | string[]
     amenities?: ListingCreateamenitiesInput | string[]
     createdAt?: Date | string
-    updatedAt?: Date | string
+    updatedAt?: Date | string | null
     isFeatured?: boolean
     isApproved?: boolean
     isDeleted?: boolean
     customId?: string | null
-    locationRecord: LocationCreateNestedOneWithoutListingsInput
+    locationRecord?: LocationCreateNestedOneWithoutListingsInput
     apartmentDetail?: ListingApartmentCreateNestedOneWithoutPropertyInput
     landDetail?: PropertyLandDetailCreateNestedOneWithoutPropertyInput
     commercialDetail?: ListingCommercialCreateNestedOneWithoutPropertyInput
@@ -72529,19 +72519,19 @@ export namespace Prisma {
 
   export type ListingUncheckedCreateWithoutHouseDetailInput = {
     id?: string
-    slug: string
-    title: string
-    description: string
-    media?: JsonNullValueInput | InputJsonValue
-    type: $Enums.PropertyType
-    purpose: $Enums.PropertyPurpose
+    slug?: string | null
+    title?: string | null
+    description?: string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: $Enums.PropertyType | null
+    purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
     priceBasis?: $Enums.ListingPriceBasis | null
-    priceCurrency: string
+    priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: boolean | null
-    geoLocation: string
-    location: string
+    geoLocation?: string | null
+    location?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -72552,7 +72542,7 @@ export namespace Prisma {
     metaTags?: ListingCreatemetaTagsInput | string[]
     amenities?: ListingCreateamenitiesInput | string[]
     createdAt?: Date | string
-    updatedAt?: Date | string
+    updatedAt?: Date | string | null
     isFeatured?: boolean
     isApproved?: boolean
     isDeleted?: boolean
@@ -72589,18 +72579,18 @@ export namespace Prisma {
 
   export type ListingUpdateWithoutHouseDetailInput = {
     id?: StringFieldUpdateOperationsInput | string
-    slug?: StringFieldUpdateOperationsInput | string
-    title?: StringFieldUpdateOperationsInput | string
-    description?: StringFieldUpdateOperationsInput | string
-    media?: JsonNullValueInput | InputJsonValue
-    type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
-    purpose?: EnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose
+    slug?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
+    purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
-    priceCurrency?: StringFieldUpdateOperationsInput | string
+    priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    geoLocation?: StringFieldUpdateOperationsInput | string
+    geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -72611,12 +72601,12 @@ export namespace Prisma {
     metaTags?: ListingUpdatemetaTagsInput | string[]
     amenities?: ListingUpdateamenitiesInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     isFeatured?: BoolFieldUpdateOperationsInput | boolean
     isApproved?: BoolFieldUpdateOperationsInput | boolean
     isDeleted?: BoolFieldUpdateOperationsInput | boolean
     customId?: NullableStringFieldUpdateOperationsInput | string | null
-    locationRecord?: LocationUpdateOneRequiredWithoutListingsNestedInput
+    locationRecord?: LocationUpdateOneWithoutListingsNestedInput
     apartmentDetail?: ListingApartmentUpdateOneWithoutPropertyNestedInput
     landDetail?: PropertyLandDetailUpdateOneWithoutPropertyNestedInput
     commercialDetail?: ListingCommercialUpdateOneWithoutPropertyNestedInput
@@ -72633,19 +72623,19 @@ export namespace Prisma {
 
   export type ListingUncheckedUpdateWithoutHouseDetailInput = {
     id?: StringFieldUpdateOperationsInput | string
-    slug?: StringFieldUpdateOperationsInput | string
-    title?: StringFieldUpdateOperationsInput | string
-    description?: StringFieldUpdateOperationsInput | string
-    media?: JsonNullValueInput | InputJsonValue
-    type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
-    purpose?: EnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose
+    slug?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
+    purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
-    priceCurrency?: StringFieldUpdateOperationsInput | string
+    priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    geoLocation?: StringFieldUpdateOperationsInput | string
-    location?: StringFieldUpdateOperationsInput | string
+    geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -72656,7 +72646,7 @@ export namespace Prisma {
     metaTags?: ListingUpdatemetaTagsInput | string[]
     amenities?: ListingUpdateamenitiesInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     isFeatured?: BoolFieldUpdateOperationsInput | boolean
     isApproved?: BoolFieldUpdateOperationsInput | boolean
     isDeleted?: BoolFieldUpdateOperationsInput | boolean
@@ -72677,18 +72667,18 @@ export namespace Prisma {
 
   export type ListingCreateWithoutApartmentDetailInput = {
     id?: string
-    slug: string
-    title: string
-    description: string
-    media?: JsonNullValueInput | InputJsonValue
-    type: $Enums.PropertyType
-    purpose: $Enums.PropertyPurpose
+    slug?: string | null
+    title?: string | null
+    description?: string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: $Enums.PropertyType | null
+    purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
     priceBasis?: $Enums.ListingPriceBasis | null
-    priceCurrency: string
+    priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: boolean | null
-    geoLocation: string
+    geoLocation?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -72699,12 +72689,12 @@ export namespace Prisma {
     metaTags?: ListingCreatemetaTagsInput | string[]
     amenities?: ListingCreateamenitiesInput | string[]
     createdAt?: Date | string
-    updatedAt?: Date | string
+    updatedAt?: Date | string | null
     isFeatured?: boolean
     isApproved?: boolean
     isDeleted?: boolean
     customId?: string | null
-    locationRecord: LocationCreateNestedOneWithoutListingsInput
+    locationRecord?: LocationCreateNestedOneWithoutListingsInput
     houseDetail?: ListingHouseCreateNestedOneWithoutPropertyInput
     landDetail?: PropertyLandDetailCreateNestedOneWithoutPropertyInput
     commercialDetail?: ListingCommercialCreateNestedOneWithoutPropertyInput
@@ -72721,19 +72711,19 @@ export namespace Prisma {
 
   export type ListingUncheckedCreateWithoutApartmentDetailInput = {
     id?: string
-    slug: string
-    title: string
-    description: string
-    media?: JsonNullValueInput | InputJsonValue
-    type: $Enums.PropertyType
-    purpose: $Enums.PropertyPurpose
+    slug?: string | null
+    title?: string | null
+    description?: string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: $Enums.PropertyType | null
+    purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
     priceBasis?: $Enums.ListingPriceBasis | null
-    priceCurrency: string
+    priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: boolean | null
-    geoLocation: string
-    location: string
+    geoLocation?: string | null
+    location?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -72744,7 +72734,7 @@ export namespace Prisma {
     metaTags?: ListingCreatemetaTagsInput | string[]
     amenities?: ListingCreateamenitiesInput | string[]
     createdAt?: Date | string
-    updatedAt?: Date | string
+    updatedAt?: Date | string | null
     isFeatured?: boolean
     isApproved?: boolean
     isDeleted?: boolean
@@ -72781,18 +72771,18 @@ export namespace Prisma {
 
   export type ListingUpdateWithoutApartmentDetailInput = {
     id?: StringFieldUpdateOperationsInput | string
-    slug?: StringFieldUpdateOperationsInput | string
-    title?: StringFieldUpdateOperationsInput | string
-    description?: StringFieldUpdateOperationsInput | string
-    media?: JsonNullValueInput | InputJsonValue
-    type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
-    purpose?: EnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose
+    slug?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
+    purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
-    priceCurrency?: StringFieldUpdateOperationsInput | string
+    priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    geoLocation?: StringFieldUpdateOperationsInput | string
+    geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -72803,12 +72793,12 @@ export namespace Prisma {
     metaTags?: ListingUpdatemetaTagsInput | string[]
     amenities?: ListingUpdateamenitiesInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     isFeatured?: BoolFieldUpdateOperationsInput | boolean
     isApproved?: BoolFieldUpdateOperationsInput | boolean
     isDeleted?: BoolFieldUpdateOperationsInput | boolean
     customId?: NullableStringFieldUpdateOperationsInput | string | null
-    locationRecord?: LocationUpdateOneRequiredWithoutListingsNestedInput
+    locationRecord?: LocationUpdateOneWithoutListingsNestedInput
     houseDetail?: ListingHouseUpdateOneWithoutPropertyNestedInput
     landDetail?: PropertyLandDetailUpdateOneWithoutPropertyNestedInput
     commercialDetail?: ListingCommercialUpdateOneWithoutPropertyNestedInput
@@ -72825,19 +72815,19 @@ export namespace Prisma {
 
   export type ListingUncheckedUpdateWithoutApartmentDetailInput = {
     id?: StringFieldUpdateOperationsInput | string
-    slug?: StringFieldUpdateOperationsInput | string
-    title?: StringFieldUpdateOperationsInput | string
-    description?: StringFieldUpdateOperationsInput | string
-    media?: JsonNullValueInput | InputJsonValue
-    type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
-    purpose?: EnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose
+    slug?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
+    purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
-    priceCurrency?: StringFieldUpdateOperationsInput | string
+    priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    geoLocation?: StringFieldUpdateOperationsInput | string
-    location?: StringFieldUpdateOperationsInput | string
+    geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -72848,7 +72838,7 @@ export namespace Prisma {
     metaTags?: ListingUpdatemetaTagsInput | string[]
     amenities?: ListingUpdateamenitiesInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     isFeatured?: BoolFieldUpdateOperationsInput | boolean
     isApproved?: BoolFieldUpdateOperationsInput | boolean
     isDeleted?: BoolFieldUpdateOperationsInput | boolean
@@ -72869,18 +72859,18 @@ export namespace Prisma {
 
   export type ListingCreateWithoutLandDetailInput = {
     id?: string
-    slug: string
-    title: string
-    description: string
-    media?: JsonNullValueInput | InputJsonValue
-    type: $Enums.PropertyType
-    purpose: $Enums.PropertyPurpose
+    slug?: string | null
+    title?: string | null
+    description?: string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: $Enums.PropertyType | null
+    purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
     priceBasis?: $Enums.ListingPriceBasis | null
-    priceCurrency: string
+    priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: boolean | null
-    geoLocation: string
+    geoLocation?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -72891,12 +72881,12 @@ export namespace Prisma {
     metaTags?: ListingCreatemetaTagsInput | string[]
     amenities?: ListingCreateamenitiesInput | string[]
     createdAt?: Date | string
-    updatedAt?: Date | string
+    updatedAt?: Date | string | null
     isFeatured?: boolean
     isApproved?: boolean
     isDeleted?: boolean
     customId?: string | null
-    locationRecord: LocationCreateNestedOneWithoutListingsInput
+    locationRecord?: LocationCreateNestedOneWithoutListingsInput
     houseDetail?: ListingHouseCreateNestedOneWithoutPropertyInput
     apartmentDetail?: ListingApartmentCreateNestedOneWithoutPropertyInput
     commercialDetail?: ListingCommercialCreateNestedOneWithoutPropertyInput
@@ -72913,19 +72903,19 @@ export namespace Prisma {
 
   export type ListingUncheckedCreateWithoutLandDetailInput = {
     id?: string
-    slug: string
-    title: string
-    description: string
-    media?: JsonNullValueInput | InputJsonValue
-    type: $Enums.PropertyType
-    purpose: $Enums.PropertyPurpose
+    slug?: string | null
+    title?: string | null
+    description?: string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: $Enums.PropertyType | null
+    purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
     priceBasis?: $Enums.ListingPriceBasis | null
-    priceCurrency: string
+    priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: boolean | null
-    geoLocation: string
-    location: string
+    geoLocation?: string | null
+    location?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -72936,7 +72926,7 @@ export namespace Prisma {
     metaTags?: ListingCreatemetaTagsInput | string[]
     amenities?: ListingCreateamenitiesInput | string[]
     createdAt?: Date | string
-    updatedAt?: Date | string
+    updatedAt?: Date | string | null
     isFeatured?: boolean
     isApproved?: boolean
     isDeleted?: boolean
@@ -72973,18 +72963,18 @@ export namespace Prisma {
 
   export type ListingUpdateWithoutLandDetailInput = {
     id?: StringFieldUpdateOperationsInput | string
-    slug?: StringFieldUpdateOperationsInput | string
-    title?: StringFieldUpdateOperationsInput | string
-    description?: StringFieldUpdateOperationsInput | string
-    media?: JsonNullValueInput | InputJsonValue
-    type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
-    purpose?: EnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose
+    slug?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
+    purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
-    priceCurrency?: StringFieldUpdateOperationsInput | string
+    priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    geoLocation?: StringFieldUpdateOperationsInput | string
+    geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -72995,12 +72985,12 @@ export namespace Prisma {
     metaTags?: ListingUpdatemetaTagsInput | string[]
     amenities?: ListingUpdateamenitiesInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     isFeatured?: BoolFieldUpdateOperationsInput | boolean
     isApproved?: BoolFieldUpdateOperationsInput | boolean
     isDeleted?: BoolFieldUpdateOperationsInput | boolean
     customId?: NullableStringFieldUpdateOperationsInput | string | null
-    locationRecord?: LocationUpdateOneRequiredWithoutListingsNestedInput
+    locationRecord?: LocationUpdateOneWithoutListingsNestedInput
     houseDetail?: ListingHouseUpdateOneWithoutPropertyNestedInput
     apartmentDetail?: ListingApartmentUpdateOneWithoutPropertyNestedInput
     commercialDetail?: ListingCommercialUpdateOneWithoutPropertyNestedInput
@@ -73017,19 +73007,19 @@ export namespace Prisma {
 
   export type ListingUncheckedUpdateWithoutLandDetailInput = {
     id?: StringFieldUpdateOperationsInput | string
-    slug?: StringFieldUpdateOperationsInput | string
-    title?: StringFieldUpdateOperationsInput | string
-    description?: StringFieldUpdateOperationsInput | string
-    media?: JsonNullValueInput | InputJsonValue
-    type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
-    purpose?: EnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose
+    slug?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
+    purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
-    priceCurrency?: StringFieldUpdateOperationsInput | string
+    priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    geoLocation?: StringFieldUpdateOperationsInput | string
-    location?: StringFieldUpdateOperationsInput | string
+    geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -73040,7 +73030,7 @@ export namespace Prisma {
     metaTags?: ListingUpdatemetaTagsInput | string[]
     amenities?: ListingUpdateamenitiesInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     isFeatured?: BoolFieldUpdateOperationsInput | boolean
     isApproved?: BoolFieldUpdateOperationsInput | boolean
     isDeleted?: BoolFieldUpdateOperationsInput | boolean
@@ -73061,18 +73051,18 @@ export namespace Prisma {
 
   export type ListingCreateWithoutCommercialDetailInput = {
     id?: string
-    slug: string
-    title: string
-    description: string
-    media?: JsonNullValueInput | InputJsonValue
-    type: $Enums.PropertyType
-    purpose: $Enums.PropertyPurpose
+    slug?: string | null
+    title?: string | null
+    description?: string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: $Enums.PropertyType | null
+    purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
     priceBasis?: $Enums.ListingPriceBasis | null
-    priceCurrency: string
+    priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: boolean | null
-    geoLocation: string
+    geoLocation?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -73083,12 +73073,12 @@ export namespace Prisma {
     metaTags?: ListingCreatemetaTagsInput | string[]
     amenities?: ListingCreateamenitiesInput | string[]
     createdAt?: Date | string
-    updatedAt?: Date | string
+    updatedAt?: Date | string | null
     isFeatured?: boolean
     isApproved?: boolean
     isDeleted?: boolean
     customId?: string | null
-    locationRecord: LocationCreateNestedOneWithoutListingsInput
+    locationRecord?: LocationCreateNestedOneWithoutListingsInput
     houseDetail?: ListingHouseCreateNestedOneWithoutPropertyInput
     apartmentDetail?: ListingApartmentCreateNestedOneWithoutPropertyInput
     landDetail?: PropertyLandDetailCreateNestedOneWithoutPropertyInput
@@ -73105,19 +73095,19 @@ export namespace Prisma {
 
   export type ListingUncheckedCreateWithoutCommercialDetailInput = {
     id?: string
-    slug: string
-    title: string
-    description: string
-    media?: JsonNullValueInput | InputJsonValue
-    type: $Enums.PropertyType
-    purpose: $Enums.PropertyPurpose
+    slug?: string | null
+    title?: string | null
+    description?: string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: $Enums.PropertyType | null
+    purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
     priceBasis?: $Enums.ListingPriceBasis | null
-    priceCurrency: string
+    priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: boolean | null
-    geoLocation: string
-    location: string
+    geoLocation?: string | null
+    location?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -73128,7 +73118,7 @@ export namespace Prisma {
     metaTags?: ListingCreatemetaTagsInput | string[]
     amenities?: ListingCreateamenitiesInput | string[]
     createdAt?: Date | string
-    updatedAt?: Date | string
+    updatedAt?: Date | string | null
     isFeatured?: boolean
     isApproved?: boolean
     isDeleted?: boolean
@@ -73165,18 +73155,18 @@ export namespace Prisma {
 
   export type ListingUpdateWithoutCommercialDetailInput = {
     id?: StringFieldUpdateOperationsInput | string
-    slug?: StringFieldUpdateOperationsInput | string
-    title?: StringFieldUpdateOperationsInput | string
-    description?: StringFieldUpdateOperationsInput | string
-    media?: JsonNullValueInput | InputJsonValue
-    type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
-    purpose?: EnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose
+    slug?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
+    purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
-    priceCurrency?: StringFieldUpdateOperationsInput | string
+    priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    geoLocation?: StringFieldUpdateOperationsInput | string
+    geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -73187,12 +73177,12 @@ export namespace Prisma {
     metaTags?: ListingUpdatemetaTagsInput | string[]
     amenities?: ListingUpdateamenitiesInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     isFeatured?: BoolFieldUpdateOperationsInput | boolean
     isApproved?: BoolFieldUpdateOperationsInput | boolean
     isDeleted?: BoolFieldUpdateOperationsInput | boolean
     customId?: NullableStringFieldUpdateOperationsInput | string | null
-    locationRecord?: LocationUpdateOneRequiredWithoutListingsNestedInput
+    locationRecord?: LocationUpdateOneWithoutListingsNestedInput
     houseDetail?: ListingHouseUpdateOneWithoutPropertyNestedInput
     apartmentDetail?: ListingApartmentUpdateOneWithoutPropertyNestedInput
     landDetail?: PropertyLandDetailUpdateOneWithoutPropertyNestedInput
@@ -73209,19 +73199,19 @@ export namespace Prisma {
 
   export type ListingUncheckedUpdateWithoutCommercialDetailInput = {
     id?: StringFieldUpdateOperationsInput | string
-    slug?: StringFieldUpdateOperationsInput | string
-    title?: StringFieldUpdateOperationsInput | string
-    description?: StringFieldUpdateOperationsInput | string
-    media?: JsonNullValueInput | InputJsonValue
-    type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
-    purpose?: EnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose
+    slug?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
+    purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
-    priceCurrency?: StringFieldUpdateOperationsInput | string
+    priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    geoLocation?: StringFieldUpdateOperationsInput | string
-    location?: StringFieldUpdateOperationsInput | string
+    geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -73232,7 +73222,7 @@ export namespace Prisma {
     metaTags?: ListingUpdatemetaTagsInput | string[]
     amenities?: ListingUpdateamenitiesInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     isFeatured?: BoolFieldUpdateOperationsInput | boolean
     isApproved?: BoolFieldUpdateOperationsInput | boolean
     isDeleted?: BoolFieldUpdateOperationsInput | boolean
@@ -73253,18 +73243,18 @@ export namespace Prisma {
 
   export type ListingCreateWithoutOwnersInput = {
     id?: string
-    slug: string
-    title: string
-    description: string
-    media?: JsonNullValueInput | InputJsonValue
-    type: $Enums.PropertyType
-    purpose: $Enums.PropertyPurpose
+    slug?: string | null
+    title?: string | null
+    description?: string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: $Enums.PropertyType | null
+    purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
     priceBasis?: $Enums.ListingPriceBasis | null
-    priceCurrency: string
+    priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: boolean | null
-    geoLocation: string
+    geoLocation?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -73275,12 +73265,12 @@ export namespace Prisma {
     metaTags?: ListingCreatemetaTagsInput | string[]
     amenities?: ListingCreateamenitiesInput | string[]
     createdAt?: Date | string
-    updatedAt?: Date | string
+    updatedAt?: Date | string | null
     isFeatured?: boolean
     isApproved?: boolean
     isDeleted?: boolean
     customId?: string | null
-    locationRecord: LocationCreateNestedOneWithoutListingsInput
+    locationRecord?: LocationCreateNestedOneWithoutListingsInput
     houseDetail?: ListingHouseCreateNestedOneWithoutPropertyInput
     apartmentDetail?: ListingApartmentCreateNestedOneWithoutPropertyInput
     landDetail?: PropertyLandDetailCreateNestedOneWithoutPropertyInput
@@ -73297,19 +73287,19 @@ export namespace Prisma {
 
   export type ListingUncheckedCreateWithoutOwnersInput = {
     id?: string
-    slug: string
-    title: string
-    description: string
-    media?: JsonNullValueInput | InputJsonValue
-    type: $Enums.PropertyType
-    purpose: $Enums.PropertyPurpose
+    slug?: string | null
+    title?: string | null
+    description?: string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: $Enums.PropertyType | null
+    purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
     priceBasis?: $Enums.ListingPriceBasis | null
-    priceCurrency: string
+    priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: boolean | null
-    geoLocation: string
-    location: string
+    geoLocation?: string | null
+    location?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -73320,7 +73310,7 @@ export namespace Prisma {
     metaTags?: ListingCreatemetaTagsInput | string[]
     amenities?: ListingCreateamenitiesInput | string[]
     createdAt?: Date | string
-    updatedAt?: Date | string
+    updatedAt?: Date | string | null
     isFeatured?: boolean
     isApproved?: boolean
     isDeleted?: boolean
@@ -73390,18 +73380,18 @@ export namespace Prisma {
 
   export type ListingUpdateWithoutOwnersInput = {
     id?: StringFieldUpdateOperationsInput | string
-    slug?: StringFieldUpdateOperationsInput | string
-    title?: StringFieldUpdateOperationsInput | string
-    description?: StringFieldUpdateOperationsInput | string
-    media?: JsonNullValueInput | InputJsonValue
-    type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
-    purpose?: EnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose
+    slug?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
+    purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
-    priceCurrency?: StringFieldUpdateOperationsInput | string
+    priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    geoLocation?: StringFieldUpdateOperationsInput | string
+    geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -73412,12 +73402,12 @@ export namespace Prisma {
     metaTags?: ListingUpdatemetaTagsInput | string[]
     amenities?: ListingUpdateamenitiesInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     isFeatured?: BoolFieldUpdateOperationsInput | boolean
     isApproved?: BoolFieldUpdateOperationsInput | boolean
     isDeleted?: BoolFieldUpdateOperationsInput | boolean
     customId?: NullableStringFieldUpdateOperationsInput | string | null
-    locationRecord?: LocationUpdateOneRequiredWithoutListingsNestedInput
+    locationRecord?: LocationUpdateOneWithoutListingsNestedInput
     houseDetail?: ListingHouseUpdateOneWithoutPropertyNestedInput
     apartmentDetail?: ListingApartmentUpdateOneWithoutPropertyNestedInput
     landDetail?: PropertyLandDetailUpdateOneWithoutPropertyNestedInput
@@ -73434,19 +73424,19 @@ export namespace Prisma {
 
   export type ListingUncheckedUpdateWithoutOwnersInput = {
     id?: StringFieldUpdateOperationsInput | string
-    slug?: StringFieldUpdateOperationsInput | string
-    title?: StringFieldUpdateOperationsInput | string
-    description?: StringFieldUpdateOperationsInput | string
-    media?: JsonNullValueInput | InputJsonValue
-    type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
-    purpose?: EnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose
+    slug?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
+    purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
-    priceCurrency?: StringFieldUpdateOperationsInput | string
+    priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    geoLocation?: StringFieldUpdateOperationsInput | string
-    location?: StringFieldUpdateOperationsInput | string
+    geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -73457,7 +73447,7 @@ export namespace Prisma {
     metaTags?: ListingUpdatemetaTagsInput | string[]
     amenities?: ListingUpdateamenitiesInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     isFeatured?: BoolFieldUpdateOperationsInput | boolean
     isApproved?: BoolFieldUpdateOperationsInput | boolean
     isDeleted?: BoolFieldUpdateOperationsInput | boolean
@@ -73517,18 +73507,18 @@ export namespace Prisma {
 
   export type ListingCreateWithoutRepresentativesInput = {
     id?: string
-    slug: string
-    title: string
-    description: string
-    media?: JsonNullValueInput | InputJsonValue
-    type: $Enums.PropertyType
-    purpose: $Enums.PropertyPurpose
+    slug?: string | null
+    title?: string | null
+    description?: string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: $Enums.PropertyType | null
+    purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
     priceBasis?: $Enums.ListingPriceBasis | null
-    priceCurrency: string
+    priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: boolean | null
-    geoLocation: string
+    geoLocation?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -73539,12 +73529,12 @@ export namespace Prisma {
     metaTags?: ListingCreatemetaTagsInput | string[]
     amenities?: ListingCreateamenitiesInput | string[]
     createdAt?: Date | string
-    updatedAt?: Date | string
+    updatedAt?: Date | string | null
     isFeatured?: boolean
     isApproved?: boolean
     isDeleted?: boolean
     customId?: string | null
-    locationRecord: LocationCreateNestedOneWithoutListingsInput
+    locationRecord?: LocationCreateNestedOneWithoutListingsInput
     houseDetail?: ListingHouseCreateNestedOneWithoutPropertyInput
     apartmentDetail?: ListingApartmentCreateNestedOneWithoutPropertyInput
     landDetail?: PropertyLandDetailCreateNestedOneWithoutPropertyInput
@@ -73561,19 +73551,19 @@ export namespace Prisma {
 
   export type ListingUncheckedCreateWithoutRepresentativesInput = {
     id?: string
-    slug: string
-    title: string
-    description: string
-    media?: JsonNullValueInput | InputJsonValue
-    type: $Enums.PropertyType
-    purpose: $Enums.PropertyPurpose
+    slug?: string | null
+    title?: string | null
+    description?: string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: $Enums.PropertyType | null
+    purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
     priceBasis?: $Enums.ListingPriceBasis | null
-    priceCurrency: string
+    priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: boolean | null
-    geoLocation: string
-    location: string
+    geoLocation?: string | null
+    location?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -73584,7 +73574,7 @@ export namespace Prisma {
     metaTags?: ListingCreatemetaTagsInput | string[]
     amenities?: ListingCreateamenitiesInput | string[]
     createdAt?: Date | string
-    updatedAt?: Date | string
+    updatedAt?: Date | string | null
     isFeatured?: boolean
     isApproved?: boolean
     isDeleted?: boolean
@@ -73676,18 +73666,18 @@ export namespace Prisma {
 
   export type ListingUpdateWithoutRepresentativesInput = {
     id?: StringFieldUpdateOperationsInput | string
-    slug?: StringFieldUpdateOperationsInput | string
-    title?: StringFieldUpdateOperationsInput | string
-    description?: StringFieldUpdateOperationsInput | string
-    media?: JsonNullValueInput | InputJsonValue
-    type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
-    purpose?: EnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose
+    slug?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
+    purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
-    priceCurrency?: StringFieldUpdateOperationsInput | string
+    priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    geoLocation?: StringFieldUpdateOperationsInput | string
+    geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -73698,12 +73688,12 @@ export namespace Prisma {
     metaTags?: ListingUpdatemetaTagsInput | string[]
     amenities?: ListingUpdateamenitiesInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     isFeatured?: BoolFieldUpdateOperationsInput | boolean
     isApproved?: BoolFieldUpdateOperationsInput | boolean
     isDeleted?: BoolFieldUpdateOperationsInput | boolean
     customId?: NullableStringFieldUpdateOperationsInput | string | null
-    locationRecord?: LocationUpdateOneRequiredWithoutListingsNestedInput
+    locationRecord?: LocationUpdateOneWithoutListingsNestedInput
     houseDetail?: ListingHouseUpdateOneWithoutPropertyNestedInput
     apartmentDetail?: ListingApartmentUpdateOneWithoutPropertyNestedInput
     landDetail?: PropertyLandDetailUpdateOneWithoutPropertyNestedInput
@@ -73720,19 +73710,19 @@ export namespace Prisma {
 
   export type ListingUncheckedUpdateWithoutRepresentativesInput = {
     id?: StringFieldUpdateOperationsInput | string
-    slug?: StringFieldUpdateOperationsInput | string
-    title?: StringFieldUpdateOperationsInput | string
-    description?: StringFieldUpdateOperationsInput | string
-    media?: JsonNullValueInput | InputJsonValue
-    type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
-    purpose?: EnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose
+    slug?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
+    purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
-    priceCurrency?: StringFieldUpdateOperationsInput | string
+    priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    geoLocation?: StringFieldUpdateOperationsInput | string
-    location?: StringFieldUpdateOperationsInput | string
+    geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -73743,7 +73733,7 @@ export namespace Prisma {
     metaTags?: ListingUpdatemetaTagsInput | string[]
     amenities?: ListingUpdateamenitiesInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     isFeatured?: BoolFieldUpdateOperationsInput | boolean
     isApproved?: BoolFieldUpdateOperationsInput | boolean
     isDeleted?: BoolFieldUpdateOperationsInput | boolean
@@ -73825,18 +73815,18 @@ export namespace Prisma {
 
   export type ListingCreateWithoutDocumentsInput = {
     id?: string
-    slug: string
-    title: string
-    description: string
-    media?: JsonNullValueInput | InputJsonValue
-    type: $Enums.PropertyType
-    purpose: $Enums.PropertyPurpose
+    slug?: string | null
+    title?: string | null
+    description?: string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: $Enums.PropertyType | null
+    purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
     priceBasis?: $Enums.ListingPriceBasis | null
-    priceCurrency: string
+    priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: boolean | null
-    geoLocation: string
+    geoLocation?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -73847,12 +73837,12 @@ export namespace Prisma {
     metaTags?: ListingCreatemetaTagsInput | string[]
     amenities?: ListingCreateamenitiesInput | string[]
     createdAt?: Date | string
-    updatedAt?: Date | string
+    updatedAt?: Date | string | null
     isFeatured?: boolean
     isApproved?: boolean
     isDeleted?: boolean
     customId?: string | null
-    locationRecord: LocationCreateNestedOneWithoutListingsInput
+    locationRecord?: LocationCreateNestedOneWithoutListingsInput
     houseDetail?: ListingHouseCreateNestedOneWithoutPropertyInput
     apartmentDetail?: ListingApartmentCreateNestedOneWithoutPropertyInput
     landDetail?: PropertyLandDetailCreateNestedOneWithoutPropertyInput
@@ -73869,19 +73859,19 @@ export namespace Prisma {
 
   export type ListingUncheckedCreateWithoutDocumentsInput = {
     id?: string
-    slug: string
-    title: string
-    description: string
-    media?: JsonNullValueInput | InputJsonValue
-    type: $Enums.PropertyType
-    purpose: $Enums.PropertyPurpose
+    slug?: string | null
+    title?: string | null
+    description?: string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: $Enums.PropertyType | null
+    purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
     priceBasis?: $Enums.ListingPriceBasis | null
-    priceCurrency: string
+    priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: boolean | null
-    geoLocation: string
-    location: string
+    geoLocation?: string | null
+    location?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -73892,7 +73882,7 @@ export namespace Prisma {
     metaTags?: ListingCreatemetaTagsInput | string[]
     amenities?: ListingCreateamenitiesInput | string[]
     createdAt?: Date | string
-    updatedAt?: Date | string
+    updatedAt?: Date | string | null
     isFeatured?: boolean
     isApproved?: boolean
     isDeleted?: boolean
@@ -73929,18 +73919,18 @@ export namespace Prisma {
 
   export type ListingUpdateWithoutDocumentsInput = {
     id?: StringFieldUpdateOperationsInput | string
-    slug?: StringFieldUpdateOperationsInput | string
-    title?: StringFieldUpdateOperationsInput | string
-    description?: StringFieldUpdateOperationsInput | string
-    media?: JsonNullValueInput | InputJsonValue
-    type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
-    purpose?: EnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose
+    slug?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
+    purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
-    priceCurrency?: StringFieldUpdateOperationsInput | string
+    priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    geoLocation?: StringFieldUpdateOperationsInput | string
+    geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -73951,12 +73941,12 @@ export namespace Prisma {
     metaTags?: ListingUpdatemetaTagsInput | string[]
     amenities?: ListingUpdateamenitiesInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     isFeatured?: BoolFieldUpdateOperationsInput | boolean
     isApproved?: BoolFieldUpdateOperationsInput | boolean
     isDeleted?: BoolFieldUpdateOperationsInput | boolean
     customId?: NullableStringFieldUpdateOperationsInput | string | null
-    locationRecord?: LocationUpdateOneRequiredWithoutListingsNestedInput
+    locationRecord?: LocationUpdateOneWithoutListingsNestedInput
     houseDetail?: ListingHouseUpdateOneWithoutPropertyNestedInput
     apartmentDetail?: ListingApartmentUpdateOneWithoutPropertyNestedInput
     landDetail?: PropertyLandDetailUpdateOneWithoutPropertyNestedInput
@@ -73973,19 +73963,19 @@ export namespace Prisma {
 
   export type ListingUncheckedUpdateWithoutDocumentsInput = {
     id?: StringFieldUpdateOperationsInput | string
-    slug?: StringFieldUpdateOperationsInput | string
-    title?: StringFieldUpdateOperationsInput | string
-    description?: StringFieldUpdateOperationsInput | string
-    media?: JsonNullValueInput | InputJsonValue
-    type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
-    purpose?: EnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose
+    slug?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
+    purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
-    priceCurrency?: StringFieldUpdateOperationsInput | string
+    priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    geoLocation?: StringFieldUpdateOperationsInput | string
-    location?: StringFieldUpdateOperationsInput | string
+    geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -73996,7 +73986,7 @@ export namespace Prisma {
     metaTags?: ListingUpdatemetaTagsInput | string[]
     amenities?: ListingUpdateamenitiesInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     isFeatured?: BoolFieldUpdateOperationsInput | boolean
     isApproved?: BoolFieldUpdateOperationsInput | boolean
     isDeleted?: BoolFieldUpdateOperationsInput | boolean
@@ -74017,18 +74007,18 @@ export namespace Prisma {
 
   export type ListingCreateWithoutChangesInput = {
     id?: string
-    slug: string
-    title: string
-    description: string
-    media?: JsonNullValueInput | InputJsonValue
-    type: $Enums.PropertyType
-    purpose: $Enums.PropertyPurpose
+    slug?: string | null
+    title?: string | null
+    description?: string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: $Enums.PropertyType | null
+    purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
     priceBasis?: $Enums.ListingPriceBasis | null
-    priceCurrency: string
+    priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: boolean | null
-    geoLocation: string
+    geoLocation?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -74039,12 +74029,12 @@ export namespace Prisma {
     metaTags?: ListingCreatemetaTagsInput | string[]
     amenities?: ListingCreateamenitiesInput | string[]
     createdAt?: Date | string
-    updatedAt?: Date | string
+    updatedAt?: Date | string | null
     isFeatured?: boolean
     isApproved?: boolean
     isDeleted?: boolean
     customId?: string | null
-    locationRecord: LocationCreateNestedOneWithoutListingsInput
+    locationRecord?: LocationCreateNestedOneWithoutListingsInput
     houseDetail?: ListingHouseCreateNestedOneWithoutPropertyInput
     apartmentDetail?: ListingApartmentCreateNestedOneWithoutPropertyInput
     landDetail?: PropertyLandDetailCreateNestedOneWithoutPropertyInput
@@ -74061,19 +74051,19 @@ export namespace Prisma {
 
   export type ListingUncheckedCreateWithoutChangesInput = {
     id?: string
-    slug: string
-    title: string
-    description: string
-    media?: JsonNullValueInput | InputJsonValue
-    type: $Enums.PropertyType
-    purpose: $Enums.PropertyPurpose
+    slug?: string | null
+    title?: string | null
+    description?: string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: $Enums.PropertyType | null
+    purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
     priceBasis?: $Enums.ListingPriceBasis | null
-    priceCurrency: string
+    priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: boolean | null
-    geoLocation: string
-    location: string
+    geoLocation?: string | null
+    location?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -74084,7 +74074,7 @@ export namespace Prisma {
     metaTags?: ListingCreatemetaTagsInput | string[]
     amenities?: ListingCreateamenitiesInput | string[]
     createdAt?: Date | string
-    updatedAt?: Date | string
+    updatedAt?: Date | string | null
     isFeatured?: boolean
     isApproved?: boolean
     isDeleted?: boolean
@@ -74341,18 +74331,18 @@ export namespace Prisma {
 
   export type ListingUpdateWithoutChangesInput = {
     id?: StringFieldUpdateOperationsInput | string
-    slug?: StringFieldUpdateOperationsInput | string
-    title?: StringFieldUpdateOperationsInput | string
-    description?: StringFieldUpdateOperationsInput | string
-    media?: JsonNullValueInput | InputJsonValue
-    type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
-    purpose?: EnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose
+    slug?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
+    purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
-    priceCurrency?: StringFieldUpdateOperationsInput | string
+    priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    geoLocation?: StringFieldUpdateOperationsInput | string
+    geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -74363,12 +74353,12 @@ export namespace Prisma {
     metaTags?: ListingUpdatemetaTagsInput | string[]
     amenities?: ListingUpdateamenitiesInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     isFeatured?: BoolFieldUpdateOperationsInput | boolean
     isApproved?: BoolFieldUpdateOperationsInput | boolean
     isDeleted?: BoolFieldUpdateOperationsInput | boolean
     customId?: NullableStringFieldUpdateOperationsInput | string | null
-    locationRecord?: LocationUpdateOneRequiredWithoutListingsNestedInput
+    locationRecord?: LocationUpdateOneWithoutListingsNestedInput
     houseDetail?: ListingHouseUpdateOneWithoutPropertyNestedInput
     apartmentDetail?: ListingApartmentUpdateOneWithoutPropertyNestedInput
     landDetail?: PropertyLandDetailUpdateOneWithoutPropertyNestedInput
@@ -74385,19 +74375,19 @@ export namespace Prisma {
 
   export type ListingUncheckedUpdateWithoutChangesInput = {
     id?: StringFieldUpdateOperationsInput | string
-    slug?: StringFieldUpdateOperationsInput | string
-    title?: StringFieldUpdateOperationsInput | string
-    description?: StringFieldUpdateOperationsInput | string
-    media?: JsonNullValueInput | InputJsonValue
-    type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
-    purpose?: EnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose
+    slug?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
+    purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
-    priceCurrency?: StringFieldUpdateOperationsInput | string
+    priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    geoLocation?: StringFieldUpdateOperationsInput | string
-    location?: StringFieldUpdateOperationsInput | string
+    geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -74408,7 +74398,7 @@ export namespace Prisma {
     metaTags?: ListingUpdatemetaTagsInput | string[]
     amenities?: ListingUpdateamenitiesInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     isFeatured?: BoolFieldUpdateOperationsInput | boolean
     isApproved?: BoolFieldUpdateOperationsInput | boolean
     isDeleted?: BoolFieldUpdateOperationsInput | boolean
@@ -75162,18 +75152,18 @@ export namespace Prisma {
 
   export type ListingCreateWithoutSavedByInput = {
     id?: string
-    slug: string
-    title: string
-    description: string
-    media?: JsonNullValueInput | InputJsonValue
-    type: $Enums.PropertyType
-    purpose: $Enums.PropertyPurpose
+    slug?: string | null
+    title?: string | null
+    description?: string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: $Enums.PropertyType | null
+    purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
     priceBasis?: $Enums.ListingPriceBasis | null
-    priceCurrency: string
+    priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: boolean | null
-    geoLocation: string
+    geoLocation?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -75184,12 +75174,12 @@ export namespace Prisma {
     metaTags?: ListingCreatemetaTagsInput | string[]
     amenities?: ListingCreateamenitiesInput | string[]
     createdAt?: Date | string
-    updatedAt?: Date | string
+    updatedAt?: Date | string | null
     isFeatured?: boolean
     isApproved?: boolean
     isDeleted?: boolean
     customId?: string | null
-    locationRecord: LocationCreateNestedOneWithoutListingsInput
+    locationRecord?: LocationCreateNestedOneWithoutListingsInput
     houseDetail?: ListingHouseCreateNestedOneWithoutPropertyInput
     apartmentDetail?: ListingApartmentCreateNestedOneWithoutPropertyInput
     landDetail?: PropertyLandDetailCreateNestedOneWithoutPropertyInput
@@ -75206,19 +75196,19 @@ export namespace Prisma {
 
   export type ListingUncheckedCreateWithoutSavedByInput = {
     id?: string
-    slug: string
-    title: string
-    description: string
-    media?: JsonNullValueInput | InputJsonValue
-    type: $Enums.PropertyType
-    purpose: $Enums.PropertyPurpose
+    slug?: string | null
+    title?: string | null
+    description?: string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: $Enums.PropertyType | null
+    purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
     priceBasis?: $Enums.ListingPriceBasis | null
-    priceCurrency: string
+    priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: boolean | null
-    geoLocation: string
-    location: string
+    geoLocation?: string | null
+    location?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -75229,7 +75219,7 @@ export namespace Prisma {
     metaTags?: ListingCreatemetaTagsInput | string[]
     amenities?: ListingCreateamenitiesInput | string[]
     createdAt?: Date | string
-    updatedAt?: Date | string
+    updatedAt?: Date | string | null
     isFeatured?: boolean
     isApproved?: boolean
     isDeleted?: boolean
@@ -75266,18 +75256,18 @@ export namespace Prisma {
 
   export type ListingUpdateWithoutSavedByInput = {
     id?: StringFieldUpdateOperationsInput | string
-    slug?: StringFieldUpdateOperationsInput | string
-    title?: StringFieldUpdateOperationsInput | string
-    description?: StringFieldUpdateOperationsInput | string
-    media?: JsonNullValueInput | InputJsonValue
-    type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
-    purpose?: EnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose
+    slug?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
+    purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
-    priceCurrency?: StringFieldUpdateOperationsInput | string
+    priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    geoLocation?: StringFieldUpdateOperationsInput | string
+    geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -75288,12 +75278,12 @@ export namespace Prisma {
     metaTags?: ListingUpdatemetaTagsInput | string[]
     amenities?: ListingUpdateamenitiesInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     isFeatured?: BoolFieldUpdateOperationsInput | boolean
     isApproved?: BoolFieldUpdateOperationsInput | boolean
     isDeleted?: BoolFieldUpdateOperationsInput | boolean
     customId?: NullableStringFieldUpdateOperationsInput | string | null
-    locationRecord?: LocationUpdateOneRequiredWithoutListingsNestedInput
+    locationRecord?: LocationUpdateOneWithoutListingsNestedInput
     houseDetail?: ListingHouseUpdateOneWithoutPropertyNestedInput
     apartmentDetail?: ListingApartmentUpdateOneWithoutPropertyNestedInput
     landDetail?: PropertyLandDetailUpdateOneWithoutPropertyNestedInput
@@ -75310,19 +75300,19 @@ export namespace Prisma {
 
   export type ListingUncheckedUpdateWithoutSavedByInput = {
     id?: StringFieldUpdateOperationsInput | string
-    slug?: StringFieldUpdateOperationsInput | string
-    title?: StringFieldUpdateOperationsInput | string
-    description?: StringFieldUpdateOperationsInput | string
-    media?: JsonNullValueInput | InputJsonValue
-    type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
-    purpose?: EnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose
+    slug?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
+    purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
-    priceCurrency?: StringFieldUpdateOperationsInput | string
+    priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    geoLocation?: StringFieldUpdateOperationsInput | string
-    location?: StringFieldUpdateOperationsInput | string
+    geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -75333,7 +75323,7 @@ export namespace Prisma {
     metaTags?: ListingUpdatemetaTagsInput | string[]
     amenities?: ListingUpdateamenitiesInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     isFeatured?: BoolFieldUpdateOperationsInput | boolean
     isApproved?: BoolFieldUpdateOperationsInput | boolean
     isDeleted?: BoolFieldUpdateOperationsInput | boolean
@@ -75354,18 +75344,18 @@ export namespace Prisma {
 
   export type ListingCreateWithoutViewsInput = {
     id?: string
-    slug: string
-    title: string
-    description: string
-    media?: JsonNullValueInput | InputJsonValue
-    type: $Enums.PropertyType
-    purpose: $Enums.PropertyPurpose
+    slug?: string | null
+    title?: string | null
+    description?: string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: $Enums.PropertyType | null
+    purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
     priceBasis?: $Enums.ListingPriceBasis | null
-    priceCurrency: string
+    priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: boolean | null
-    geoLocation: string
+    geoLocation?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -75376,12 +75366,12 @@ export namespace Prisma {
     metaTags?: ListingCreatemetaTagsInput | string[]
     amenities?: ListingCreateamenitiesInput | string[]
     createdAt?: Date | string
-    updatedAt?: Date | string
+    updatedAt?: Date | string | null
     isFeatured?: boolean
     isApproved?: boolean
     isDeleted?: boolean
     customId?: string | null
-    locationRecord: LocationCreateNestedOneWithoutListingsInput
+    locationRecord?: LocationCreateNestedOneWithoutListingsInput
     houseDetail?: ListingHouseCreateNestedOneWithoutPropertyInput
     apartmentDetail?: ListingApartmentCreateNestedOneWithoutPropertyInput
     landDetail?: PropertyLandDetailCreateNestedOneWithoutPropertyInput
@@ -75398,19 +75388,19 @@ export namespace Prisma {
 
   export type ListingUncheckedCreateWithoutViewsInput = {
     id?: string
-    slug: string
-    title: string
-    description: string
-    media?: JsonNullValueInput | InputJsonValue
-    type: $Enums.PropertyType
-    purpose: $Enums.PropertyPurpose
+    slug?: string | null
+    title?: string | null
+    description?: string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: $Enums.PropertyType | null
+    purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
     priceBasis?: $Enums.ListingPriceBasis | null
-    priceCurrency: string
+    priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: boolean | null
-    geoLocation: string
-    location: string
+    geoLocation?: string | null
+    location?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -75421,7 +75411,7 @@ export namespace Prisma {
     metaTags?: ListingCreatemetaTagsInput | string[]
     amenities?: ListingCreateamenitiesInput | string[]
     createdAt?: Date | string
-    updatedAt?: Date | string
+    updatedAt?: Date | string | null
     isFeatured?: boolean
     isApproved?: boolean
     isDeleted?: boolean
@@ -75458,18 +75448,18 @@ export namespace Prisma {
 
   export type ListingUpdateWithoutViewsInput = {
     id?: StringFieldUpdateOperationsInput | string
-    slug?: StringFieldUpdateOperationsInput | string
-    title?: StringFieldUpdateOperationsInput | string
-    description?: StringFieldUpdateOperationsInput | string
-    media?: JsonNullValueInput | InputJsonValue
-    type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
-    purpose?: EnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose
+    slug?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
+    purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
-    priceCurrency?: StringFieldUpdateOperationsInput | string
+    priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    geoLocation?: StringFieldUpdateOperationsInput | string
+    geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -75480,12 +75470,12 @@ export namespace Prisma {
     metaTags?: ListingUpdatemetaTagsInput | string[]
     amenities?: ListingUpdateamenitiesInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     isFeatured?: BoolFieldUpdateOperationsInput | boolean
     isApproved?: BoolFieldUpdateOperationsInput | boolean
     isDeleted?: BoolFieldUpdateOperationsInput | boolean
     customId?: NullableStringFieldUpdateOperationsInput | string | null
-    locationRecord?: LocationUpdateOneRequiredWithoutListingsNestedInput
+    locationRecord?: LocationUpdateOneWithoutListingsNestedInput
     houseDetail?: ListingHouseUpdateOneWithoutPropertyNestedInput
     apartmentDetail?: ListingApartmentUpdateOneWithoutPropertyNestedInput
     landDetail?: PropertyLandDetailUpdateOneWithoutPropertyNestedInput
@@ -75502,19 +75492,19 @@ export namespace Prisma {
 
   export type ListingUncheckedUpdateWithoutViewsInput = {
     id?: StringFieldUpdateOperationsInput | string
-    slug?: StringFieldUpdateOperationsInput | string
-    title?: StringFieldUpdateOperationsInput | string
-    description?: StringFieldUpdateOperationsInput | string
-    media?: JsonNullValueInput | InputJsonValue
-    type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
-    purpose?: EnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose
+    slug?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
+    purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
-    priceCurrency?: StringFieldUpdateOperationsInput | string
+    priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    geoLocation?: StringFieldUpdateOperationsInput | string
-    location?: StringFieldUpdateOperationsInput | string
+    geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -75525,7 +75515,7 @@ export namespace Prisma {
     metaTags?: ListingUpdatemetaTagsInput | string[]
     amenities?: ListingUpdateamenitiesInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     isFeatured?: BoolFieldUpdateOperationsInput | boolean
     isApproved?: BoolFieldUpdateOperationsInput | boolean
     isDeleted?: BoolFieldUpdateOperationsInput | boolean
@@ -77045,18 +77035,18 @@ export namespace Prisma {
 
   export type ListingCreateWithoutCompetitionMapsInput = {
     id?: string
-    slug: string
-    title: string
-    description: string
-    media?: JsonNullValueInput | InputJsonValue
-    type: $Enums.PropertyType
-    purpose: $Enums.PropertyPurpose
+    slug?: string | null
+    title?: string | null
+    description?: string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: $Enums.PropertyType | null
+    purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
     priceBasis?: $Enums.ListingPriceBasis | null
-    priceCurrency: string
+    priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: boolean | null
-    geoLocation: string
+    geoLocation?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -77067,12 +77057,12 @@ export namespace Prisma {
     metaTags?: ListingCreatemetaTagsInput | string[]
     amenities?: ListingCreateamenitiesInput | string[]
     createdAt?: Date | string
-    updatedAt?: Date | string
+    updatedAt?: Date | string | null
     isFeatured?: boolean
     isApproved?: boolean
     isDeleted?: boolean
     customId?: string | null
-    locationRecord: LocationCreateNestedOneWithoutListingsInput
+    locationRecord?: LocationCreateNestedOneWithoutListingsInput
     houseDetail?: ListingHouseCreateNestedOneWithoutPropertyInput
     apartmentDetail?: ListingApartmentCreateNestedOneWithoutPropertyInput
     landDetail?: PropertyLandDetailCreateNestedOneWithoutPropertyInput
@@ -77089,19 +77079,19 @@ export namespace Prisma {
 
   export type ListingUncheckedCreateWithoutCompetitionMapsInput = {
     id?: string
-    slug: string
-    title: string
-    description: string
-    media?: JsonNullValueInput | InputJsonValue
-    type: $Enums.PropertyType
-    purpose: $Enums.PropertyPurpose
+    slug?: string | null
+    title?: string | null
+    description?: string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: $Enums.PropertyType | null
+    purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
     priceBasis?: $Enums.ListingPriceBasis | null
-    priceCurrency: string
+    priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: boolean | null
-    geoLocation: string
-    location: string
+    geoLocation?: string | null
+    location?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -77112,7 +77102,7 @@ export namespace Prisma {
     metaTags?: ListingCreatemetaTagsInput | string[]
     amenities?: ListingCreateamenitiesInput | string[]
     createdAt?: Date | string
-    updatedAt?: Date | string
+    updatedAt?: Date | string | null
     isFeatured?: boolean
     isApproved?: boolean
     isDeleted?: boolean
@@ -77188,18 +77178,18 @@ export namespace Prisma {
 
   export type ListingUpdateWithoutCompetitionMapsInput = {
     id?: StringFieldUpdateOperationsInput | string
-    slug?: StringFieldUpdateOperationsInput | string
-    title?: StringFieldUpdateOperationsInput | string
-    description?: StringFieldUpdateOperationsInput | string
-    media?: JsonNullValueInput | InputJsonValue
-    type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
-    purpose?: EnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose
+    slug?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
+    purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
-    priceCurrency?: StringFieldUpdateOperationsInput | string
+    priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    geoLocation?: StringFieldUpdateOperationsInput | string
+    geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -77210,12 +77200,12 @@ export namespace Prisma {
     metaTags?: ListingUpdatemetaTagsInput | string[]
     amenities?: ListingUpdateamenitiesInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     isFeatured?: BoolFieldUpdateOperationsInput | boolean
     isApproved?: BoolFieldUpdateOperationsInput | boolean
     isDeleted?: BoolFieldUpdateOperationsInput | boolean
     customId?: NullableStringFieldUpdateOperationsInput | string | null
-    locationRecord?: LocationUpdateOneRequiredWithoutListingsNestedInput
+    locationRecord?: LocationUpdateOneWithoutListingsNestedInput
     houseDetail?: ListingHouseUpdateOneWithoutPropertyNestedInput
     apartmentDetail?: ListingApartmentUpdateOneWithoutPropertyNestedInput
     landDetail?: PropertyLandDetailUpdateOneWithoutPropertyNestedInput
@@ -77232,19 +77222,19 @@ export namespace Prisma {
 
   export type ListingUncheckedUpdateWithoutCompetitionMapsInput = {
     id?: StringFieldUpdateOperationsInput | string
-    slug?: StringFieldUpdateOperationsInput | string
-    title?: StringFieldUpdateOperationsInput | string
-    description?: StringFieldUpdateOperationsInput | string
-    media?: JsonNullValueInput | InputJsonValue
-    type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
-    purpose?: EnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose
+    slug?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
+    purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
-    priceCurrency?: StringFieldUpdateOperationsInput | string
+    priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    geoLocation?: StringFieldUpdateOperationsInput | string
-    location?: StringFieldUpdateOperationsInput | string
+    geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -77255,7 +77245,7 @@ export namespace Prisma {
     metaTags?: ListingUpdatemetaTagsInput | string[]
     amenities?: ListingUpdateamenitiesInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     isFeatured?: BoolFieldUpdateOperationsInput | boolean
     isApproved?: BoolFieldUpdateOperationsInput | boolean
     isDeleted?: BoolFieldUpdateOperationsInput | boolean
@@ -77890,18 +77880,18 @@ export namespace Prisma {
 
   export type ListingCreateManyLocationRecordInput = {
     id?: string
-    slug: string
-    title: string
-    description: string
-    media?: JsonNullValueInput | InputJsonValue
-    type: $Enums.PropertyType
-    purpose: $Enums.PropertyPurpose
+    slug?: string | null
+    title?: string | null
+    description?: string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: $Enums.PropertyType | null
+    purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
     priceBasis?: $Enums.ListingPriceBasis | null
-    priceCurrency: string
+    priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: boolean | null
-    geoLocation: string
+    geoLocation?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -77912,7 +77902,7 @@ export namespace Prisma {
     metaTags?: ListingCreatemetaTagsInput | string[]
     amenities?: ListingCreateamenitiesInput | string[]
     createdAt?: Date | string
-    updatedAt?: Date | string
+    updatedAt?: Date | string | null
     isFeatured?: boolean
     isApproved?: boolean
     isDeleted?: boolean
@@ -77952,18 +77942,18 @@ export namespace Prisma {
 
   export type ListingUpdateWithoutLocationRecordInput = {
     id?: StringFieldUpdateOperationsInput | string
-    slug?: StringFieldUpdateOperationsInput | string
-    title?: StringFieldUpdateOperationsInput | string
-    description?: StringFieldUpdateOperationsInput | string
-    media?: JsonNullValueInput | InputJsonValue
-    type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
-    purpose?: EnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose
+    slug?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
+    purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
-    priceCurrency?: StringFieldUpdateOperationsInput | string
+    priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    geoLocation?: StringFieldUpdateOperationsInput | string
+    geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -77974,7 +77964,7 @@ export namespace Prisma {
     metaTags?: ListingUpdatemetaTagsInput | string[]
     amenities?: ListingUpdateamenitiesInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     isFeatured?: BoolFieldUpdateOperationsInput | boolean
     isApproved?: BoolFieldUpdateOperationsInput | boolean
     isDeleted?: BoolFieldUpdateOperationsInput | boolean
@@ -77996,18 +77986,18 @@ export namespace Prisma {
 
   export type ListingUncheckedUpdateWithoutLocationRecordInput = {
     id?: StringFieldUpdateOperationsInput | string
-    slug?: StringFieldUpdateOperationsInput | string
-    title?: StringFieldUpdateOperationsInput | string
-    description?: StringFieldUpdateOperationsInput | string
-    media?: JsonNullValueInput | InputJsonValue
-    type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
-    purpose?: EnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose
+    slug?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
+    purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
-    priceCurrency?: StringFieldUpdateOperationsInput | string
+    priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    geoLocation?: StringFieldUpdateOperationsInput | string
+    geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -78018,7 +78008,7 @@ export namespace Prisma {
     metaTags?: ListingUpdatemetaTagsInput | string[]
     amenities?: ListingUpdateamenitiesInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     isFeatured?: BoolFieldUpdateOperationsInput | boolean
     isApproved?: BoolFieldUpdateOperationsInput | boolean
     isDeleted?: BoolFieldUpdateOperationsInput | boolean
@@ -78040,18 +78030,18 @@ export namespace Prisma {
 
   export type ListingUncheckedUpdateManyWithoutLocationRecordInput = {
     id?: StringFieldUpdateOperationsInput | string
-    slug?: StringFieldUpdateOperationsInput | string
-    title?: StringFieldUpdateOperationsInput | string
-    description?: StringFieldUpdateOperationsInput | string
-    media?: JsonNullValueInput | InputJsonValue
-    type?: EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
-    purpose?: EnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose
+    slug?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
+    purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
-    priceCurrency?: StringFieldUpdateOperationsInput | string
+    priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     priceNegotiable?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    geoLocation?: StringFieldUpdateOperationsInput | string
+    geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
     roadAccessDetails?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
@@ -78062,7 +78052,7 @@ export namespace Prisma {
     metaTags?: ListingUpdatemetaTagsInput | string[]
     amenities?: ListingUpdateamenitiesInput | string[]
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     isFeatured?: BoolFieldUpdateOperationsInput | boolean
     isApproved?: BoolFieldUpdateOperationsInput | boolean
     isDeleted?: BoolFieldUpdateOperationsInput | boolean
@@ -78139,7 +78129,7 @@ export namespace Prisma {
 
   export type ListingChangeCreateManyAccountInput = {
     id?: string
-    propertyId?: string | null
+    propertyId: string
     createdById?: string | null
     createdForId?: string | null
     workingProfileId?: string | null
@@ -78154,7 +78144,7 @@ export namespace Prisma {
 
   export type ListingChangeCreateManyCreatedByInput = {
     id?: string
-    propertyId?: string | null
+    propertyId: string
     accountId?: string | null
     createdForId?: string | null
     workingProfileId?: string | null
@@ -78169,7 +78159,7 @@ export namespace Prisma {
 
   export type ListingChangeCreateManyCreatedForInput = {
     id?: string
-    propertyId?: string | null
+    propertyId: string
     accountId?: string | null
     createdById?: string | null
     workingProfileId?: string | null
@@ -78184,7 +78174,7 @@ export namespace Prisma {
 
   export type ListingChangeCreateManyWorkingProfileInput = {
     id?: string
-    propertyId?: string | null
+    propertyId: string
     accountId?: string | null
     createdById?: string | null
     createdForId?: string | null
@@ -78453,7 +78443,7 @@ export namespace Prisma {
     modifiedOn?: DateTimeFieldUpdateOperationsInput | Date | string
     approvedBy?: NullableStringFieldUpdateOperationsInput | string | null
     approvedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    property?: ListingUpdateOneWithoutChangesNestedInput
+    property?: ListingUpdateOneRequiredWithoutChangesNestedInput
     createdBy?: AccountUpdateOneWithoutCreatedListingChangesNestedInput
     createdFor?: AccountUpdateOneWithoutPropertyChangesForProfileNestedInput
     workingProfile?: AccountUpdateOneWithoutPropertyChangesByWorkingProfileNestedInput
@@ -78461,7 +78451,7 @@ export namespace Prisma {
 
   export type ListingChangeUncheckedUpdateWithoutAccountInput = {
     id?: StringFieldUpdateOperationsInput | string
-    propertyId?: NullableStringFieldUpdateOperationsInput | string | null
+    propertyId?: StringFieldUpdateOperationsInput | string
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
     createdForId?: NullableStringFieldUpdateOperationsInput | string | null
     workingProfileId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -78476,7 +78466,7 @@ export namespace Prisma {
 
   export type ListingChangeUncheckedUpdateManyWithoutAccountInput = {
     id?: StringFieldUpdateOperationsInput | string
-    propertyId?: NullableStringFieldUpdateOperationsInput | string | null
+    propertyId?: StringFieldUpdateOperationsInput | string
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
     createdForId?: NullableStringFieldUpdateOperationsInput | string | null
     workingProfileId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -78498,7 +78488,7 @@ export namespace Prisma {
     modifiedOn?: DateTimeFieldUpdateOperationsInput | Date | string
     approvedBy?: NullableStringFieldUpdateOperationsInput | string | null
     approvedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    property?: ListingUpdateOneWithoutChangesNestedInput
+    property?: ListingUpdateOneRequiredWithoutChangesNestedInput
     account?: AccountUpdateOneWithoutPropertyChangesNestedInput
     createdFor?: AccountUpdateOneWithoutPropertyChangesForProfileNestedInput
     workingProfile?: AccountUpdateOneWithoutPropertyChangesByWorkingProfileNestedInput
@@ -78506,7 +78496,7 @@ export namespace Prisma {
 
   export type ListingChangeUncheckedUpdateWithoutCreatedByInput = {
     id?: StringFieldUpdateOperationsInput | string
-    propertyId?: NullableStringFieldUpdateOperationsInput | string | null
+    propertyId?: StringFieldUpdateOperationsInput | string
     accountId?: NullableStringFieldUpdateOperationsInput | string | null
     createdForId?: NullableStringFieldUpdateOperationsInput | string | null
     workingProfileId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -78521,7 +78511,7 @@ export namespace Prisma {
 
   export type ListingChangeUncheckedUpdateManyWithoutCreatedByInput = {
     id?: StringFieldUpdateOperationsInput | string
-    propertyId?: NullableStringFieldUpdateOperationsInput | string | null
+    propertyId?: StringFieldUpdateOperationsInput | string
     accountId?: NullableStringFieldUpdateOperationsInput | string | null
     createdForId?: NullableStringFieldUpdateOperationsInput | string | null
     workingProfileId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -78543,7 +78533,7 @@ export namespace Prisma {
     modifiedOn?: DateTimeFieldUpdateOperationsInput | Date | string
     approvedBy?: NullableStringFieldUpdateOperationsInput | string | null
     approvedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    property?: ListingUpdateOneWithoutChangesNestedInput
+    property?: ListingUpdateOneRequiredWithoutChangesNestedInput
     account?: AccountUpdateOneWithoutPropertyChangesNestedInput
     createdBy?: AccountUpdateOneWithoutCreatedListingChangesNestedInput
     workingProfile?: AccountUpdateOneWithoutPropertyChangesByWorkingProfileNestedInput
@@ -78551,7 +78541,7 @@ export namespace Prisma {
 
   export type ListingChangeUncheckedUpdateWithoutCreatedForInput = {
     id?: StringFieldUpdateOperationsInput | string
-    propertyId?: NullableStringFieldUpdateOperationsInput | string | null
+    propertyId?: StringFieldUpdateOperationsInput | string
     accountId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
     workingProfileId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -78566,7 +78556,7 @@ export namespace Prisma {
 
   export type ListingChangeUncheckedUpdateManyWithoutCreatedForInput = {
     id?: StringFieldUpdateOperationsInput | string
-    propertyId?: NullableStringFieldUpdateOperationsInput | string | null
+    propertyId?: StringFieldUpdateOperationsInput | string
     accountId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
     workingProfileId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -78588,7 +78578,7 @@ export namespace Prisma {
     modifiedOn?: DateTimeFieldUpdateOperationsInput | Date | string
     approvedBy?: NullableStringFieldUpdateOperationsInput | string | null
     approvedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    property?: ListingUpdateOneWithoutChangesNestedInput
+    property?: ListingUpdateOneRequiredWithoutChangesNestedInput
     account?: AccountUpdateOneWithoutPropertyChangesNestedInput
     createdBy?: AccountUpdateOneWithoutCreatedListingChangesNestedInput
     createdFor?: AccountUpdateOneWithoutPropertyChangesForProfileNestedInput
@@ -78596,7 +78586,7 @@ export namespace Prisma {
 
   export type ListingChangeUncheckedUpdateWithoutWorkingProfileInput = {
     id?: StringFieldUpdateOperationsInput | string
-    propertyId?: NullableStringFieldUpdateOperationsInput | string | null
+    propertyId?: StringFieldUpdateOperationsInput | string
     accountId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
     createdForId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -78611,7 +78601,7 @@ export namespace Prisma {
 
   export type ListingChangeUncheckedUpdateManyWithoutWorkingProfileInput = {
     id?: StringFieldUpdateOperationsInput | string
-    propertyId?: NullableStringFieldUpdateOperationsInput | string | null
+    propertyId?: StringFieldUpdateOperationsInput | string
     accountId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: NullableStringFieldUpdateOperationsInput | string | null
     createdForId?: NullableStringFieldUpdateOperationsInput | string | null

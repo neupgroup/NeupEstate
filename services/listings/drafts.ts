@@ -17,6 +17,7 @@ import { PERMISSIONS } from '@/services/permission-names';;
 import { prisma } from '@neup/core/database/prisma';
 import type { ListingLogStatus } from '@/prisma/client';
 import { resolveListingCreateContext } from '@/services/listings/create/context';
+import { createListingShell } from '@/services/listings/create/_listingShell';
 import { requireIdentity, formatLocationString, firstPositivePrice, cleanPricing, cleanPricingMetadata, deepMergeJson, normalizeOwnerEntries, normalizeListingChangeData, mapListingToCreateFormValues } from '@/services/listings/action-helpers';
 
 type ListingChangeDraftStatus =
@@ -90,7 +91,7 @@ export async function saveListingCreateDraftAction(input: {
       ? deepMergeJson(normalizedExistingData, normalizedInputData)
       : normalizedInputData;
     const draftPayload = {
-      propertyId: existingDraft?.propertyId ?? null,
+      propertyId: existingDraft?.propertyId ?? (await createListingShell()).id,
       accountId: actorId,
       createdById: postingContext.createdById,
       createdForId: postingContext.createdForId,

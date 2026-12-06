@@ -1,6 +1,8 @@
 import { Prisma, prisma } from '@neup/core/database/prisma';
 import { CreateListingSchema, areaValueToSqm, type ApartmentUnit, type CreateListingFormValues, type CreateListingInput, type LandDetails, type PlotDetails } from '@/types';
+import { mapPurposeToEnum, mapTypeToEnum } from '@/inapp/database/adapters';
 import { resolveListingCreateContext, type ListingCreateContext } from '@/services/listings/create/context';
+import { createListingShell } from '@/services/listings/create/_listingShell';
 import { cleanPricing, firstPositivePrice, formatLocationString, normalizeOwnerEntries } from '@/services/listings/action-helpers';
 import { getListingCreationRequirements, getListingCreationStep, initializeListingCreation, type ListingCreationInitialization } from '@/services/listings/create/initialize';
 
@@ -160,7 +162,7 @@ export async function addListingCreationInfo(input: {
 }): Promise<ListingCreationInitialization & { complete: boolean }> {
   const request = await prisma.listingChange.findUnique({
     where: { id: input.creationId },
-    select: { id: true, accountId: true, status: true, isApproved: true, data: true, createdById: true, createdForId: true, workingProfileId: true },
+    select: { id: true, accountId: true, propertyId: true, status: true, isApproved: true, data: true, createdById: true, createdForId: true, workingProfileId: true },
   });
   if (!request || request.accountId !== input.actorAccountId || !['creation_draft', 'creation_pending'].includes(request.status) || request.isApproved !== null) {
     throw new Error('Creation request not found or unavailable.');
@@ -226,6 +228,17 @@ export async function addListingCreationInfo(input: {
   }
   current._guidedStep = activeStep;
   current.stage = 'collecting';
+
+  // Persist the basic category and purpose on the listing once the first stage supplies both.
+  if (typeof current.category === 'string' && typeof current.purpose === 'string') {
+    await prisma.listing.update({
+      where: { id: request.propertyId },
+      data: {
+        type: mapTypeToEnum(current.category),
+        purpose: mapPurposeToEnum(current.purpose),
+      },
+    });
+  }
 
   if (activeStep === 1 && getListingCreationRequirements(current).length === 0) current._guidedStep = 2;
   if (activeStep === 2) current._guidedStep = 3;
@@ -344,10 +357,11 @@ export async function submitListingCreation(input: CreateListingFormValues, cont
     ? await prisma.listingChange.findFirst({ where: { id: targetRequestId, accountId: actorId, status: { in: ['creation_draft', 'creation_pending', 'creating'] }, isApproved: null } })
     : await prisma.listingChange.findFirst({ where: { accountId: actorId, status: { in: ['creation_draft', 'creation_pending', 'creating'] }, isApproved: null }, orderBy: { modifiedOn: 'desc' } });
   if (targetRequestId && !existingDraft) throw new Error('Creation request not found or unavailable.');
+  const listingId = existingDraft?.propertyId ?? (await createListingShell()).id;
   const data = { ...serviceInput, postingAgencyId: postingContext.postingAgencyId, createdById: postingContext.createdById, createdForId: postingContext.createdForId, workingProfileId: postingContext.workingProfileId, transferToId: postingContext.transferToId, created_by: postingContext.createdById, transfer_to: postingContext.transferToId, workingProfileType: postingContext.profileType } as any;
   const draft = existingDraft
     ? await prisma.listingChange.update({ where: { id: existingDraft.id }, data: { data, status: 'creation_pending', isApproved: null, modifiedOn: new Date(), createdById: postingContext.createdById, createdForId: postingContext.createdForId, workingProfileId: postingContext.workingProfileId } })
-    : await prisma.listingChange.create({ data: { accountId: actorId, propertyId: null, status: 'creation_pending', isApproved: null, createdById: postingContext.createdById, createdForId: postingContext.createdForId, workingProfileId: postingContext.workingProfileId, data, modifiedOn: new Date() } });
+    : await prisma.listingChange.create({ data: { accountId: actorId, propertyId: listingId, status: 'creation_pending', isApproved: null, createdById: postingContext.createdById, createdForId: postingContext.createdForId, workingProfileId: postingContext.workingProfileId, data, modifiedOn: new Date() } });
   return { requestId: draft.id };
 }
 

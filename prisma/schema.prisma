@@ -138,20 +138,20 @@ model Activity {
 
 model Listing {
   id                 String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  slug               String
-  title              String          @db.VarChar(255)
-  description        String
-  media              Json            @default("[]")
-  type               PropertyType
-  purpose            PropertyPurpose
+  slug               String?
+  title              String?         @db.VarChar(255)
+  description        String?
+  media              Json?           @default("[]")
+  type               PropertyType?
+  purpose            PropertyPurpose?
   status             PropertyStatus  @default(PENDING)
   priceBasis         ListingPriceBasis?
-  priceCurrency      String          @db.VarChar(3)
+  priceCurrency      String?         @db.VarChar(3)
   priceListed        Decimal?        @db.Decimal(22, 10)
   priceNegotiable    Boolean?
-  geoLocation        String          @db.VarChar(63)
-  location           String          @db.Uuid
-  locationRecord     Location        @relation(fields: [location], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  geoLocation        String?         @db.VarChar(63)
+  location           String?         @db.Uuid
+  locationRecord     Location?       @relation(fields: [location], references: [id], onDelete: Restrict, onUpdate: Cascade)
   details            Json?
   roadAccessDetails  Json?
   distancing         Json?
@@ -162,7 +162,7 @@ model Listing {
   metaTags           String[]        @default([])
   amenities          String[]        @default([])
   createdAt          DateTime        @default(now())
-  updatedAt          DateTime        @updatedAt
+  updatedAt          DateTime?       @updatedAt
   isFeatured         Boolean         @default(false)
   isApproved         Boolean         @default(false)
   isDeleted          Boolean         @default(false)
@@ -319,7 +319,7 @@ model ListingsDocuments {
 
 model ListingChange {
   id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  propertyId       String?  @map("listing_id") @db.Uuid
+  propertyId       String   @map("listing_id") @db.Uuid
   accountId        String?  @map("requested_by")
   createdById      String?  @map("created_by_id")
   createdForId     String?  @map("created_for_id")
@@ -331,7 +331,7 @@ model ListingChange {
   modifiedOn       DateTime @default(now()) @map("modified_on")
   approvedBy       String?  @map("responded_by")
   approvedOn       DateTime? @map("responded_on")
-  property         Listing? @relation(fields: [propertyId], references: [id], onDelete: SetNull)
+  property         Listing  @relation(fields: [propertyId], references: [id], onDelete: Restrict)
   account          Account?  @relation(fields: [accountId], references: [id], onDelete: SetNull)
   createdBy        Account?  @relation("ListingChangeCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
   createdFor       Account?  @relation("ListingChangeCreatedFor", fields: [createdForId], references: [id], onDelete: SetNull)
