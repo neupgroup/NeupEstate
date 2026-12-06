@@ -14,7 +14,25 @@ type ListingResponse = {
   error?: string;
 };
 
+export type ListingCreationRequirement = {
+  key: string;
+  type: 'string' | 'number' | 'boolean' | 'enum' | 'object' | 'array';
+  options?: string[];
+};
+
+export type ListingCreationResponse = {
+  creationId: string;
+  stage: 'initialized' | 'collecting' | 'ready_for_review';
+  type: string | null;
+  purpose: string | null;
+  required: ListingCreationRequirement[];
+  requiredKeys: string[];
+  complete?: boolean;
+};
+
 type ListingRequest = { path: string; query?: ApiQuery; method?: 'GET' | 'POST' | 'DELETE'; body?: unknown };
+
+export type ListingLocationOption = { id: string; title: string; type: string; parent?: { title: string } | null };
 
 // Keep public listing identifiers in the UI's existing id field without exposing database IDs.
 export function normalizeListing<T extends Record<string, any>>(listing: T): T & { id: string; slug: string } {
@@ -43,6 +61,47 @@ async function requestListingApi({ path, query, method = 'GET', body }: ListingR
 // Read a paginated listing collection from the application API.
 export function listListings(query: ApiQuery = {}) {
   return requestListingApi({ path: '/bridge/api.v1/listings', query });
+}
+
+// Initialize or update a guided property creation draft and return its next required fields.
+export async function initializeGuidedListingCreation() {
+  const response = await requestListingApi({ path: '/bridge/api.v1/listings', method: 'GET', query: { mode: 'create' } });
+  const body = response.body as ListingResponse & { response?: ListingCreationResponse };
+  if (!response.ok || body?.success === false || !body?.response?.creationId) {
+    throw new Error('Unable to start property creation. Please try again.');
+  }
+  return body.response;
+}
+
+// Send an incremental guided listing patch and return the API's next-stage response unchanged.
+export async function updateGuidedListingCreation(creationId: string, data: Record<string, unknown>) {
+  const response = await requestListingApi({
+    path: '/bridge/api.v1/listings',
+    method: 'POST',
+    body: { creationId, data },
+  });
+  const body = response.body as ListingResponse & { response?: ListingCreationResponse };
+  if (!response.ok || body?.success === false || !body?.response) {
+    const description = typeof body?.error === 'string'
+      ? body.error
+      : body?.error && typeof body.error === 'object' && 'description' in body.error
+        ? String(body.error.description)
+        : 'Unable to save property details. Please try again.';
+    throw new Error(description);
+  }
+  return body.response;
+}
+
+// Search active location records for the guided listing location selector.
+export async function searchListingLocations(query: string) {
+  const apiBase = (process.env.EXPO_PUBLIC_API_BASE_URL || DEFAULT_API_BASE_URL).replace(/\/$/, '');
+  const response = await runApi<{ data?: ListingLocationOption[]; success?: boolean; error?: string }>({
+    baseUrl: new URL(apiBase).origin,
+    path: `${apiBase}/bridge/api.v1/locations`,
+    query: { query, status: 'active', limit: 20 },
+  });
+  if (!response.ok) throw new Error('Unable to load matching locations.');
+  return response.body.data ?? [];
 }
 
 // Search properties through the application's listing search endpoint.

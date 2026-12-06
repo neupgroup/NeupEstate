@@ -85,7 +85,7 @@ async function normalizeListingCreationPatch(patch: Record<string, unknown>): Pr
     normalized.category = categoryOptions.find((option) => option.toLowerCase() === normalized.category?.toString().toLowerCase()) ?? normalized.category;
   }
   const locationText = typeof normalized.location === 'string' ? normalized.location : undefined;
-  if (locationText) {
+  if (locationText && typeof normalized.locationId !== 'string') {
     const resolvedLocation = await resolveListingLocation(locationText, normalized.structuredLocation);
     normalized.locationId = resolvedLocation.locationId;
     if (resolvedLocation.structuredLocation) normalized.structuredLocation = resolvedLocation.structuredLocation;
@@ -188,6 +188,40 @@ export async function addListingCreationInfo(input: {
     required,
     complete,
   };
+}
+
+// Apply one guided creation request, initializing a draft when no creation ID is supplied.
+export async function updateGuidedListingCreation(input: {
+  actorAccountId: string;
+  workingProfileId?: string | null;
+  creationId?: string | null;
+  patch?: Record<string, unknown>;
+}): Promise<ListingCreationInitialization & { complete?: boolean }> {
+  if (!input.creationId) {
+    return initializeListingCreation({ actorAccountId: input.actorAccountId, workingProfileId: input.workingProfileId });
+  }
+  if (!input.patch || Object.keys(input.patch).length === 0) {
+    const record = await prisma.listingChange.findFirst({
+      where: { id: input.creationId, accountId: input.actorAccountId, status: { in: ['creation_draft', 'creation_pending'] }, isApproved: null },
+      select: { id: true, status: true, data: true },
+    });
+    if (!record) throw Object.assign(new Error('Creation request not found or unavailable.'), { status: 404, code: 'creation_not_found' });
+    const stored = record.data && typeof record.data === 'object' && !Array.isArray(record.data) ? record.data as Record<string, unknown> : {};
+    const data = stored._guidedFormData && typeof stored._guidedFormData === 'object' && !Array.isArray(stored._guidedFormData)
+      ? stored._guidedFormData as Record<string, unknown>
+      : stored;
+    const complete = record.status === 'creation_pending';
+    const required = complete ? [] : getListingCreationRequirements(data);
+    return {
+      creationId: record.id,
+      stage: complete ? 'ready_for_review' : data.stage === 'collecting' ? 'collecting' : 'initialized',
+      type: typeof data.category === 'string' ? data.category : null,
+      purpose: typeof data.purpose === 'string' ? data.purpose : null,
+      required,
+      complete,
+    };
+  }
+  return addListingCreationInfo({ creationId: input.creationId, actorAccountId: input.actorAccountId, patch: input.patch });
 }
 
 
