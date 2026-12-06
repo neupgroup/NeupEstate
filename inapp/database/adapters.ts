@@ -35,6 +35,7 @@ export const PROPERTY_TYPE = {
 export type PropertyType = typeof PROPERTY_TYPE[keyof typeof PROPERTY_TYPE];
 
 export const PROPERTY_STATUS = {
+  PENDING_CREATION: 'pendingCreation',
   AWAITING_CREATION: 'AWAITING_CREATION',
   AWAITING_DELETION: 'AWAITING_DELETION',
   PENDING: 'PENDING',
@@ -108,6 +109,9 @@ export function mapTypeFromEnum(value?: PropertyType | string | null): string {
 
 export function mapStatusToEnum(value?: string | null): PropertyStatus {
   switch (value?.trim().toLowerCase().replace(/[\s-]+/g, '_')) {
+    case 'pendingcreation':
+    case 'pending_creation':
+      return PROPERTY_STATUS.PENDING_CREATION;
     case 'awaiting_creation':
       return PROPERTY_STATUS.AWAITING_CREATION;
     case 'awaiting_deletion':
@@ -132,6 +136,8 @@ export function mapStatusToEnum(value?: string | null): PropertyStatus {
 
 export function mapStatusFromEnum(value?: PropertyStatus | string | null): string {
   switch (value) {
+    case PROPERTY_STATUS.PENDING_CREATION:
+      return 'Pending Creation';
     case PROPERTY_STATUS.AWAITING_CREATION:
       return 'Awaiting Creation';
     case PROPERTY_STATUS.AWAITING_DELETION:

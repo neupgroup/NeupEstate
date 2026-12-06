@@ -165,9 +165,8 @@ export function AdminListingDraftRow({
 
     ::private
 
-    Incomplete creation drafts reopen the create wizard. Once the request is
-    pending review, the row opens `/manage/listings/[id]` and uses the change
-    id when no live property record exists yet.
+    Incomplete creation drafts reopen the create wizard using their listing ID.
+    Pending review rows open the linked listing detail page.
 
     ::private end
     ::end

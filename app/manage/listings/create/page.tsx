@@ -83,8 +83,8 @@ const DEFAULT_CREATE_PROPERTY_VALUES: CreateListingFormValues = {
 
 ::private
 
-The create flow keeps an in-progress `property_changes` row keyed by
-`changeId`. Draft rows link here with that `changeId` to resume specific
+The create flow keeps an in-progress `listings` row keyed by
+`changeId`. Draft rows link here with that listing ID to resume specific
 unfinished work. Opening `/manage/listings/create` without a `changeId` starts
 a fresh form and keeps draft persistence out of the URL.
 

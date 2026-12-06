@@ -93,6 +93,19 @@ export async function requestListingDeletionAction(propertyId: string) {
 export async function cancelListingChangeDraftAction(changeId: string): Promise<{ success: boolean; error?: string }> {
   try {
     const accountId = await requireIdentity();
+    const listingDraft = await prisma.listing.findFirst({
+      where: { id: changeId, draftOwnerId: accountId, status: 'pendingCreation' },
+      select: { id: true },
+    });
+    if (listingDraft) {
+      await requirePermission(PERMISSIONS.estate.listing.create);
+      await prisma.listing.update({
+        where: { id: listingDraft.id },
+        data: { status: 'ARCHIVED', isDeleted: true, draftData: null, draftOwnerId: null },
+      });
+      return { success: true };
+    }
+
     const draft = await prisma.listingChange.findFirst({ where: { id: changeId, accountId, isApproved: null }, select: { id: true, propertyId: true, status: true } });
     if (!draft) return { success: false, error: 'Pending request not found.' };
     await requirePermission(draft.status === 'deleting' ? PERMISSIONS.estate.listing.drop : PERMISSIONS.estate.listing.update);

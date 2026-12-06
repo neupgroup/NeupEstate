@@ -40,16 +40,12 @@ function normalizeListingTypeFilter(value: string | undefined): string {
 
 ::private
 
-The manage properties index always surfaces the current account's in-progress
-creation flow from `property_changes`, including partial step-by-step drafts
-that do not yet have a live `property` row. Review queues still use the broader
-awaiting-review source separately. Filtered views count and paginate the same
-result set they render, so status tabs do not report broader property totals.
+The manage listings index reads the current account's in-progress creation
+flow directly from `listings`, including partial step-by-step drafts. Review
+queues use linked listing logs separately. Filtered views count and paginate
+the same result set they render, so status tabs do not report broader listing totals.
 Users with `manage.propertyReviewView` can open the pending queue across all
-accounts even when they do not have the broader root properties permission. The
-same permission also extends the default unfiltered manage-properties feed with
-awaiting-creation rows from other accounts when those rows still exist only in
-`property_changes`.
+accounts even when they do not have the broader root listings permission.
 The `brand=<accountId>` URL param scopes the feed to listings whose property
 `agency` field matches that brand account. The `account=<accountId>` URL param
 scopes the feed to listings whose property `agent` field matches that agent

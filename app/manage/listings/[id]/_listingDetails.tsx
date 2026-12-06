@@ -698,10 +698,8 @@ function mapCreationDraftToListing(change: {
 
 ::private
 
-`/manage/listings/[id]` resolves a live property first, then falls back to a
-pending creation row in `property_changes` using the same route id. That keeps
-pre-approval creations entirely in the changes table while still giving them a
-detail and review page.
+`/manage/listings/[id]` reads pending creation data from the listing row itself,
+so draft and review pages do not need to load the creation payload from logs.
 
 ::private end
 ::end
@@ -716,24 +714,27 @@ export async function ListingDetails({ id, review = false }: ListingDetailsProps
         hasPermission(PERMISSIONS.estate.listing.transfer),
     ]);
     const canEditOwnership = canUpdateListing && canTransferListing;
-    const resolvedListing = await getListingById(id, { includeInactive: true });
-    const creationDraft = resolvedListing
-        ? null
-        : await prisma.listingChange.findFirst({
-            where: {
-                id,
-                status: { in: ["creation_draft", "creation_pending", "creating"] },
-                isApproved: null,
-            },
-            include: {
-                account: {
-                    select: {
-                        displayName: true,
-                        neupId: true,
-                    },
-                },
-            },
-        });
+    const listingDraft = await prisma.listing.findUnique({
+        where: { id },
+        select: { id: true, status: true, isApproved: true, draftData: true, draftOwnerId: true, createdAt: true, updatedAt: true },
+    });
+    const listingDraftData = listingDraft?.draftData && typeof listingDraft.draftData === 'object' && !Array.isArray(listingDraft.draftData)
+        ? listingDraft.draftData as Record<string, any>
+        : null;
+    const creationDraft = listingDraft && listingDraftData && ['pendingCreation', 'PENDING'].includes(listingDraft.status)
+        ? {
+            id: listingDraft.id,
+            propertyId: listingDraft.id,
+            accountId: listingDraft.draftOwnerId,
+            status: listingDraft.status === 'pendingCreation' ? 'creation_draft' : 'creation_pending',
+            isApproved: listingDraft.isApproved,
+            data: listingDraftData,
+            modifiedOn: listingDraft.updatedAt ?? listingDraft.createdAt,
+            createdOn: listingDraft.createdAt,
+            account: null,
+        }
+        : null;
+    const resolvedListing = creationDraft ? null : await getListingById(id, { includeInactive: true });
 
     if (!resolvedListing && !creationDraft) notFound();
     if (creationDraft && !canApproveListing && (!currentAccountId || creationDraft.accountId !== currentAccountId)) {

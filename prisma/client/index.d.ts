@@ -275,6 +275,7 @@ export type ListingPriceBasis = (typeof ListingPriceBasis)[keyof typeof ListingP
 
 
 export const PropertyStatus: {
+  pendingCreation: 'pendingCreation',
   AWAITING_CREATION: 'AWAITING_CREATION',
   AWAITING_DELETION: 'AWAITING_DELETION',
   PENDING: 'PENDING',
@@ -9266,6 +9267,7 @@ export namespace Prisma {
     type: $Enums.PropertyType | null
     purpose: $Enums.PropertyPurpose | null
     status: $Enums.PropertyStatus | null
+    draftOwnerId: string | null
     priceBasis: $Enums.ListingPriceBasis | null
     priceCurrency: string | null
     priceListed: Decimal | null
@@ -9288,6 +9290,7 @@ export namespace Prisma {
     type: $Enums.PropertyType | null
     purpose: $Enums.PropertyPurpose | null
     status: $Enums.PropertyStatus | null
+    draftOwnerId: string | null
     priceBasis: $Enums.ListingPriceBasis | null
     priceCurrency: string | null
     priceListed: Decimal | null
@@ -9311,6 +9314,8 @@ export namespace Prisma {
     type: number
     purpose: number
     status: number
+    draftData: number
+    draftOwnerId: number
     priceBasis: number
     priceCurrency: number
     priceListed: number
@@ -9352,6 +9357,7 @@ export namespace Prisma {
     type?: true
     purpose?: true
     status?: true
+    draftOwnerId?: true
     priceBasis?: true
     priceCurrency?: true
     priceListed?: true
@@ -9374,6 +9380,7 @@ export namespace Prisma {
     type?: true
     purpose?: true
     status?: true
+    draftOwnerId?: true
     priceBasis?: true
     priceCurrency?: true
     priceListed?: true
@@ -9397,6 +9404,8 @@ export namespace Prisma {
     type?: true
     purpose?: true
     status?: true
+    draftData?: true
+    draftOwnerId?: true
     priceBasis?: true
     priceCurrency?: true
     priceListed?: true
@@ -9516,6 +9525,8 @@ export namespace Prisma {
     type: $Enums.PropertyType | null
     purpose: $Enums.PropertyPurpose | null
     status: $Enums.PropertyStatus
+    draftData: JsonValue | null
+    draftOwnerId: string | null
     priceBasis: $Enums.ListingPriceBasis | null
     priceCurrency: string | null
     priceListed: Decimal | null
@@ -9567,6 +9578,8 @@ export namespace Prisma {
     type?: boolean
     purpose?: boolean
     status?: boolean
+    draftData?: boolean
+    draftOwnerId?: boolean
     priceBasis?: boolean
     priceCurrency?: boolean
     priceListed?: boolean
@@ -9614,6 +9627,8 @@ export namespace Prisma {
     type?: boolean
     purpose?: boolean
     status?: boolean
+    draftData?: boolean
+    draftOwnerId?: boolean
     priceBasis?: boolean
     priceCurrency?: boolean
     priceListed?: boolean
@@ -9647,6 +9662,8 @@ export namespace Prisma {
     type?: boolean
     purpose?: boolean
     status?: boolean
+    draftData?: boolean
+    draftOwnerId?: boolean
     priceBasis?: boolean
     priceCurrency?: boolean
     priceListed?: boolean
@@ -9680,6 +9697,8 @@ export namespace Prisma {
     type?: boolean
     purpose?: boolean
     status?: boolean
+    draftData?: boolean
+    draftOwnerId?: boolean
     priceBasis?: boolean
     priceCurrency?: boolean
     priceListed?: boolean
@@ -9703,7 +9722,7 @@ export namespace Prisma {
     customId?: boolean
   }
 
-  export type ListingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "slug" | "title" | "description" | "media" | "type" | "purpose" | "status" | "priceBasis" | "priceCurrency" | "priceListed" | "priceNegotiable" | "geoLocation" | "location" | "details" | "roadAccessDetails" | "distancing" | "earnings" | "landDetails" | "plots" | "apartmentDetails" | "metaTags" | "amenities" | "createdAt" | "updatedAt" | "isFeatured" | "isApproved" | "isDeleted" | "customId", ExtArgs["result"]["listing"]>
+  export type ListingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "slug" | "title" | "description" | "media" | "type" | "purpose" | "status" | "draftData" | "draftOwnerId" | "priceBasis" | "priceCurrency" | "priceListed" | "priceNegotiable" | "geoLocation" | "location" | "details" | "roadAccessDetails" | "distancing" | "earnings" | "landDetails" | "plots" | "apartmentDetails" | "metaTags" | "amenities" | "createdAt" | "updatedAt" | "isFeatured" | "isApproved" | "isDeleted" | "customId", ExtArgs["result"]["listing"]>
   export type ListingInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     locationRecord?: boolean | Listing$locationRecordArgs<ExtArgs>
     houseDetail?: boolean | Listing$houseDetailArgs<ExtArgs>
@@ -9755,6 +9774,8 @@ export namespace Prisma {
       type: $Enums.PropertyType | null
       purpose: $Enums.PropertyPurpose | null
       status: $Enums.PropertyStatus
+      draftData: Prisma.JsonValue | null
+      draftOwnerId: string | null
       priceBasis: $Enums.ListingPriceBasis | null
       priceCurrency: string | null
       priceListed: Prisma.Decimal | null
@@ -10221,6 +10242,8 @@ export namespace Prisma {
     readonly type: FieldRef<"Listing", 'PropertyType'>
     readonly purpose: FieldRef<"Listing", 'PropertyPurpose'>
     readonly status: FieldRef<"Listing", 'PropertyStatus'>
+    readonly draftData: FieldRef<"Listing", 'Json'>
+    readonly draftOwnerId: FieldRef<"Listing", 'String'>
     readonly priceBasis: FieldRef<"Listing", 'ListingPriceBasis'>
     readonly priceCurrency: FieldRef<"Listing", 'String'>
     readonly priceListed: FieldRef<"Listing", 'Decimal'>
@@ -56508,6 +56531,8 @@ export namespace Prisma {
     type: 'type',
     purpose: 'purpose',
     status: 'status',
+    draftData: 'draftData',
+    draftOwnerId: 'draftOwnerId',
     priceBasis: 'priceBasis',
     priceCurrency: 'priceCurrency',
     priceListed: 'priceListed',
@@ -57642,6 +57667,8 @@ export namespace Prisma {
     type?: EnumPropertyTypeNullableFilter<"Listing"> | $Enums.PropertyType | null
     purpose?: EnumPropertyPurposeNullableFilter<"Listing"> | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFilter<"Listing"> | $Enums.PropertyStatus
+    draftData?: JsonNullableFilter<"Listing">
+    draftOwnerId?: StringNullableFilter<"Listing"> | string | null
     priceBasis?: EnumListingPriceBasisNullableFilter<"Listing"> | $Enums.ListingPriceBasis | null
     priceCurrency?: StringNullableFilter<"Listing"> | string | null
     priceListed?: DecimalNullableFilter<"Listing"> | Decimal | DecimalJsLike | number | string | null
@@ -57688,6 +57715,8 @@ export namespace Prisma {
     type?: SortOrderInput | SortOrder
     purpose?: SortOrderInput | SortOrder
     status?: SortOrder
+    draftData?: SortOrderInput | SortOrder
+    draftOwnerId?: SortOrderInput | SortOrder
     priceBasis?: SortOrderInput | SortOrder
     priceCurrency?: SortOrderInput | SortOrder
     priceListed?: SortOrderInput | SortOrder
@@ -57737,6 +57766,8 @@ export namespace Prisma {
     type?: EnumPropertyTypeNullableFilter<"Listing"> | $Enums.PropertyType | null
     purpose?: EnumPropertyPurposeNullableFilter<"Listing"> | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFilter<"Listing"> | $Enums.PropertyStatus
+    draftData?: JsonNullableFilter<"Listing">
+    draftOwnerId?: StringNullableFilter<"Listing"> | string | null
     priceBasis?: EnumListingPriceBasisNullableFilter<"Listing"> | $Enums.ListingPriceBasis | null
     priceCurrency?: StringNullableFilter<"Listing"> | string | null
     priceListed?: DecimalNullableFilter<"Listing"> | Decimal | DecimalJsLike | number | string | null
@@ -57783,6 +57814,8 @@ export namespace Prisma {
     type?: SortOrderInput | SortOrder
     purpose?: SortOrderInput | SortOrder
     status?: SortOrder
+    draftData?: SortOrderInput | SortOrder
+    draftOwnerId?: SortOrderInput | SortOrder
     priceBasis?: SortOrderInput | SortOrder
     priceCurrency?: SortOrderInput | SortOrder
     priceListed?: SortOrderInput | SortOrder
@@ -57823,6 +57856,8 @@ export namespace Prisma {
     type?: EnumPropertyTypeNullableWithAggregatesFilter<"Listing"> | $Enums.PropertyType | null
     purpose?: EnumPropertyPurposeNullableWithAggregatesFilter<"Listing"> | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusWithAggregatesFilter<"Listing"> | $Enums.PropertyStatus
+    draftData?: JsonNullableWithAggregatesFilter<"Listing">
+    draftOwnerId?: StringNullableWithAggregatesFilter<"Listing"> | string | null
     priceBasis?: EnumListingPriceBasisNullableWithAggregatesFilter<"Listing"> | $Enums.ListingPriceBasis | null
     priceCurrency?: StringNullableWithAggregatesFilter<"Listing"> | string | null
     priceListed?: DecimalNullableWithAggregatesFilter<"Listing"> | Decimal | DecimalJsLike | number | string | null
@@ -61082,6 +61117,8 @@ export namespace Prisma {
     type?: $Enums.PropertyType | null
     purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: string | null
     priceBasis?: $Enums.ListingPriceBasis | null
     priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
@@ -61127,6 +61164,8 @@ export namespace Prisma {
     type?: $Enums.PropertyType | null
     purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: string | null
     priceBasis?: $Enums.ListingPriceBasis | null
     priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
@@ -61172,6 +61211,8 @@ export namespace Prisma {
     type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
     purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: NullableStringFieldUpdateOperationsInput | string | null
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
     priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -61217,6 +61258,8 @@ export namespace Prisma {
     type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
     purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: NullableStringFieldUpdateOperationsInput | string | null
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
     priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -61262,6 +61305,8 @@ export namespace Prisma {
     type?: $Enums.PropertyType | null
     purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: string | null
     priceBasis?: $Enums.ListingPriceBasis | null
     priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
@@ -61294,6 +61339,8 @@ export namespace Prisma {
     type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
     purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: NullableStringFieldUpdateOperationsInput | string | null
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
     priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -61325,6 +61372,8 @@ export namespace Prisma {
     type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
     purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: NullableStringFieldUpdateOperationsInput | string | null
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
     priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -65139,6 +65188,8 @@ export namespace Prisma {
     type?: SortOrder
     purpose?: SortOrder
     status?: SortOrder
+    draftData?: SortOrder
+    draftOwnerId?: SortOrder
     priceBasis?: SortOrder
     priceCurrency?: SortOrder
     priceListed?: SortOrder
@@ -65174,6 +65225,7 @@ export namespace Prisma {
     type?: SortOrder
     purpose?: SortOrder
     status?: SortOrder
+    draftOwnerId?: SortOrder
     priceBasis?: SortOrder
     priceCurrency?: SortOrder
     priceListed?: SortOrder
@@ -65196,6 +65248,7 @@ export namespace Prisma {
     type?: SortOrder
     purpose?: SortOrder
     status?: SortOrder
+    draftOwnerId?: SortOrder
     priceBasis?: SortOrder
     priceCurrency?: SortOrder
     priceListed?: SortOrder
@@ -70267,6 +70320,8 @@ export namespace Prisma {
     type?: $Enums.PropertyType | null
     purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: string | null
     priceBasis?: $Enums.ListingPriceBasis | null
     priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
@@ -70311,6 +70366,8 @@ export namespace Prisma {
     type?: $Enums.PropertyType | null
     purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: string | null
     priceBasis?: $Enums.ListingPriceBasis | null
     priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
@@ -70446,6 +70503,8 @@ export namespace Prisma {
     type?: EnumPropertyTypeNullableFilter<"Listing"> | $Enums.PropertyType | null
     purpose?: EnumPropertyPurposeNullableFilter<"Listing"> | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFilter<"Listing"> | $Enums.PropertyStatus
+    draftData?: JsonNullableFilter<"Listing">
+    draftOwnerId?: StringNullableFilter<"Listing"> | string | null
     priceBasis?: EnumListingPriceBasisNullableFilter<"Listing"> | $Enums.ListingPriceBasis | null
     priceCurrency?: StringNullableFilter<"Listing"> | string | null
     priceListed?: DecimalNullableFilter<"Listing"> | Decimal | DecimalJsLike | number | string | null
@@ -72098,6 +72157,8 @@ export namespace Prisma {
     type?: $Enums.PropertyType | null
     purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: string | null
     priceBasis?: $Enums.ListingPriceBasis | null
     priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
@@ -72142,6 +72203,8 @@ export namespace Prisma {
     type?: $Enums.PropertyType | null
     purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: string | null
     priceBasis?: $Enums.ListingPriceBasis | null
     priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
@@ -72191,6 +72254,8 @@ export namespace Prisma {
     type?: $Enums.PropertyType | null
     purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: string | null
     priceBasis?: $Enums.ListingPriceBasis | null
     priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
@@ -72235,6 +72300,8 @@ export namespace Prisma {
     type?: $Enums.PropertyType | null
     purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: string | null
     priceBasis?: $Enums.ListingPriceBasis | null
     priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
@@ -72295,6 +72362,8 @@ export namespace Prisma {
     type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
     purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: NullableStringFieldUpdateOperationsInput | string | null
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
     priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -72339,6 +72408,8 @@ export namespace Prisma {
     type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
     purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: NullableStringFieldUpdateOperationsInput | string | null
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
     priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -72394,6 +72465,8 @@ export namespace Prisma {
     type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
     purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: NullableStringFieldUpdateOperationsInput | string | null
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
     priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -72438,6 +72511,8 @@ export namespace Prisma {
     type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
     purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: NullableStringFieldUpdateOperationsInput | string | null
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
     priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -72482,6 +72557,8 @@ export namespace Prisma {
     type?: $Enums.PropertyType | null
     purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: string | null
     priceBasis?: $Enums.ListingPriceBasis | null
     priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
@@ -72526,6 +72603,8 @@ export namespace Prisma {
     type?: $Enums.PropertyType | null
     purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: string | null
     priceBasis?: $Enums.ListingPriceBasis | null
     priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
@@ -72586,6 +72665,8 @@ export namespace Prisma {
     type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
     purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: NullableStringFieldUpdateOperationsInput | string | null
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
     priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -72630,6 +72711,8 @@ export namespace Prisma {
     type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
     purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: NullableStringFieldUpdateOperationsInput | string | null
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
     priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -72674,6 +72757,8 @@ export namespace Prisma {
     type?: $Enums.PropertyType | null
     purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: string | null
     priceBasis?: $Enums.ListingPriceBasis | null
     priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
@@ -72718,6 +72803,8 @@ export namespace Prisma {
     type?: $Enums.PropertyType | null
     purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: string | null
     priceBasis?: $Enums.ListingPriceBasis | null
     priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
@@ -72778,6 +72865,8 @@ export namespace Prisma {
     type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
     purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: NullableStringFieldUpdateOperationsInput | string | null
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
     priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -72822,6 +72911,8 @@ export namespace Prisma {
     type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
     purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: NullableStringFieldUpdateOperationsInput | string | null
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
     priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -72866,6 +72957,8 @@ export namespace Prisma {
     type?: $Enums.PropertyType | null
     purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: string | null
     priceBasis?: $Enums.ListingPriceBasis | null
     priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
@@ -72910,6 +73003,8 @@ export namespace Prisma {
     type?: $Enums.PropertyType | null
     purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: string | null
     priceBasis?: $Enums.ListingPriceBasis | null
     priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
@@ -72970,6 +73065,8 @@ export namespace Prisma {
     type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
     purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: NullableStringFieldUpdateOperationsInput | string | null
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
     priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -73014,6 +73111,8 @@ export namespace Prisma {
     type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
     purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: NullableStringFieldUpdateOperationsInput | string | null
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
     priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -73058,6 +73157,8 @@ export namespace Prisma {
     type?: $Enums.PropertyType | null
     purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: string | null
     priceBasis?: $Enums.ListingPriceBasis | null
     priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
@@ -73102,6 +73203,8 @@ export namespace Prisma {
     type?: $Enums.PropertyType | null
     purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: string | null
     priceBasis?: $Enums.ListingPriceBasis | null
     priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
@@ -73162,6 +73265,8 @@ export namespace Prisma {
     type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
     purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: NullableStringFieldUpdateOperationsInput | string | null
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
     priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -73206,6 +73311,8 @@ export namespace Prisma {
     type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
     purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: NullableStringFieldUpdateOperationsInput | string | null
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
     priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -73250,6 +73357,8 @@ export namespace Prisma {
     type?: $Enums.PropertyType | null
     purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: string | null
     priceBasis?: $Enums.ListingPriceBasis | null
     priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
@@ -73294,6 +73403,8 @@ export namespace Prisma {
     type?: $Enums.PropertyType | null
     purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: string | null
     priceBasis?: $Enums.ListingPriceBasis | null
     priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
@@ -73387,6 +73498,8 @@ export namespace Prisma {
     type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
     purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: NullableStringFieldUpdateOperationsInput | string | null
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
     priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -73431,6 +73544,8 @@ export namespace Prisma {
     type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
     purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: NullableStringFieldUpdateOperationsInput | string | null
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
     priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -73514,6 +73629,8 @@ export namespace Prisma {
     type?: $Enums.PropertyType | null
     purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: string | null
     priceBasis?: $Enums.ListingPriceBasis | null
     priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
@@ -73558,6 +73675,8 @@ export namespace Prisma {
     type?: $Enums.PropertyType | null
     purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: string | null
     priceBasis?: $Enums.ListingPriceBasis | null
     priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
@@ -73673,6 +73792,8 @@ export namespace Prisma {
     type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
     purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: NullableStringFieldUpdateOperationsInput | string | null
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
     priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -73717,6 +73838,8 @@ export namespace Prisma {
     type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
     purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: NullableStringFieldUpdateOperationsInput | string | null
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
     priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -73822,6 +73945,8 @@ export namespace Prisma {
     type?: $Enums.PropertyType | null
     purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: string | null
     priceBasis?: $Enums.ListingPriceBasis | null
     priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
@@ -73866,6 +73991,8 @@ export namespace Prisma {
     type?: $Enums.PropertyType | null
     purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: string | null
     priceBasis?: $Enums.ListingPriceBasis | null
     priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
@@ -73926,6 +74053,8 @@ export namespace Prisma {
     type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
     purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: NullableStringFieldUpdateOperationsInput | string | null
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
     priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -73970,6 +74099,8 @@ export namespace Prisma {
     type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
     purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: NullableStringFieldUpdateOperationsInput | string | null
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
     priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -74014,6 +74145,8 @@ export namespace Prisma {
     type?: $Enums.PropertyType | null
     purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: string | null
     priceBasis?: $Enums.ListingPriceBasis | null
     priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
@@ -74058,6 +74191,8 @@ export namespace Prisma {
     type?: $Enums.PropertyType | null
     purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: string | null
     priceBasis?: $Enums.ListingPriceBasis | null
     priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
@@ -74338,6 +74473,8 @@ export namespace Prisma {
     type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
     purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: NullableStringFieldUpdateOperationsInput | string | null
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
     priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -74382,6 +74519,8 @@ export namespace Prisma {
     type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
     purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: NullableStringFieldUpdateOperationsInput | string | null
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
     priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -75159,6 +75298,8 @@ export namespace Prisma {
     type?: $Enums.PropertyType | null
     purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: string | null
     priceBasis?: $Enums.ListingPriceBasis | null
     priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
@@ -75203,6 +75344,8 @@ export namespace Prisma {
     type?: $Enums.PropertyType | null
     purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: string | null
     priceBasis?: $Enums.ListingPriceBasis | null
     priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
@@ -75263,6 +75406,8 @@ export namespace Prisma {
     type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
     purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: NullableStringFieldUpdateOperationsInput | string | null
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
     priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -75307,6 +75452,8 @@ export namespace Prisma {
     type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
     purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: NullableStringFieldUpdateOperationsInput | string | null
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
     priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -75351,6 +75498,8 @@ export namespace Prisma {
     type?: $Enums.PropertyType | null
     purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: string | null
     priceBasis?: $Enums.ListingPriceBasis | null
     priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
@@ -75395,6 +75544,8 @@ export namespace Prisma {
     type?: $Enums.PropertyType | null
     purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: string | null
     priceBasis?: $Enums.ListingPriceBasis | null
     priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
@@ -75455,6 +75606,8 @@ export namespace Prisma {
     type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
     purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: NullableStringFieldUpdateOperationsInput | string | null
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
     priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -75499,6 +75652,8 @@ export namespace Prisma {
     type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
     purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: NullableStringFieldUpdateOperationsInput | string | null
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
     priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -77042,6 +77197,8 @@ export namespace Prisma {
     type?: $Enums.PropertyType | null
     purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: string | null
     priceBasis?: $Enums.ListingPriceBasis | null
     priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
@@ -77086,6 +77243,8 @@ export namespace Prisma {
     type?: $Enums.PropertyType | null
     purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: string | null
     priceBasis?: $Enums.ListingPriceBasis | null
     priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
@@ -77185,6 +77344,8 @@ export namespace Prisma {
     type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
     purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: NullableStringFieldUpdateOperationsInput | string | null
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
     priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -77229,6 +77390,8 @@ export namespace Prisma {
     type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
     purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: NullableStringFieldUpdateOperationsInput | string | null
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
     priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -77887,6 +78050,8 @@ export namespace Prisma {
     type?: $Enums.PropertyType | null
     purpose?: $Enums.PropertyPurpose | null
     status?: $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: string | null
     priceBasis?: $Enums.ListingPriceBasis | null
     priceCurrency?: string | null
     priceListed?: Decimal | DecimalJsLike | number | string | null
@@ -77949,6 +78114,8 @@ export namespace Prisma {
     type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
     purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: NullableStringFieldUpdateOperationsInput | string | null
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
     priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -77993,6 +78160,8 @@ export namespace Prisma {
     type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
     purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: NullableStringFieldUpdateOperationsInput | string | null
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
     priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
@@ -78037,6 +78206,8 @@ export namespace Prisma {
     type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
     purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
     status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
+    draftData?: NullableJsonNullValueInput | InputJsonValue
+    draftOwnerId?: NullableStringFieldUpdateOperationsInput | string | null
     priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
     priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
     priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null

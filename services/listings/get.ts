@@ -11,16 +11,30 @@ import { formatLocationWithParent, normalizeListingChangeStatus, type ListingDra
  */
 export async function getListingDrafts(accountId: string): Promise<ListingDraftSummary[]> {
   try {
-    const drafts = await prisma.listingChange.findMany({
-      where: { accountId, isApproved: null, status: { in: ['creation_draft', 'creation_pending', 'changing', 'deleting', 'creating'] } },
-      orderBy: { modifiedOn: 'desc' },
-      include: { property: { select: { id: true, title: true, type: true, locationRecord: { select: { title: true, parent: { select: { title: true } } } } } } },
+    const [creationDrafts, changeDrafts] = await Promise.all([
+      prisma.listing.findMany({
+        where: { draftOwnerId: accountId, status: 'pendingCreation' },
+        orderBy: { updatedAt: 'desc' },
+        select: { id: true, title: true, type: true, draftData: true, updatedAt: true, locationRecord: { select: { title: true, parent: { select: { title: true } } } } },
+      }),
+      prisma.listingChange.findMany({
+        where: { accountId, isApproved: null, status: { in: ['changing', 'deleting'] } },
+        orderBy: { modifiedOn: 'desc' },
+        include: { property: { select: { id: true, title: true, type: true, locationRecord: { select: { title: true, parent: { select: { title: true } } } } } } },
+      }),
+    ]);
+
+    const creationSummaries = creationDrafts.map((draft) => {
+      const data = draft.draftData && typeof draft.draftData === 'object' && !Array.isArray(draft.draftData) ? draft.draftData as Record<string, any> : {};
+      const location = data.structuredLocation && typeof data.structuredLocation === 'object' ? [data.structuredLocation.street, data.structuredLocation.municipality, data.structuredLocation.district, data.structuredLocation.province].filter(Boolean).join(', ') : '';
+      return { id: draft.id, propertyId: draft.id, title: String(data.title || draft.title || 'Unfinished property draft'), location: String(data.location || location || formatLocationWithParent(draft.locationRecord) || ''), category: String(data.category || (draft.type ? mapTypeFromEnum(draft.type) : '') || ''), status: 'creation_draft' as const, modifiedOn: draft.updatedAt?.toISOString() ?? '' };
     });
-    return drafts.map((draft) => {
+    const changeSummaries = changeDrafts.map((draft) => {
       const data = draft.data && typeof draft.data === 'object' && !Array.isArray(draft.data) ? draft.data as Record<string, any> : {};
       const location = data.structuredLocation && typeof data.structuredLocation === 'object' ? [data.structuredLocation.street, data.structuredLocation.municipality, data.structuredLocation.district, data.structuredLocation.province].filter(Boolean).join(', ') : '';
-      return { id: draft.id, propertyId: draft.propertyId, title: String(data.title || draft.property?.title || 'Unfinished property draft'), location: String(data.location || location || formatLocationWithParent(draft.property?.locationRecord) || ''), category: String(data.category || (draft.property?.type ? mapTypeFromEnum(draft.property.type) : '') || ''), status: normalizeListingChangeStatus(draft.status) as ListingDraftSummary['status'], modifiedOn: draft.modifiedOn.toISOString() };
+      return { id: draft.id, propertyId: draft.propertyId, title: String(data.title || draft.property?.title || 'Listing change draft'), location: String(data.location || location || formatLocationWithParent(draft.property?.locationRecord) || ''), category: String(data.category || (draft.property?.type ? mapTypeFromEnum(draft.property.type) : '') || ''), status: normalizeListingChangeStatus(draft.status) as ListingDraftSummary['status'], modifiedOn: draft.modifiedOn.toISOString() };
     });
+    return [...creationSummaries, ...changeSummaries].sort((first, second) => second.modifiedOn.localeCompare(first.modifiedOn));
   } catch (error) {
     return [];
   }

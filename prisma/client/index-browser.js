@@ -162,6 +162,8 @@ exports.Prisma.ListingScalarFieldEnum = {
   type: 'type',
   purpose: 'purpose',
   status: 'status',
+  draftData: 'draftData',
+  draftOwnerId: 'draftOwnerId',
   priceBasis: 'priceBasis',
   priceCurrency: 'priceCurrency',
   priceListed: 'priceListed',
@@ -679,6 +681,7 @@ exports.PropertyPurpose = exports.$Enums.PropertyPurpose = {
 };
 
 exports.PropertyStatus = exports.$Enums.PropertyStatus = {
+  pendingCreation: 'pendingCreation',
   AWAITING_CREATION: 'AWAITING_CREATION',
   AWAITING_DELETION: 'AWAITING_DELETION',
   PENDING: 'PENDING',

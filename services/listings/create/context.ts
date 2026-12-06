@@ -13,7 +13,7 @@ working profile on the account.
 
 The resolved context is used to decide whether a property is being created for
 an agency account or as the individual account itself, and to persist audit
-metadata alongside `property_changes`.
+metadata in the listing draft payload and its review log.
 
 ::private end
 ::end

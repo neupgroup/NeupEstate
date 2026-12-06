@@ -111,7 +111,7 @@ export async function getPaginatedListings(opts: {
       }
 
       if (normalizedStatuses.includes('draft') || normalizedStatuses.includes('drafts')) {
-        statusConditions.push({ status: PROPERTY_STATUS.AWAITING_CREATION });
+        statusConditions.push({ status: { in: [PROPERTY_STATUS.PENDING_CREATION, PROPERTY_STATUS.AWAITING_CREATION] } });
       }
       andClauses.push({ OR: statusConditions.length ? statusConditions : [{ id: { in: [] } }] });
     }
@@ -226,30 +226,22 @@ export async function getPaginatedListings(opts: {
  */
 export async function getListingDrafts(accountId: string): Promise<ListingDraftSummary[]> {
   try {
-    const drafts = await prisma.listingChange.findMany({
-      where: {
-        accountId,
-        isApproved: null,
-        status: {
-          in: ['creation_draft', 'creation_pending', 'changing', 'deleting', 'creating'],
-        },
-      },
-      orderBy: { modifiedOn: 'desc' },
-      include: {
-        property: {
-          select: {
-            id: true,
-            title: true,
-            type: true,
-            locationRecord: { select: { title: true, parent: { select: { title: true } } } },
-          },
-        },
-      },
-    });
+    const [creationDrafts, changeDrafts] = await Promise.all([
+      prisma.listing.findMany({
+        where: { draftOwnerId: accountId, status: 'pendingCreation' },
+        orderBy: { updatedAt: 'desc' },
+        select: { id: true, title: true, type: true, draftData: true, updatedAt: true, locationRecord: { select: { title: true, parent: { select: { title: true } } } } },
+      }),
+      prisma.listingChange.findMany({
+        where: { accountId, isApproved: null, status: { in: ['changing', 'deleting'] } },
+        orderBy: { modifiedOn: 'desc' },
+        include: { property: { select: { id: true, title: true, type: true, locationRecord: { select: { title: true, parent: { select: { title: true } } } } } } },
+      }),
+    ]);
 
-    return drafts.map((draft) => {
-      const data = (draft.data && typeof draft.data === 'object' && !Array.isArray(draft.data))
-        ? draft.data as Record<string, any>
+    const creationSummaries = creationDrafts.map((draft) => {
+      const data = draft.draftData && typeof draft.draftData === 'object' && !Array.isArray(draft.draftData)
+        ? draft.draftData as Record<string, any>
         : {};
       const locationParts = data.structuredLocation && typeof data.structuredLocation === 'object'
         ? [
@@ -262,14 +254,33 @@ export async function getListingDrafts(accountId: string): Promise<ListingDraftS
 
       return {
         id: draft.id,
+        propertyId: draft.id,
+        title: String(data.title || draft.title || 'Unfinished property draft'),
+        location: String(data.location || locationParts.join(', ') || formatLocationWithParent(draft.locationRecord) || ''),
+        category: String(data.category || (draft.type ? mapTypeFromEnum(draft.type) : '') || ''),
+        status: 'creation_draft' as const,
+        modifiedOn: draft.updatedAt?.toISOString() ?? '',
+      };
+    });
+
+    const changeSummaries = changeDrafts.map((draft) => {
+      const data = (draft.data && typeof draft.data === 'object' && !Array.isArray(draft.data))
+        ? draft.data as Record<string, any>
+        : {};
+      const locationParts = data.structuredLocation && typeof data.structuredLocation === 'object'
+        ? [data.structuredLocation.street, data.structuredLocation.municipality, data.structuredLocation.district, data.structuredLocation.province].filter(Boolean)
+        : [];
+      return {
+        id: draft.id,
         propertyId: draft.propertyId,
-        title: String(data.title || draft.property?.title || 'Unfinished property draft'),
+        title: String(data.title || draft.property?.title || 'Listing change draft'),
         location: String(data.location || locationParts.join(', ') || formatLocationWithParent(draft.property?.locationRecord) || ''),
         category: String(data.category || (draft.property?.type ? mapTypeFromEnum(draft.property.type) : '') || ''),
         status: normalizeListingChangeStatus(draft.status) as ListingDraftSummary['status'],
         modifiedOn: draft.modifiedOn.toISOString(),
       };
     });
+    return [...creationSummaries, ...changeSummaries].sort((first, second) => second.modifiedOn.localeCompare(first.modifiedOn));
   } catch (e) {
     return [];
   }
@@ -382,7 +393,12 @@ export async function getLuxuriousListings(limit = 4): Promise<Listing[]> {
 export async function getPendingListings(limit = 50): Promise<Listing[]> {
   try {
     const records = await prisma.listing.findMany({
-      where: { status: { in: [PROPERTY_STATUS.AWAITING_CREATION, PROPERTY_STATUS.PENDING] } },
+      where: {
+        OR: [
+          { status: PROPERTY_STATUS.AWAITING_CREATION },
+          { status: PROPERTY_STATUS.PENDING, draftOwnerId: null },
+        ],
+      },
       orderBy: { updatedAt: 'desc' },
       take: limit,
       include: PROPERTY_INCLUDE,
@@ -425,6 +441,7 @@ export async function getAwaitingReviewItems(
             id: true,
             title: true,
             type: true,
+            draftData: true,
             locationRecord: { select: { title: true, parent: { select: { title: true } } } },
           },
         },
@@ -432,8 +449,13 @@ export async function getAwaitingReviewItems(
     });
 
     const draftItems = drafts.map((draft) => {
-      const data = (draft.data && typeof draft.data === 'object' && !Array.isArray(draft.data))
-        ? draft.data as Record<string, any>
+      const listingDraftData = draft.property?.draftData;
+      const sourceData = ['creation_pending', 'creating', 'creation_draft'].includes(draft.status)
+        && listingDraftData && typeof listingDraftData === 'object' && !Array.isArray(listingDraftData)
+        ? listingDraftData
+        : draft.data;
+      const data = (sourceData && typeof sourceData === 'object' && !Array.isArray(sourceData))
+        ? sourceData as Record<string, any>
         : {};
       const locationParts = data.structuredLocation && typeof data.structuredLocation === 'object'
         ? [
@@ -456,7 +478,13 @@ export async function getAwaitingReviewItems(
       };
     });
 
-    const propertyItems: AwaitingReviewItem[] = pendingListings.map((property) => ({
+    const creationReviewPropertyIds = new Set(draftItems
+      .filter((item) => item.status === 'creation_pending')
+      .map((item) => item.propertyId)
+      .filter((propertyId): propertyId is string => Boolean(propertyId)));
+    const propertyItems: AwaitingReviewItem[] = pendingListings
+      .filter((property) => !creationReviewPropertyIds.has(property.id))
+      .map((property) => ({
       id: property.id,
       title: property.title,
       location: property.location,
@@ -465,7 +493,7 @@ export async function getAwaitingReviewItems(
       propertyId: property.id,
       status: property.status,
       modifiedOn: property.updatedAt || '',
-    }));
+      }));
 
     if (!opts.includeAll) {
       const pendingIds = new Set(draftItems.map((item) => item.propertyId).filter((id): id is string => Boolean(id)));

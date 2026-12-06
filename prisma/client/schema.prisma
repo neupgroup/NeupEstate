@@ -35,6 +35,7 @@ enum ListingPriceBasis {
 }
 
 enum PropertyStatus {
+  pendingCreation
   AWAITING_CREATION
   AWAITING_DELETION
   PENDING
@@ -145,6 +146,8 @@ model Listing {
   type              PropertyType?
   purpose           PropertyPurpose?
   status            PropertyStatus     @default(PENDING)
+  draftData         Json?              @map("draft_data") @db.JsonB
+  draftOwnerId      String?            @map("draft_owner_id")
   priceBasis        ListingPriceBasis?
   priceCurrency     String?            @db.VarChar(3)
   priceListed       Decimal?           @db.Decimal(22, 10)
@@ -187,6 +190,7 @@ model Listing {
   @@index([status], map: "listings_status_idx")
   @@index([slug], map: "listings_slug_idx")
   @@index([location], map: "listings_location_idx")
+  @@index([draftOwnerId, status], map: "listings_draft_owner_status_idx")
   @@map("listings")
 }
 

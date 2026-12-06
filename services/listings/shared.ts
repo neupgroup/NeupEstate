@@ -80,6 +80,7 @@ export const PROPERTY_TYPE = {
 export type ListingTypeValue = typeof PROPERTY_TYPE[keyof typeof PROPERTY_TYPE];
 
 export const PROPERTY_STATUS = {
+  PENDING_CREATION: 'pendingCreation',
   PENDING: 'PENDING',
   ACTIVE: 'ACTIVE',
   ARCHIVED: 'ARCHIVED',
