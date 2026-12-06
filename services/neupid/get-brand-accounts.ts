@@ -51,14 +51,14 @@ function getRequiredEnv(name: 'NEUP_APP_ID' | 'NEUP_APP_SECRET'): string {
 // ─── Public API ──────────────────────────────────────────────────────────────
 
 /**
- * Fetches accessible accounts from NeupID API.
- * Requires authentication via auth cookie.
+ * Fetches accessible accounts from NeupID API using a supplied token or the
+ * current server auth cookie.
  *
  * @returns BrandAccountsResponse with list of accessible accounts
  */
-export async function getBrandAccounts(): Promise<BrandAccountsResponse> {
+export async function getBrandAccounts(authAccountToken?: string): Promise<BrandAccountsResponse> {
   try {
-    const authCookie = await getAuthCookieServer();
+    const authCookie = authAccountToken?.trim() || await getAuthCookieServer();
     if (!authCookie) {
 
       return {
