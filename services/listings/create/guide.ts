@@ -30,11 +30,12 @@ export async function handleGuidedListingCreation(input: GuidedCreationInput): P
       ?? readText(body.creationId)
       ?? readText(input.query?.id)
       ?? readText(input.query?.creation);
+    const step = readGuidedStep(body.step);
     const source = isRecord(body.data) ? body.data : isRecord(body.listing) ? body.listing : body;
     const bodyPatch = Object.fromEntries(Object.entries(source).filter(([key]) => ![
-      'mode', 'id', 'creation', 'creationId', 'accountId', 'workingProfileId', 'postingAgencyId', 'data', 'listing',
+      'mode', 'id', 'creation', 'creationId', 'accountId', 'workingProfileId', 'postingAgencyId', 'data', 'listing', 'step',
     ].includes(key)));
-    const metadata = new Set(['mode', 'id', 'creation', 'creationId', 'accountId', 'workingProfileId', 'workingProfile', 'postingAgencyId']);
+    const metadata = new Set(['mode', 'id', 'creation', 'creationId', 'accountId', 'workingProfileId', 'workingProfile', 'postingAgencyId', 'step']);
     const queryPatch = Object.fromEntries(Object.entries(input.query ?? {}).filter(([key]) => !metadata.has(key)).map(([key, value]) => [
       key,
       ['types', 'images'].includes(key) ? value.split(',').map((item) => item.trim()).filter(Boolean) : value,
@@ -44,6 +45,7 @@ export async function handleGuidedListingCreation(input: GuidedCreationInput): P
       actorAccountId: authResult.account.aid,
       workingProfileId,
       creationId,
+      step,
       patch,
     });
     return {
@@ -65,6 +67,11 @@ export async function handleGuidedListingCreation(input: GuidedCreationInput): P
       },
     };
   }
+}
+
+// Accept only the guided creation stages supported by the listing form.
+function readGuidedStep(value: unknown): 1 | 2 | 3 | 4 | 5 | undefined {
+  return value === 1 || value === 2 || value === 3 || value === 4 || value === 5 ? value : undefined;
 }
 
 // Read a trimmed string from an untyped request value.

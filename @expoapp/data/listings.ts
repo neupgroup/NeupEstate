@@ -23,7 +23,7 @@ export type ListingCreationRequirement = {
 export type ListingCreationResponse = {
   creationId: string;
   stage: 'initialized' | 'collecting' | 'ready_for_review';
-  step: 1 | 2 | 3;
+  step: 1 | 2 | 3 | 4 | 5;
   type: string | null;
   purpose: string | null;
   required: ListingCreationRequirement[];
@@ -75,11 +75,11 @@ export async function initializeGuidedListingCreation() {
 }
 
 // Send an incremental guided listing patch and return the API's next-stage response unchanged.
-export async function updateGuidedListingCreation(creationId: string, data: Record<string, unknown>) {
+export async function updateGuidedListingCreation(creationId: string, data: Record<string, unknown>, step: ListingCreationResponse['step']) {
   const response = await requestListingApi({
     path: '/bridge/api.v1/listings',
     method: 'POST',
-    body: { creationId, data },
+    body: { creationId, step, data },
   });
   const body = response.body as Omit<ListingResponse, 'error'> & { response?: ListingCreationResponse; error?: string | { description?: string } };
   if (!response.ok || body?.success === false || !body?.response) {

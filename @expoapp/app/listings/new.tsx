@@ -129,7 +129,7 @@ export default function NewProperty() {
     try {
       if (!creation) throw new Error('Property creation has not been initialized.');
       const payload = buildGuidedPatch(requirements, form);
-      const result = await updateGuidedListingCreation(creation.creationId, payload);
+      const result = await updateGuidedListingCreation(creation.creationId, payload, creation.step);
       setCreation(result);
       if (result.complete || result.stage === 'ready_for_review') {
         Alert.alert('Property submitted', 'Your property details are ready for review.', [{ text: 'Done', onPress: () => router.replace('/(tabs)/profile') }]);
@@ -141,15 +141,16 @@ export default function NewProperty() {
     }
   }
 
-  const currentTitle = creation?.stage === 'ready_for_review' ? 'Ready for review' : creation?.step === 1 ? 'Basic information' : creation?.step === 2 ? 'Property specifics' : 'Listing details';
-  const progress = creation?.stage === 'ready_for_review' ? 1 : (creation?.step ?? 1) / 3;
+  const stepTitles = ['Basic information', 'Property specifics', 'Location details', 'Listing details', 'Listing title and description'];
+  const currentTitle = creation?.stage === 'ready_for_review' ? 'Ready for review' : stepTitles[(creation?.step ?? 1) - 1];
+  const progress = creation?.stage === 'ready_for_review' ? 1 : (creation?.step ?? 1) / 5;
 
   return <SafeAreaView style={styles.page} edges={['top']}><StatusBar style="dark" /><HeaderFloating scrollY={scrollY} headerHeight={headerHeight}><Text name="title2" style={styles.floatingTitle}>Create a listing</Text></HeaderFloating><KeyboardAvoidingView style={styles.keyboard} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}><ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: false })} scrollEventThrottle={100}>
     <HeaderStatic onHeightChange={setHeaderHeight} style={styles.pageHeader}><Button variant="outlined" style={styles.backButton} accessibilityLabel="Go back" onPress={() => router.back()}><Text style={styles.backLabel}>‹ Back</Text></Button></HeaderStatic>
     <View style={styles.stepRow}><Text style={styles.stepText}>{creation?.stage === 'ready_for_review' ? 'READY FOR REVIEW' : `STEP ${creation?.step ?? 1}`}</Text><Text style={styles.stepHint}>{currentTitle}</Text></View>
     <View style={styles.progressTrack}><View style={[styles.progressFill, { width: `${progress * 100}%` }]} /></View>
     <Text name="pageTitle" style={styles.title}>{creation?.stage === 'ready_for_review' ? 'Your property is ready' : 'What are you posting?'}</Text>
-    <Text name="requirementsCardSubtitle" style={styles.intro}>{creation?.stage === 'ready_for_review' ? 'Your property details have been submitted for review.' : creation?.step === 1 ? 'Choose the listing purpose, property type, and property nature.' : creation?.step === 2 ? 'Add a description and the property specifics for this type.' : 'Complete the remaining listing, location, and pricing details.'}</Text>
+    <Text name="requirementsCardSubtitle" style={styles.intro}>{creation?.stage === 'ready_for_review' ? 'Your property details have been submitted for review.' : creation?.step === 1 ? 'Choose the listing purpose, property type, and property nature.' : creation?.step === 2 ? 'Enter the size, orientation, access, and other property specifics.' : creation?.step === 3 ? 'Choose the property location.' : creation?.step === 4 ? 'Complete room, pricing, and remaining listing details.' : 'Add the public listing title and description.'}</Text>
     <View style={styles.card}>
       {starting ? <ActivityIndicator color="#557d54" /> : startError ? <Button variant="outlined" style={styles.button} onPress={() => router.replace('/listings/new')}><Text style={styles.choiceText}>Try again</Text></Button> : creation?.stage === 'ready_for_review' ? <Text style={styles.intro}>Your listing is waiting for review.</Text> : <GuidedFields requirements={requirements} form={form} setValue={setValue} toggleValue={toggleValue} findLocations={findLocations} locationOptions={locationOptions} locationLoading={locationLoading} selectLocation={selectLocation} />}
       {!starting && !startError && creation?.stage !== 'ready_for_review' && <Button variant="solid" style={styles.button} disabled={saving} onPress={() => void continueCreation()}>{saving ? <ActivityIndicator color="#d8f36a" /> : <><Text style={styles.buttonText}>Continue</Text><BaseIcon name="arrow-left" rotation={180} size={15} color="#d8f36a" /></>}</Button>}

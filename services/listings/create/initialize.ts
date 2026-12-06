@@ -5,7 +5,7 @@ import { firstPositivePrice } from '@/services/listings/action-helpers';
 export type ListingCreationInitialization = {
   creationId: string;
   stage: 'initialized' | 'collecting' | 'ready_for_review';
-  step: 1 | 2 | 3;
+  step: 1 | 2 | 3 | 4 | 5;
   type: string | null;
   purpose: string | null;
   required: ListingCreationRequirement[];
@@ -70,10 +70,12 @@ function getPropertySpecificRequirements(category: string): ListingCreationRequi
 }
 
 // Determine the current guided step from the saved values so API clients can render consistent progress.
-export function getListingCreationStep(data: Record<string, unknown>): 1 | 2 | 3 {
+export function getListingCreationStep(data: Record<string, unknown>): 1 | 2 | 3 | 4 | 5 {
+  const savedStep = Number(data._guidedStep);
+  if (savedStep >= 1 && savedStep <= 5) return savedStep as 1 | 2 | 3 | 4 | 5;
   if (typeof data.purpose !== 'string' || typeof data.category !== 'string' || !Array.isArray(data.types) || data.types.length === 0) return 1;
-  if (typeof data.description !== 'string' || !data.description.trim()) return 2;
-  return 3;
+  if (!data.locationId) return 3;
+  return typeof data.title === 'string' && typeof data.description === 'string' ? 5 : 4;
 }
 
 // Describe the minimum next fields using the same listing vocabulary and enums as the form schema.
@@ -87,18 +89,18 @@ export function getListingCreationRequirements(data: Record<string, unknown>): L
     ];
     return requirements.filter(({ key }) => key === 'type' ? typeof data.category !== 'string' : key === 'types' ? !Array.isArray(data.types) || data.types.length === 0 : typeof data.purpose !== 'string');
   }
-  if (step === 2) {
-    const requirements: ListingCreationRequirement[] = [
-      { key: 'description', type: 'string' },
-      ...getPropertySpecificRequirements(String(data.category)),
-    ];
-    return requirements;
-  }
-
-  const requirements: ListingCreationRequirement[] = [
-    { key: 'location', type: 'string' },
+  if (step === 2) return getPropertySpecificRequirements(String(data.category)).filter(({ key }) => {
+    const value = key.split('.').reduce<unknown>((current, part) =>
+      current && typeof current === 'object' ? (current as Record<string, unknown>)[part] : undefined, data);
+    return value === undefined || value === null || value === '' || (typeof value === 'object' && Object.keys(value as Record<string, unknown>).length === 0);
+  }) as ListingCreationRequirement[];
+  if (step === 3) return [{ key: 'location', type: 'string' }];
+  if (step === 5) return ([
     { key: 'title', type: 'string' },
-  ];
+    { key: 'description', type: 'string' },
+  ] as ListingCreationRequirement[]).filter(({ key }) => typeof data[key] !== 'string' || !(data[key] as string).trim());
+
+  const requirements: ListingCreationRequirement[] = [];
 
   const category = String(data.category).toLowerCase();
   if (category === 'house' || category === 'bungalow' || category === 'villa' || category === 'multiplex') {
@@ -151,6 +153,7 @@ export async function initializeListingCreation(input: {
   });
   const data = {
     stage: 'initialized',
+    _guidedStep: 1,
     purpose: null,
     category: null,
     types: [],

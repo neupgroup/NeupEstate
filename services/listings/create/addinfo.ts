@@ -103,6 +103,7 @@ export async function addListingCreationInfo(input: {
   creationId: string;
   actorAccountId: string;
   patch: Record<string, unknown>;
+  step?: 1 | 2 | 3 | 4 | 5;
 }): Promise<ListingCreationInitialization & { complete: boolean }> {
   const request = await prisma.listingChange.findUnique({
     where: { id: input.creationId },
@@ -144,7 +145,18 @@ export async function addListingCreationInfo(input: {
     delete current.apartmentDetails;
     delete current.apartmentUnits;
   }
+  const activeStep = input.step ?? getListingCreationStep(current);
+  if (activeStep === 4) {
+    current.bedrooms ??= 0;
+    current.bathrooms ??= 0;
+  }
+  current._guidedStep = activeStep;
   current.stage = 'collecting';
+
+  if (activeStep === 1 && getListingCreationRequirements(current).length === 0) current._guidedStep = 2;
+  if (activeStep === 2) current._guidedStep = 3;
+  if (activeStep === 3 && typeof current.locationId === 'string') current._guidedStep = 4;
+  if (activeStep === 4 && getListingCreationRequirements(current).length === 0) current._guidedStep = 5;
 
   const completeParse = CreateListingSchema.safeParse(current);
   const required = getListingCreationRequirements(current);
@@ -162,7 +174,7 @@ export async function addListingCreationInfo(input: {
     return {
       creationId: request.id,
       stage: 'ready_for_review',
-      step: 3,
+      step: 5,
       type: typeof current.category === 'string' ? current.category : null,
       purpose: typeof current.purpose === 'string' ? current.purpose : null,
       required,
@@ -198,6 +210,7 @@ export async function updateGuidedListingCreation(input: {
   workingProfileId?: string | null;
   creationId?: string | null;
   patch?: Record<string, unknown>;
+  step?: 1 | 2 | 3 | 4 | 5;
 }): Promise<ListingCreationInitialization & { complete?: boolean }> {
   if (!input.creationId) {
     return initializeListingCreation({ actorAccountId: input.actorAccountId, workingProfileId: input.workingProfileId });
@@ -224,7 +237,7 @@ export async function updateGuidedListingCreation(input: {
       complete,
     };
   }
-  return addListingCreationInfo({ creationId: input.creationId, actorAccountId: input.actorAccountId, patch: input.patch });
+  return addListingCreationInfo({ creationId: input.creationId, actorAccountId: input.actorAccountId, patch: input.patch, step: input.step });
 }
 
 

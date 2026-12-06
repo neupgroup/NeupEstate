@@ -4,12 +4,14 @@
 
 GET returns a paginated listing collection. `mode=create` initializes an
 authenticated guided listing draft and returns its creation ID and required
-fields. POST initializes or updates an authenticated guided listing draft.
+fields. POST initializes or updates an authenticated guided listing draft. Send
+the current `step` (1–5) with each incremental `data` patch; title and
+description are requested together in the final step.
 
 ::public
 GET listing responses include `success`, `listings`, `totalCount`, `limit`,
 `offset`, and `appliedFilters`. Guided creation responses include `creationId`,
-`stage`, `required`, and `requiredKeys`.
+`stage`, `step`, `required`, and `requiredKeys`.
 ::public end
 ::end
 */
