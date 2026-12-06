@@ -81,7 +81,7 @@ export function YearPickerCard({ name, label, emoji, className, note }: YearPick
                 {note && <p className="text-xs text-muted-foreground">{note}</p>}
 
                 <input
-                    type="ghost"
+                    type="text"
                     inputMode="numeric"
                     value={text}
                     onChange={(event) => {

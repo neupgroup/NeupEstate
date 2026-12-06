@@ -86,7 +86,7 @@ t                     <span className="text-foreground">Road Access</span>
                 {note && <p className="text-xs text-muted-foreground">{note}</p>}
 
                 <input
-                    type="ghost"
+                    type="text"
                     inputMode="decimal"
                     placeholder="e.g. 18"
                     value={text}

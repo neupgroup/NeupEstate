@@ -85,7 +85,7 @@ export function CounterCard({
                 {note && <p className="text-xs text-muted-foreground">{note}</p>}
 
                 <input
-                    type="ghost"
+                    type="text"
                     inputMode="numeric"
                     pattern="[0-9]*"
                     placeholder="e.g. 2"
