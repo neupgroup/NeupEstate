@@ -70,8 +70,8 @@ export async function handleGuidedListingCreation(input: GuidedCreationInput): P
 }
 
 // Accept only the guided creation stages supported by the listing form.
-function readGuidedStep(value: unknown): 1 | 2 | 3 | 4 | 5 | undefined {
-  return value === 1 || value === 2 || value === 3 || value === 4 || value === 5 ? value : undefined;
+function readGuidedStep(value: unknown): 1 | 2 | 3 | 4 | 5 | 6 | undefined {
+  return value === 1 || value === 2 || value === 3 || value === 4 || value === 5 || value === 6 ? value : undefined;
 }
 
 // Read a trimmed string from an untyped request value.

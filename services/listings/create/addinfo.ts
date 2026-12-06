@@ -76,10 +76,13 @@ async function normalizeListingCreationPatch(patch: Record<string, unknown>): Pr
     propertyNature: 'types',
     houseArea: 'area',
     propertyArea: 'area',
+    apartmentArea: 'area',
     landArea: 'landDetails.area',
     houseFacing: 'facing',
     propertyFacing: 'facing',
+    apartmentFacing: 'facing',
     landFacing: 'landDetails.facing',
+    roadType: 'roadAccessDetails.type',
     buildingStarted: 'buildStart',
     buildingCompleted: 'buildCompleted',
     landFrontage: 'landDetails.frontage',
@@ -131,7 +134,7 @@ export async function addListingCreationInfo(input: {
   creationId: string;
   actorAccountId: string;
   patch: Record<string, unknown>;
-  step?: 1 | 2 | 3 | 4 | 5;
+  step?: 1 | 2 | 3 | 4 | 5 | 6;
 }): Promise<ListingCreationInitialization & { complete: boolean }> {
   const request = await prisma.listingChange.findUnique({
     where: { id: input.creationId },
@@ -174,7 +177,7 @@ export async function addListingCreationInfo(input: {
     delete current.apartmentUnits;
   }
   const activeStep = input.step ?? getListingCreationStep(current);
-  if (activeStep === 4) {
+  if (activeStep === 5) {
     current.bedrooms ??= 0;
     current.bathrooms ??= 0;
   }
@@ -183,8 +186,9 @@ export async function addListingCreationInfo(input: {
 
   if (activeStep === 1 && getListingCreationRequirements(current).length === 0) current._guidedStep = 2;
   if (activeStep === 2) current._guidedStep = 3;
-  if (activeStep === 3 && typeof current.locationId === 'string') current._guidedStep = 4;
-  if (activeStep === 4 && getListingCreationRequirements(current).length === 0) current._guidedStep = 5;
+  if (activeStep === 3) current._guidedStep = 4;
+  if (activeStep === 4 && typeof current.locationId === 'string') current._guidedStep = 5;
+  if (activeStep === 5 && getListingCreationRequirements(current).length === 0) current._guidedStep = 6;
 
   const completeParse = CreateListingSchema.safeParse(current);
   const required = getListingCreationRequirements(current);
@@ -202,7 +206,7 @@ export async function addListingCreationInfo(input: {
     return {
       creationId: request.id,
       stage: 'ready_for_review',
-      step: 5,
+      step: 6,
       type: typeof current.category === 'string' ? current.category : null,
       purpose: typeof current.purpose === 'string' ? current.purpose : null,
       required,
@@ -238,7 +242,7 @@ export async function updateGuidedListingCreation(input: {
   workingProfileId?: string | null;
   creationId?: string | null;
   patch?: Record<string, unknown>;
-  step?: 1 | 2 | 3 | 4 | 5;
+  step?: 1 | 2 | 3 | 4 | 5 | 6;
 }): Promise<ListingCreationInitialization & { complete?: boolean }> {
   if (!input.creationId) {
     return initializeListingCreation({ actorAccountId: input.actorAccountId, workingProfileId: input.workingProfileId });

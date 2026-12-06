@@ -28,7 +28,7 @@ export type ListingCreationRequirement = {
 export type ListingCreationResponse = {
   creationId: string;
   stage: 'initialized' | 'collecting' | 'ready_for_review';
-  step: 1 | 2 | 3 | 4 | 5;
+  step: 1 | 2 | 3 | 4 | 5 | 6;
   type: string | null;
   purpose: string | null;
   required: ListingCreationRequirement[];
