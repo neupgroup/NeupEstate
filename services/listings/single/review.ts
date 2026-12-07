@@ -2,6 +2,7 @@
 import { prisma } from '@neup/core/database/prisma';
 import { requireIdentity, normalizeListingChangeData } from '@/services/listings/action-helpers';
 import { requirePermission } from '@/services/permissions';;
+import { PERMISSIONS } from '@/services/permission-names';
 import { deleteListing } from './delete';
 import { getListingById, createListingLog } from '@/services/listings/view';
 import { revalidatePath } from 'next/cache';
