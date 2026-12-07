@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Image, ScrollView, StyleSheet, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -169,7 +169,7 @@ export default function SwitchAccountPage() {
         <View style={styles.section}>
           <Text name="title2" style={styles.sectionTitle}>Signed-in Account</Text>
           <Text name="regular" style={styles.sectionDescription}>The account currently logged in.</Text>
-          {loading ? <LoadingRow /> : account ? (
+          {loading ? <AccountLoadingSkeleton /> : account ? (
             <AccountRow
               name={account.name || 'Signed-in account'}
               type={account.type || 'Account'}
@@ -184,7 +184,7 @@ export default function SwitchAccountPage() {
         <View style={styles.section}>
           <Text name="title2" style={styles.sectionTitle}>Agencies You Can Access</Text>
           <Text name="regular" style={styles.sectionDescription}>Agency profiles available to this account.</Text>
-          {loading ? <LoadingRow /> : agencies.length ? agencies.map((agency) => (
+          {loading ? <AccountLoadingSkeleton /> : agencies.length ? agencies.map((agency) => (
             <AccountRow
               key={agency.id}
               name={agency.name || agency.id}
@@ -232,9 +232,9 @@ function AccountRow({ name, type, id, image, selected, onPress }: {
   );
 }
 
-// Show a placeholder while the account and profile requests are loading.
-function LoadingRow() {
-  return <View style={styles.loadingRow}><ActivityIndicator color="#173d35" /><Text name="regular" style={styles.loadingText}>Loading accounts…</Text></View>;
+// Show an account-shaped skeleton while account and profile requests are loading.
+function AccountLoadingSkeleton() {
+  return <View style={styles.accountSkeleton}><View style={styles.skeletonAvatar} /><View style={styles.skeletonCopy}><View style={styles.skeletonName} /><View style={styles.skeletonMeta} /></View><View style={styles.skeletonAction} /></View>;
 }
 
 const styles = StyleSheet.create({
@@ -253,8 +253,12 @@ const styles = StyleSheet.create({
   accountName: { color: '#173d35' },
   accountMeta: { marginTop: theme.spacing.space3, color: '#71817b' },
   selectedMark: { color: '#35644d' },
-  loadingRow: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space10 },
-  loadingText: { color: '#71817b' },
+  accountSkeleton: { minHeight: 76, marginBottom: theme.spacing.space8, paddingHorizontal: theme.spacing.space14, paddingVertical: theme.spacing.space12, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space12, backgroundColor: '#ffffff', borderWidth: 1, borderColor: '#e3ebe6', borderRadius: 16 },
+  skeletonAvatar: { width: 44, height: 44, borderRadius: 12, backgroundColor: '#e8edeb' },
+  skeletonCopy: { flex: 1, gap: theme.spacing.space8 },
+  skeletonName: { height: 13, width: '58%', borderRadius: 7, backgroundColor: '#e8edeb' },
+  skeletonMeta: { height: 10, width: '78%', borderRadius: 6, backgroundColor: '#f0f3f1' },
+  skeletonAction: { width: 18, height: 18, borderRadius: 9, backgroundColor: '#f0f3f1' },
   empty: { paddingVertical: theme.spacing.space14, color: '#71817b' },
   error: { marginHorizontal: theme.spacing.space20, marginTop: theme.spacing.space20 },
 });

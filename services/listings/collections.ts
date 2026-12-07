@@ -61,6 +61,29 @@ export async function getListingCollectionById(input: { id: string; accountId: s
   };
 }
 
+// List active listings created by the account, returning public slug identifiers for collection actions.
+export async function listCreatedListingsForCollections(accountId: string) {
+  const listings = await prisma.listing.findMany({
+    where: {
+      status: 'ACTIVE',
+      changes: { some: { createdById: accountId, status: { in: ['approved', 'accepted'] } } },
+    },
+    select: { id: true, slug: true, title: true, location: true, media: true, priceListed: true, priceCurrency: true },
+    orderBy: { createdAt: 'desc' },
+  });
+  return listings.map((listing) => ({ ...listing, slug: getListingSlugId(listing) }));
+}
+
+// Update a collection's editable metadata when the account has a collection role.
+export async function updateListingCollection(input: { collectionId: string; accountId: string; title: string; access: ListingCollectionAccess }) {
+  if (!await hasCollectionRole({ collectionId: input.collectionId, accountId: input.accountId, roles: ['owner', 'creator', 'modifier'] })) return null;
+  return prisma.listingCollection.update({
+    where: { id: input.collectionId },
+    data: { title: input.title, access: input.access },
+    select: { id: true, title: true, access: true, createdOn: true, updatedOn: true },
+  });
+}
+
 // Add an active listing to an owned collection by canonical slug--id.
 export async function addListingToCollection(input: { collectionId: string; accountId: string; slug: string }) {
   const [collection, parsed] = await Promise.all([

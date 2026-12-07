@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
-import { ActivityIndicator, Animated, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
+import { Animated, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useAuthSession } from '@neup/auth/AuthSessionProvider';
 import { useUserInfo } from '@neup/auth/auth';
@@ -103,6 +103,11 @@ function Meta({ label, value }: { label: string; value?: string }) {
   return <View style={styles.meta}><Text name="caption" style={styles.metaLabel}>{label}</Text><Text name="regular" style={styles.metaValue}>{value}</Text></View>;
 }
 
+// Render a lead-card placeholder while the lead list is loading.
+function LeadSkeletonCard() {
+  return <View style={styles.skeletonCard}><View style={styles.skeletonHeader}><View style={styles.skeletonTitleGroup}><View style={styles.skeletonTitle} /><View style={styles.skeletonRole} /></View><View style={styles.skeletonAge} /></View><View style={styles.skeletonBadges}><View style={styles.skeletonBadge} /><View style={styles.skeletonBadgeWide} /></View><View style={styles.skeletonMeta} /><View style={styles.skeletonMetaShort} /></View>;
+}
+
 export function ProfileLeadsList({ kind }: { kind: LeadKind }) {
   const router = useRouter();
   const user = useUserInfo();
@@ -188,7 +193,7 @@ export function ProfileLeadsList({ kind }: { kind: LeadKind }) {
         <Text name="regular" style={styles.subtitle}>{pageInfo[kind].subtitle}</Text>
         </HeaderStatic>
         <Input value={search} onChangeText={setSearch} placeholder="Search leads" style={styles.search} postIcon={<BaseIcon name="search" size={18} color="#173d35" />} />
-        {loading && leads.length === 0 && <ActivityIndicator color="#173d35" style={styles.initialLoading} />}
+        {loading && leads.length === 0 && <View style={styles.skeletonList}>{Array.from({ length: 3 }, (_, index) => <LeadSkeletonCard key={index} />)}</View>}
       </>}
       keyExtractor={(lead, index) => String(lead.id ?? lead.leadId ?? lead._id ?? index)}
       contentContainerStyle={[styles.list, leads.length === 0 && styles.emptyList]}
@@ -203,7 +208,7 @@ export function ProfileLeadsList({ kind }: { kind: LeadKind }) {
           description="Sign In/Up to stay updated with your leads."
         />
         : <Text name="regular" style={styles.emptyText}>{query ? 'No leads match your search.' : error || pageInfo[kind].empty}</Text>}
-      ListFooterComponent={loadingMore ? <ActivityIndicator color="#173d35" style={styles.footer} /> : undefined}
+      ListFooterComponent={loadingMore ? <LeadSkeletonCard /> : undefined}
       renderItem={({ item }) => {
         const leadId = item.id ?? item.leadId ?? item._id;
         const scope = kind === 'base' ? 'base' : 'shared';
@@ -234,7 +239,18 @@ const styles = StyleSheet.create({
   subtitle: { marginTop: 0, color: '#71817b' },
   search: { marginTop: theme.spacing.space14, marginBottom: 0, height: 48 },
   list: { paddingBottom: theme.spacing.space40 },
-  initialLoading: { marginTop: theme.spacing.space24 },
+  skeletonList: { marginTop: theme.spacing.space16 },
+  skeletonCard: { backgroundColor: '#fff', borderWidth: 1, borderColor: '#e0e8e3', borderRadius: 14, padding: theme.spacing.space16, marginHorizontal: theme.spacing.space20, marginBottom: theme.spacing.space12 },
+  skeletonHeader: { flexDirection: 'row', justifyContent: 'space-between', gap: theme.spacing.space12, marginBottom: theme.spacing.space12 },
+  skeletonTitleGroup: { flex: 1, gap: theme.spacing.space7 },
+  skeletonTitle: { height: 14, width: '68%', borderRadius: 7, backgroundColor: '#e8edeb' },
+  skeletonRole: { height: 10, width: '42%', borderRadius: 6, backgroundColor: '#f0f3f1' },
+  skeletonAge: { height: 10, width: 48, borderRadius: 6, backgroundColor: '#f0f3f1' },
+  skeletonBadges: { flexDirection: 'row', gap: theme.spacing.space7, marginBottom: theme.spacing.space12 },
+  skeletonBadge: { height: 22, width: 92, borderRadius: 999, backgroundColor: '#eef2ef' },
+  skeletonBadgeWide: { height: 22, width: 118, borderRadius: 999, backgroundColor: '#eef2ef' },
+  skeletonMeta: { height: 10, width: '62%', borderRadius: 6, backgroundColor: '#f0f3f1', marginBottom: theme.spacing.space8 },
+  skeletonMetaShort: { height: 10, width: '48%', borderRadius: 6, backgroundColor: '#f0f3f1' },
   emptyList: { flexGrow: 1 },
   emptyText: { textAlign: 'center', color: '#71817b' },
   card: { backgroundColor: '#fff', borderWidth: 1, borderColor: '#e0e8e3', borderRadius: 14, padding: theme.spacing.space16, marginHorizontal: theme.spacing.space20, marginBottom: theme.spacing.space12 },
@@ -253,5 +269,4 @@ const styles = StyleSheet.create({
   meta: { flexDirection: 'row', paddingVertical: theme.spacing.space4 },
   metaLabel: { width: 72, color: '#8b9994' },
   metaValue: { flex: 1, color: '#40534c' },
-  footer: { paddingVertical: theme.spacing.space12 },
 });

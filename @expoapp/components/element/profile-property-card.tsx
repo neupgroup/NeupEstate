@@ -44,6 +44,11 @@ export function ProfilePropertyCard({ property, onPress }: { property: ProfilePr
   );
 }
 
+// Show a property-card-shaped placeholder while saved property details load.
+export function ProfilePropertySkeletonCard() {
+  return <View style={styles.skeletonCard}><View style={styles.skeletonImage} /><View style={styles.skeletonDetails}><View style={styles.skeletonTitle} /><View style={styles.skeletonLocation} /><View style={styles.skeletonPrice} /></View></View>;
+}
+
 const styles = StyleSheet.create({
   card: { flexDirection: 'row', alignItems: 'stretch', marginBottom: theme.spacing.space12 },
   image: { width: 108, height: 108, borderTopLeftRadius: 12, borderBottomLeftRadius: 12, backgroundColor: '#e7e7e7' },
@@ -53,4 +58,10 @@ const styles = StyleSheet.create({
   locationRow: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space4, marginTop: theme.spacing.space6 },
   location: { color: '#71817b', flex: 1 },
   price: { color: '#173d35', fontWeight: '700', marginTop: theme.spacing.space6 },
+  skeletonCard: { flexDirection: 'row', alignItems: 'stretch', marginBottom: theme.spacing.space12 },
+  skeletonImage: { width: 108, height: 108, borderTopLeftRadius: 12, borderBottomLeftRadius: 12, backgroundColor: '#e8edeb' },
+  skeletonDetails: { flex: 1, justifyContent: 'center', gap: theme.spacing.space10, padding: theme.spacing.space12, borderWidth: 1, borderColor: '#dfe6e2', borderTopRightRadius: 12, borderBottomRightRadius: 12 },
+  skeletonTitle: { height: 14, width: '82%', borderRadius: 7, backgroundColor: '#e8edeb' },
+  skeletonLocation: { height: 10, width: '58%', borderRadius: 6, backgroundColor: '#f0f3f1' },
+  skeletonPrice: { height: 12, width: '42%', borderRadius: 6, backgroundColor: '#e8edeb' },
 });

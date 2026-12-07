@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, View } from 'react-native';
+import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useAuthSession } from '@neup/auth/AuthSessionProvider';
 import { useUserInfo } from '@neup/auth/auth';
@@ -7,7 +7,7 @@ import { getListing, listAccountListings, listSavedListings, normalizeListing } 
 import { getStoredProperty } from '@neup/core/database/estate';
 import { Text } from '@neup/components/ui/text';
 import { PageHeader } from '@/components/element/page-header';
-import { ProfilePropertyCard } from '@/components/element/profile-property-card';
+import { ProfilePropertyCard, ProfilePropertySkeletonCard } from '@/components/element/profile-property-card';
 import { SignInPromptCard } from '@/components/element/sign-in-prompt-card';
 import theme from '@base/theme.json';
 import { listingPath } from '@/components/element/listing-route';
@@ -128,7 +128,7 @@ export function ProfilePropertiesList({ kind }: ProfilePropertyListProps) {
       <Text name="title" style={styles.title}>{title}</Text>
       <Text name="regular" style={styles.subtitle}>{subtitle}</Text>
       {loading && properties.length === 0 ? (
-        <View style={styles.center}><ActivityIndicator size="small" color="#173d35" /></View>
+        <View style={styles.skeletonList}>{Array.from({ length: 3 }, (_, index) => <ProfilePropertySkeletonCard key={index} />)}</View>
       ) : !accountId && !accountLoading ? (
         <SignInPromptCard
           title={kind === 'listed' ? 'Sign In/Up to view listed properties.' : kind === 'mine' ? 'Sign In/Up to view your properties.' : 'Sign In/Up to view saved properties.'}
@@ -145,7 +145,7 @@ export function ProfilePropertiesList({ kind }: ProfilePropertyListProps) {
           onEndReached={loadNextPage}
           onEndReachedThreshold={0.45}
           ListEmptyComponent={<Text name="regular" style={styles.emptyText}>{error || emptyMessage}</Text>}
-          ListFooterComponent={loadingMore ? <ActivityIndicator size="small" color="#173d35" style={styles.footer} /> : undefined}
+          ListFooterComponent={loadingMore ? <ProfilePropertySkeletonCard /> : undefined}
           renderItem={({ item }) => (
             <ProfilePropertyCard property={item} onPress={() => router.push(listingPath(item))} />
           )}
@@ -162,6 +162,6 @@ const styles = StyleSheet.create({
   list: { padding: theme.spacing.space20, paddingTop: theme.spacing.space20, paddingBottom: theme.spacing.space35 },
   emptyList: { flexGrow: 1, justifyContent: 'center' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: theme.spacing.space24 },
+  skeletonList: { padding: theme.spacing.space20, paddingTop: theme.spacing.space20, paddingBottom: theme.spacing.space35 },
   emptyText: { color: '#87958f', textAlign: 'center' },
-  footer: { paddingVertical: theme.spacing.space12 },
 });

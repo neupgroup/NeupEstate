@@ -10,10 +10,11 @@ by canonical slug--id. Both listing operations require collection ownership.
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { requireIdentity } from '@/services/listings/action-helpers';
-import { addListingToCollection, canAccessListingCollection, getListingCollectionById, removeListingFromCollection } from '@/services/listings/collections';
+import { addListingToCollection, canAccessListingCollection, getListingCollectionById, removeListingFromCollection, updateListingCollection } from '@/services/listings/collections';
 
 export const dynamic = 'force-dynamic';
 const listingSchema = z.object({ slug: z.string().min(1) });
+const updateSchema = z.object({ title: z.string().trim().min(1).max(120), access: z.enum(['unlisted', 'public', 'private']) });
 type RouteContext = { params: Promise<{ id: string }> };
 
 // Return a collection only when it belongs to the signed-in account.
@@ -37,6 +38,18 @@ export async function POST(request: NextRequest, context: RouteContext) {
     if (!parsed.success) return NextResponse.json({ success: false, error: 'Provide the listing slug.' }, { status: 400 });
     const result = await addListingToCollection({ collectionId: id, accountId, slug: parsed.data.slug });
     return 'error' in result ? NextResponse.json({ success: false, error: result.error }, { status: result.status }) : NextResponse.json(result);
+  } catch (error) { return authError(error); }
+}
+
+// Update collection title and visibility metadata for a collection editor.
+export async function PATCH(request: NextRequest, context: RouteContext) {
+  try {
+    const accountId = await requireIdentity();
+    const { id } = await context.params;
+    const parsed = updateSchema.safeParse(await request.json().catch(() => null));
+    if (!parsed.success) return NextResponse.json({ success: false, error: 'Provide a title and access: unlisted, public, or private.' }, { status: 400 });
+    const collection = await updateListingCollection({ collectionId: id, accountId, ...parsed.data });
+    return collection ? NextResponse.json({ success: true, data: collection }) : NextResponse.json({ success: false, error: 'Collection not found or not editable.' }, { status: 404 });
   } catch (error) { return authError(error); }
 }
 

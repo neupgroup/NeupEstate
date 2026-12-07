@@ -10,16 +10,19 @@ with { title, access }, where access is unlisted, public, or private.
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { requireIdentity } from '@/services/listings/action-helpers';
-import { createListingCollection, listListingCollections } from '@/services/listings/collections';
+import { createListingCollection, listCreatedListingsForCollections, listListingCollections } from '@/services/listings/collections';
 
 export const dynamic = 'force-dynamic';
 const createSchema = z.object({ title: z.string().trim().min(1).max(120), access: z.enum(['unlisted', 'public', 'private']) });
 
 // Return the signed-in account's collection summaries.
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
     const accountId = await requireIdentity();
-    return NextResponse.json({ success: true, data: await listListingCollections(accountId) });
+    const collections = await listListingCollections(accountId);
+    if (request.nextUrl.searchParams.get('include') !== 'createdListings') return NextResponse.json({ success: true, data: collections });
+    const listings = await listCreatedListingsForCollections(accountId);
+    return NextResponse.json({ success: true, data: { collections, listings } });
   } catch (error) {
     return authError(error);
   }
