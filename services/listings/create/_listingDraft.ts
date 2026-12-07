@@ -10,6 +10,24 @@ export async function createListingDraft(input: { ownerId: string; formData: Rec
   return listing;
 }
 
+// Keep draft listing ownership representatives aligned with the saved creation form.
+async function replaceDraftListingRepresentatives(listingId: string, formData: Record<string, unknown>) {
+  const listingOwnerId = typeof formData.listingOwner === 'string'
+    ? formData.listingOwner
+    : typeof formData.workingProfileId === 'string'
+      ? formData.workingProfileId
+      : typeof formData.postingAgencyId === 'string'
+        ? formData.postingAgencyId
+        : typeof formData.agency === 'string' ? formData.agency : null;
+
+  await prisma.listingsRepresentatives.deleteMany({ where: { listingId, role: 'listingOwner' } });
+  if (!listingOwnerId?.trim()) return;
+
+  await prisma.listingsRepresentatives.create({
+    data: { listingId, representativeId: listingOwnerId.trim(), role: 'listingOwner', status: null },
+  });
+}
+
 // Update fields that have listing columns and retain only unmatched form values in the details JSON field.
 export async function saveListingCreationDraft(listingId: string, formData: Record<string, unknown>, ownerId: string) {
   const data = { ...formData };
@@ -53,6 +71,7 @@ export async function saveListingCreationDraft(listingId: string, formData: Reco
     ...(typeof pricing.basis === 'string' ? { priceBasis: pricing.basis as any } : {}),
   };
   await prisma.listing.update({ where: { id: listingId }, data: patch });
+  await replaceDraftListingRepresentatives(listingId, data);
   const apartmentDetails = data.apartmentDetails && typeof data.apartmentDetails === 'object' ? data.apartmentDetails as Record<string, any> : {};
   const landDetails = data.landDetails && typeof data.landDetails === 'object' ? data.landDetails as Record<string, any> : {};
   if (category && (data.area != null || Object.keys(apartmentDetails).length > 0 || Object.keys(landDetails).length > 0 || data.plots != null || data.roadAccessDetails != null)) {

@@ -431,17 +431,18 @@ export async function replaceListingOwners(propertyId: string, owners: CreateLis
   });
 }
 
+// Replace listing ownership with the selected working account, falling back to its agency account.
 async function replaceListingRepresentatives(propertyId: string, agencyId?: string | null, listingOwnerId?: string | null) {
-  const representativeIds = [...new Set([agencyId, listingOwnerId].filter((id): id is string => Boolean(id?.trim())).map((id) => id.trim()))];
+  const representativeId = (listingOwnerId ?? agencyId)?.trim();
   await prisma.listingsRepresentatives.deleteMany({ where: { listingId: propertyId, role: 'listingOwner' } });
-  if (!representativeIds.length) return;
+  if (!representativeId) return;
   await prisma.listingsRepresentatives.createMany({
-    data: representativeIds.map((representativeId) => ({
+    data: [{
       listingId: propertyId,
       representativeId,
       role: 'listingOwner',
       status: null,
-    })),
+    }],
   });
 }
 

@@ -219,6 +219,7 @@ export async function initializeListingCreation(input: {
     createdForId: postingContext.createdForId,
     workingProfileId: postingContext.workingProfileId,
     postingAgencyId: postingContext.postingAgencyId,
+    listingOwner: postingContext.effectiveProfileId,
     transferToId: postingContext.transferToId,
     workingProfileType: postingContext.profileType,
   };

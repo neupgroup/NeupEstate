@@ -185,6 +185,7 @@ export async function addListingCreationInfo(input: {
     current.createdForId = postingContext.createdForId;
     current.workingProfileId = postingContext.workingProfileId;
     current.postingAgencyId = postingContext.postingAgencyId;
+    current.listingOwner = postingContext.effectiveProfileId;
     current.transferToId = postingContext.transferToId;
     current.workingProfileType = postingContext.profileType;
   }
@@ -343,7 +344,7 @@ export async function submitListingCreation(input: CreateListingFormValues, cont
     landDetails: validatedData.landDetails ? { ...validatedData.landDetails, area: areaValueToSqm(validatedData.landDetails.area) } as unknown as LandDetails : undefined,
     plots: validatedData.plots?.map((plot) => ({ ...plot, area: areaValueToSqm(plot.area) })) as unknown as PlotDetails[],
     apartmentUnits: validatedData.apartmentUnits?.map((unit) => ({ ...unit, area: areaValueToSqm(unit.area) })) as unknown as ApartmentUnit[],
-    agency: postingContext.postingAgencyId, listingOwner: validatedData.listingAgentAccountId?.trim() || postingContext.propertyAgentId,
+    agency: postingContext.postingAgencyId, listingOwner: postingContext.effectiveProfileId,
   };
   const existingDraft = targetRequestId
     ? await prisma.listing.findFirst({ where: { id: targetRequestId, status: 'PENDING' } })

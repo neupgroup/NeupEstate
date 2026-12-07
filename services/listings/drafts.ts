@@ -68,6 +68,7 @@ export async function saveListingCreateDraftAction(input: {
     const normalizedInputData = normalizeListingChangeData({
       ...input.data,
       postingAgencyId: postingContext.postingAgencyId,
+      listingOwner: postingContext.effectiveProfileId,
       createdById: postingContext.createdById,
       createdForId: postingContext.createdForId,
       workingProfileId: postingContext.workingProfileId,
