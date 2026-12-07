@@ -1,6 +1,7 @@
 import { prisma } from '@neup/core/database/prisma';
 import { Prisma } from '@/prisma/client';
 import { mapPurposeToEnum, mapTypeToEnum } from '@/inapp/database/adapters';
+import { getListingPriceFields } from '@/services/listings/action-helpers';
 import { upsertDetailTable } from '@/services/listings/update';
 
 // Persist the creation draft to listing columns and store only the form snapshot in the existing creation log.
@@ -68,7 +69,7 @@ export async function saveListingCreationDraft(listingId: string, formData: Reco
     ...(typeof pricing.priceCurrency === 'string' ? { priceCurrency: pricing.priceCurrency.slice(0, 3) } : {}),
     ...(typeof pricing.listed === 'number' ? { priceListed: pricing.listed } : {}),
     ...(typeof pricing.negotiable === 'boolean' ? { priceNegotiable: pricing.negotiable } : {}),
-    ...(typeof pricing.basis === 'string' ? { priceBasis: pricing.basis as any } : {}),
+    ...(typeof pricing.basis === 'string' ? { priceBasis: getListingPriceFields(pricing as any, typeof pricing.listed === 'number' ? pricing.listed : undefined).priceBasis } : {}),
   };
   await prisma.listing.update({ where: { id: listingId }, data: patch });
   await replaceDraftListingRepresentatives(listingId, data);

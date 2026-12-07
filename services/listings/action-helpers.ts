@@ -79,6 +79,9 @@ export function getListingPriceFields(pricing?: ListingPricingInput, fallbackPri
   const selectedUnit = selectedBasis ? pricing?.basisUnits?.[selectedBasis] : undefined;
   const normalizedUnit = selectedUnit?.trim().toLowerCase().replaceAll('_', ' ').replaceAll('-', ' ');
   const areaInSquareMeters = normalizedUnit ? PRICE_AREA_SQUARE_METERS[normalizedUnit] : undefined;
+  const canonicalBasis = selectedBasis && ['total', 'perUnit', 'perMonth', 'perYear', 'perUnitPerMonth', 'perUnitPerYear'].includes(selectedBasis)
+    ? selectedBasis as ListingPriceBasis
+    : null;
   const hasUnitBasis = normalizedBasis.includes('unit') || normalizedBasis.includes('per-aana') || normalizedBasis.includes('per-ropani') || normalizedBasis.includes('per-sqft');
   const frequency = selectedBasis ? pricing?.basisFrequencies?.[selectedBasis]?.trim().toLowerCase() : undefined;
   const isPerUnit = hasUnitBasis || Boolean(areaInSquareMeters);
@@ -89,12 +92,14 @@ export function getListingPriceFields(pricing?: ListingPricingInput, fallbackPri
     ? ['yearly', 'annual'].includes(frequency)
     : normalizedBasis.includes('per-annum') || normalizedBasis.includes('annual') || normalizedBasis.includes('yearly');
 
-  let priceBasis: ListingPriceBasis = 'total';
-  if (isPerUnit && isMonthly) priceBasis = 'perUnitPerMonth';
-  else if (isPerUnit && isYearly) priceBasis = 'perUnitPerYear';
-  else if (isPerUnit) priceBasis = 'perUnit';
-  else if (isMonthly) priceBasis = 'perMonth';
-  else if (isYearly) priceBasis = 'perYear';
+  let priceBasis: ListingPriceBasis = canonicalBasis ?? 'total';
+  if (!canonicalBasis) {
+    if (isPerUnit && isMonthly) priceBasis = 'perUnitPerMonth';
+    else if (isPerUnit && isYearly) priceBasis = 'perUnitPerYear';
+    else if (isPerUnit) priceBasis = 'perUnit';
+    else if (isMonthly) priceBasis = 'perMonth';
+    else if (isYearly) priceBasis = 'perYear';
+  }
 
   let priceAmount = isPerUnit && areaInSquareMeters ? rawAmount / areaInSquareMeters : rawAmount;
   if (frequency === 'quarterly') priceAmount /= 3;

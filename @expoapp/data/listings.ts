@@ -25,6 +25,7 @@ export type ListingCreationRequirement = {
   value?: unknown;
   type: 'string' | 'boolean' | 'date' | 'date.yyyy' | 'date.yyyymm' | 'date.yyyymmdd' | 'datetime' | 'enum' | 'object' | 'array' | `int(${number})` | `decimal(${number},${number})`;
   options?: string[];
+  readAs?: Record<string, string>;
 };
 
 export type ListingCreationResponse = {

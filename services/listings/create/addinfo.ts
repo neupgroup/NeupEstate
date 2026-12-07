@@ -1,5 +1,5 @@
 import { Prisma, prisma } from '@neup/core/database/prisma';
-import { CreateListingSchema, areaValueToSqm, type ApartmentUnit, type CreateListingFormValues, type CreateListingInput, type LandDetails, type PlotDetails } from '@/types';
+import { CreateListingSchema, ListingPriceBasisSchema, areaValueToSqm, type ApartmentUnit, type CreateListingFormValues, type CreateListingInput, type LandDetails, type PlotDetails } from '@/types';
 import { mapPurposeToEnum, mapTypeToEnum } from '@/inapp/database/adapters';
 import { resolveListingCreateContext, type ListingCreateContext } from '@/services/listings/create/context';
 import { createListingDraft, getListingCreationDraft, saveListingCreationDraft } from '@/services/listings/create/_listingDraft';
@@ -94,6 +94,12 @@ async function resolveListingLocation(value: string, structuredLocation: unknown
 // Normalize category and location aliases, then validate fields supplied in this incremental update.
 async function normalizeListingCreationPatch(patch: Record<string, unknown>): Promise<Record<string, unknown>> {
   const normalized = { ...patch };
+  if (Object.prototype.hasOwnProperty.call(normalized, 'priceBasis') && !ListingPriceBasisSchema.safeParse(normalized.priceBasis).success) {
+    throw Object.assign(new Error(`Invalid value for priceBasis. Expected one of: ${ListingPriceBasisSchema.options.join(', ')}.`), {
+      code: 'invalid_price_basis',
+      details: { priceBasis: ['Choose a valid listing price basis.'] },
+    });
+  }
   const fieldCodePaths: Record<string, string> = {
     propertyType: 'category',
     propertyNature: 'types',

@@ -162,7 +162,7 @@ export const PricingBasisSchema = z.enum([
     'per-unit-once(land)',
     'per-unit-timely(rental)',
     'per-unit-once-range(apartments)',
-]);
+]).or(ListingPriceBasisSchema);
 export const PricingOptionsSchema = z.enum(['cash', 'loan', 'mortgage', 'instalment']);
 export const EarningsTypeSchema = z.enum(['rental', 'income']);
 

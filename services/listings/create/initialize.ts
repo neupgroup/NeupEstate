@@ -23,6 +23,7 @@ export type ListingCreationRequirement = {
   value?: unknown;
   type: ListingCreationValueType;
   options?: string[];
+  readAs?: Record<string, string>;
 };
 
 const PURPOSE_OPTIONS = ['Sale', 'Rent', 'Lease', 'Exchange'];
@@ -176,15 +177,22 @@ export function getListingCreationRequirements(data: Record<string, unknown>): L
   }
   if (!pricing.basis) {
     const purpose = String(data.purpose).toLowerCase();
-    const category = String(data.category).toLowerCase();
-    const options = category === 'land'
-      ? purpose === 'rent' || purpose === 'lease'
-        ? ['land-rent-unit', 'land-rent-flat', 'land-rent-monthly', 'land-rent-annual-flat']
-        : ['land-sale-unit', 'land-sale-flat', 'land-sale-per-aana', 'land-sale-per-ropani', 'land-sale-per-sqft']
-      : purpose === 'rent' || purpose === 'lease'
-        ? ['house-rent', 'house-rent-monthly', 'house-rent-annual', 'apartment-rent', 'apartment-rent-monthly', 'apartment-rent-annual']
-        : ['house-sale-flat', 'apartment-sale-flat', 'flat-price'];
-    requirements.push({ key: 'pricing.basis', type: 'enum', options });
+    const options = purpose === 'rent' || purpose === 'lease'
+      ? ['perMonth', 'perYear', 'perUnitPerMonth', 'perUnitPerYear']
+      : ['total', 'perUnit'];
+    requirements.push({
+      key: 'pricing.basis',
+      type: 'enum',
+      options,
+      readAs: {
+        total: 'Flat Price',
+        perUnit: 'Per Unit',
+        perMonth: 'Per Month',
+        perYear: 'Per Year',
+        perUnitPerMonth: 'Per Unit per Month',
+        perUnitPerYear: 'Per Unit per Year',
+      },
+    });
   }
   const displayMode = pricing.priceDisplayMode ?? 'show-price';
   if (displayMode !== 'price-on-call' && displayMode !== 'offer-yours-first' && firstPositivePrice(pricing as never) <= 0) {
