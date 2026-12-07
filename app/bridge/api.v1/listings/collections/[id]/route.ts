@@ -10,7 +10,7 @@ by canonical slug--id. Both listing operations require collection ownership.
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { requireIdentity } from '@/services/listings/action-helpers';
-import { addListingToCollection, getListingCollectionById, removeListingFromCollection } from '@/services/listings/collections';
+import { addListingToCollection, canAccessListingCollection, getListingCollectionById, removeListingFromCollection } from '@/services/listings/collections';
 
 export const dynamic = 'force-dynamic';
 const listingSchema = z.object({ slug: z.string().min(1) });
@@ -19,9 +19,11 @@ type RouteContext = { params: Promise<{ id: string }> };
 // Return a collection only when it belongs to the signed-in account.
 export async function GET(_request: NextRequest, context: RouteContext) {
   try {
-    const accountId = await requireIdentity();
+    let accountId: string | null = null;
+    try { accountId = await requireIdentity(); } catch { accountId = null; }
     const { id } = await context.params;
-    const collection = await getListingCollectionById({ id, accountId });
+    if (!await canAccessListingCollection({ collectionId: id, accountId })) return NextResponse.json({ success: false, error: 'Collection not found.' }, { status: 404 });
+    const collection = await getListingCollectionById({ id, accountId: accountId ?? '' });
     return collection ? NextResponse.json({ success: true, data: collection }) : NextResponse.json({ success: false, error: 'Collection not found.' }, { status: 404 });
   } catch (error) { return authError(error); }
 }

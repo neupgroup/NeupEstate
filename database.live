@@ -491,7 +491,14 @@ Fields:
 > access: ListingCollectionAccess NOT NULL;
 > created_on: timestamp(3) NOT NULL, default: CURRENT_TIMESTAMP;
 > updated_on: timestamp(3) NOT NULL;
-> owned_by: text NOT NULL, references accounts.id, ON DELETE CASCADE;
+
+Table: access_collection, Model: AccessCollection
+Fields:
+> id: uuid PK, NOT NULL, default: gen_random_uuid();
+> collection_id: uuid NOT NULL, references listings_collections.id, ON DELETE CASCADE;
+> target_id: text NOT NULL, references accounts.id, ON DELETE CASCADE;
+> role: ListingCollectionRole NOT NULL;
+> UNIQUE (collection_id, target_id);
 
 Table: listings_collections_properties, Model: ListingCollectionProperty
 Fields:

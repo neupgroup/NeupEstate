@@ -186,8 +186,14 @@ exports.Prisma.ListingCollectionScalarFieldEnum = {
   title: 'title',
   access: 'access',
   createdOn: 'createdOn',
-  updatedOn: 'updatedOn',
-  ownedBy: 'ownedBy'
+  updatedOn: 'updatedOn'
+};
+
+exports.Prisma.AccessCollectionScalarFieldEnum = {
+  id: 'id',
+  collectionId: 'collectionId',
+  targetId: 'targetId',
+  role: 'role'
 };
 
 exports.Prisma.ListingCollectionPropertyScalarFieldEnum = {
@@ -726,6 +732,12 @@ exports.ListingCollectionAccess = exports.$Enums.ListingCollectionAccess = {
   private: 'private'
 };
 
+exports.ListingCollectionRole = exports.$Enums.ListingCollectionRole = {
+  owner: 'owner',
+  creator: 'creator',
+  modifier: 'modifier'
+};
+
 exports.PropertyRepresentativeRole = exports.$Enums.PropertyRepresentativeRole = {
   propertyOwner: 'propertyOwner',
   listingOwner: 'listingOwner',
@@ -770,6 +782,7 @@ exports.Prisma.ModelName = {
   Activity: 'Activity',
   Listing: 'Listing',
   ListingCollection: 'ListingCollection',
+  AccessCollection: 'AccessCollection',
   ListingCollectionProperty: 'ListingCollectionProperty',
   PropertyLink: 'PropertyLink',
   ListingHouse: 'ListingHouse',

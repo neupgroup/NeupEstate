@@ -113,7 +113,7 @@ model Account {
   propertyChangesForProfile       ListingChange[]           @relation("ListingChangeCreatedFor")
   propertyChangesByWorkingProfile ListingChange[]           @relation("ListingChangeWorkingProfile")
   listingRepresentatives          ListingsRepresentatives[]
-  listingCollections              ListingCollection[]
+  collectionAccessRecords         AccessCollection[]
 
   @@index([workingProfile])
   @@map("accounts")
@@ -193,18 +193,35 @@ enum ListingCollectionAccess {
   private
 }
 
-model ListingCollection {
-  id        String                      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  title     String
-  access    ListingCollectionAccess
-  createdOn DateTime                    @default(now()) @map("created_on")
-  updatedOn DateTime                    @updatedAt @map("updated_on")
-  ownedBy   String                      @map("owned_by")
-  owner     Account                     @relation(fields: [ownedBy], references: [id], onDelete: Cascade)
-  listings  ListingCollectionProperty[]
+enum ListingCollectionRole {
+  owner
+  creator
+  modifier
+}
 
-  @@index([ownedBy], map: "listings_collections_owned_by_idx")
+model ListingCollection {
+  id            String                      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title         String
+  access        ListingCollectionAccess
+  createdOn     DateTime                    @default(now()) @map("created_on")
+  updatedOn     DateTime                    @updatedAt @map("updated_on")
+  listings      ListingCollectionProperty[]
+  accessRecords AccessCollection[]
+
   @@map("listings_collections")
+}
+
+model AccessCollection {
+  id           String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  collectionId String                @map("collection_id") @db.Uuid
+  targetId     String                @map("target_id")
+  role         ListingCollectionRole
+  collection   ListingCollection     @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  target       Account               @relation(fields: [targetId], references: [id], onDelete: Cascade)
+
+  @@unique([collectionId, targetId], map: "access_collection_collection_target_key")
+  @@index([targetId], map: "access_collection_target_id_idx")
+  @@map("access_collection")
 }
 
 model ListingCollectionProperty {
