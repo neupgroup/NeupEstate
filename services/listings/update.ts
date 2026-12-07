@@ -119,12 +119,8 @@ function buildCoreData(d: Partial<CreateListingInput> & Record<string, any>) {
     amenities:         Array.isArray(d.amenities) ? d.amenities : [],
     metaTags:          Array.isArray(d.metaTags) ? d.metaTags : [],
     details:           buildListingDetails(d),
-    roadAccessDetails: d.roadAccessDetails ?? null,
     distancing:        d.distancing ?? null,
     earnings:          d.earnings ?? null,
-    landDetails:       d.landDetails ?? null,
-    plots:             d.plots ?? null,
-    apartmentDetails:  d.apartmentDetails ?? null,
     customId:          d.customId ?? null,
   };
 }
@@ -280,16 +276,22 @@ export async function upsertDetailTable(listingId: string, type: ListingTypeValu
       update: { bedrooms: d.bedrooms ?? 0, bathrooms: d.bathrooms ?? 0, floors: d.floors ?? 0, kitchens: d.kitchens ?? 0, livingRooms: d.livingRooms ?? 0, diningRooms: d.diningRooms ?? 0, carParkingSpots: d.carParkingSpots ?? 0, bikeParkingSpots: d.bikeParkingSpots ?? 0, area, facing: d.facing ?? '', roadAccess: d.roadAccess ?? 0 },
     });
   } else if (type === PROPERTY_TYPE.APARTMENT) {
+    const apartment = isPlainObject(d.apartmentDetails) ? d.apartmentDetails : {};
+    const furnished = typeof apartment.furnishing === 'string'
+      ? apartment.furnishing !== 'Unfurnished'
+      : Boolean(d.furnished);
     await prisma.listingApartment.upsert({
       where: { listingsId: listingId },
-      create: { listingsId: listingId, bedrooms: d.bedrooms ?? 0, bathrooms: d.bathrooms ?? 0, onFloor: d.onFloor ?? 0, totalFloors: d.floors ?? 0, balconies: 0, lifts: 0, carParkingSpots: d.carParkingSpots ?? 0, bikeParkingSpots: d.bikeParkingSpots ?? 0, furnished: false, blockName: '', unitNumber: '', superArea: area, builtUpArea: area, maintenanceFee: 0 },
-      update: { bedrooms: d.bedrooms ?? 0, bathrooms: d.bathrooms ?? 0, onFloor: d.onFloor ?? 0, totalFloors: d.floors ?? 0, carParkingSpots: d.carParkingSpots ?? 0, bikeParkingSpots: d.bikeParkingSpots ?? 0, superArea: area, builtUpArea: area },
+      create: { listingsId: listingId, bedrooms: d.bedrooms ?? 0, bathrooms: d.bathrooms ?? 0, onFloor: apartment.onFloor ?? d.onFloor ?? 0, totalFloors: apartment.totalFloors ?? d.floors ?? 0, balconies: apartment.balconies ?? 0, lifts: apartment.lifts ?? 0, carParkingSpots: d.carParkingSpots ?? 0, bikeParkingSpots: d.bikeParkingSpots ?? 0, furnished, blockName: apartment.blockName ?? '', unitNumber: apartment.unitNumber ?? '', superArea: apartment.superArea ?? area, builtUpArea: apartment.builtUpArea ?? area, maintenanceFee: apartment.maintenanceFee ?? 0 },
+      update: { bedrooms: d.bedrooms ?? 0, bathrooms: d.bathrooms ?? 0, onFloor: apartment.onFloor ?? d.onFloor ?? 0, totalFloors: apartment.totalFloors ?? d.floors ?? 0, balconies: apartment.balconies ?? 0, lifts: apartment.lifts ?? 0, carParkingSpots: d.carParkingSpots ?? 0, bikeParkingSpots: d.bikeParkingSpots ?? 0, furnished, blockName: apartment.blockName ?? '', unitNumber: apartment.unitNumber ?? '', superArea: apartment.superArea ?? area, builtUpArea: apartment.builtUpArea ?? area, maintenanceFee: apartment.maintenanceFee ?? 0 },
     });
   } else if (type === PROPERTY_TYPE.LAND) {
+    const landDetails = isPlainObject(d.landDetails) ? d.landDetails : {};
+    const landArea = landDetails.area ?? d.area;
     await prisma.propertyLandDetail.upsert({
       where: { listingsId: listingId },
-      create: { listingsId: listingId, area, facing: d.facing ?? '', roadAccess: d.roadAccess ?? 0, plotShape: '', cornerPlot: false, waterAvailable: false, electricityAvailable: false, boundaryWall: false },
-      update: { area, facing: d.facing ?? '', roadAccess: d.roadAccess ?? 0 },
+      create: { listingsId: listingId, area: areaValueToSqm(landArea), facing: landDetails.facing ?? d.facing ?? '', roadAccess: d.roadAccess ?? 0, plotShape: '', cornerPlot: false, waterAvailable: false, electricityAvailable: false, boundaryWall: false, frontage: landDetails.frontage ?? null, depth: landDetails.depth ?? null, usage: landDetails.usage ?? null, zoning: landDetails.zoning ?? null, topography: landDetails.topography ?? null, plots: d.plots ?? undefined },
+      update: { area: areaValueToSqm(landArea), facing: landDetails.facing ?? d.facing ?? '', roadAccess: d.roadAccess ?? 0, frontage: landDetails.frontage ?? null, depth: landDetails.depth ?? null, usage: landDetails.usage ?? null, zoning: landDetails.zoning ?? null, topography: landDetails.topography ?? null, ...(d.plots !== undefined ? { plots: d.plots } : {}) },
     });
   } else if (type === PROPERTY_TYPE.COMMERCIAL) {
     await prisma.listingCommercial.upsert({
@@ -297,6 +299,23 @@ export async function upsertDetailTable(listingId: string, type: ListingTypeValu
       create: { listingsId: listingId, floor: d.floors ?? 0, washrooms: d.bathrooms ?? 0, parkingSpots: d.carParkingSpots ?? 0, frontage: 0, usableArea: area, buildingType: '' },
       update: { floor: d.floors ?? 0, washrooms: d.bathrooms ?? 0, parkingSpots: d.carParkingSpots ?? 0, usableArea: area },
     });
+  }
+  if (d.roadAccessDetails && typeof d.roadAccessDetails === 'object') {
+    const road = d.roadAccessDetails as Record<string, any>;
+    const widthValue = road.width ?? road.widthValue;
+    const direction = road.directionFromProperty ?? road.direction_from_property;
+    const existingRoad = await prisma.listingRoadDetail.findFirst({ where: { listingsId: listingId } });
+    if (road.type || widthValue != null || direction) {
+      const roadData = {
+        directionFromProperty: direction ?? null,
+        type: road.type ?? null,
+        width: widthValue == null || widthValue === '' ? null : Number(widthValue),
+      };
+      if (existingRoad) await prisma.listingRoadDetail.update({ where: { id: existingRoad.id }, data: roadData });
+      else await prisma.listingRoadDetail.create({ data: { listingsId: listingId, ...roadData } });
+    } else if (existingRoad) {
+      await prisma.listingRoadDetail.delete({ where: { id: existingRoad.id } });
+    }
   }
 }
 

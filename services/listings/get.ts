@@ -12,10 +12,10 @@ import { formatLocationWithParent, normalizeListingChangeStatus, type ListingDra
 export async function getListingDrafts(accountId: string): Promise<ListingDraftSummary[]> {
   try {
     const [creationDrafts, changeDrafts] = await Promise.all([
-      prisma.listing.findMany({
-        where: { draftOwnerId: accountId, status: 'PENDING' },
-        orderBy: { updatedAt: 'desc' },
-        select: { id: true, title: true, type: true, draftData: true, updatedAt: true, locationRecord: { select: { title: true, parent: { select: { title: true } } } } },
+      prisma.listingChange.findMany({
+        where: { accountId, status: 'creation_draft', isApproved: null },
+        orderBy: { modifiedOn: 'desc' },
+        include: { property: { select: { id: true, title: true, type: true, updatedAt: true, locationRecord: { select: { title: true, parent: { select: { title: true } } } } } } },
       }),
       prisma.listingChange.findMany({
         where: { accountId, isApproved: null, status: { in: ['changing', 'deleting'] } },
@@ -25,9 +25,9 @@ export async function getListingDrafts(accountId: string): Promise<ListingDraftS
     ]);
 
     const creationSummaries = creationDrafts.map((draft) => {
-      const data = draft.draftData && typeof draft.draftData === 'object' && !Array.isArray(draft.draftData) ? draft.draftData as Record<string, any> : {};
+      const data = draft.data && typeof draft.data === 'object' && !Array.isArray(draft.data) ? draft.data as Record<string, any> : {};
       const location = data.structuredLocation && typeof data.structuredLocation === 'object' ? [data.structuredLocation.street, data.structuredLocation.municipality, data.structuredLocation.district, data.structuredLocation.province].filter(Boolean).join(', ') : '';
-      return { id: draft.id, propertyId: draft.id, title: String(data.title || draft.title || 'Unfinished property draft'), location: String(data.location || location || formatLocationWithParent(draft.locationRecord) || ''), category: String(data.category || (draft.type ? mapTypeFromEnum(draft.type) : '') || ''), status: 'creation_draft' as const, modifiedOn: draft.updatedAt?.toISOString() ?? '' };
+      return { id: draft.propertyId, propertyId: draft.propertyId, title: String(data.title || draft.property?.title || 'Unfinished property draft'), location: String(data.location || location || formatLocationWithParent(draft.property?.locationRecord) || ''), category: String(data.category || (draft.property?.type ? mapTypeFromEnum(draft.property.type) : '') || ''), status: 'creation_draft' as const, modifiedOn: draft.modifiedOn.toISOString() };
     });
     const changeSummaries = changeDrafts.map((draft) => {
       const data = draft.data && typeof draft.data === 'object' && !Array.isArray(draft.data) ? draft.data as Record<string, any> : {};

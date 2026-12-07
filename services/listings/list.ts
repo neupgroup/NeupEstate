@@ -109,7 +109,7 @@ export async function getPaginatedListings(opts: {
       }
 
       if (normalizedStatuses.includes('draft') || normalizedStatuses.includes('drafts')) {
-        statusConditions.push({ status: { in: [PROPERTY_STATUS.PENDING, PROPERTY_STATUS.AWAITING_CREATION] }, draftOwnerId: { not: null } });
+        statusConditions.push({ status: PROPERTY_STATUS.PENDING, changes: { some: { status: 'creation_draft', isApproved: null } } });
       }
       andClauses.push({ OR: statusConditions.length ? statusConditions : [{ id: { in: [] } }] });
     }
@@ -225,10 +225,10 @@ export async function getPaginatedListings(opts: {
 export async function getListingDrafts(accountId: string): Promise<ListingDraftSummary[]> {
   try {
     const [creationDrafts, changeDrafts] = await Promise.all([
-      prisma.listing.findMany({
-        where: { draftOwnerId: accountId, status: 'PENDING' },
-        orderBy: { updatedAt: 'desc' },
-        select: { id: true, title: true, type: true, draftData: true, updatedAt: true, locationRecord: { select: { title: true, parent: { select: { title: true } } } } },
+      prisma.listingChange.findMany({
+        where: { accountId, status: 'creation_draft', isApproved: null },
+        orderBy: { modifiedOn: 'desc' },
+        include: { property: { select: { id: true, title: true, type: true, updatedAt: true, locationRecord: { select: { title: true, parent: { select: { title: true } } } } } } },
       }),
       prisma.listingChange.findMany({
         where: { accountId, isApproved: null, status: { in: ['changing', 'deleting'] } },
@@ -238,8 +238,8 @@ export async function getListingDrafts(accountId: string): Promise<ListingDraftS
     ]);
 
     const creationSummaries = creationDrafts.map((draft) => {
-      const data = draft.draftData && typeof draft.draftData === 'object' && !Array.isArray(draft.draftData)
-        ? draft.draftData as Record<string, any>
+      const data = draft.data && typeof draft.data === 'object' && !Array.isArray(draft.data)
+        ? draft.data as Record<string, any>
         : {};
       const locationParts = data.structuredLocation && typeof data.structuredLocation === 'object'
         ? [
@@ -251,13 +251,13 @@ export async function getListingDrafts(accountId: string): Promise<ListingDraftS
         : [];
 
       return {
-        id: draft.id,
-        propertyId: draft.id,
-        title: String(data.title || draft.title || 'Unfinished property draft'),
-        location: String(data.location || locationParts.join(', ') || formatLocationWithParent(draft.locationRecord) || ''),
-        category: String(data.category || (draft.type ? mapTypeFromEnum(draft.type) : '') || ''),
+        id: draft.propertyId,
+        propertyId: draft.propertyId,
+        title: String(data.title || draft.property?.title || 'Unfinished property draft'),
+        location: String(data.location || locationParts.join(', ') || formatLocationWithParent(draft.property?.locationRecord) || ''),
+        category: String(data.category || (draft.property?.type ? mapTypeFromEnum(draft.property.type) : '') || ''),
         status: 'creation_draft' as const,
-        modifiedOn: draft.updatedAt?.toISOString() ?? '',
+        modifiedOn: draft.modifiedOn.toISOString(),
       };
     });
 
@@ -394,7 +394,7 @@ export async function getPendingListings(limit = 50): Promise<Listing[]> {
       where: {
         OR: [
           { status: PROPERTY_STATUS.AWAITING_CREATION },
-          { status: PROPERTY_STATUS.PENDING, draftOwnerId: null },
+          { status: PROPERTY_STATUS.PENDING, changes: { none: { status: { in: ['creation_draft', 'creation_pending', 'creating'] } } } },
         ],
       },
       orderBy: { updatedAt: 'desc' },
@@ -439,7 +439,6 @@ export async function getAwaitingReviewItems(
             id: true,
             title: true,
             type: true,
-            draftData: true,
             locationRecord: { select: { title: true, parent: { select: { title: true } } } },
           },
         },
@@ -447,11 +446,7 @@ export async function getAwaitingReviewItems(
     });
 
     const draftItems = drafts.map((draft) => {
-      const listingDraftData = draft.property?.draftData;
-      const sourceData = ['creation_pending', 'creating', 'creation_draft'].includes(draft.status)
-        && listingDraftData && typeof listingDraftData === 'object' && !Array.isArray(listingDraftData)
-        ? listingDraftData
-        : draft.data;
+      const sourceData = draft.data;
       const data = (sourceData && typeof sourceData === 'object' && !Array.isArray(sourceData))
         ? sourceData as Record<string, any>
         : {};

@@ -162,8 +162,6 @@ exports.Prisma.ListingScalarFieldEnum = {
   type: 'type',
   purpose: 'purpose',
   status: 'status',
-  draftData: 'draftData',
-  draftOwnerId: 'draftOwnerId',
   priceBasis: 'priceBasis',
   priceCurrency: 'priceCurrency',
   priceListed: 'priceListed',
@@ -171,12 +169,8 @@ exports.Prisma.ListingScalarFieldEnum = {
   geoLocation: 'geoLocation',
   location: 'location',
   details: 'details',
-  roadAccessDetails: 'roadAccessDetails',
   distancing: 'distancing',
   earnings: 'earnings',
-  landDetails: 'landDetails',
-  plots: 'plots',
-  apartmentDetails: 'apartmentDetails',
   metaTags: 'metaTags',
   amenities: 'amenities',
   createdAt: 'createdAt',
@@ -237,7 +231,21 @@ exports.Prisma.PropertyLandDetailScalarFieldEnum = {
   cornerPlot: 'cornerPlot',
   waterAvailable: 'waterAvailable',
   electricityAvailable: 'electricityAvailable',
-  boundaryWall: 'boundaryWall'
+  boundaryWall: 'boundaryWall',
+  frontage: 'frontage',
+  depth: 'depth',
+  usage: 'usage',
+  zoning: 'zoning',
+  topography: 'topography',
+  plots: 'plots'
+};
+
+exports.Prisma.ListingRoadDetailScalarFieldEnum = {
+  id: 'id',
+  directionFromProperty: 'directionFromProperty',
+  listingsId: 'listingsId',
+  type: 'type',
+  width: 'width'
 };
 
 exports.Prisma.ListingCommercialScalarFieldEnum = {
@@ -744,6 +752,7 @@ exports.Prisma.ModelName = {
   ListingHouse: 'ListingHouse',
   ListingApartment: 'ListingApartment',
   PropertyLandDetail: 'PropertyLandDetail',
+  ListingRoadDetail: 'ListingRoadDetail',
   ListingCommercial: 'ListingCommercial',
   PropertyOwner: 'PropertyOwner',
   ListingsRepresentatives: 'ListingsRepresentatives',

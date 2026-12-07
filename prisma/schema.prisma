@@ -143,8 +143,6 @@ model Listing {
   type               PropertyType?
   purpose            PropertyPurpose?
   status             PropertyStatus  @default(PENDING)
-  draftData          Json?           @map("draft_data") @db.JsonB
-  draftOwnerId       String?         @map("draft_owner_id")
   priceBasis         ListingPriceBasis?
   priceCurrency      String?         @db.VarChar(3)
   priceListed        Decimal?        @db.Decimal(22, 10)
@@ -153,12 +151,8 @@ model Listing {
   location           String?         @db.Uuid
   locationRecord     Location?       @relation(fields: [location], references: [id], onDelete: Restrict, onUpdate: Cascade)
   details            Json?
-  roadAccessDetails  Json?
   distancing         Json?
   earnings           Json?
-  landDetails        Json?
-  plots              Json?
-  apartmentDetails   Json?
   metaTags           String[]        @default([])
   amenities          String[]        @default([])
   createdAt          DateTime        @default(now())
@@ -171,6 +165,7 @@ model Listing {
   houseDetail        ListingHouse?
   apartmentDetail    ListingApartment?
   landDetail         PropertyLandDetail?
+  roadDetails        ListingRoadDetail[]
   commercialDetail   ListingCommercial?
   owners             PropertyOwner[]
   documents          ListingsDocuments[]
@@ -187,7 +182,6 @@ model Listing {
   @@index([status], map: "listings_status_idx")
   @@index([slug], map: "listings_slug_idx")
   @@index([location], map: "listings_location_idx")
-  @@index([draftOwnerId, status], map: "listings_draft_owner_status_idx")
   @@map("listings")
 }
 
@@ -255,10 +249,29 @@ model PropertyLandDetail {
   waterAvailable        Boolean
   electricityAvailable  Boolean
   boundaryWall          Boolean
+  frontage              Decimal? @db.Decimal(18, 8)
+  depth                 Decimal? @db.Decimal(18, 8)
+  usage                 String?   @db.VarChar(50)
+  zoning                String?   @db.VarChar(50)
+  topography            String?   @db.VarChar(50)
+  plots                 Json?     @db.JsonB
 
   property              Listing @relation(fields: [listingsId], references: [id], onDelete: Cascade)
 
   @@map("listings_details__land")
+}
+
+model ListingRoadDetail {
+  id                    String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  directionFromProperty String?  @map("direction_from_property") @db.VarChar(50)
+  listingsId            String   @map("listings_id") @db.Uuid
+  type                  String?  @db.VarChar(50)
+  width                 Decimal? @db.Decimal(18, 8)
+
+  property              Listing  @relation(fields: [listingsId], references: [id], onDelete: Cascade)
+
+  @@index([listingsId])
+  @@map("listing_details_road")
 }
 
 model ListingCommercial {

@@ -714,22 +714,20 @@ export async function ListingDetails({ id, review = false }: ListingDetailsProps
         hasPermission(PERMISSIONS.estate.listing.transfer),
     ]);
     const canEditOwnership = canUpdateListing && canTransferListing;
-    const listingDraft = await prisma.listing.findUnique({
-        where: { id },
-        select: { id: true, status: true, isApproved: true, draftData: true, draftOwnerId: true, createdAt: true, updatedAt: true },
-    });
-    const listingDraftData = listingDraft?.draftData && typeof listingDraft.draftData === 'object' && !Array.isArray(listingDraft.draftData)
-        ? listingDraft.draftData as Record<string, any>
+    const listingDraft = await prisma.listing.findUnique({ where: { id }, select: { id: true, status: true, isApproved: true, createdAt: true, updatedAt: true } });
+    const creationDraftLog = await prisma.listingChange.findFirst({ where: { propertyId: id, status: { in: ['creation_draft', 'creation_pending', 'creating'] }, isApproved: null }, orderBy: { modifiedOn: 'desc' }, include: { account: { select: { id: true } } } });
+    const listingDraftData = creationDraftLog?.data && typeof creationDraftLog.data === 'object' && !Array.isArray(creationDraftLog.data)
+        ? creationDraftLog.data as Record<string, any>
         : null;
     const creationDraft = listingDraft && listingDraftData && listingDraft.status === 'PENDING'
         ? {
             id: listingDraft.id,
             propertyId: listingDraft.id,
-            accountId: listingDraft.draftOwnerId,
+            accountId: creationDraftLog?.accountId,
             status: 'creation_draft',
             isApproved: listingDraft.isApproved,
             data: listingDraftData,
-            modifiedOn: listingDraft.updatedAt ?? listingDraft.createdAt,
+            modifiedOn: creationDraftLog?.modifiedOn ?? listingDraft.updatedAt ?? listingDraft.createdAt,
             createdOn: listingDraft.createdAt,
             account: null,
         }

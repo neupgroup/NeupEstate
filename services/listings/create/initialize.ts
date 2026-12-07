@@ -222,7 +222,7 @@ export async function initializeListingCreation(input: {
     transferToId: postingContext.transferToId,
     workingProfileType: postingContext.profileType,
   };
-  const listing = await createListingDraft({ ownerId: input.actorAccountId, draftData: data });
+  const listing = await createListingDraft({ ownerId: input.actorAccountId, formData: data });
 
   return {
     creationId: listing.id,

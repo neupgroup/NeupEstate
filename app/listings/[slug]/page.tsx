@@ -539,10 +539,8 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
             {property.roadAccessDetails && (
               <DetailCard title="Road Access" icon={<Milestone className="h-5 w-5"/>}>
                   <DetailItem label="Type" value={property.roadAccessDetails.type} />
-                  <DetailItem label="Width" value={`${property.roadAccessDetails.widthValue} ${property.roadAccessDetails.widthUnit}`} />
-                  <DetailItem label="Condition" value={property.roadAccessDetails.condition} />
-                  <DetailItem label="Distance to Main Road" value={`${property.roadAccessDetails.distanceToMainRoadValue} ${property.roadAccessDetails.distanceToMainRoadUnit}`} />
-                  <DetailItem label="Accessibility" value={property.roadAccessDetails.accessibility} />
+                  <DetailItem label="Width" value={property.roadAccessDetails.width == null ? undefined : `${property.roadAccessDetails.width} ${property.roadAccessDetails.widthUnit}`} />
+                  <DetailItem label="Direction from Property" value={property.roadAccessDetails.directionFromProperty} />
               </DetailCard>
             )}
 

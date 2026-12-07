@@ -17,8 +17,7 @@ import { PERMISSIONS } from '@/services/permission-names';;
 import { prisma } from '@neup/core/database/prisma';
 import { Prisma } from '@/prisma/client';
 import { resolveListingCreateContext } from '@/services/listings/create/context';
-import { createListingDraft } from '@/services/listings/create/_listingDraft';
-import { mapPurposeToEnum, mapTypeToEnum } from '@/inapp/database/adapters';
+import { createListingDraft, getListingCreationDraft, saveListingCreationDraft } from '@/services/listings/create/_listingDraft';
 import { requireIdentity, formatLocationString, firstPositivePrice, cleanPricing, cleanPricingMetadata, deepMergeJson, normalizeOwnerEntries, normalizeListingChangeData, mapListingToCreateFormValues } from '@/services/listings/action-helpers';
 
 type ListingChangeDraftStatus =
@@ -32,9 +31,9 @@ type ListingChangeDraftStatus =
 
 ::private
 
-These actions persist the multi-step create form in `listings.draft_data` before
-submission so unfinished work can be resumed by listing ID. Partial saves keep
-raw form-shaped data; final submission creates a linked review log.
+These actions persist values with schema columns on the listings row, store
+columnless values in `listings.details`, and keep the resumable form snapshot in
+the existing listing creation log.
 
 ::private end
 ::end
@@ -59,18 +58,13 @@ export async function saveListingCreateDraftAction(input: {
     });
     const requestedChangeId = input.changeId?.trim() || null;
     const existingDraft = requestedChangeId
-      ? await prisma.listing.findFirst({
-          where: {
-            id: requestedChangeId,
-            draftOwnerId: actorId,
-            status: 'PENDING',
-          },
-        })
+      ? await prisma.listing.findFirst({ where: { id: requestedChangeId, status: 'PENDING' } })
       : null;
-    if (requestedChangeId && !existingDraft) throw new Error('Property draft not found or unavailable.');
+    const existingCreationLog = requestedChangeId ? await getListingCreationDraft(requestedChangeId, actorId) : null;
+    if (requestedChangeId && (!existingDraft || !existingCreationLog)) throw new Error('Property draft not found or unavailable.');
 
     const normalizedExistingData = existingDraft
-      ? normalizeListingChangeData((existingDraft.draftData ?? {}) as Record<string, any>)
+      ? normalizeListingChangeData((existingCreationLog?.data ?? {}) as Record<string, any>)
       : {};
     const normalizedInputData = normalizeListingChangeData({
       ...input.data,
@@ -86,15 +80,10 @@ export async function saveListingCreateDraftAction(input: {
     const mergedData = existingDraft
       ? deepMergeJson(normalizedExistingData, normalizedInputData)
       : normalizedInputData;
-    const listingFields = {
-      status: 'PENDING' as const,
-      draftData: mergedData as any,
-      ...(typeof mergedData.category === 'string' ? { type: mapTypeToEnum(mergedData.category) } : {}),
-      ...(typeof mergedData.purpose === 'string' ? { purpose: mapPurposeToEnum(mergedData.purpose) } : {}),
-    };
     const draft = existingDraft
-      ? await prisma.listing.update({ where: { id: existingDraft.id }, data: listingFields })
-      : await createListingDraft({ ownerId: actorId, draftData: mergedData });
+      ? existingDraft
+      : await createListingDraft({ ownerId: actorId, formData: mergedData });
+    if (existingDraft) await saveListingCreationDraft(existingDraft.id, mergedData, actorId);
 
     return { success: true, changeId: draft.id, propertyId: draft.id };
   } catch (e: any) {
@@ -125,26 +114,21 @@ export async function getCurrentListingCreateDraftAction(changeId?: string | nul
     const actorId = await requireIdentity();
     const requestedChangeId = changeId?.trim() || null;
     const draft = requestedChangeId
-      ? await prisma.listing.findFirst({
-          where: {
-            id: requestedChangeId,
-            draftOwnerId: actorId,
-            status: 'PENDING',
-          },
-        })
+      ? await prisma.listing.findFirst({ where: { id: requestedChangeId, status: 'PENDING' } })
       : null;
+    const creationLog = draft ? await getListingCreationDraft(draft.id, actorId) : null;
 
-    if (!draft) {
+    if (!draft || !creationLog) {
       return { success: true };
     }
 
-    const normalizedData = normalizeListingChangeData((draft.draftData ?? {}) as Record<string, any>);
+    const normalizedData = normalizeListingChangeData((creationLog.data ?? {}) as Record<string, any>);
     return {
       success: true,
       changeId: draft.id,
       data: normalizedData,
       status: draft.status === 'PENDING' ? 'creation_pending' : 'creation_draft',
-      accountId: draft.draftOwnerId ?? '',
+      accountId: creationLog.accountId ?? '',
       modifiedOn: draft.updatedAt?.toISOString() ?? new Date().toISOString(),
       postingAgencyId: typeof normalizedData.postingAgencyId === 'string'
         ? normalizedData.postingAgencyId
@@ -612,7 +596,7 @@ export async function reviewListingChangeAction(input: {
         ...(input.propertyId ? { propertyId: input.propertyId } : {}),
         isApproved: null,
       },
-      include: { property: { select: { draftData: true } } },
+      include: { property: { select: { id: true } } },
     });
     if (!request) {
       const listingId = input.propertyId ?? input.changeId;
@@ -623,7 +607,7 @@ export async function reviewListingChangeAction(input: {
           isApproved: null,
         },
         orderBy: { modifiedOn: 'desc' },
-        include: { property: { select: { draftData: true } } },
+        include: { property: { select: { id: true } } },
       });
     }
 
@@ -638,12 +622,7 @@ export async function reviewListingChangeAction(input: {
 
     if (input.approve) {
       const creationStatus = ['creation_pending', 'creating', 'creation_draft'].includes(request.status);
-      const storedListingData = request.property?.draftData;
-      const requestData = normalizeListingChangeData(
-        creationStatus && storedListingData && typeof storedListingData === 'object' && !Array.isArray(storedListingData)
-          ? storedListingData as Record<string, any>
-          : request.data as Record<string, any>,
-      );
+      const requestData = normalizeListingChangeData(request.data as Record<string, any>);
       const internalAcceptedFieldBlacklist = new Set([
         'postingAgencyId',
         'createdById',
@@ -681,9 +660,9 @@ export async function reviewListingChangeAction(input: {
           ? request.propertyId
           : await createListingRecord(requestData as CreateListingInput);
         if (request.propertyId) {
+          await prisma.listing.update({ where: { id: createdListingId }, data: { status: 'AWAITING_CREATION' } });
           await updateListingWithExtractedData(createdListingId, requestData as any);
           await approveListing(createdListingId);
-          await prisma.listing.update({ where: { id: createdListingId }, data: { draftData: Prisma.DbNull, draftOwnerId: null } });
         }
         await createListingLog({
           propertyId: createdListingId,
@@ -813,14 +792,14 @@ export async function getListingCreateDraftAction(propertyId: string): Promise<{
   error?: string;
 }> {
   try {
-    const listingDraft = await prisma.listing.findUnique({
-      where: { id: propertyId },
-      select: { status: true, draftData: true },
-    });
-    if (listingDraft && listingDraft.status === 'PENDING' && listingDraft.draftData) {
+    const [listingDraft, creationDraft] = await Promise.all([
+      prisma.listing.findUnique({ where: { id: propertyId }, select: { status: true } }),
+      getListingCreationDraft(propertyId),
+    ]);
+    if (listingDraft?.status === 'PENDING' && creationDraft?.data) {
       return {
         success: true,
-        data: (listingDraft.draftData ?? {}) as Partial<CreateListingFormValues>,
+        data: (creationDraft.data ?? {}) as Partial<CreateListingFormValues>,
       };
     }
 

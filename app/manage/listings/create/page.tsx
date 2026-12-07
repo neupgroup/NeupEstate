@@ -66,7 +66,6 @@ const DEFAULT_CREATE_PROPERTY_VALUES: CreateListingFormValues = {
     },
     roadAccessDetails: {
         widthUnit: 'ft',
-        distanceToMainRoadUnit: 'km',
     },
     distancing: {
         unit: 'km',

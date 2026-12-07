@@ -241,12 +241,9 @@ export type Pricing = z.infer<typeof PricingSchema>;
 
 export const RoadAccessDetailsSchema = z.object({
     type: RoadTypeSchema.optional(),
-    widthValue: emptyStringToUndefinedNumber,
+    width: emptyStringToUndefinedNumber,
     widthUnit: z.enum(['ft', 'm']).default('ft'),
-    condition: RoadConditionSchema.optional(),
-    distanceToMainRoadValue: emptyStringToUndefinedNumber,
-    distanceToMainRoadUnit: DistanceUnitSchema.default('km'),
-    accessibility: RoadAccessibilitySchema.optional(),
+    directionFromProperty: z.string().optional(),
 });
 export type RoadAccessDetails = z.infer<typeof RoadAccessDetailsSchema>;
 

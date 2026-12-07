@@ -2,7 +2,7 @@ import { Prisma, prisma } from '@neup/core/database/prisma';
 import { CreateListingSchema, areaValueToSqm, type ApartmentUnit, type CreateListingFormValues, type CreateListingInput, type LandDetails, type PlotDetails } from '@/types';
 import { mapPurposeToEnum, mapTypeToEnum } from '@/inapp/database/adapters';
 import { resolveListingCreateContext, type ListingCreateContext } from '@/services/listings/create/context';
-import { createListingDraft } from '@/services/listings/create/_listingDraft';
+import { createListingDraft, getListingCreationDraft, saveListingCreationDraft } from '@/services/listings/create/_listingDraft';
 import { cleanPricing, firstPositivePrice, formatLocationString, normalizeOwnerEntries } from '@/services/listings/action-helpers';
 import { getListingCreationRequirements, getListingCreationStep, initializeListingCreation, type ListingCreationInitialization } from '@/services/listings/create/initialize';
 
@@ -162,14 +162,15 @@ export async function addListingCreationInfo(input: {
 }): Promise<ListingCreationInitialization & { complete: boolean }> {
   const request = await prisma.listing.findUnique({
     where: { id: input.creationId },
-    select: { id: true, draftOwnerId: true, status: true, draftData: true },
+    select: { id: true, status: true },
   });
-  if (!request || request.draftOwnerId !== input.actorAccountId || request.status !== 'PENDING') {
+  const savedDraft = request ? await getListingCreationDraft(request.id, input.actorAccountId) : null;
+  if (!request || !savedDraft || request.status !== 'PENDING') {
     throw new Error('Creation request not found or unavailable.');
   }
 
-  const savedData = request.draftData && typeof request.draftData === 'object' && !Array.isArray(request.draftData)
-    ? request.draftData as Record<string, unknown>
+  const savedData = savedDraft.data && typeof savedDraft.data === 'object' && !Array.isArray(savedDraft.data)
+    ? savedDraft.data as Record<string, unknown>
     : {};
   const guidedFormData = savedData._guidedFormData && typeof savedData._guidedFormData === 'object' && !Array.isArray(savedData._guidedFormData)
     ? savedData._guidedFormData as Record<string, unknown>
@@ -231,19 +232,9 @@ export async function addListingCreationInfo(input: {
 
   // Save the guided form state directly on the listing as each stage changes.
   if (typeof current.category === 'string' && typeof current.purpose === 'string') {
-    await prisma.listing.update({
-      where: { id: request.id },
-      data: {
-        type: mapTypeToEnum(current.category),
-        purpose: mapPurposeToEnum(current.purpose),
-        draftData: toPrismaJsonValue(current),
-      },
-    });
+    await saveListingCreationDraft(request.id, current, input.actorAccountId);
   } else {
-    await prisma.listing.update({
-      where: { id: request.id },
-      data: { draftData: toPrismaJsonValue(current) },
-    });
+    await saveListingCreationDraft(request.id, current, input.actorAccountId);
   }
 
   if (activeStep === 1 && getListingCreationRequirements(current).length === 0) current._guidedStep = 2;
@@ -270,12 +261,7 @@ export async function addListingCreationInfo(input: {
       complete: true,
     };
   }
-  await prisma.listing.update({
-    where: { id: request.id },
-    data: {
-      draftData: toPrismaJsonValue(current),
-    },
-  });
+  await saveListingCreationDraft(request.id, current, input.actorAccountId);
 
   return {
     creationId: request.id,
@@ -300,12 +286,12 @@ export async function updateGuidedListingCreation(input: {
     return initializeListingCreation({ actorAccountId: input.actorAccountId, workingProfileId: input.workingProfileId });
   }
   if (!input.patch || Object.keys(input.patch).length === 0) {
-    const record = await prisma.listing.findFirst({
-      where: { id: input.creationId, draftOwnerId: input.actorAccountId, status: 'PENDING' },
-      select: { id: true, status: true, draftData: true },
-    });
-    if (!record) throw Object.assign(new Error('Creation request not found or unavailable.'), { status: 404, code: 'creation_not_found' });
-    const stored = record.draftData && typeof record.draftData === 'object' && !Array.isArray(record.draftData) ? record.draftData as Record<string, unknown> : {};
+    const [record, draft] = await Promise.all([
+      prisma.listing.findFirst({ where: { id: input.creationId, status: 'PENDING' }, select: { id: true, status: true } }),
+      getListingCreationDraft(input.creationId, input.actorAccountId),
+    ]);
+    if (!record || !draft) throw Object.assign(new Error('Creation request not found or unavailable.'), { status: 404, code: 'creation_not_found' });
+    const stored = draft.data && typeof draft.data === 'object' && !Array.isArray(draft.data) ? draft.data as Record<string, unknown> : {};
     const data = stored._guidedFormData && typeof stored._guidedFormData === 'object' && !Array.isArray(stored._guidedFormData)
       ? stored._guidedFormData as Record<string, unknown>
       : stored;
@@ -350,11 +336,13 @@ export async function submitListingCreation(input: CreateListingFormValues, cont
     agency: postingContext.postingAgencyId, listingOwner: validatedData.listingAgentAccountId?.trim() || postingContext.propertyAgentId,
   };
   const existingDraft = targetRequestId
-    ? await prisma.listing.findFirst({ where: { id: targetRequestId, draftOwnerId: actorId, status: 'PENDING' } })
+    ? await prisma.listing.findFirst({ where: { id: targetRequestId, status: 'PENDING' } })
     : null;
-  if (targetRequestId && !existingDraft) throw new Error('Creation request not found or unavailable.');
+  const existingCreationLog = targetRequestId ? await getListingCreationDraft(targetRequestId, actorId) : null;
+  if (targetRequestId && (!existingDraft || !existingCreationLog)) throw new Error('Creation request not found or unavailable.');
   const data = { ...serviceInput, postingAgencyId: postingContext.postingAgencyId, createdById: postingContext.createdById, createdForId: postingContext.createdForId, workingProfileId: postingContext.workingProfileId, transferToId: postingContext.transferToId, created_by: postingContext.createdById, transfer_to: postingContext.transferToId, workingProfileType: postingContext.profileType } as any;
-  const listing = existingDraft ?? await createListingDraft({ ownerId: actorId, draftData: data });
+  const listing = existingDraft ?? await createListingDraft({ ownerId: actorId, formData: data });
+  if (existingDraft) await saveListingCreationDraft(existingDraft.id, data, actorId);
   const existingReviewRequest = existingDraft?.status === 'PENDING'
       ? await prisma.listingChange.findFirst({ where: { propertyId: listing.id, status: 'creation_pending', isApproved: null }, orderBy: { modifiedOn: 'desc' } })
     : null;
@@ -363,7 +351,6 @@ export async function submitListingCreation(input: CreateListingFormValues, cont
       where: { id: listing.id },
       data: {
         status: 'PENDING',
-        draftData: toPrismaJsonValue(data),
         type: mapTypeToEnum(validatedData.category),
         purpose: mapPurposeToEnum(validatedData.purpose),
       },
@@ -376,7 +363,7 @@ export async function submitListingCreation(input: CreateListingFormValues, cont
         createdById: postingContext.createdById,
         createdForId: postingContext.createdForId,
         workingProfileId: postingContext.workingProfileId,
-        data: toPrismaJsonValue({}),
+        data: toPrismaJsonValue(data),
         modifiedOn: new Date(),
     };
     return existingReviewRequest
@@ -405,11 +392,10 @@ export async function createListingDraftRequest(input: { actorId: string; postin
  * Callers should provide the typed values described by the signature; transport-specific parsing and response handling remain outside this service.
  */
 export async function editUncreatedListingDraftRequest(input: { requestId: string; actorId?: string; postingAgencyId?: string | null; workingProfileId?: string | null; data: CreateListingFormValues }) {
-  const request = await prisma.listing.findUnique({ where: { id: input.requestId }, select: { id: true, draftOwnerId: true, status: true } });
-  if (!request || request.status !== 'PENDING') throw new Error('Pending create request not found.');
-  if (!request.draftOwnerId) throw new Error('The pending listing draft has no owner.');
-  if (input.actorId && request.draftOwnerId !== input.actorId) throw new Error('The provided requestId does not belong to the provided accountId.');
-  const result = await submitListingCreation(input.data, { actorAccountId: request.draftOwnerId, postingAgencyId: input.postingAgencyId, workingProfileId: input.workingProfileId }, request.id);
+  const request = await prisma.listing.findUnique({ where: { id: input.requestId }, select: { id: true, status: true } });
+  const creationLog = request ? await getListingCreationDraft(request.id, input.actorId) : null;
+  if (!request || request.status !== 'PENDING' || !creationLog?.accountId) throw new Error('Pending create request not found.');
+  const result = await submitListingCreation(input.data, { actorAccountId: creationLog.accountId, postingAgencyId: input.postingAgencyId, workingProfileId: input.workingProfileId }, request.id);
   if (result.propertyId !== request.id) throw new Error('The provided requestId does not match the active pending create listing.');
   return result;
 }

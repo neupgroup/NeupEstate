@@ -72,7 +72,6 @@ const DEFAULT_DRAFT_PROPERTY_VALUES: UpdateListingFormValues = {
     },
     roadAccessDetails: {
         widthUnit: 'ft',
-        distanceToMainRoadUnit: 'km',
     },
     distancing: {
         unit: 'km',

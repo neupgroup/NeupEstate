@@ -1,17 +1,87 @@
 import { prisma } from '@neup/core/database/prisma';
 import { Prisma } from '@/prisma/client';
 import { mapPurposeToEnum, mapTypeToEnum } from '@/inapp/database/adapters';
+import { upsertDetailTable } from '@/services/listings/update';
 
-// Create a PENDING listing row with its owner and complete current draft payload.
-export async function createListingDraft(input: { ownerId: string; draftData: Record<string, unknown> }) {
-  return prisma.listing.create({
-    data: {
-      status: 'PENDING',
-      draftOwnerId: input.ownerId,
-      draftData: JSON.parse(JSON.stringify(input.draftData)) as Prisma.InputJsonValue,
-      ...(typeof input.draftData.category === 'string' ? { type: mapTypeToEnum(input.draftData.category) } : {}),
-      ...(typeof input.draftData.purpose === 'string' ? { purpose: mapPurposeToEnum(input.draftData.purpose) } : {}),
-    },
-    select: { id: true },
+// Persist the creation draft to listing columns and store only the form snapshot in the existing creation log.
+export async function createListingDraft(input: { ownerId: string; formData: Record<string, unknown> }) {
+  const listing = await prisma.listing.create({ data: { status: 'PENDING' }, select: { id: true } });
+  await saveListingCreationDraft(listing.id, input.formData, input.ownerId);
+  return listing;
+}
+
+// Update fields that have listing columns and retain only unmatched form values in the details JSON field.
+export async function saveListingCreationDraft(listingId: string, formData: Record<string, unknown>, ownerId: string) {
+  const data = { ...formData };
+  const knownFields = new Set([
+    'title', 'description', 'category', 'type', 'purpose', 'status', 'images', 'media', 'pricing', 'location', 'locationId',
+    'latitude', 'longitude', 'amenities', 'metaTags', 'details', 'roadAccessDetails', 'distancing', 'earnings',
+    'landDetails', 'plots', 'apartmentDetails', 'area', 'bedrooms', 'bathrooms', 'floors', 'kitchens',
+    'livingRooms', 'diningRooms', 'carParkingSpots', 'bikeParkingSpots', 'furnished', 'buildYear', 'facing', 'roadAccess',
+    'onFloor', 'balconies', 'lifts', 'blockName', 'unitNumber', 'superArea', 'builtUpArea', 'maintenanceFee', 'showMap',
+    'showOwnerInformation', 'isPrivate', 'attachedBathrooms', 'homeOffices', 'libraries', 'studyRooms', 'meetingRooms',
+    'guestRooms', 'workersCabins', 'poojaRooms', 'storeRooms', 'owners', 'documents', 'listingAgentAccountId', 'agency',
+  ]);
+  const extras = Object.fromEntries(Object.entries(data).filter(([key]) => !knownFields.has(key)));
+  const pricingExtras = Object.fromEntries(Object.entries(data.pricing && typeof data.pricing === 'object' ? data.pricing as Record<string, unknown> : {})
+    .filter(([key]) => !['basis', 'listed', 'priceCurrency', 'negotiable'].includes(key)));
+  if (Object.keys(pricingExtras).length) extras.pricing = pricingExtras;
+  if (typeof data.location === 'string' && typeof data.locationId !== 'string') extras.location = data.location;
+  const oldDetails = data.details && typeof data.details === 'object' && !Array.isArray(data.details)
+    ? data.details as Record<string, unknown>
+    : {};
+  const details = { ...oldDetails, ...extras };
+  const pricing = data.pricing && typeof data.pricing === 'object' ? data.pricing as Record<string, unknown> : {};
+  const category = typeof data.category === 'string' ? data.category : typeof data.type === 'string' ? data.type : undefined;
+  const patch: Prisma.ListingUpdateInput = {
+    status: 'PENDING',
+    ...(typeof data.title === 'string' ? { title: data.title.slice(0, 255) } : {}),
+    ...(typeof data.description === 'string' ? { description: data.description } : {}),
+    ...(category ? { type: mapTypeToEnum(category) } : {}),
+    ...(typeof data.purpose === 'string' ? { purpose: mapPurposeToEnum(data.purpose) } : {}),
+    ...(Array.isArray(data.images) ? { media: data.images.map((url) => ({ type: 'image', url, alt: '' })) as Prisma.InputJsonValue } : {}),
+    ...(typeof data.locationId === 'string' ? { location: data.locationId } : {}),
+    ...(typeof data.latitude === 'number' && typeof data.longitude === 'number' ? { geoLocation: `${data.latitude},${data.longitude}`.slice(0, 63) } : {}),
+    ...(Array.isArray(data.amenities) ? { amenities: data.amenities as string[] } : {}),
+    ...(Array.isArray(data.metaTags) ? { metaTags: data.metaTags as string[] } : {}),
+    ...(Object.keys(details).length ? { details: details as Prisma.InputJsonValue } : {}),
+    ...(data.distancing ? { distancing: data.distancing as Prisma.InputJsonValue } : {}),
+    ...(data.earnings ? { earnings: data.earnings as Prisma.InputJsonValue } : {}),
+    ...(typeof pricing.priceCurrency === 'string' ? { priceCurrency: pricing.priceCurrency.slice(0, 3) } : {}),
+    ...(typeof pricing.listed === 'number' ? { priceListed: pricing.listed } : {}),
+    ...(typeof pricing.negotiable === 'boolean' ? { priceNegotiable: pricing.negotiable } : {}),
+    ...(typeof pricing.basis === 'string' ? { priceBasis: pricing.basis as any } : {}),
+  };
+  await prisma.listing.update({ where: { id: listingId }, data: patch });
+  const apartmentDetails = data.apartmentDetails && typeof data.apartmentDetails === 'object' ? data.apartmentDetails as Record<string, any> : {};
+  const landDetails = data.landDetails && typeof data.landDetails === 'object' ? data.landDetails as Record<string, any> : {};
+  if (category && (data.area != null || Object.keys(apartmentDetails).length > 0 || Object.keys(landDetails).length > 0 || data.plots != null || data.roadAccessDetails != null)) {
+    await upsertDetailTable(listingId, mapTypeToEnum(category) as any, {
+      ...data,
+      ...apartmentDetails,
+      ...landDetails,
+      area: data.area ?? apartmentDetails.builtUpArea ?? landDetails.area ?? 0,
+      onFloor: apartmentDetails.onFloor ?? data.onFloor,
+      floors: apartmentDetails.totalFloors ?? data.floors,
+    });
+  }
+  const existing = await getListingCreationDraft(listingId);
+  if (existing) {
+    await prisma.listingChange.update({ where: { id: existing.id }, data: { accountId: ownerId, status: 'creation_draft', isApproved: null, data: jsonValue(data), modifiedOn: new Date() } });
+  } else {
+    await prisma.listingChange.create({ data: { propertyId: listingId, accountId: ownerId, status: 'creation_draft', isApproved: null, data: jsonValue(data) } });
+  }
+}
+
+// Convert serialized form data to Prisma's JSON input type.
+function jsonValue(value: unknown): Prisma.InputJsonValue {
+  return JSON.parse(JSON.stringify(value)) as Prisma.InputJsonValue;
+}
+
+// Read the latest creation form snapshot for a listing.
+export async function getListingCreationDraft(listingId: string, ownerId?: string) {
+  return prisma.listingChange.findFirst({
+    where: { propertyId: listingId, status: { in: ['creation_draft', 'creation_pending', 'creating'] }, ...(ownerId ? { accountId: ownerId } : {}) },
+    orderBy: { modifiedOn: 'desc' },
   });
 }

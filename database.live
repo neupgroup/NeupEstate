@@ -269,20 +269,14 @@ Fields:
 > type: PropertyType;
 > purpose: PropertyPurpose;
 > status: enum(PENDING, ACTIVE, SOLD, AWAITING_CREATION, AWAITING_DELETION) NOT NULL, default: 'PENDING';
-> draft_data: jsonb;
-> draft_owner_id: text, INDEX listings_draft_owner_status_idx(draft_owner_id, status);
 > priceBasis: enum(total, perUnit, perMonth, perYear, perUnitPerMonth, perUnitPerYear);
 > priceCurrency: varchar(3), currency code;
 > priceListed: numeric(22,10);
 > priceNegotiable: boolean;
 > geoLocation: varchar(63);
 > location: uuid, references locations.id, ON DELETE RESTRICT, ON UPDATE CASCADE;
-> roadAccessDetails: jsonb;
 > distancing: jsonb;
 > earnings: jsonb;
-> landDetails: jsonb;
-> plots: jsonb;
-> apartmentDetails: jsonb;
 > metaTags: text[] default ARRAY[]::text[];
 > amenities: text[] default ARRAY[]::text[];
 > createdAt: timestamp(3) NOT NULL, default: CURRENT_TIMESTAMP;
@@ -291,7 +285,7 @@ Fields:
 > isApproved: boolean NOT NULL, default: false;
 > isDeleted: boolean NOT NULL, default: false;
 > customId: text;
-> details: jsonb;
+> details: jsonb, stores values that have no dedicated listing or subtype-table column;
 
 Table: listings_details__apartment, Model: ListingApartment
 Fields:
@@ -366,6 +360,20 @@ Fields:
 > waterAvailable: boolean NOT NULL;
 > electricityAvailable: boolean NOT NULL;
 > boundaryWall: boolean NOT NULL;
+> frontage: numeric(18,8);
+> depth: numeric(18,8);
+> usage: varchar(50);
+> zoning: varchar(50);
+> topography: varchar(50);
+> plots: jsonb;
+
+Table: listing_details_road, Model: ListingRoadDetail
+Fields:
+> id: uuid PK, NOT NULL, default: gen_random_uuid();
+> direction_from_property: varchar(50);
+> listings_id: uuid NOT NULL, references listings.id ON DELETE CASCADE ON UPDATE CASCADE;
+> type: varchar(50);
+> width: numeric(18,8);
 
 Table: property_link, Model: PropertyLink
 Fields:
