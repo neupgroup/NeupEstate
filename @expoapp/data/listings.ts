@@ -1,5 +1,6 @@
 import { getAuthAccountToken } from '@neup/core/auth/session';
 import { runApi, type ApiQuery, type ApiResponse } from '@neup/core/infrastructure/api';
+import * as SecureStore from 'expo-secure-store';
 
 const DEFAULT_API_BASE_URL = 'https://neupgroup.com/estate';
 
@@ -72,7 +73,8 @@ export function listListings(query: ApiQuery = {}) {
 
 // Initialize or update a guided property creation draft and return its next required fields.
 export async function initializeGuidedListingCreation() {
-  const response = await requestListingApi({ path: '/bridge/api.v1/listings', method: 'GET', query: { mode: 'create' } });
+  const workingProfileId = await SecureStore.getItemAsync('account.workingProfileId');
+  const response = await requestListingApi({ path: '/bridge/api.v1/listings', method: 'GET', query: { mode: 'create', ...(workingProfileId ? { workingProfile: workingProfileId } : {}) } });
   const body = response.body as ListingResponse & { response?: ListingCreationResponse };
   if (!response.ok || body?.success === false || !body?.response?.creationId) {
     throw new Error('Unable to start property creation. Please try again.');
@@ -82,10 +84,11 @@ export async function initializeGuidedListingCreation() {
 
 // Send an incremental guided listing patch and return the API's next-stage response unchanged.
 export async function updateGuidedListingCreation(creationId: string, data: Record<string, unknown>, step: ListingCreationResponse['step']) {
+  const workingProfileId = await SecureStore.getItemAsync('account.workingProfileId');
   const response = await requestListingApi({
     path: '/bridge/api.v1/listings',
     method: 'POST',
-    body: { creationId, step, data },
+    body: { creationId, step, data, ...(workingProfileId ? { workingProfileId } : {}) },
   });
   const body = response.body as Omit<ListingResponse, 'error'> & { response?: ListingCreationResponse; error?: string | { description?: string } };
   if (!response.ok || body?.success === false || !body?.response) {

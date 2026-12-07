@@ -4,6 +4,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuthSession } from '@neup/auth/AuthSessionProvider';
+import * as SecureStore from 'expo-secure-store';
 import { runApi } from '@neup/core/infrastructure/api';
 import { Text } from '@neup/components/ui/text';
 import { AppPressable as TouchableOpacity } from '@/components/element/touch-feedback';
@@ -149,7 +150,9 @@ export default function SwitchAccountPage() {
   }, [params]);
 
   // Update the selected account in the route while preserving other query context.
-  function selectAccount(accountId?: string) {
+  async function selectAccount(accountId?: string) {
+    if (accountId && accountId !== signedInAccountId) await SecureStore.setItemAsync('account.workingProfileId', accountId);
+    else await SecureStore.deleteItemAsync('account.workingProfileId');
     router.replace({ pathname: '/switch', params: { ...accountQuery, ...(accountId ? { account: accountId } : {}) } });
   }
 

@@ -157,6 +157,7 @@ async function normalizeListingCreationPatch(patch: Record<string, unknown>): Pr
 export async function addListingCreationInfo(input: {
   creationId: string;
   actorAccountId: string;
+  workingProfileId?: string | null;
   patch: Record<string, unknown>;
   step?: 1 | 2 | 3 | 4 | 5 | 6;
 }): Promise<ListingCreationInitialization & { complete: boolean }> {
@@ -178,6 +179,15 @@ export async function addListingCreationInfo(input: {
   const current = guidedFormData
     ? { ...guidedFormData }
     : {};
+  if (input.workingProfileId !== undefined) {
+    const postingContext = await resolveListingCreateContext({ actorAccountId: input.actorAccountId, requestedWorkingProfileId: input.workingProfileId });
+    current.createdById = postingContext.createdById;
+    current.createdForId = postingContext.createdForId;
+    current.workingProfileId = postingContext.workingProfileId;
+    current.postingAgencyId = postingContext.postingAgencyId;
+    current.transferToId = postingContext.transferToId;
+    current.workingProfileType = postingContext.profileType;
+  }
   const incoming = await normalizeListingCreationPatch(input.patch);
   const validationData = {
     ...current,
@@ -307,7 +317,7 @@ export async function updateGuidedListingCreation(input: {
       complete,
     };
   }
-  return addListingCreationInfo({ creationId: input.creationId, actorAccountId: input.actorAccountId, patch: input.patch, step: input.step });
+  return addListingCreationInfo({ creationId: input.creationId, actorAccountId: input.actorAccountId, workingProfileId: input.workingProfileId, patch: input.patch, step: input.step });
 }
 
 
