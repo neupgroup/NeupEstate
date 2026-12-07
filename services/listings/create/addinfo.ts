@@ -341,7 +341,7 @@ export async function submitListingCreation(input: CreateListingFormValues, cont
   const existingCreationLog = targetRequestId ? await getListingCreationDraft(targetRequestId, actorId) : null;
   if (targetRequestId && (!existingDraft || !existingCreationLog)) throw new Error('Creation request not found or unavailable.');
   const data = { ...serviceInput, postingAgencyId: postingContext.postingAgencyId, createdById: postingContext.createdById, createdForId: postingContext.createdForId, workingProfileId: postingContext.workingProfileId, transferToId: postingContext.transferToId, created_by: postingContext.createdById, transfer_to: postingContext.transferToId, workingProfileType: postingContext.profileType } as any;
-  const listing = existingDraft ?? await createListingDraft({ ownerId: actorId, formData: data });
+  const listing = existingDraft ?? await createListingDraft({ ownerId: postingContext.ownedById, formData: data });
   if (existingDraft) await saveListingCreationDraft(existingDraft.id, data, actorId);
   const existingReviewRequest = existingDraft?.status === 'PENDING'
       ? await prisma.listingChange.findFirst({ where: { propertyId: listing.id, status: 'creation_pending', isApproved: null }, orderBy: { modifiedOn: 'desc' } })
@@ -356,7 +356,7 @@ export async function submitListingCreation(input: CreateListingFormValues, cont
       },
     });
     const reviewData = {
-        accountId: actorId,
+        accountId: postingContext.ownedById,
         propertyId: listing.id,
         status: 'creation_pending' as const,
         isApproved: null,

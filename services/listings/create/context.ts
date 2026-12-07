@@ -41,6 +41,7 @@ export type ListingCreateContext = {
   createdForId: string;
   workingProfileId: string | null;
   transferToId: string | null;
+  ownedById: string;
 };
 
 function normalizeId(value?: string | null): string | null {
@@ -131,5 +132,6 @@ export async function resolveListingCreateContext(input: {
     createdForId: resolvedProfile.id,
     workingProfileId: resolvedProfile.id === actor.id ? null : resolvedProfile.id,
     transferToId: isTransferToIndividual ? resolvedProfile.id : null,
+    ownedById: resolvedProfile.id,
   };
 }
