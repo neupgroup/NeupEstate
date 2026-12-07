@@ -8,7 +8,7 @@ import { formatPropertyPrice } from '@base/area-units';
 import { getAreaUnitPreference, type AreaUnitPreference } from '@base/area-units';
 import { useNumberingSystem } from '@/components/numbering/NumberingSystemProvider';
 
-type ProfileProperty = Record<string, any> & { id: string };
+export type ProfileProperty = Record<string, any> & { id: string };
 
 function imageUri(value: unknown): string | undefined {
   if (typeof value === 'string') return value;

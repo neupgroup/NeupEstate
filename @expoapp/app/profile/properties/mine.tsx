@@ -1,5 +1,6 @@
-import { ProfilePropertiesList } from '@/components/element/profile-properties-list';
+import { ProfilePropertiesPage } from './profile-properties-page';
 
+// Render the signed-in user's owned properties route.
 export default function MyPropertiesPage() {
-  return <ProfilePropertiesList kind="mine" />;
+  return <ProfilePropertiesPage kind="mine" />;
 }

@@ -1,139 +1,53 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
 import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
-import { useRouter } from 'expo-router';
-import { useAuthSession } from '@neup/auth/AuthSessionProvider';
-import { useUserInfo } from '@neup/auth/auth';
-import { getListing, listAccountListings, listSavedListings, normalizeListing } from '@/data/listings';
-import { getStoredProperty } from '@neup/core/database/estate';
 import { Text } from '@neup/components/ui/text';
 import { PageHeader } from '@/components/element/page-header';
-import { ProfilePropertyCard, ProfilePropertySkeletonCard } from '@/components/element/profile-property-card';
+import { ProfilePropertyCard, ProfilePropertySkeletonCard, type ProfileProperty } from '@/components/element/profile-property-card';
 import { SignInPromptCard } from '@/components/element/sign-in-prompt-card';
 import theme from '@base/theme.json';
-import { listingPath } from '@/components/element/listing-route';
 const headingDescriptionGap = theme.spacing.headingDescriptionGap;
 
-type PropertyRecord = Record<string, any> & { id: string };
-type ProfilePropertyListProps = { kind: 'listed' | 'mine' | 'saved' };
-const PAGE_SIZE = 15;
+type ProfilePropertiesListProps = {
+  kind: 'listed' | 'mine' | 'saved';
+  properties: ProfileProperty[];
+  loading: boolean;
+  refreshing: boolean;
+  loadingMore: boolean;
+  error: string | null;
+  isAuthenticated: boolean;
+  onBack: () => void;
+  onRefresh: () => void;
+  onLoadMore: () => void;
+  onSelect: (property: ProfileProperty) => void;
+};
 
-function collectionRecords(body: any): any[] | null {
-  const candidates = [body?.data, body?.saved, body?.savedProperties, body?.properties, body?.data?.saved, body?.data?.savedProperties, body?.data?.properties];
-  return candidates.find(Array.isArray) ?? null;
-}
-
-export function ProfilePropertiesList({ kind }: ProfilePropertyListProps) {
-  const router = useRouter();
-  const user = useUserInfo();
-  const { loading: accountLoading } = useAuthSession();
-  const accountId = user.isAuthenticated ? user.account.id : null;
-  const [properties, setProperties] = useState<PropertyRecord[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const offset = useRef(0);
-  const hasMore = useRef(true);
-  const requestActive = useRef(false);
-
-  const load = useCallback(async (refresh = false) => {
-    if (requestActive.current || accountLoading) return;
-    if (!accountId) {
-      setProperties([]);
-      setError(null);
-      setLoading(false);
-      return;
-    }
-    if (!refresh && !hasMore.current) return;
-
-    requestActive.current = true;
-    if (refresh) {
-      setRefreshing(true);
-      offset.current = 0;
-      hasMore.current = true;
-    } else if (offset.current > 0) {
-      setLoadingMore(true);
-    } else {
-      setLoading(true);
-    }
-    setError(null);
-
-    try {
-      if (kind === 'saved') {
-        const requestOffset = refresh ? 0 : offset.current;
-        const response = await listSavedListings({ limit: PAGE_SIZE, offset: requestOffset });
-        const body = response.body as any;
-        const rows = response.ok && body?.success !== false ? collectionRecords(body) : null;
-        if (!rows) throw new Error(body?.error || `Unable to load ${kind} properties.`);
-        const loaded = await Promise.all(rows.map(async (record) => {
-          const id = record.slug ?? record.propertyId ?? record.property_id ?? record.property?.slug;
-          if (id == null) return null;
-          const embeddedProperty = record.property && typeof record.property === 'object' ? record.property : null;
-          if (embeddedProperty) return { ...embeddedProperty, id: String(embeddedProperty.id ?? id) } as PropertyRecord;
-          try {
-            const listingSlug = String(id);
-            const response = await getListing(listingSlug);
-            const body = response.body as any;
-            const property = body?.property ?? body?.listing ?? body?.data?.property ?? body?.data?.listing ?? body?.data;
-            if (response.ok && property && typeof property === 'object' && property.slug) {
-              return normalizeListing(property) as PropertyRecord;
-            }
-          } catch (loadError) {
-          }
-          const storedId = String(id).split('--').pop() ?? String(id);
-          const stored = getStoredProperty(storedId);
-          return stored ? { ...stored, id: String(stored.id), slug: String(id) } as PropertyRecord : null;
-        }));
-        const normalized = loaded.filter((property): property is PropertyRecord => Boolean(property));
-        setProperties((current) => refresh || requestOffset === 0 ? normalized : [...current, ...normalized]);
-        offset.current = requestOffset + rows.length;
-        hasMore.current = typeof body?.pagination?.hasMore === 'boolean' ? body.pagination.hasMore : rows.length === PAGE_SIZE;
-      } else {
-        const requestOffset = refresh ? 0 : offset.current;
-        const response = await listAccountListings(accountId, kind === 'mine' ? 'owned' : 'listed', { limit: PAGE_SIZE, offset: requestOffset });
-        const rows = response.ok && Array.isArray(response.body?.listings)
-          ? response.body.listings as PropertyRecord[]
-          : null;
-        if (!rows) throw new Error(response.body?.error || 'Unable to load listed properties.');
-        const normalized = rows.filter((item) => item?.slug || item?.id).map(normalizeListing);
-        setProperties((current) => refresh || requestOffset === 0 ? normalized : [...current, ...normalized]);
-        offset.current = requestOffset + normalized.length;
-        hasMore.current = normalized.length === PAGE_SIZE;
-      }
-    } catch (loadError) {
-      setError(loadError instanceof Error ? loadError.message : 'Unable to load properties.');
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-      setLoadingMore(false);
-      requestActive.current = false;
-    }
-  }, [accountId, accountLoading, kind]);
-
-  useEffect(() => {
-    if (!accountLoading) void load(true);
-  }, [accountLoading, kind, load]);
-
-  const loadNextPage = () => {
-    if (hasMore.current && !requestActive.current) void load(false);
-  };
-
+// Render profile listing data supplied by the route without loading or transforming it.
+export function ProfilePropertiesList({
+  kind,
+  properties,
+  loading,
+  refreshing,
+  loadingMore,
+  error,
+  isAuthenticated,
+  onBack,
+  onRefresh,
+  onLoadMore,
+  onSelect,
+}: ProfilePropertiesListProps) {
   const title = kind === 'listed' ? 'Listed properties' : kind === 'mine' ? 'My properties' : 'Saved properties';
   const subtitle = kind === 'listed' ? 'Properties you have listed' : kind === 'mine' ? 'Properties you own' : 'Your shortlist, all in one place';
   const emptyMessage = kind === 'listed' ? 'You have not listed any properties yet.' : kind === 'mine' ? 'You do not have any owner-listed properties yet.' : 'You have no saved properties yet.';
+  const signInTitle = kind === 'listed' ? 'Sign In/Up to view listed properties.' : kind === 'mine' ? 'Sign In/Up to view your properties.' : 'Sign In/Up to view saved properties.';
 
   return (
     <View style={styles.page}>
-      <PageHeader onBack={() => router.back()} />
+      <PageHeader onBack={onBack} />
       <Text name="title" style={styles.title}>{title}</Text>
       <Text name="regular" style={styles.subtitle}>{subtitle}</Text>
       {loading && properties.length === 0 ? (
         <View style={styles.skeletonList}>{Array.from({ length: 3 }, (_, index) => <ProfilePropertySkeletonCard key={index} />)}</View>
-      ) : !accountId && !accountLoading ? (
-        <SignInPromptCard
-          title={kind === 'listed' ? 'Sign In/Up to view listed properties.' : kind === 'mine' ? 'Sign In/Up to view your properties.' : 'Sign In/Up to view saved properties.'}
-          description="Sign In/Up to manage your properties and saved homes."
-        />
+      ) : !isAuthenticated ? (
+        <SignInPromptCard title={signInTitle} description="Sign In/Up to manage your properties and saved homes." />
       ) : error && properties.length === 0 ? (
         <View style={styles.center}><Text name="regular" style={styles.emptyText}>{error}</Text></View>
       ) : (
@@ -141,14 +55,12 @@ export function ProfilePropertiesList({ kind }: ProfilePropertyListProps) {
           data={properties}
           keyExtractor={(property) => property.id}
           contentContainerStyle={[styles.list, properties.length === 0 && styles.emptyList]}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void load(true)} />}
-          onEndReached={loadNextPage}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+          onEndReached={onLoadMore}
           onEndReachedThreshold={0.45}
           ListEmptyComponent={<Text name="regular" style={styles.emptyText}>{error || emptyMessage}</Text>}
           ListFooterComponent={loadingMore ? <ProfilePropertySkeletonCard /> : undefined}
-          renderItem={({ item }) => (
-            <ProfilePropertyCard property={item} onPress={() => router.push(listingPath(item))} />
-          )}
+          renderItem={({ item }) => <ProfilePropertyCard property={item} onPress={() => onSelect(item)} />}
         />
       )}
     </View>
