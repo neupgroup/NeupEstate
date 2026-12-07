@@ -16,8 +16,6 @@ non-preview imports.
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { importListingsFromJson, type ListingJsonImportStructure } from '@/services/listings/import';
-import { PERMISSIONS } from '@/services/permission-names';;
-import { requirePermission } from '@/services/permissions';;
 
 type ImportActionResult = Awaited<ReturnType<typeof importListingsFromJson>>;
 
@@ -39,7 +37,6 @@ export async function importJsonListingsAction(input: {
   structureJson: string;
 }): Promise<ImportActionResult> {
   try {
-    await requirePermission(PERMISSIONS.estate.listing.create);
     const validated = ImportJsonListingsSchema.parse(input);
     const data = parseJson(validated.dataJson, 'Property data');
     const structure = parseJson(validated.structureJson, 'Property structure') as ListingJsonImportStructure;

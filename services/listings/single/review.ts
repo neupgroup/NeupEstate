@@ -1,7 +1,6 @@
 "use server";
 import { prisma } from '@neup/core/database/prisma';
 import { requireIdentity, normalizeListingChangeData } from '@/services/listings/action-helpers';
-import { PERMISSIONS } from '@/services/permission-names';;
 import { requirePermission } from '@/services/permissions';;
 import { deleteListing } from './delete';
 import { getListingById, createListingLog } from '@/services/listings/view';
@@ -98,7 +97,6 @@ export async function cancelListingChangeDraftAction(changeId: string): Promise<
       select: { id: true, propertyId: true },
     });
     if (listingDraft) {
-      await requirePermission(PERMISSIONS.estate.listing.create);
       await prisma.listing.update({ where: { id: listingDraft.propertyId }, data: { isDeleted: true } });
       await prisma.listingChange.delete({ where: { id: listingDraft.id } });
       return { success: true };

@@ -14,8 +14,6 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { submitListingCreation } from '@/services/listings/create';
 import { CreateListingSchema, type CreateListingFormValues } from '@/types';
-import { requirePermission } from '@/services/permissions';
-import { PERMISSIONS } from '@/services/permission-names';
 
 /* Registers the property draft creation tool for the authenticated account. */
 export function registerListingCreateTool(server: McpServer, actorAccountId: string, format?: string): void {
@@ -29,7 +27,6 @@ export function registerListingCreateTool(server: McpServer, actorAccountId: str
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
   }, async ({ listing, workingProfileId }) => {
     try {
-      await requirePermission(PERMISSIONS.estate.listing.create);
       const parsed = CreateListingSchema.safeParse(listing);
       if (!parsed.success) {
         return toolError(JSON.stringify({ error: 'Invalid property.', details: parsed.error.flatten().fieldErrors }));

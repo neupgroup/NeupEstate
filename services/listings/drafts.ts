@@ -50,7 +50,6 @@ export async function saveListingCreateDraftAction(input: {
   data: Record<string, any>;
 }): Promise<{ success: boolean; changeId?: string; propertyId?: string | null; error?: string }> {
   try {
-    await requirePermission(PERMISSIONS.estate.listing.create);
     const actorId = await requireIdentity();
     const postingContext = await resolveListingCreateContext({
       actorAccountId: actorId,
@@ -110,7 +109,6 @@ export async function getCurrentListingCreateDraftAction(changeId?: string | nul
   error?: string;
 }> {
   try {
-    await requirePermission(PERMISSIONS.estate.listing.create);
     const actorId = await requireIdentity();
     const requestedChangeId = changeId?.trim() || null;
     const draft = requestedChangeId
@@ -831,7 +829,6 @@ export async function createListingAction(
   workingProfileId?: string | null,
 ): Promise<{ success: boolean; error?: string | null; propertyId?: string | null; changeId?: string | null }> {
   try {
-    await requirePermission(PERMISSIONS.estate.listing.create);
     const actorId = await requireIdentity();
     const draft = changeId?.trim()
       ? await editUncreatedListingDraftRequest({
@@ -873,7 +870,6 @@ export async function getCurrentListingCreateContextAction(input?: {
   error?: string;
 }> {
   try {
-    await requirePermission(PERMISSIONS.estate.listing.create);
     const actorId = await requireIdentity();
     const context = await resolveListingCreateContext({
       actorAccountId: actorId,
