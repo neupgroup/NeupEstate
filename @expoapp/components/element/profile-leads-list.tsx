@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { Animated, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
+import * as Location from 'expo-location';
 import { useAuthSession } from '@neup/auth/AuthSessionProvider';
 import { useUserInfo } from '@neup/auth/auth';
 import logica from '@neup/logica';
@@ -171,6 +172,7 @@ export function ProfileLeadsList({ kind }: { kind: LeadKind }) {
   }, [authLoading, authenticated, kind]);
 
   useFocusEffect(useCallback(() => {
+    void Location.requestForegroundPermissionsAsync().catch(() => undefined);
     if (!authLoading) void load(true);
   }, [authLoading, load]));
 

@@ -573,8 +573,8 @@ async function listAccountListings(
     const relation = representativeRoles
       ? { representatives: { some: { representativeId: accountId, role: { in: representativeRoles } } } }
       : { representatives: { some: { representativeId: accountId } } };
-    const where: any = { isDeleted: false, ...relation };
-    if (collection === 'listed') where.status = PROPERTY_STATUS.ACTIVE;
+    const where: any = { ...relation };
+    if (collection !== 'listed') where.isDeleted = false;
     if (collection === 'owned') {
       where.OR = [
         relation,
@@ -608,7 +608,7 @@ export async function getListingsByAccount(accountId: string, offset = 0, limit 
   return await listAccountListings(accountId, offset, limit, 'account');
 }
 
-/** Lists active properties where the account is a listing owner. */
+/** Lists all properties where the account is a listing owner, regardless of status or deletion state. */
 export async function getListingsListed(accountId: string, offset = 0, limit = 20): Promise<Listing[]> {
   return await listAccountListings(accountId, offset, limit, 'listed');
 }

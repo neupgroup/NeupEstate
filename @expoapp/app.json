@@ -20,6 +20,12 @@
         }
       ],
       [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow $(PRODUCT_NAME) to access your location while using the app."
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "backgroundColor": "#EFEFEF",
