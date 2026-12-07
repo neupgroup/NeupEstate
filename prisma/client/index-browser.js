@@ -181,6 +181,21 @@ exports.Prisma.ListingScalarFieldEnum = {
   customId: 'customId'
 };
 
+exports.Prisma.ListingCollectionScalarFieldEnum = {
+  id: 'id',
+  title: 'title',
+  access: 'access',
+  createdOn: 'createdOn',
+  updatedOn: 'updatedOn',
+  ownedBy: 'ownedBy'
+};
+
+exports.Prisma.ListingCollectionPropertyScalarFieldEnum = {
+  id: 'id',
+  collectionId: 'collectionId',
+  listingId: 'listingId'
+};
+
 exports.Prisma.PropertyLinkScalarFieldEnum = {
   id: 'id',
   primaryId: 'primaryId',
@@ -705,6 +720,12 @@ exports.ListingPriceBasis = exports.$Enums.ListingPriceBasis = {
   perUnitPerYear: 'perUnitPerYear'
 };
 
+exports.ListingCollectionAccess = exports.$Enums.ListingCollectionAccess = {
+  unlisted: 'unlisted',
+  public: 'public',
+  private: 'private'
+};
+
 exports.PropertyRepresentativeRole = exports.$Enums.PropertyRepresentativeRole = {
   propertyOwner: 'propertyOwner',
   listingOwner: 'listingOwner',
@@ -748,6 +769,8 @@ exports.Prisma.ModelName = {
   Account: 'Account',
   Activity: 'Activity',
   Listing: 'Listing',
+  ListingCollection: 'ListingCollection',
+  ListingCollectionProperty: 'ListingCollectionProperty',
   PropertyLink: 'PropertyLink',
   ListingHouse: 'ListingHouse',
   ListingApartment: 'ListingApartment',

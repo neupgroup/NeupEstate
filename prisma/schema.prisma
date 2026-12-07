@@ -113,6 +113,7 @@ model Account {
   propertyChangesForProfile    ListingChange[] @relation("ListingChangeCreatedFor")
   propertyChangesByWorkingProfile ListingChange[] @relation("ListingChangeWorkingProfile")
   listingRepresentatives ListingsRepresentatives[]
+  listingCollections ListingCollection[]
 
   @@index([workingProfile])
   @@map("accounts")
@@ -176,6 +177,7 @@ model Listing {
   views              ListingsView[]
   competitionMaps    PropertyCompetitionMap[]
   representatives    ListingsRepresentatives[]
+  collections        ListingCollectionProperty[]
 
   @@index([type], map: "listings_type_idx")
   @@index([purpose], map: "listings_purpose_idx")
@@ -183,6 +185,38 @@ model Listing {
   @@index([slug], map: "listings_slug_idx")
   @@index([location], map: "listings_location_idx")
   @@map("listings")
+}
+
+enum ListingCollectionAccess {
+  unlisted
+  public
+  private
+}
+
+model ListingCollection {
+  id        String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title     String
+  access    ListingCollectionAccess
+  createdOn DateTime @default(now()) @map("created_on")
+  updatedOn DateTime @updatedAt @map("updated_on")
+  ownedBy   String @map("owned_by")
+  owner     Account @relation(fields: [ownedBy], references: [id], onDelete: Cascade)
+  listings  ListingCollectionProperty[]
+
+  @@index([ownedBy], map: "listings_collections_owned_by_idx")
+  @@map("listings_collections")
+}
+
+model ListingCollectionProperty {
+  id           String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  collectionId String @map("collection_id") @db.Uuid
+  listingId    String @map("listing_id") @db.Uuid
+  collection   ListingCollection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  listing      Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@unique([collectionId, listingId], map: "listings_collections_properties_collection_listing_key")
+  @@index([listingId], map: "listings_collections_properties_listing_id_idx")
+  @@map("listings_collections_properties")
 }
 
 model PropertyLink {

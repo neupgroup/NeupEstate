@@ -484,6 +484,22 @@ Fields:
 > propertyId: uuid NOT NULL, references listings.id;
 > savedAt: timestamp(3) NOT NULL, default: CURRENT_TIMESTAMP;
 
+Table: listings_collections, Model: ListingCollection
+Fields:
+> id: uuid PK, NOT NULL, default: gen_random_uuid();
+> title: text NOT NULL;
+> access: ListingCollectionAccess NOT NULL;
+> created_on: timestamp(3) NOT NULL, default: CURRENT_TIMESTAMP;
+> updated_on: timestamp(3) NOT NULL;
+> owned_by: text NOT NULL, references accounts.id, ON DELETE CASCADE;
+
+Table: listings_collections_properties, Model: ListingCollectionProperty
+Fields:
+> id: uuid PK, NOT NULL, default: gen_random_uuid();
+> collection_id: uuid NOT NULL, references listings_collections.id, ON DELETE CASCADE;
+> listing_id: uuid NOT NULL, references listings.id, ON DELETE CASCADE;
+> UNIQUE (collection_id, listing_id);
+
 Table: leads_assigned, Model: LeadsAssigned
 Fields:
 > id: uuid PK, NOT NULL, default: gen_random_uuid();

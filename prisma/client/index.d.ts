@@ -34,6 +34,16 @@ export type Activity = $Result.DefaultSelection<Prisma.$ActivityPayload>
  */
 export type Listing = $Result.DefaultSelection<Prisma.$ListingPayload>
 /**
+ * Model ListingCollection
+ * 
+ */
+export type ListingCollection = $Result.DefaultSelection<Prisma.$ListingCollectionPayload>
+/**
+ * Model ListingCollectionProperty
+ * 
+ */
+export type ListingCollectionProperty = $Result.DefaultSelection<Prisma.$ListingCollectionPropertyPayload>
+/**
  * Model PropertyLink
  * 
  */
@@ -323,6 +333,15 @@ export const ListingLogStatus: {
 export type ListingLogStatus = (typeof ListingLogStatus)[keyof typeof ListingLogStatus]
 
 
+export const ListingCollectionAccess: {
+  unlisted: 'unlisted',
+  public: 'public',
+  private: 'private'
+};
+
+export type ListingCollectionAccess = (typeof ListingCollectionAccess)[keyof typeof ListingCollectionAccess]
+
+
 export const LeadType: {
   BUYER: 'BUYER',
   SELLER: 'SELLER',
@@ -371,6 +390,10 @@ export const PropertyRepresentativeRole: typeof $Enums.PropertyRepresentativeRol
 export type ListingLogStatus = $Enums.ListingLogStatus
 
 export const ListingLogStatus: typeof $Enums.ListingLogStatus
+
+export type ListingCollectionAccess = $Enums.ListingCollectionAccess
+
+export const ListingCollectionAccess: typeof $Enums.ListingCollectionAccess
 
 export type LeadType = $Enums.LeadType
 
@@ -540,6 +563,26 @@ export class PrismaClient<
     * ```
     */
   get listing(): Prisma.ListingDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.listingCollection`: Exposes CRUD operations for the **ListingCollection** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more ListingCollections
+    * const listingCollections = await prisma.listingCollection.findMany()
+    * ```
+    */
+  get listingCollection(): Prisma.ListingCollectionDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.listingCollectionProperty`: Exposes CRUD operations for the **ListingCollectionProperty** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more ListingCollectionProperties
+    * const listingCollectionProperties = await prisma.listingCollectionProperty.findMany()
+    * ```
+    */
+  get listingCollectionProperty(): Prisma.ListingCollectionPropertyDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.propertyLink`: Exposes CRUD operations for the **PropertyLink** model.
@@ -1398,6 +1441,8 @@ export namespace Prisma {
     Account: 'Account',
     Activity: 'Activity',
     Listing: 'Listing',
+    ListingCollection: 'ListingCollection',
+    ListingCollectionProperty: 'ListingCollectionProperty',
     PropertyLink: 'PropertyLink',
     ListingHouse: 'ListingHouse',
     ListingApartment: 'ListingApartment',
@@ -1455,7 +1500,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "location" | "account" | "activity" | "listing" | "propertyLink" | "listingHouse" | "listingApartment" | "propertyLandDetail" | "listingRoadDetail" | "listingCommercial" | "propertyOwner" | "listingsRepresentatives" | "listingsDocuments" | "listingChange" | "agency" | "agencyMap" | "agencyAgentMap" | "agencyCustomization" | "review" | "requirement" | "naturalSearch" | "listingsSaved" | "listingsView" | "lead" | "leadsContacts" | "leadsAssignments" | "leadsAssigned" | "leadsActivity" | "userPreference" | "mortgageRequest" | "salesRequest" | "visitRequest" | "sitemapEntry" | "inquiry" | "authzRole" | "roleCapability" | "authzAccountAccessGrant" | "authzAssetsAccessGrant" | "competitor" | "competitorSource" | "competitorPage" | "competitorListing" | "propertyCompetitionMap" | "competitorTracking" | "intelligenceMapping" | "intelligenceAlert"
+      modelProps: "location" | "account" | "activity" | "listing" | "listingCollection" | "listingCollectionProperty" | "propertyLink" | "listingHouse" | "listingApartment" | "propertyLandDetail" | "listingRoadDetail" | "listingCommercial" | "propertyOwner" | "listingsRepresentatives" | "listingsDocuments" | "listingChange" | "agency" | "agencyMap" | "agencyAgentMap" | "agencyCustomization" | "review" | "requirement" | "naturalSearch" | "listingsSaved" | "listingsView" | "lead" | "leadsContacts" | "leadsAssignments" | "leadsAssigned" | "leadsActivity" | "userPreference" | "mortgageRequest" | "salesRequest" | "visitRequest" | "sitemapEntry" | "inquiry" | "authzRole" | "roleCapability" | "authzAccountAccessGrant" | "authzAssetsAccessGrant" | "competitor" | "competitorSource" | "competitorPage" | "competitorListing" | "propertyCompetitionMap" | "competitorTracking" | "intelligenceMapping" | "intelligenceAlert"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1752,6 +1797,154 @@ export namespace Prisma {
           count: {
             args: Prisma.ListingCountArgs<ExtArgs>
             result: $Utils.Optional<ListingCountAggregateOutputType> | number
+          }
+        }
+      }
+      ListingCollection: {
+        payload: Prisma.$ListingCollectionPayload<ExtArgs>
+        fields: Prisma.ListingCollectionFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.ListingCollectionFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ListingCollectionPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.ListingCollectionFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ListingCollectionPayload>
+          }
+          findFirst: {
+            args: Prisma.ListingCollectionFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ListingCollectionPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.ListingCollectionFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ListingCollectionPayload>
+          }
+          findMany: {
+            args: Prisma.ListingCollectionFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ListingCollectionPayload>[]
+          }
+          create: {
+            args: Prisma.ListingCollectionCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ListingCollectionPayload>
+          }
+          createMany: {
+            args: Prisma.ListingCollectionCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.ListingCollectionCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ListingCollectionPayload>[]
+          }
+          delete: {
+            args: Prisma.ListingCollectionDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ListingCollectionPayload>
+          }
+          update: {
+            args: Prisma.ListingCollectionUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ListingCollectionPayload>
+          }
+          deleteMany: {
+            args: Prisma.ListingCollectionDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.ListingCollectionUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.ListingCollectionUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ListingCollectionPayload>[]
+          }
+          upsert: {
+            args: Prisma.ListingCollectionUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ListingCollectionPayload>
+          }
+          aggregate: {
+            args: Prisma.ListingCollectionAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateListingCollection>
+          }
+          groupBy: {
+            args: Prisma.ListingCollectionGroupByArgs<ExtArgs>
+            result: $Utils.Optional<ListingCollectionGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.ListingCollectionCountArgs<ExtArgs>
+            result: $Utils.Optional<ListingCollectionCountAggregateOutputType> | number
+          }
+        }
+      }
+      ListingCollectionProperty: {
+        payload: Prisma.$ListingCollectionPropertyPayload<ExtArgs>
+        fields: Prisma.ListingCollectionPropertyFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.ListingCollectionPropertyFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ListingCollectionPropertyPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.ListingCollectionPropertyFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ListingCollectionPropertyPayload>
+          }
+          findFirst: {
+            args: Prisma.ListingCollectionPropertyFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ListingCollectionPropertyPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.ListingCollectionPropertyFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ListingCollectionPropertyPayload>
+          }
+          findMany: {
+            args: Prisma.ListingCollectionPropertyFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ListingCollectionPropertyPayload>[]
+          }
+          create: {
+            args: Prisma.ListingCollectionPropertyCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ListingCollectionPropertyPayload>
+          }
+          createMany: {
+            args: Prisma.ListingCollectionPropertyCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.ListingCollectionPropertyCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ListingCollectionPropertyPayload>[]
+          }
+          delete: {
+            args: Prisma.ListingCollectionPropertyDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ListingCollectionPropertyPayload>
+          }
+          update: {
+            args: Prisma.ListingCollectionPropertyUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ListingCollectionPropertyPayload>
+          }
+          deleteMany: {
+            args: Prisma.ListingCollectionPropertyDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.ListingCollectionPropertyUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.ListingCollectionPropertyUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ListingCollectionPropertyPayload>[]
+          }
+          upsert: {
+            args: Prisma.ListingCollectionPropertyUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ListingCollectionPropertyPayload>
+          }
+          aggregate: {
+            args: Prisma.ListingCollectionPropertyAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateListingCollectionProperty>
+          }
+          groupBy: {
+            args: Prisma.ListingCollectionPropertyGroupByArgs<ExtArgs>
+            result: $Utils.Optional<ListingCollectionPropertyGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.ListingCollectionPropertyCountArgs<ExtArgs>
+            result: $Utils.Optional<ListingCollectionPropertyCountAggregateOutputType> | number
           }
         }
       }
@@ -4975,6 +5168,8 @@ export namespace Prisma {
     account?: AccountOmit
     activity?: ActivityOmit
     listing?: ListingOmit
+    listingCollection?: ListingCollectionOmit
+    listingCollectionProperty?: ListingCollectionPropertyOmit
     propertyLink?: PropertyLinkOmit
     listingHouse?: ListingHouseOmit
     listingApartment?: ListingApartmentOmit
@@ -5149,6 +5344,7 @@ export namespace Prisma {
     propertyChangesForProfile: number
     propertyChangesByWorkingProfile: number
     listingRepresentatives: number
+    listingCollections: number
   }
 
   export type AccountCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -5164,6 +5360,7 @@ export namespace Prisma {
     propertyChangesForProfile?: boolean | AccountCountOutputTypeCountPropertyChangesForProfileArgs
     propertyChangesByWorkingProfile?: boolean | AccountCountOutputTypeCountPropertyChangesByWorkingProfileArgs
     listingRepresentatives?: boolean | AccountCountOutputTypeCountListingRepresentativesArgs
+    listingCollections?: boolean | AccountCountOutputTypeCountListingCollectionsArgs
   }
 
   // Custom InputTypes
@@ -5261,6 +5458,13 @@ export namespace Prisma {
     where?: ListingsRepresentativesWhereInput
   }
 
+  /**
+   * AccountCountOutputType without action
+   */
+  export type AccountCountOutputTypeCountListingCollectionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ListingCollectionWhereInput
+  }
+
 
   /**
    * Count Type ListingCountOutputType
@@ -5277,6 +5481,7 @@ export namespace Prisma {
     views: number
     competitionMaps: number
     representatives: number
+    collections: number
   }
 
   export type ListingCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -5290,6 +5495,7 @@ export namespace Prisma {
     views?: boolean | ListingCountOutputTypeCountViewsArgs
     competitionMaps?: boolean | ListingCountOutputTypeCountCompetitionMapsArgs
     representatives?: boolean | ListingCountOutputTypeCountRepresentativesArgs
+    collections?: boolean | ListingCountOutputTypeCountCollectionsArgs
   }
 
   // Custom InputTypes
@@ -5371,6 +5577,44 @@ export namespace Prisma {
    */
   export type ListingCountOutputTypeCountRepresentativesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: ListingsRepresentativesWhereInput
+  }
+
+  /**
+   * ListingCountOutputType without action
+   */
+  export type ListingCountOutputTypeCountCollectionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ListingCollectionPropertyWhereInput
+  }
+
+
+  /**
+   * Count Type ListingCollectionCountOutputType
+   */
+
+  export type ListingCollectionCountOutputType = {
+    listings: number
+  }
+
+  export type ListingCollectionCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    listings?: boolean | ListingCollectionCountOutputTypeCountListingsArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * ListingCollectionCountOutputType without action
+   */
+  export type ListingCollectionCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ListingCollectionCountOutputType
+     */
+    select?: ListingCollectionCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * ListingCollectionCountOutputType without action
+   */
+  export type ListingCollectionCountOutputTypeCountListingsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ListingCollectionPropertyWhereInput
   }
 
 
@@ -7054,6 +7298,7 @@ export namespace Prisma {
     propertyChangesForProfile?: boolean | Account$propertyChangesForProfileArgs<ExtArgs>
     propertyChangesByWorkingProfile?: boolean | Account$propertyChangesByWorkingProfileArgs<ExtArgs>
     listingRepresentatives?: boolean | Account$listingRepresentativesArgs<ExtArgs>
+    listingCollections?: boolean | Account$listingCollectionsArgs<ExtArgs>
     _count?: boolean | AccountCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["account"]>
 
@@ -7116,6 +7361,7 @@ export namespace Prisma {
     propertyChangesForProfile?: boolean | Account$propertyChangesForProfileArgs<ExtArgs>
     propertyChangesByWorkingProfile?: boolean | Account$propertyChangesByWorkingProfileArgs<ExtArgs>
     listingRepresentatives?: boolean | Account$listingRepresentativesArgs<ExtArgs>
+    listingCollections?: boolean | Account$listingCollectionsArgs<ExtArgs>
     _count?: boolean | AccountCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type AccountIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -7141,6 +7387,7 @@ export namespace Prisma {
       propertyChangesForProfile: Prisma.$ListingChangePayload<ExtArgs>[]
       propertyChangesByWorkingProfile: Prisma.$ListingChangePayload<ExtArgs>[]
       listingRepresentatives: Prisma.$ListingsRepresentativesPayload<ExtArgs>[]
+      listingCollections: Prisma.$ListingCollectionPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -7561,6 +7808,7 @@ export namespace Prisma {
     propertyChangesForProfile<T extends Account$propertyChangesForProfileArgs<ExtArgs> = {}>(args?: Subset<T, Account$propertyChangesForProfileArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ListingChangePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     propertyChangesByWorkingProfile<T extends Account$propertyChangesByWorkingProfileArgs<ExtArgs> = {}>(args?: Subset<T, Account$propertyChangesByWorkingProfileArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ListingChangePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     listingRepresentatives<T extends Account$listingRepresentativesArgs<ExtArgs> = {}>(args?: Subset<T, Account$listingRepresentativesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ListingsRepresentativesPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    listingCollections<T extends Account$listingCollectionsArgs<ExtArgs> = {}>(args?: Subset<T, Account$listingCollectionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ListingCollectionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -8306,6 +8554,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: ListingsRepresentativesScalarFieldEnum | ListingsRepresentativesScalarFieldEnum[]
+  }
+
+  /**
+   * Account.listingCollections
+   */
+  export type Account$listingCollectionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ListingCollection
+     */
+    select?: ListingCollectionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ListingCollection
+     */
+    omit?: ListingCollectionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ListingCollectionInclude<ExtArgs> | null
+    where?: ListingCollectionWhereInput
+    orderBy?: ListingCollectionOrderByWithRelationInput | ListingCollectionOrderByWithRelationInput[]
+    cursor?: ListingCollectionWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: ListingCollectionScalarFieldEnum | ListingCollectionScalarFieldEnum[]
   }
 
   /**
@@ -9685,6 +9957,7 @@ export namespace Prisma {
     views?: boolean | Listing$viewsArgs<ExtArgs>
     competitionMaps?: boolean | Listing$competitionMapsArgs<ExtArgs>
     representatives?: boolean | Listing$representativesArgs<ExtArgs>
+    collections?: boolean | Listing$collectionsArgs<ExtArgs>
     _count?: boolean | ListingCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["listing"]>
 
@@ -9791,6 +10064,7 @@ export namespace Prisma {
     views?: boolean | Listing$viewsArgs<ExtArgs>
     competitionMaps?: boolean | Listing$competitionMapsArgs<ExtArgs>
     representatives?: boolean | Listing$representativesArgs<ExtArgs>
+    collections?: boolean | Listing$collectionsArgs<ExtArgs>
     _count?: boolean | ListingCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type ListingIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -9818,6 +10092,7 @@ export namespace Prisma {
       views: Prisma.$ListingsViewPayload<ExtArgs>[]
       competitionMaps: Prisma.$PropertyCompetitionMapPayload<ExtArgs>[]
       representatives: Prisma.$ListingsRepresentativesPayload<ExtArgs>[]
+      collections: Prisma.$ListingCollectionPropertyPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -10254,6 +10529,7 @@ export namespace Prisma {
     views<T extends Listing$viewsArgs<ExtArgs> = {}>(args?: Subset<T, Listing$viewsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ListingsViewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     competitionMaps<T extends Listing$competitionMapsArgs<ExtArgs> = {}>(args?: Subset<T, Listing$competitionMapsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PropertyCompetitionMapPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     representatives<T extends Listing$representativesArgs<ExtArgs> = {}>(args?: Subset<T, Listing$representativesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ListingsRepresentativesPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    collections<T extends Listing$collectionsArgs<ExtArgs> = {}>(args?: Subset<T, Listing$collectionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ListingCollectionPropertyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -11044,6 +11320,30 @@ export namespace Prisma {
   }
 
   /**
+   * Listing.collections
+   */
+  export type Listing$collectionsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ListingCollectionProperty
+     */
+    select?: ListingCollectionPropertySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ListingCollectionProperty
+     */
+    omit?: ListingCollectionPropertyOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ListingCollectionPropertyInclude<ExtArgs> | null
+    where?: ListingCollectionPropertyWhereInput
+    orderBy?: ListingCollectionPropertyOrderByWithRelationInput | ListingCollectionPropertyOrderByWithRelationInput[]
+    cursor?: ListingCollectionPropertyWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: ListingCollectionPropertyScalarFieldEnum | ListingCollectionPropertyScalarFieldEnum[]
+  }
+
+  /**
    * Listing without action
    */
   export type ListingDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -11059,6 +11359,2157 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: ListingInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model ListingCollection
+   */
+
+  export type AggregateListingCollection = {
+    _count: ListingCollectionCountAggregateOutputType | null
+    _min: ListingCollectionMinAggregateOutputType | null
+    _max: ListingCollectionMaxAggregateOutputType | null
+  }
+
+  export type ListingCollectionMinAggregateOutputType = {
+    id: string | null
+    title: string | null
+    access: $Enums.ListingCollectionAccess | null
+    createdOn: Date | null
+    updatedOn: Date | null
+    ownedBy: string | null
+  }
+
+  export type ListingCollectionMaxAggregateOutputType = {
+    id: string | null
+    title: string | null
+    access: $Enums.ListingCollectionAccess | null
+    createdOn: Date | null
+    updatedOn: Date | null
+    ownedBy: string | null
+  }
+
+  export type ListingCollectionCountAggregateOutputType = {
+    id: number
+    title: number
+    access: number
+    createdOn: number
+    updatedOn: number
+    ownedBy: number
+    _all: number
+  }
+
+
+  export type ListingCollectionMinAggregateInputType = {
+    id?: true
+    title?: true
+    access?: true
+    createdOn?: true
+    updatedOn?: true
+    ownedBy?: true
+  }
+
+  export type ListingCollectionMaxAggregateInputType = {
+    id?: true
+    title?: true
+    access?: true
+    createdOn?: true
+    updatedOn?: true
+    ownedBy?: true
+  }
+
+  export type ListingCollectionCountAggregateInputType = {
+    id?: true
+    title?: true
+    access?: true
+    createdOn?: true
+    updatedOn?: true
+    ownedBy?: true
+    _all?: true
+  }
+
+  export type ListingCollectionAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ListingCollection to aggregate.
+     */
+    where?: ListingCollectionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ListingCollections to fetch.
+     */
+    orderBy?: ListingCollectionOrderByWithRelationInput | ListingCollectionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: ListingCollectionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ListingCollections from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ListingCollections.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned ListingCollections
+    **/
+    _count?: true | ListingCollectionCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: ListingCollectionMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: ListingCollectionMaxAggregateInputType
+  }
+
+  export type GetListingCollectionAggregateType<T extends ListingCollectionAggregateArgs> = {
+        [P in keyof T & keyof AggregateListingCollection]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateListingCollection[P]>
+      : GetScalarType<T[P], AggregateListingCollection[P]>
+  }
+
+
+
+
+  export type ListingCollectionGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ListingCollectionWhereInput
+    orderBy?: ListingCollectionOrderByWithAggregationInput | ListingCollectionOrderByWithAggregationInput[]
+    by: ListingCollectionScalarFieldEnum[] | ListingCollectionScalarFieldEnum
+    having?: ListingCollectionScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: ListingCollectionCountAggregateInputType | true
+    _min?: ListingCollectionMinAggregateInputType
+    _max?: ListingCollectionMaxAggregateInputType
+  }
+
+  export type ListingCollectionGroupByOutputType = {
+    id: string
+    title: string
+    access: $Enums.ListingCollectionAccess
+    createdOn: Date
+    updatedOn: Date
+    ownedBy: string
+    _count: ListingCollectionCountAggregateOutputType | null
+    _min: ListingCollectionMinAggregateOutputType | null
+    _max: ListingCollectionMaxAggregateOutputType | null
+  }
+
+  type GetListingCollectionGroupByPayload<T extends ListingCollectionGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<ListingCollectionGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof ListingCollectionGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], ListingCollectionGroupByOutputType[P]>
+            : GetScalarType<T[P], ListingCollectionGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type ListingCollectionSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    title?: boolean
+    access?: boolean
+    createdOn?: boolean
+    updatedOn?: boolean
+    ownedBy?: boolean
+    owner?: boolean | AccountDefaultArgs<ExtArgs>
+    listings?: boolean | ListingCollection$listingsArgs<ExtArgs>
+    _count?: boolean | ListingCollectionCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["listingCollection"]>
+
+  export type ListingCollectionSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    title?: boolean
+    access?: boolean
+    createdOn?: boolean
+    updatedOn?: boolean
+    ownedBy?: boolean
+    owner?: boolean | AccountDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["listingCollection"]>
+
+  export type ListingCollectionSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    title?: boolean
+    access?: boolean
+    createdOn?: boolean
+    updatedOn?: boolean
+    ownedBy?: boolean
+    owner?: boolean | AccountDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["listingCollection"]>
+
+  export type ListingCollectionSelectScalar = {
+    id?: boolean
+    title?: boolean
+    access?: boolean
+    createdOn?: boolean
+    updatedOn?: boolean
+    ownedBy?: boolean
+  }
+
+  export type ListingCollectionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "title" | "access" | "createdOn" | "updatedOn" | "ownedBy", ExtArgs["result"]["listingCollection"]>
+  export type ListingCollectionInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    owner?: boolean | AccountDefaultArgs<ExtArgs>
+    listings?: boolean | ListingCollection$listingsArgs<ExtArgs>
+    _count?: boolean | ListingCollectionCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type ListingCollectionIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    owner?: boolean | AccountDefaultArgs<ExtArgs>
+  }
+  export type ListingCollectionIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    owner?: boolean | AccountDefaultArgs<ExtArgs>
+  }
+
+  export type $ListingCollectionPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "ListingCollection"
+    objects: {
+      owner: Prisma.$AccountPayload<ExtArgs>
+      listings: Prisma.$ListingCollectionPropertyPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      title: string
+      access: $Enums.ListingCollectionAccess
+      createdOn: Date
+      updatedOn: Date
+      ownedBy: string
+    }, ExtArgs["result"]["listingCollection"]>
+    composites: {}
+  }
+
+  type ListingCollectionGetPayload<S extends boolean | null | undefined | ListingCollectionDefaultArgs> = $Result.GetResult<Prisma.$ListingCollectionPayload, S>
+
+  type ListingCollectionCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<ListingCollectionFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: ListingCollectionCountAggregateInputType | true
+    }
+
+  export interface ListingCollectionDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['ListingCollection'], meta: { name: 'ListingCollection' } }
+    /**
+     * Find zero or one ListingCollection that matches the filter.
+     * @param {ListingCollectionFindUniqueArgs} args - Arguments to find a ListingCollection
+     * @example
+     * // Get one ListingCollection
+     * const listingCollection = await prisma.listingCollection.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends ListingCollectionFindUniqueArgs>(args: SelectSubset<T, ListingCollectionFindUniqueArgs<ExtArgs>>): Prisma__ListingCollectionClient<$Result.GetResult<Prisma.$ListingCollectionPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one ListingCollection that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {ListingCollectionFindUniqueOrThrowArgs} args - Arguments to find a ListingCollection
+     * @example
+     * // Get one ListingCollection
+     * const listingCollection = await prisma.listingCollection.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends ListingCollectionFindUniqueOrThrowArgs>(args: SelectSubset<T, ListingCollectionFindUniqueOrThrowArgs<ExtArgs>>): Prisma__ListingCollectionClient<$Result.GetResult<Prisma.$ListingCollectionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ListingCollection that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ListingCollectionFindFirstArgs} args - Arguments to find a ListingCollection
+     * @example
+     * // Get one ListingCollection
+     * const listingCollection = await prisma.listingCollection.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends ListingCollectionFindFirstArgs>(args?: SelectSubset<T, ListingCollectionFindFirstArgs<ExtArgs>>): Prisma__ListingCollectionClient<$Result.GetResult<Prisma.$ListingCollectionPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ListingCollection that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ListingCollectionFindFirstOrThrowArgs} args - Arguments to find a ListingCollection
+     * @example
+     * // Get one ListingCollection
+     * const listingCollection = await prisma.listingCollection.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends ListingCollectionFindFirstOrThrowArgs>(args?: SelectSubset<T, ListingCollectionFindFirstOrThrowArgs<ExtArgs>>): Prisma__ListingCollectionClient<$Result.GetResult<Prisma.$ListingCollectionPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more ListingCollections that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ListingCollectionFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all ListingCollections
+     * const listingCollections = await prisma.listingCollection.findMany()
+     * 
+     * // Get first 10 ListingCollections
+     * const listingCollections = await prisma.listingCollection.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const listingCollectionWithIdOnly = await prisma.listingCollection.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends ListingCollectionFindManyArgs>(args?: SelectSubset<T, ListingCollectionFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ListingCollectionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a ListingCollection.
+     * @param {ListingCollectionCreateArgs} args - Arguments to create a ListingCollection.
+     * @example
+     * // Create one ListingCollection
+     * const ListingCollection = await prisma.listingCollection.create({
+     *   data: {
+     *     // ... data to create a ListingCollection
+     *   }
+     * })
+     * 
+     */
+    create<T extends ListingCollectionCreateArgs>(args: SelectSubset<T, ListingCollectionCreateArgs<ExtArgs>>): Prisma__ListingCollectionClient<$Result.GetResult<Prisma.$ListingCollectionPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many ListingCollections.
+     * @param {ListingCollectionCreateManyArgs} args - Arguments to create many ListingCollections.
+     * @example
+     * // Create many ListingCollections
+     * const listingCollection = await prisma.listingCollection.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends ListingCollectionCreateManyArgs>(args?: SelectSubset<T, ListingCollectionCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many ListingCollections and returns the data saved in the database.
+     * @param {ListingCollectionCreateManyAndReturnArgs} args - Arguments to create many ListingCollections.
+     * @example
+     * // Create many ListingCollections
+     * const listingCollection = await prisma.listingCollection.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many ListingCollections and only return the `id`
+     * const listingCollectionWithIdOnly = await prisma.listingCollection.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends ListingCollectionCreateManyAndReturnArgs>(args?: SelectSubset<T, ListingCollectionCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ListingCollectionPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a ListingCollection.
+     * @param {ListingCollectionDeleteArgs} args - Arguments to delete one ListingCollection.
+     * @example
+     * // Delete one ListingCollection
+     * const ListingCollection = await prisma.listingCollection.delete({
+     *   where: {
+     *     // ... filter to delete one ListingCollection
+     *   }
+     * })
+     * 
+     */
+    delete<T extends ListingCollectionDeleteArgs>(args: SelectSubset<T, ListingCollectionDeleteArgs<ExtArgs>>): Prisma__ListingCollectionClient<$Result.GetResult<Prisma.$ListingCollectionPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one ListingCollection.
+     * @param {ListingCollectionUpdateArgs} args - Arguments to update one ListingCollection.
+     * @example
+     * // Update one ListingCollection
+     * const listingCollection = await prisma.listingCollection.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends ListingCollectionUpdateArgs>(args: SelectSubset<T, ListingCollectionUpdateArgs<ExtArgs>>): Prisma__ListingCollectionClient<$Result.GetResult<Prisma.$ListingCollectionPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more ListingCollections.
+     * @param {ListingCollectionDeleteManyArgs} args - Arguments to filter ListingCollections to delete.
+     * @example
+     * // Delete a few ListingCollections
+     * const { count } = await prisma.listingCollection.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends ListingCollectionDeleteManyArgs>(args?: SelectSubset<T, ListingCollectionDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ListingCollections.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ListingCollectionUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many ListingCollections
+     * const listingCollection = await prisma.listingCollection.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends ListingCollectionUpdateManyArgs>(args: SelectSubset<T, ListingCollectionUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ListingCollections and returns the data updated in the database.
+     * @param {ListingCollectionUpdateManyAndReturnArgs} args - Arguments to update many ListingCollections.
+     * @example
+     * // Update many ListingCollections
+     * const listingCollection = await prisma.listingCollection.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more ListingCollections and only return the `id`
+     * const listingCollectionWithIdOnly = await prisma.listingCollection.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends ListingCollectionUpdateManyAndReturnArgs>(args: SelectSubset<T, ListingCollectionUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ListingCollectionPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one ListingCollection.
+     * @param {ListingCollectionUpsertArgs} args - Arguments to update or create a ListingCollection.
+     * @example
+     * // Update or create a ListingCollection
+     * const listingCollection = await prisma.listingCollection.upsert({
+     *   create: {
+     *     // ... data to create a ListingCollection
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the ListingCollection we want to update
+     *   }
+     * })
+     */
+    upsert<T extends ListingCollectionUpsertArgs>(args: SelectSubset<T, ListingCollectionUpsertArgs<ExtArgs>>): Prisma__ListingCollectionClient<$Result.GetResult<Prisma.$ListingCollectionPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of ListingCollections.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ListingCollectionCountArgs} args - Arguments to filter ListingCollections to count.
+     * @example
+     * // Count the number of ListingCollections
+     * const count = await prisma.listingCollection.count({
+     *   where: {
+     *     // ... the filter for the ListingCollections we want to count
+     *   }
+     * })
+    **/
+    count<T extends ListingCollectionCountArgs>(
+      args?: Subset<T, ListingCollectionCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], ListingCollectionCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a ListingCollection.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ListingCollectionAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends ListingCollectionAggregateArgs>(args: Subset<T, ListingCollectionAggregateArgs>): Prisma.PrismaPromise<GetListingCollectionAggregateType<T>>
+
+    /**
+     * Group by ListingCollection.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ListingCollectionGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends ListingCollectionGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: ListingCollectionGroupByArgs['orderBy'] }
+        : { orderBy?: ListingCollectionGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, ListingCollectionGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetListingCollectionGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the ListingCollection model
+   */
+  readonly fields: ListingCollectionFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for ListingCollection.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__ListingCollectionClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    owner<T extends AccountDefaultArgs<ExtArgs> = {}>(args?: Subset<T, AccountDefaultArgs<ExtArgs>>): Prisma__AccountClient<$Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    listings<T extends ListingCollection$listingsArgs<ExtArgs> = {}>(args?: Subset<T, ListingCollection$listingsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ListingCollectionPropertyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the ListingCollection model
+   */
+  interface ListingCollectionFieldRefs {
+    readonly id: FieldRef<"ListingCollection", 'String'>
+    readonly title: FieldRef<"ListingCollection", 'String'>
+    readonly access: FieldRef<"ListingCollection", 'ListingCollectionAccess'>
+    readonly createdOn: FieldRef<"ListingCollection", 'DateTime'>
+    readonly updatedOn: FieldRef<"ListingCollection", 'DateTime'>
+    readonly ownedBy: FieldRef<"ListingCollection", 'String'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * ListingCollection findUnique
+   */
+  export type ListingCollectionFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ListingCollection
+     */
+    select?: ListingCollectionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ListingCollection
+     */
+    omit?: ListingCollectionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ListingCollectionInclude<ExtArgs> | null
+    /**
+     * Filter, which ListingCollection to fetch.
+     */
+    where: ListingCollectionWhereUniqueInput
+  }
+
+  /**
+   * ListingCollection findUniqueOrThrow
+   */
+  export type ListingCollectionFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ListingCollection
+     */
+    select?: ListingCollectionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ListingCollection
+     */
+    omit?: ListingCollectionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ListingCollectionInclude<ExtArgs> | null
+    /**
+     * Filter, which ListingCollection to fetch.
+     */
+    where: ListingCollectionWhereUniqueInput
+  }
+
+  /**
+   * ListingCollection findFirst
+   */
+  export type ListingCollectionFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ListingCollection
+     */
+    select?: ListingCollectionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ListingCollection
+     */
+    omit?: ListingCollectionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ListingCollectionInclude<ExtArgs> | null
+    /**
+     * Filter, which ListingCollection to fetch.
+     */
+    where?: ListingCollectionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ListingCollections to fetch.
+     */
+    orderBy?: ListingCollectionOrderByWithRelationInput | ListingCollectionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ListingCollections.
+     */
+    cursor?: ListingCollectionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ListingCollections from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ListingCollections.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ListingCollections.
+     */
+    distinct?: ListingCollectionScalarFieldEnum | ListingCollectionScalarFieldEnum[]
+  }
+
+  /**
+   * ListingCollection findFirstOrThrow
+   */
+  export type ListingCollectionFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ListingCollection
+     */
+    select?: ListingCollectionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ListingCollection
+     */
+    omit?: ListingCollectionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ListingCollectionInclude<ExtArgs> | null
+    /**
+     * Filter, which ListingCollection to fetch.
+     */
+    where?: ListingCollectionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ListingCollections to fetch.
+     */
+    orderBy?: ListingCollectionOrderByWithRelationInput | ListingCollectionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ListingCollections.
+     */
+    cursor?: ListingCollectionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ListingCollections from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ListingCollections.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ListingCollections.
+     */
+    distinct?: ListingCollectionScalarFieldEnum | ListingCollectionScalarFieldEnum[]
+  }
+
+  /**
+   * ListingCollection findMany
+   */
+  export type ListingCollectionFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ListingCollection
+     */
+    select?: ListingCollectionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ListingCollection
+     */
+    omit?: ListingCollectionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ListingCollectionInclude<ExtArgs> | null
+    /**
+     * Filter, which ListingCollections to fetch.
+     */
+    where?: ListingCollectionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ListingCollections to fetch.
+     */
+    orderBy?: ListingCollectionOrderByWithRelationInput | ListingCollectionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing ListingCollections.
+     */
+    cursor?: ListingCollectionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ListingCollections from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ListingCollections.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ListingCollections.
+     */
+    distinct?: ListingCollectionScalarFieldEnum | ListingCollectionScalarFieldEnum[]
+  }
+
+  /**
+   * ListingCollection create
+   */
+  export type ListingCollectionCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ListingCollection
+     */
+    select?: ListingCollectionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ListingCollection
+     */
+    omit?: ListingCollectionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ListingCollectionInclude<ExtArgs> | null
+    /**
+     * The data needed to create a ListingCollection.
+     */
+    data: XOR<ListingCollectionCreateInput, ListingCollectionUncheckedCreateInput>
+  }
+
+  /**
+   * ListingCollection createMany
+   */
+  export type ListingCollectionCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many ListingCollections.
+     */
+    data: ListingCollectionCreateManyInput | ListingCollectionCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * ListingCollection createManyAndReturn
+   */
+  export type ListingCollectionCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ListingCollection
+     */
+    select?: ListingCollectionSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the ListingCollection
+     */
+    omit?: ListingCollectionOmit<ExtArgs> | null
+    /**
+     * The data used to create many ListingCollections.
+     */
+    data: ListingCollectionCreateManyInput | ListingCollectionCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ListingCollectionIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * ListingCollection update
+   */
+  export type ListingCollectionUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ListingCollection
+     */
+    select?: ListingCollectionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ListingCollection
+     */
+    omit?: ListingCollectionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ListingCollectionInclude<ExtArgs> | null
+    /**
+     * The data needed to update a ListingCollection.
+     */
+    data: XOR<ListingCollectionUpdateInput, ListingCollectionUncheckedUpdateInput>
+    /**
+     * Choose, which ListingCollection to update.
+     */
+    where: ListingCollectionWhereUniqueInput
+  }
+
+  /**
+   * ListingCollection updateMany
+   */
+  export type ListingCollectionUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update ListingCollections.
+     */
+    data: XOR<ListingCollectionUpdateManyMutationInput, ListingCollectionUncheckedUpdateManyInput>
+    /**
+     * Filter which ListingCollections to update
+     */
+    where?: ListingCollectionWhereInput
+    /**
+     * Limit how many ListingCollections to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * ListingCollection updateManyAndReturn
+   */
+  export type ListingCollectionUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ListingCollection
+     */
+    select?: ListingCollectionSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the ListingCollection
+     */
+    omit?: ListingCollectionOmit<ExtArgs> | null
+    /**
+     * The data used to update ListingCollections.
+     */
+    data: XOR<ListingCollectionUpdateManyMutationInput, ListingCollectionUncheckedUpdateManyInput>
+    /**
+     * Filter which ListingCollections to update
+     */
+    where?: ListingCollectionWhereInput
+    /**
+     * Limit how many ListingCollections to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ListingCollectionIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * ListingCollection upsert
+   */
+  export type ListingCollectionUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ListingCollection
+     */
+    select?: ListingCollectionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ListingCollection
+     */
+    omit?: ListingCollectionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ListingCollectionInclude<ExtArgs> | null
+    /**
+     * The filter to search for the ListingCollection to update in case it exists.
+     */
+    where: ListingCollectionWhereUniqueInput
+    /**
+     * In case the ListingCollection found by the `where` argument doesn't exist, create a new ListingCollection with this data.
+     */
+    create: XOR<ListingCollectionCreateInput, ListingCollectionUncheckedCreateInput>
+    /**
+     * In case the ListingCollection was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<ListingCollectionUpdateInput, ListingCollectionUncheckedUpdateInput>
+  }
+
+  /**
+   * ListingCollection delete
+   */
+  export type ListingCollectionDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ListingCollection
+     */
+    select?: ListingCollectionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ListingCollection
+     */
+    omit?: ListingCollectionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ListingCollectionInclude<ExtArgs> | null
+    /**
+     * Filter which ListingCollection to delete.
+     */
+    where: ListingCollectionWhereUniqueInput
+  }
+
+  /**
+   * ListingCollection deleteMany
+   */
+  export type ListingCollectionDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ListingCollections to delete
+     */
+    where?: ListingCollectionWhereInput
+    /**
+     * Limit how many ListingCollections to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * ListingCollection.listings
+   */
+  export type ListingCollection$listingsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ListingCollectionProperty
+     */
+    select?: ListingCollectionPropertySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ListingCollectionProperty
+     */
+    omit?: ListingCollectionPropertyOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ListingCollectionPropertyInclude<ExtArgs> | null
+    where?: ListingCollectionPropertyWhereInput
+    orderBy?: ListingCollectionPropertyOrderByWithRelationInput | ListingCollectionPropertyOrderByWithRelationInput[]
+    cursor?: ListingCollectionPropertyWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: ListingCollectionPropertyScalarFieldEnum | ListingCollectionPropertyScalarFieldEnum[]
+  }
+
+  /**
+   * ListingCollection without action
+   */
+  export type ListingCollectionDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ListingCollection
+     */
+    select?: ListingCollectionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ListingCollection
+     */
+    omit?: ListingCollectionOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ListingCollectionInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model ListingCollectionProperty
+   */
+
+  export type AggregateListingCollectionProperty = {
+    _count: ListingCollectionPropertyCountAggregateOutputType | null
+    _min: ListingCollectionPropertyMinAggregateOutputType | null
+    _max: ListingCollectionPropertyMaxAggregateOutputType | null
+  }
+
+  export type ListingCollectionPropertyMinAggregateOutputType = {
+    id: string | null
+    collectionId: string | null
+    listingId: string | null
+  }
+
+  export type ListingCollectionPropertyMaxAggregateOutputType = {
+    id: string | null
+    collectionId: string | null
+    listingId: string | null
+  }
+
+  export type ListingCollectionPropertyCountAggregateOutputType = {
+    id: number
+    collectionId: number
+    listingId: number
+    _all: number
+  }
+
+
+  export type ListingCollectionPropertyMinAggregateInputType = {
+    id?: true
+    collectionId?: true
+    listingId?: true
+  }
+
+  export type ListingCollectionPropertyMaxAggregateInputType = {
+    id?: true
+    collectionId?: true
+    listingId?: true
+  }
+
+  export type ListingCollectionPropertyCountAggregateInputType = {
+    id?: true
+    collectionId?: true
+    listingId?: true
+    _all?: true
+  }
+
+  export type ListingCollectionPropertyAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ListingCollectionProperty to aggregate.
+     */
+    where?: ListingCollectionPropertyWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ListingCollectionProperties to fetch.
+     */
+    orderBy?: ListingCollectionPropertyOrderByWithRelationInput | ListingCollectionPropertyOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: ListingCollectionPropertyWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ListingCollectionProperties from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ListingCollectionProperties.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned ListingCollectionProperties
+    **/
+    _count?: true | ListingCollectionPropertyCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: ListingCollectionPropertyMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: ListingCollectionPropertyMaxAggregateInputType
+  }
+
+  export type GetListingCollectionPropertyAggregateType<T extends ListingCollectionPropertyAggregateArgs> = {
+        [P in keyof T & keyof AggregateListingCollectionProperty]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateListingCollectionProperty[P]>
+      : GetScalarType<T[P], AggregateListingCollectionProperty[P]>
+  }
+
+
+
+
+  export type ListingCollectionPropertyGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ListingCollectionPropertyWhereInput
+    orderBy?: ListingCollectionPropertyOrderByWithAggregationInput | ListingCollectionPropertyOrderByWithAggregationInput[]
+    by: ListingCollectionPropertyScalarFieldEnum[] | ListingCollectionPropertyScalarFieldEnum
+    having?: ListingCollectionPropertyScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: ListingCollectionPropertyCountAggregateInputType | true
+    _min?: ListingCollectionPropertyMinAggregateInputType
+    _max?: ListingCollectionPropertyMaxAggregateInputType
+  }
+
+  export type ListingCollectionPropertyGroupByOutputType = {
+    id: string
+    collectionId: string
+    listingId: string
+    _count: ListingCollectionPropertyCountAggregateOutputType | null
+    _min: ListingCollectionPropertyMinAggregateOutputType | null
+    _max: ListingCollectionPropertyMaxAggregateOutputType | null
+  }
+
+  type GetListingCollectionPropertyGroupByPayload<T extends ListingCollectionPropertyGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<ListingCollectionPropertyGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof ListingCollectionPropertyGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], ListingCollectionPropertyGroupByOutputType[P]>
+            : GetScalarType<T[P], ListingCollectionPropertyGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type ListingCollectionPropertySelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    collectionId?: boolean
+    listingId?: boolean
+    collection?: boolean | ListingCollectionDefaultArgs<ExtArgs>
+    listing?: boolean | ListingDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["listingCollectionProperty"]>
+
+  export type ListingCollectionPropertySelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    collectionId?: boolean
+    listingId?: boolean
+    collection?: boolean | ListingCollectionDefaultArgs<ExtArgs>
+    listing?: boolean | ListingDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["listingCollectionProperty"]>
+
+  export type ListingCollectionPropertySelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    collectionId?: boolean
+    listingId?: boolean
+    collection?: boolean | ListingCollectionDefaultArgs<ExtArgs>
+    listing?: boolean | ListingDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["listingCollectionProperty"]>
+
+  export type ListingCollectionPropertySelectScalar = {
+    id?: boolean
+    collectionId?: boolean
+    listingId?: boolean
+  }
+
+  export type ListingCollectionPropertyOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "collectionId" | "listingId", ExtArgs["result"]["listingCollectionProperty"]>
+  export type ListingCollectionPropertyInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    collection?: boolean | ListingCollectionDefaultArgs<ExtArgs>
+    listing?: boolean | ListingDefaultArgs<ExtArgs>
+  }
+  export type ListingCollectionPropertyIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    collection?: boolean | ListingCollectionDefaultArgs<ExtArgs>
+    listing?: boolean | ListingDefaultArgs<ExtArgs>
+  }
+  export type ListingCollectionPropertyIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    collection?: boolean | ListingCollectionDefaultArgs<ExtArgs>
+    listing?: boolean | ListingDefaultArgs<ExtArgs>
+  }
+
+  export type $ListingCollectionPropertyPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "ListingCollectionProperty"
+    objects: {
+      collection: Prisma.$ListingCollectionPayload<ExtArgs>
+      listing: Prisma.$ListingPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      collectionId: string
+      listingId: string
+    }, ExtArgs["result"]["listingCollectionProperty"]>
+    composites: {}
+  }
+
+  type ListingCollectionPropertyGetPayload<S extends boolean | null | undefined | ListingCollectionPropertyDefaultArgs> = $Result.GetResult<Prisma.$ListingCollectionPropertyPayload, S>
+
+  type ListingCollectionPropertyCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<ListingCollectionPropertyFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: ListingCollectionPropertyCountAggregateInputType | true
+    }
+
+  export interface ListingCollectionPropertyDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['ListingCollectionProperty'], meta: { name: 'ListingCollectionProperty' } }
+    /**
+     * Find zero or one ListingCollectionProperty that matches the filter.
+     * @param {ListingCollectionPropertyFindUniqueArgs} args - Arguments to find a ListingCollectionProperty
+     * @example
+     * // Get one ListingCollectionProperty
+     * const listingCollectionProperty = await prisma.listingCollectionProperty.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends ListingCollectionPropertyFindUniqueArgs>(args: SelectSubset<T, ListingCollectionPropertyFindUniqueArgs<ExtArgs>>): Prisma__ListingCollectionPropertyClient<$Result.GetResult<Prisma.$ListingCollectionPropertyPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one ListingCollectionProperty that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {ListingCollectionPropertyFindUniqueOrThrowArgs} args - Arguments to find a ListingCollectionProperty
+     * @example
+     * // Get one ListingCollectionProperty
+     * const listingCollectionProperty = await prisma.listingCollectionProperty.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends ListingCollectionPropertyFindUniqueOrThrowArgs>(args: SelectSubset<T, ListingCollectionPropertyFindUniqueOrThrowArgs<ExtArgs>>): Prisma__ListingCollectionPropertyClient<$Result.GetResult<Prisma.$ListingCollectionPropertyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ListingCollectionProperty that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ListingCollectionPropertyFindFirstArgs} args - Arguments to find a ListingCollectionProperty
+     * @example
+     * // Get one ListingCollectionProperty
+     * const listingCollectionProperty = await prisma.listingCollectionProperty.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends ListingCollectionPropertyFindFirstArgs>(args?: SelectSubset<T, ListingCollectionPropertyFindFirstArgs<ExtArgs>>): Prisma__ListingCollectionPropertyClient<$Result.GetResult<Prisma.$ListingCollectionPropertyPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ListingCollectionProperty that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ListingCollectionPropertyFindFirstOrThrowArgs} args - Arguments to find a ListingCollectionProperty
+     * @example
+     * // Get one ListingCollectionProperty
+     * const listingCollectionProperty = await prisma.listingCollectionProperty.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends ListingCollectionPropertyFindFirstOrThrowArgs>(args?: SelectSubset<T, ListingCollectionPropertyFindFirstOrThrowArgs<ExtArgs>>): Prisma__ListingCollectionPropertyClient<$Result.GetResult<Prisma.$ListingCollectionPropertyPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more ListingCollectionProperties that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ListingCollectionPropertyFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all ListingCollectionProperties
+     * const listingCollectionProperties = await prisma.listingCollectionProperty.findMany()
+     * 
+     * // Get first 10 ListingCollectionProperties
+     * const listingCollectionProperties = await prisma.listingCollectionProperty.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const listingCollectionPropertyWithIdOnly = await prisma.listingCollectionProperty.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends ListingCollectionPropertyFindManyArgs>(args?: SelectSubset<T, ListingCollectionPropertyFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ListingCollectionPropertyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a ListingCollectionProperty.
+     * @param {ListingCollectionPropertyCreateArgs} args - Arguments to create a ListingCollectionProperty.
+     * @example
+     * // Create one ListingCollectionProperty
+     * const ListingCollectionProperty = await prisma.listingCollectionProperty.create({
+     *   data: {
+     *     // ... data to create a ListingCollectionProperty
+     *   }
+     * })
+     * 
+     */
+    create<T extends ListingCollectionPropertyCreateArgs>(args: SelectSubset<T, ListingCollectionPropertyCreateArgs<ExtArgs>>): Prisma__ListingCollectionPropertyClient<$Result.GetResult<Prisma.$ListingCollectionPropertyPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many ListingCollectionProperties.
+     * @param {ListingCollectionPropertyCreateManyArgs} args - Arguments to create many ListingCollectionProperties.
+     * @example
+     * // Create many ListingCollectionProperties
+     * const listingCollectionProperty = await prisma.listingCollectionProperty.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends ListingCollectionPropertyCreateManyArgs>(args?: SelectSubset<T, ListingCollectionPropertyCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many ListingCollectionProperties and returns the data saved in the database.
+     * @param {ListingCollectionPropertyCreateManyAndReturnArgs} args - Arguments to create many ListingCollectionProperties.
+     * @example
+     * // Create many ListingCollectionProperties
+     * const listingCollectionProperty = await prisma.listingCollectionProperty.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many ListingCollectionProperties and only return the `id`
+     * const listingCollectionPropertyWithIdOnly = await prisma.listingCollectionProperty.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends ListingCollectionPropertyCreateManyAndReturnArgs>(args?: SelectSubset<T, ListingCollectionPropertyCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ListingCollectionPropertyPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a ListingCollectionProperty.
+     * @param {ListingCollectionPropertyDeleteArgs} args - Arguments to delete one ListingCollectionProperty.
+     * @example
+     * // Delete one ListingCollectionProperty
+     * const ListingCollectionProperty = await prisma.listingCollectionProperty.delete({
+     *   where: {
+     *     // ... filter to delete one ListingCollectionProperty
+     *   }
+     * })
+     * 
+     */
+    delete<T extends ListingCollectionPropertyDeleteArgs>(args: SelectSubset<T, ListingCollectionPropertyDeleteArgs<ExtArgs>>): Prisma__ListingCollectionPropertyClient<$Result.GetResult<Prisma.$ListingCollectionPropertyPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one ListingCollectionProperty.
+     * @param {ListingCollectionPropertyUpdateArgs} args - Arguments to update one ListingCollectionProperty.
+     * @example
+     * // Update one ListingCollectionProperty
+     * const listingCollectionProperty = await prisma.listingCollectionProperty.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends ListingCollectionPropertyUpdateArgs>(args: SelectSubset<T, ListingCollectionPropertyUpdateArgs<ExtArgs>>): Prisma__ListingCollectionPropertyClient<$Result.GetResult<Prisma.$ListingCollectionPropertyPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more ListingCollectionProperties.
+     * @param {ListingCollectionPropertyDeleteManyArgs} args - Arguments to filter ListingCollectionProperties to delete.
+     * @example
+     * // Delete a few ListingCollectionProperties
+     * const { count } = await prisma.listingCollectionProperty.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends ListingCollectionPropertyDeleteManyArgs>(args?: SelectSubset<T, ListingCollectionPropertyDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ListingCollectionProperties.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ListingCollectionPropertyUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many ListingCollectionProperties
+     * const listingCollectionProperty = await prisma.listingCollectionProperty.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends ListingCollectionPropertyUpdateManyArgs>(args: SelectSubset<T, ListingCollectionPropertyUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ListingCollectionProperties and returns the data updated in the database.
+     * @param {ListingCollectionPropertyUpdateManyAndReturnArgs} args - Arguments to update many ListingCollectionProperties.
+     * @example
+     * // Update many ListingCollectionProperties
+     * const listingCollectionProperty = await prisma.listingCollectionProperty.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more ListingCollectionProperties and only return the `id`
+     * const listingCollectionPropertyWithIdOnly = await prisma.listingCollectionProperty.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends ListingCollectionPropertyUpdateManyAndReturnArgs>(args: SelectSubset<T, ListingCollectionPropertyUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ListingCollectionPropertyPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one ListingCollectionProperty.
+     * @param {ListingCollectionPropertyUpsertArgs} args - Arguments to update or create a ListingCollectionProperty.
+     * @example
+     * // Update or create a ListingCollectionProperty
+     * const listingCollectionProperty = await prisma.listingCollectionProperty.upsert({
+     *   create: {
+     *     // ... data to create a ListingCollectionProperty
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the ListingCollectionProperty we want to update
+     *   }
+     * })
+     */
+    upsert<T extends ListingCollectionPropertyUpsertArgs>(args: SelectSubset<T, ListingCollectionPropertyUpsertArgs<ExtArgs>>): Prisma__ListingCollectionPropertyClient<$Result.GetResult<Prisma.$ListingCollectionPropertyPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of ListingCollectionProperties.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ListingCollectionPropertyCountArgs} args - Arguments to filter ListingCollectionProperties to count.
+     * @example
+     * // Count the number of ListingCollectionProperties
+     * const count = await prisma.listingCollectionProperty.count({
+     *   where: {
+     *     // ... the filter for the ListingCollectionProperties we want to count
+     *   }
+     * })
+    **/
+    count<T extends ListingCollectionPropertyCountArgs>(
+      args?: Subset<T, ListingCollectionPropertyCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], ListingCollectionPropertyCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a ListingCollectionProperty.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ListingCollectionPropertyAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends ListingCollectionPropertyAggregateArgs>(args: Subset<T, ListingCollectionPropertyAggregateArgs>): Prisma.PrismaPromise<GetListingCollectionPropertyAggregateType<T>>
+
+    /**
+     * Group by ListingCollectionProperty.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ListingCollectionPropertyGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends ListingCollectionPropertyGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: ListingCollectionPropertyGroupByArgs['orderBy'] }
+        : { orderBy?: ListingCollectionPropertyGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, ListingCollectionPropertyGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetListingCollectionPropertyGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the ListingCollectionProperty model
+   */
+  readonly fields: ListingCollectionPropertyFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for ListingCollectionProperty.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__ListingCollectionPropertyClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    collection<T extends ListingCollectionDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ListingCollectionDefaultArgs<ExtArgs>>): Prisma__ListingCollectionClient<$Result.GetResult<Prisma.$ListingCollectionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    listing<T extends ListingDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ListingDefaultArgs<ExtArgs>>): Prisma__ListingClient<$Result.GetResult<Prisma.$ListingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the ListingCollectionProperty model
+   */
+  interface ListingCollectionPropertyFieldRefs {
+    readonly id: FieldRef<"ListingCollectionProperty", 'String'>
+    readonly collectionId: FieldRef<"ListingCollectionProperty", 'String'>
+    readonly listingId: FieldRef<"ListingCollectionProperty", 'String'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * ListingCollectionProperty findUnique
+   */
+  export type ListingCollectionPropertyFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ListingCollectionProperty
+     */
+    select?: ListingCollectionPropertySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ListingCollectionProperty
+     */
+    omit?: ListingCollectionPropertyOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ListingCollectionPropertyInclude<ExtArgs> | null
+    /**
+     * Filter, which ListingCollectionProperty to fetch.
+     */
+    where: ListingCollectionPropertyWhereUniqueInput
+  }
+
+  /**
+   * ListingCollectionProperty findUniqueOrThrow
+   */
+  export type ListingCollectionPropertyFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ListingCollectionProperty
+     */
+    select?: ListingCollectionPropertySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ListingCollectionProperty
+     */
+    omit?: ListingCollectionPropertyOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ListingCollectionPropertyInclude<ExtArgs> | null
+    /**
+     * Filter, which ListingCollectionProperty to fetch.
+     */
+    where: ListingCollectionPropertyWhereUniqueInput
+  }
+
+  /**
+   * ListingCollectionProperty findFirst
+   */
+  export type ListingCollectionPropertyFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ListingCollectionProperty
+     */
+    select?: ListingCollectionPropertySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ListingCollectionProperty
+     */
+    omit?: ListingCollectionPropertyOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ListingCollectionPropertyInclude<ExtArgs> | null
+    /**
+     * Filter, which ListingCollectionProperty to fetch.
+     */
+    where?: ListingCollectionPropertyWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ListingCollectionProperties to fetch.
+     */
+    orderBy?: ListingCollectionPropertyOrderByWithRelationInput | ListingCollectionPropertyOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ListingCollectionProperties.
+     */
+    cursor?: ListingCollectionPropertyWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ListingCollectionProperties from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ListingCollectionProperties.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ListingCollectionProperties.
+     */
+    distinct?: ListingCollectionPropertyScalarFieldEnum | ListingCollectionPropertyScalarFieldEnum[]
+  }
+
+  /**
+   * ListingCollectionProperty findFirstOrThrow
+   */
+  export type ListingCollectionPropertyFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ListingCollectionProperty
+     */
+    select?: ListingCollectionPropertySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ListingCollectionProperty
+     */
+    omit?: ListingCollectionPropertyOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ListingCollectionPropertyInclude<ExtArgs> | null
+    /**
+     * Filter, which ListingCollectionProperty to fetch.
+     */
+    where?: ListingCollectionPropertyWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ListingCollectionProperties to fetch.
+     */
+    orderBy?: ListingCollectionPropertyOrderByWithRelationInput | ListingCollectionPropertyOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ListingCollectionProperties.
+     */
+    cursor?: ListingCollectionPropertyWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ListingCollectionProperties from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ListingCollectionProperties.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ListingCollectionProperties.
+     */
+    distinct?: ListingCollectionPropertyScalarFieldEnum | ListingCollectionPropertyScalarFieldEnum[]
+  }
+
+  /**
+   * ListingCollectionProperty findMany
+   */
+  export type ListingCollectionPropertyFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ListingCollectionProperty
+     */
+    select?: ListingCollectionPropertySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ListingCollectionProperty
+     */
+    omit?: ListingCollectionPropertyOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ListingCollectionPropertyInclude<ExtArgs> | null
+    /**
+     * Filter, which ListingCollectionProperties to fetch.
+     */
+    where?: ListingCollectionPropertyWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ListingCollectionProperties to fetch.
+     */
+    orderBy?: ListingCollectionPropertyOrderByWithRelationInput | ListingCollectionPropertyOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing ListingCollectionProperties.
+     */
+    cursor?: ListingCollectionPropertyWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ListingCollectionProperties from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ListingCollectionProperties.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ListingCollectionProperties.
+     */
+    distinct?: ListingCollectionPropertyScalarFieldEnum | ListingCollectionPropertyScalarFieldEnum[]
+  }
+
+  /**
+   * ListingCollectionProperty create
+   */
+  export type ListingCollectionPropertyCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ListingCollectionProperty
+     */
+    select?: ListingCollectionPropertySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ListingCollectionProperty
+     */
+    omit?: ListingCollectionPropertyOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ListingCollectionPropertyInclude<ExtArgs> | null
+    /**
+     * The data needed to create a ListingCollectionProperty.
+     */
+    data: XOR<ListingCollectionPropertyCreateInput, ListingCollectionPropertyUncheckedCreateInput>
+  }
+
+  /**
+   * ListingCollectionProperty createMany
+   */
+  export type ListingCollectionPropertyCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many ListingCollectionProperties.
+     */
+    data: ListingCollectionPropertyCreateManyInput | ListingCollectionPropertyCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * ListingCollectionProperty createManyAndReturn
+   */
+  export type ListingCollectionPropertyCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ListingCollectionProperty
+     */
+    select?: ListingCollectionPropertySelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the ListingCollectionProperty
+     */
+    omit?: ListingCollectionPropertyOmit<ExtArgs> | null
+    /**
+     * The data used to create many ListingCollectionProperties.
+     */
+    data: ListingCollectionPropertyCreateManyInput | ListingCollectionPropertyCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ListingCollectionPropertyIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * ListingCollectionProperty update
+   */
+  export type ListingCollectionPropertyUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ListingCollectionProperty
+     */
+    select?: ListingCollectionPropertySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ListingCollectionProperty
+     */
+    omit?: ListingCollectionPropertyOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ListingCollectionPropertyInclude<ExtArgs> | null
+    /**
+     * The data needed to update a ListingCollectionProperty.
+     */
+    data: XOR<ListingCollectionPropertyUpdateInput, ListingCollectionPropertyUncheckedUpdateInput>
+    /**
+     * Choose, which ListingCollectionProperty to update.
+     */
+    where: ListingCollectionPropertyWhereUniqueInput
+  }
+
+  /**
+   * ListingCollectionProperty updateMany
+   */
+  export type ListingCollectionPropertyUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update ListingCollectionProperties.
+     */
+    data: XOR<ListingCollectionPropertyUpdateManyMutationInput, ListingCollectionPropertyUncheckedUpdateManyInput>
+    /**
+     * Filter which ListingCollectionProperties to update
+     */
+    where?: ListingCollectionPropertyWhereInput
+    /**
+     * Limit how many ListingCollectionProperties to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * ListingCollectionProperty updateManyAndReturn
+   */
+  export type ListingCollectionPropertyUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ListingCollectionProperty
+     */
+    select?: ListingCollectionPropertySelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the ListingCollectionProperty
+     */
+    omit?: ListingCollectionPropertyOmit<ExtArgs> | null
+    /**
+     * The data used to update ListingCollectionProperties.
+     */
+    data: XOR<ListingCollectionPropertyUpdateManyMutationInput, ListingCollectionPropertyUncheckedUpdateManyInput>
+    /**
+     * Filter which ListingCollectionProperties to update
+     */
+    where?: ListingCollectionPropertyWhereInput
+    /**
+     * Limit how many ListingCollectionProperties to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ListingCollectionPropertyIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * ListingCollectionProperty upsert
+   */
+  export type ListingCollectionPropertyUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ListingCollectionProperty
+     */
+    select?: ListingCollectionPropertySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ListingCollectionProperty
+     */
+    omit?: ListingCollectionPropertyOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ListingCollectionPropertyInclude<ExtArgs> | null
+    /**
+     * The filter to search for the ListingCollectionProperty to update in case it exists.
+     */
+    where: ListingCollectionPropertyWhereUniqueInput
+    /**
+     * In case the ListingCollectionProperty found by the `where` argument doesn't exist, create a new ListingCollectionProperty with this data.
+     */
+    create: XOR<ListingCollectionPropertyCreateInput, ListingCollectionPropertyUncheckedCreateInput>
+    /**
+     * In case the ListingCollectionProperty was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<ListingCollectionPropertyUpdateInput, ListingCollectionPropertyUncheckedUpdateInput>
+  }
+
+  /**
+   * ListingCollectionProperty delete
+   */
+  export type ListingCollectionPropertyDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ListingCollectionProperty
+     */
+    select?: ListingCollectionPropertySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ListingCollectionProperty
+     */
+    omit?: ListingCollectionPropertyOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ListingCollectionPropertyInclude<ExtArgs> | null
+    /**
+     * Filter which ListingCollectionProperty to delete.
+     */
+    where: ListingCollectionPropertyWhereUniqueInput
+  }
+
+  /**
+   * ListingCollectionProperty deleteMany
+   */
+  export type ListingCollectionPropertyDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ListingCollectionProperties to delete
+     */
+    where?: ListingCollectionPropertyWhereInput
+    /**
+     * Limit how many ListingCollectionProperties to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * ListingCollectionProperty without action
+   */
+  export type ListingCollectionPropertyDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ListingCollectionProperty
+     */
+    select?: ListingCollectionPropertySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ListingCollectionProperty
+     */
+    omit?: ListingCollectionPropertyOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ListingCollectionPropertyInclude<ExtArgs> | null
   }
 
 
@@ -57799,6 +60250,27 @@ export namespace Prisma {
   export type ListingScalarFieldEnum = (typeof ListingScalarFieldEnum)[keyof typeof ListingScalarFieldEnum]
 
 
+  export const ListingCollectionScalarFieldEnum: {
+    id: 'id',
+    title: 'title',
+    access: 'access',
+    createdOn: 'createdOn',
+    updatedOn: 'updatedOn',
+    ownedBy: 'ownedBy'
+  };
+
+  export type ListingCollectionScalarFieldEnum = (typeof ListingCollectionScalarFieldEnum)[keyof typeof ListingCollectionScalarFieldEnum]
+
+
+  export const ListingCollectionPropertyScalarFieldEnum: {
+    id: 'id',
+    collectionId: 'collectionId',
+    listingId: 'listingId'
+  };
+
+  export type ListingCollectionPropertyScalarFieldEnum = (typeof ListingCollectionPropertyScalarFieldEnum)[keyof typeof ListingCollectionPropertyScalarFieldEnum]
+
+
   export const PropertyLinkScalarFieldEnum: {
     id: 'id',
     primaryId: 'primaryId',
@@ -58563,6 +61035,20 @@ export namespace Prisma {
 
 
   /**
+   * Reference to a field of type 'ListingCollectionAccess'
+   */
+  export type EnumListingCollectionAccessFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ListingCollectionAccess'>
+    
+
+
+  /**
+   * Reference to a field of type 'ListingCollectionAccess[]'
+   */
+  export type ListEnumListingCollectionAccessFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ListingCollectionAccess[]'>
+    
+
+
+  /**
    * Reference to a field of type 'Int'
    */
   export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
@@ -58762,6 +61248,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeListRelationFilter
     propertyChangesByWorkingProfile?: ListingChangeListRelationFilter
     listingRepresentatives?: ListingsRepresentativesListRelationFilter
+    listingCollections?: ListingCollectionListRelationFilter
   }
 
   export type AccountOrderByWithRelationInput = {
@@ -58789,6 +61276,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeOrderByRelationAggregateInput
     propertyChangesByWorkingProfile?: ListingChangeOrderByRelationAggregateInput
     listingRepresentatives?: ListingsRepresentativesOrderByRelationAggregateInput
+    listingCollections?: ListingCollectionOrderByRelationAggregateInput
   }
 
   export type AccountWhereUniqueInput = Prisma.AtLeast<{
@@ -58819,6 +61307,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeListRelationFilter
     propertyChangesByWorkingProfile?: ListingChangeListRelationFilter
     listingRepresentatives?: ListingsRepresentativesListRelationFilter
+    listingCollections?: ListingCollectionListRelationFilter
   }, "id" | "neupId">
 
   export type AccountOrderByWithAggregationInput = {
@@ -58956,6 +61445,7 @@ export namespace Prisma {
     views?: ListingsViewListRelationFilter
     competitionMaps?: PropertyCompetitionMapListRelationFilter
     representatives?: ListingsRepresentativesListRelationFilter
+    collections?: ListingCollectionPropertyListRelationFilter
   }
 
   export type ListingOrderByWithRelationInput = {
@@ -58999,6 +61489,7 @@ export namespace Prisma {
     views?: ListingsViewOrderByRelationAggregateInput
     competitionMaps?: PropertyCompetitionMapOrderByRelationAggregateInput
     representatives?: ListingsRepresentativesOrderByRelationAggregateInput
+    collections?: ListingCollectionPropertyOrderByRelationAggregateInput
   }
 
   export type ListingWhereUniqueInput = Prisma.AtLeast<{
@@ -59045,6 +61536,7 @@ export namespace Prisma {
     views?: ListingsViewListRelationFilter
     competitionMaps?: PropertyCompetitionMapListRelationFilter
     representatives?: ListingsRepresentativesListRelationFilter
+    collections?: ListingCollectionPropertyListRelationFilter
   }, "id">
 
   export type ListingOrderByWithAggregationInput = {
@@ -59109,6 +61601,118 @@ export namespace Prisma {
     isApproved?: BoolWithAggregatesFilter<"Listing"> | boolean
     isDeleted?: BoolWithAggregatesFilter<"Listing"> | boolean
     customId?: StringNullableWithAggregatesFilter<"Listing"> | string | null
+  }
+
+  export type ListingCollectionWhereInput = {
+    AND?: ListingCollectionWhereInput | ListingCollectionWhereInput[]
+    OR?: ListingCollectionWhereInput[]
+    NOT?: ListingCollectionWhereInput | ListingCollectionWhereInput[]
+    id?: UuidFilter<"ListingCollection"> | string
+    title?: StringFilter<"ListingCollection"> | string
+    access?: EnumListingCollectionAccessFilter<"ListingCollection"> | $Enums.ListingCollectionAccess
+    createdOn?: DateTimeFilter<"ListingCollection"> | Date | string
+    updatedOn?: DateTimeFilter<"ListingCollection"> | Date | string
+    ownedBy?: StringFilter<"ListingCollection"> | string
+    owner?: XOR<AccountScalarRelationFilter, AccountWhereInput>
+    listings?: ListingCollectionPropertyListRelationFilter
+  }
+
+  export type ListingCollectionOrderByWithRelationInput = {
+    id?: SortOrder
+    title?: SortOrder
+    access?: SortOrder
+    createdOn?: SortOrder
+    updatedOn?: SortOrder
+    ownedBy?: SortOrder
+    owner?: AccountOrderByWithRelationInput
+    listings?: ListingCollectionPropertyOrderByRelationAggregateInput
+  }
+
+  export type ListingCollectionWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: ListingCollectionWhereInput | ListingCollectionWhereInput[]
+    OR?: ListingCollectionWhereInput[]
+    NOT?: ListingCollectionWhereInput | ListingCollectionWhereInput[]
+    title?: StringFilter<"ListingCollection"> | string
+    access?: EnumListingCollectionAccessFilter<"ListingCollection"> | $Enums.ListingCollectionAccess
+    createdOn?: DateTimeFilter<"ListingCollection"> | Date | string
+    updatedOn?: DateTimeFilter<"ListingCollection"> | Date | string
+    ownedBy?: StringFilter<"ListingCollection"> | string
+    owner?: XOR<AccountScalarRelationFilter, AccountWhereInput>
+    listings?: ListingCollectionPropertyListRelationFilter
+  }, "id">
+
+  export type ListingCollectionOrderByWithAggregationInput = {
+    id?: SortOrder
+    title?: SortOrder
+    access?: SortOrder
+    createdOn?: SortOrder
+    updatedOn?: SortOrder
+    ownedBy?: SortOrder
+    _count?: ListingCollectionCountOrderByAggregateInput
+    _max?: ListingCollectionMaxOrderByAggregateInput
+    _min?: ListingCollectionMinOrderByAggregateInput
+  }
+
+  export type ListingCollectionScalarWhereWithAggregatesInput = {
+    AND?: ListingCollectionScalarWhereWithAggregatesInput | ListingCollectionScalarWhereWithAggregatesInput[]
+    OR?: ListingCollectionScalarWhereWithAggregatesInput[]
+    NOT?: ListingCollectionScalarWhereWithAggregatesInput | ListingCollectionScalarWhereWithAggregatesInput[]
+    id?: UuidWithAggregatesFilter<"ListingCollection"> | string
+    title?: StringWithAggregatesFilter<"ListingCollection"> | string
+    access?: EnumListingCollectionAccessWithAggregatesFilter<"ListingCollection"> | $Enums.ListingCollectionAccess
+    createdOn?: DateTimeWithAggregatesFilter<"ListingCollection"> | Date | string
+    updatedOn?: DateTimeWithAggregatesFilter<"ListingCollection"> | Date | string
+    ownedBy?: StringWithAggregatesFilter<"ListingCollection"> | string
+  }
+
+  export type ListingCollectionPropertyWhereInput = {
+    AND?: ListingCollectionPropertyWhereInput | ListingCollectionPropertyWhereInput[]
+    OR?: ListingCollectionPropertyWhereInput[]
+    NOT?: ListingCollectionPropertyWhereInput | ListingCollectionPropertyWhereInput[]
+    id?: UuidFilter<"ListingCollectionProperty"> | string
+    collectionId?: UuidFilter<"ListingCollectionProperty"> | string
+    listingId?: UuidFilter<"ListingCollectionProperty"> | string
+    collection?: XOR<ListingCollectionScalarRelationFilter, ListingCollectionWhereInput>
+    listing?: XOR<ListingScalarRelationFilter, ListingWhereInput>
+  }
+
+  export type ListingCollectionPropertyOrderByWithRelationInput = {
+    id?: SortOrder
+    collectionId?: SortOrder
+    listingId?: SortOrder
+    collection?: ListingCollectionOrderByWithRelationInput
+    listing?: ListingOrderByWithRelationInput
+  }
+
+  export type ListingCollectionPropertyWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    collectionId_listingId?: ListingCollectionPropertyCollectionIdListingIdCompoundUniqueInput
+    AND?: ListingCollectionPropertyWhereInput | ListingCollectionPropertyWhereInput[]
+    OR?: ListingCollectionPropertyWhereInput[]
+    NOT?: ListingCollectionPropertyWhereInput | ListingCollectionPropertyWhereInput[]
+    collectionId?: UuidFilter<"ListingCollectionProperty"> | string
+    listingId?: UuidFilter<"ListingCollectionProperty"> | string
+    collection?: XOR<ListingCollectionScalarRelationFilter, ListingCollectionWhereInput>
+    listing?: XOR<ListingScalarRelationFilter, ListingWhereInput>
+  }, "id" | "collectionId_listingId">
+
+  export type ListingCollectionPropertyOrderByWithAggregationInput = {
+    id?: SortOrder
+    collectionId?: SortOrder
+    listingId?: SortOrder
+    _count?: ListingCollectionPropertyCountOrderByAggregateInput
+    _max?: ListingCollectionPropertyMaxOrderByAggregateInput
+    _min?: ListingCollectionPropertyMinOrderByAggregateInput
+  }
+
+  export type ListingCollectionPropertyScalarWhereWithAggregatesInput = {
+    AND?: ListingCollectionPropertyScalarWhereWithAggregatesInput | ListingCollectionPropertyScalarWhereWithAggregatesInput[]
+    OR?: ListingCollectionPropertyScalarWhereWithAggregatesInput[]
+    NOT?: ListingCollectionPropertyScalarWhereWithAggregatesInput | ListingCollectionPropertyScalarWhereWithAggregatesInput[]
+    id?: UuidWithAggregatesFilter<"ListingCollectionProperty"> | string
+    collectionId?: UuidWithAggregatesFilter<"ListingCollectionProperty"> | string
+    listingId?: UuidWithAggregatesFilter<"ListingCollectionProperty"> | string
   }
 
   export type PropertyLinkWhereInput = {
@@ -62241,6 +64845,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeCreateNestedManyWithoutCreatedForInput
     propertyChangesByWorkingProfile?: ListingChangeCreateNestedManyWithoutWorkingProfileInput
     listingRepresentatives?: ListingsRepresentativesCreateNestedManyWithoutRepresentativeInput
+    listingCollections?: ListingCollectionCreateNestedManyWithoutOwnerInput
   }
 
   export type AccountUncheckedCreateInput = {
@@ -62267,6 +64872,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeUncheckedCreateNestedManyWithoutCreatedForInput
     propertyChangesByWorkingProfile?: ListingChangeUncheckedCreateNestedManyWithoutWorkingProfileInput
     listingRepresentatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutRepresentativeInput
+    listingCollections?: ListingCollectionUncheckedCreateNestedManyWithoutOwnerInput
   }
 
   export type AccountUpdateInput = {
@@ -62293,6 +64899,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeUpdateManyWithoutCreatedForNestedInput
     propertyChangesByWorkingProfile?: ListingChangeUpdateManyWithoutWorkingProfileNestedInput
     listingRepresentatives?: ListingsRepresentativesUpdateManyWithoutRepresentativeNestedInput
+    listingCollections?: ListingCollectionUpdateManyWithoutOwnerNestedInput
   }
 
   export type AccountUncheckedUpdateInput = {
@@ -62319,6 +64926,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeUncheckedUpdateManyWithoutCreatedForNestedInput
     propertyChangesByWorkingProfile?: ListingChangeUncheckedUpdateManyWithoutWorkingProfileNestedInput
     listingRepresentatives?: ListingsRepresentativesUncheckedUpdateManyWithoutRepresentativeNestedInput
+    listingCollections?: ListingCollectionUncheckedUpdateManyWithoutOwnerNestedInput
   }
 
   export type AccountCreateManyInput = {
@@ -62465,6 +65073,7 @@ export namespace Prisma {
     views?: ListingsViewCreateNestedManyWithoutPropertyInput
     competitionMaps?: PropertyCompetitionMapCreateNestedManyWithoutPropertyInput
     representatives?: ListingsRepresentativesCreateNestedManyWithoutListingInput
+    collections?: ListingCollectionPropertyCreateNestedManyWithoutListingInput
   }
 
   export type ListingUncheckedCreateInput = {
@@ -62507,6 +65116,7 @@ export namespace Prisma {
     views?: ListingsViewUncheckedCreateNestedManyWithoutPropertyInput
     competitionMaps?: PropertyCompetitionMapUncheckedCreateNestedManyWithoutPropertyInput
     representatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutListingInput
+    collections?: ListingCollectionPropertyUncheckedCreateNestedManyWithoutListingInput
   }
 
   export type ListingUpdateInput = {
@@ -62549,6 +65159,7 @@ export namespace Prisma {
     views?: ListingsViewUpdateManyWithoutPropertyNestedInput
     competitionMaps?: PropertyCompetitionMapUpdateManyWithoutPropertyNestedInput
     representatives?: ListingsRepresentativesUpdateManyWithoutListingNestedInput
+    collections?: ListingCollectionPropertyUpdateManyWithoutListingNestedInput
   }
 
   export type ListingUncheckedUpdateInput = {
@@ -62591,6 +65202,7 @@ export namespace Prisma {
     views?: ListingsViewUncheckedUpdateManyWithoutPropertyNestedInput
     competitionMaps?: PropertyCompetitionMapUncheckedUpdateManyWithoutPropertyNestedInput
     representatives?: ListingsRepresentativesUncheckedUpdateManyWithoutListingNestedInput
+    collections?: ListingCollectionPropertyUncheckedUpdateManyWithoutListingNestedInput
   }
 
   export type ListingCreateManyInput = {
@@ -62674,6 +65286,112 @@ export namespace Prisma {
     isApproved?: BoolFieldUpdateOperationsInput | boolean
     isDeleted?: BoolFieldUpdateOperationsInput | boolean
     customId?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type ListingCollectionCreateInput = {
+    id?: string
+    title: string
+    access: $Enums.ListingCollectionAccess
+    createdOn?: Date | string
+    updatedOn?: Date | string
+    owner: AccountCreateNestedOneWithoutListingCollectionsInput
+    listings?: ListingCollectionPropertyCreateNestedManyWithoutCollectionInput
+  }
+
+  export type ListingCollectionUncheckedCreateInput = {
+    id?: string
+    title: string
+    access: $Enums.ListingCollectionAccess
+    createdOn?: Date | string
+    updatedOn?: Date | string
+    ownedBy: string
+    listings?: ListingCollectionPropertyUncheckedCreateNestedManyWithoutCollectionInput
+  }
+
+  export type ListingCollectionUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    access?: EnumListingCollectionAccessFieldUpdateOperationsInput | $Enums.ListingCollectionAccess
+    createdOn?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedOn?: DateTimeFieldUpdateOperationsInput | Date | string
+    owner?: AccountUpdateOneRequiredWithoutListingCollectionsNestedInput
+    listings?: ListingCollectionPropertyUpdateManyWithoutCollectionNestedInput
+  }
+
+  export type ListingCollectionUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    access?: EnumListingCollectionAccessFieldUpdateOperationsInput | $Enums.ListingCollectionAccess
+    createdOn?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedOn?: DateTimeFieldUpdateOperationsInput | Date | string
+    ownedBy?: StringFieldUpdateOperationsInput | string
+    listings?: ListingCollectionPropertyUncheckedUpdateManyWithoutCollectionNestedInput
+  }
+
+  export type ListingCollectionCreateManyInput = {
+    id?: string
+    title: string
+    access: $Enums.ListingCollectionAccess
+    createdOn?: Date | string
+    updatedOn?: Date | string
+    ownedBy: string
+  }
+
+  export type ListingCollectionUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    access?: EnumListingCollectionAccessFieldUpdateOperationsInput | $Enums.ListingCollectionAccess
+    createdOn?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedOn?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ListingCollectionUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    access?: EnumListingCollectionAccessFieldUpdateOperationsInput | $Enums.ListingCollectionAccess
+    createdOn?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedOn?: DateTimeFieldUpdateOperationsInput | Date | string
+    ownedBy?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type ListingCollectionPropertyCreateInput = {
+    id?: string
+    collection: ListingCollectionCreateNestedOneWithoutListingsInput
+    listing: ListingCreateNestedOneWithoutCollectionsInput
+  }
+
+  export type ListingCollectionPropertyUncheckedCreateInput = {
+    id?: string
+    collectionId: string
+    listingId: string
+  }
+
+  export type ListingCollectionPropertyUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    collection?: ListingCollectionUpdateOneRequiredWithoutListingsNestedInput
+    listing?: ListingUpdateOneRequiredWithoutCollectionsNestedInput
+  }
+
+  export type ListingCollectionPropertyUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    collectionId?: StringFieldUpdateOperationsInput | string
+    listingId?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type ListingCollectionPropertyCreateManyInput = {
+    id?: string
+    collectionId: string
+    listingId: string
+  }
+
+  export type ListingCollectionPropertyUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type ListingCollectionPropertyUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    collectionId?: StringFieldUpdateOperationsInput | string
+    listingId?: StringFieldUpdateOperationsInput | string
   }
 
   export type PropertyLinkCreateInput = {
@@ -66221,6 +68939,12 @@ export namespace Prisma {
     none?: ListingsRepresentativesWhereInput
   }
 
+  export type ListingCollectionListRelationFilter = {
+    every?: ListingCollectionWhereInput
+    some?: ListingCollectionWhereInput
+    none?: ListingCollectionWhereInput
+  }
+
   export type AccountOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
@@ -66250,6 +68974,10 @@ export namespace Prisma {
   }
 
   export type ListingsRepresentativesOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type ListingCollectionOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -66537,6 +69265,12 @@ export namespace Prisma {
     none?: PropertyCompetitionMapWhereInput
   }
 
+  export type ListingCollectionPropertyListRelationFilter = {
+    every?: ListingCollectionPropertyWhereInput
+    some?: ListingCollectionPropertyWhereInput
+    none?: ListingCollectionPropertyWhereInput
+  }
+
   export type ListingRoadDetailOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
@@ -66562,6 +69296,10 @@ export namespace Prisma {
   }
 
   export type PropertyCompetitionMapOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type ListingCollectionPropertyOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -66731,9 +69469,86 @@ export namespace Prisma {
     _max?: NestedBoolFilter<$PrismaModel>
   }
 
+  export type EnumListingCollectionAccessFilter<$PrismaModel = never> = {
+    equals?: $Enums.ListingCollectionAccess | EnumListingCollectionAccessFieldRefInput<$PrismaModel>
+    in?: $Enums.ListingCollectionAccess[] | ListEnumListingCollectionAccessFieldRefInput<$PrismaModel>
+    notIn?: $Enums.ListingCollectionAccess[] | ListEnumListingCollectionAccessFieldRefInput<$PrismaModel>
+    not?: NestedEnumListingCollectionAccessFilter<$PrismaModel> | $Enums.ListingCollectionAccess
+  }
+
+  export type AccountScalarRelationFilter = {
+    is?: AccountWhereInput
+    isNot?: AccountWhereInput
+  }
+
+  export type ListingCollectionCountOrderByAggregateInput = {
+    id?: SortOrder
+    title?: SortOrder
+    access?: SortOrder
+    createdOn?: SortOrder
+    updatedOn?: SortOrder
+    ownedBy?: SortOrder
+  }
+
+  export type ListingCollectionMaxOrderByAggregateInput = {
+    id?: SortOrder
+    title?: SortOrder
+    access?: SortOrder
+    createdOn?: SortOrder
+    updatedOn?: SortOrder
+    ownedBy?: SortOrder
+  }
+
+  export type ListingCollectionMinOrderByAggregateInput = {
+    id?: SortOrder
+    title?: SortOrder
+    access?: SortOrder
+    createdOn?: SortOrder
+    updatedOn?: SortOrder
+    ownedBy?: SortOrder
+  }
+
+  export type EnumListingCollectionAccessWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.ListingCollectionAccess | EnumListingCollectionAccessFieldRefInput<$PrismaModel>
+    in?: $Enums.ListingCollectionAccess[] | ListEnumListingCollectionAccessFieldRefInput<$PrismaModel>
+    notIn?: $Enums.ListingCollectionAccess[] | ListEnumListingCollectionAccessFieldRefInput<$PrismaModel>
+    not?: NestedEnumListingCollectionAccessWithAggregatesFilter<$PrismaModel> | $Enums.ListingCollectionAccess
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumListingCollectionAccessFilter<$PrismaModel>
+    _max?: NestedEnumListingCollectionAccessFilter<$PrismaModel>
+  }
+
+  export type ListingCollectionScalarRelationFilter = {
+    is?: ListingCollectionWhereInput
+    isNot?: ListingCollectionWhereInput
+  }
+
   export type ListingScalarRelationFilter = {
     is?: ListingWhereInput
     isNot?: ListingWhereInput
+  }
+
+  export type ListingCollectionPropertyCollectionIdListingIdCompoundUniqueInput = {
+    collectionId: string
+    listingId: string
+  }
+
+  export type ListingCollectionPropertyCountOrderByAggregateInput = {
+    id?: SortOrder
+    collectionId?: SortOrder
+    listingId?: SortOrder
+  }
+
+  export type ListingCollectionPropertyMaxOrderByAggregateInput = {
+    id?: SortOrder
+    collectionId?: SortOrder
+    listingId?: SortOrder
+  }
+
+  export type ListingCollectionPropertyMinOrderByAggregateInput = {
+    id?: SortOrder
+    collectionId?: SortOrder
+    listingId?: SortOrder
   }
 
   export type PropertyLinkCountOrderByAggregateInput = {
@@ -67149,11 +69964,6 @@ export namespace Prisma {
     in?: $Enums.PropertyRepresentativeRole[] | ListEnumPropertyRepresentativeRoleFieldRefInput<$PrismaModel>
     notIn?: $Enums.PropertyRepresentativeRole[] | ListEnumPropertyRepresentativeRoleFieldRefInput<$PrismaModel>
     not?: NestedEnumPropertyRepresentativeRoleFilter<$PrismaModel> | $Enums.PropertyRepresentativeRole
-  }
-
-  export type AccountScalarRelationFilter = {
-    is?: AccountWhereInput
-    isNot?: AccountWhereInput
   }
 
   export type ListingsRepresentativesCountOrderByAggregateInput = {
@@ -68819,6 +71629,13 @@ export namespace Prisma {
     connect?: ListingsRepresentativesWhereUniqueInput | ListingsRepresentativesWhereUniqueInput[]
   }
 
+  export type ListingCollectionCreateNestedManyWithoutOwnerInput = {
+    create?: XOR<ListingCollectionCreateWithoutOwnerInput, ListingCollectionUncheckedCreateWithoutOwnerInput> | ListingCollectionCreateWithoutOwnerInput[] | ListingCollectionUncheckedCreateWithoutOwnerInput[]
+    connectOrCreate?: ListingCollectionCreateOrConnectWithoutOwnerInput | ListingCollectionCreateOrConnectWithoutOwnerInput[]
+    createMany?: ListingCollectionCreateManyOwnerInputEnvelope
+    connect?: ListingCollectionWhereUniqueInput | ListingCollectionWhereUniqueInput[]
+  }
+
   export type AccountUncheckedCreateNestedManyWithoutWorkingProfileAccountInput = {
     create?: XOR<AccountCreateWithoutWorkingProfileAccountInput, AccountUncheckedCreateWithoutWorkingProfileAccountInput> | AccountCreateWithoutWorkingProfileAccountInput[] | AccountUncheckedCreateWithoutWorkingProfileAccountInput[]
     connectOrCreate?: AccountCreateOrConnectWithoutWorkingProfileAccountInput | AccountCreateOrConnectWithoutWorkingProfileAccountInput[]
@@ -68901,6 +71718,13 @@ export namespace Prisma {
     connectOrCreate?: ListingsRepresentativesCreateOrConnectWithoutRepresentativeInput | ListingsRepresentativesCreateOrConnectWithoutRepresentativeInput[]
     createMany?: ListingsRepresentativesCreateManyRepresentativeInputEnvelope
     connect?: ListingsRepresentativesWhereUniqueInput | ListingsRepresentativesWhereUniqueInput[]
+  }
+
+  export type ListingCollectionUncheckedCreateNestedManyWithoutOwnerInput = {
+    create?: XOR<ListingCollectionCreateWithoutOwnerInput, ListingCollectionUncheckedCreateWithoutOwnerInput> | ListingCollectionCreateWithoutOwnerInput[] | ListingCollectionUncheckedCreateWithoutOwnerInput[]
+    connectOrCreate?: ListingCollectionCreateOrConnectWithoutOwnerInput | ListingCollectionCreateOrConnectWithoutOwnerInput[]
+    createMany?: ListingCollectionCreateManyOwnerInputEnvelope
+    connect?: ListingCollectionWhereUniqueInput | ListingCollectionWhereUniqueInput[]
   }
 
   export type DateTimeFieldUpdateOperationsInput = {
@@ -69085,6 +71909,20 @@ export namespace Prisma {
     deleteMany?: ListingsRepresentativesScalarWhereInput | ListingsRepresentativesScalarWhereInput[]
   }
 
+  export type ListingCollectionUpdateManyWithoutOwnerNestedInput = {
+    create?: XOR<ListingCollectionCreateWithoutOwnerInput, ListingCollectionUncheckedCreateWithoutOwnerInput> | ListingCollectionCreateWithoutOwnerInput[] | ListingCollectionUncheckedCreateWithoutOwnerInput[]
+    connectOrCreate?: ListingCollectionCreateOrConnectWithoutOwnerInput | ListingCollectionCreateOrConnectWithoutOwnerInput[]
+    upsert?: ListingCollectionUpsertWithWhereUniqueWithoutOwnerInput | ListingCollectionUpsertWithWhereUniqueWithoutOwnerInput[]
+    createMany?: ListingCollectionCreateManyOwnerInputEnvelope
+    set?: ListingCollectionWhereUniqueInput | ListingCollectionWhereUniqueInput[]
+    disconnect?: ListingCollectionWhereUniqueInput | ListingCollectionWhereUniqueInput[]
+    delete?: ListingCollectionWhereUniqueInput | ListingCollectionWhereUniqueInput[]
+    connect?: ListingCollectionWhereUniqueInput | ListingCollectionWhereUniqueInput[]
+    update?: ListingCollectionUpdateWithWhereUniqueWithoutOwnerInput | ListingCollectionUpdateWithWhereUniqueWithoutOwnerInput[]
+    updateMany?: ListingCollectionUpdateManyWithWhereWithoutOwnerInput | ListingCollectionUpdateManyWithWhereWithoutOwnerInput[]
+    deleteMany?: ListingCollectionScalarWhereInput | ListingCollectionScalarWhereInput[]
+  }
+
   export type AccountUncheckedUpdateManyWithoutWorkingProfileAccountNestedInput = {
     create?: XOR<AccountCreateWithoutWorkingProfileAccountInput, AccountUncheckedCreateWithoutWorkingProfileAccountInput> | AccountCreateWithoutWorkingProfileAccountInput[] | AccountUncheckedCreateWithoutWorkingProfileAccountInput[]
     connectOrCreate?: AccountCreateOrConnectWithoutWorkingProfileAccountInput | AccountCreateOrConnectWithoutWorkingProfileAccountInput[]
@@ -69253,6 +72091,20 @@ export namespace Prisma {
     deleteMany?: ListingsRepresentativesScalarWhereInput | ListingsRepresentativesScalarWhereInput[]
   }
 
+  export type ListingCollectionUncheckedUpdateManyWithoutOwnerNestedInput = {
+    create?: XOR<ListingCollectionCreateWithoutOwnerInput, ListingCollectionUncheckedCreateWithoutOwnerInput> | ListingCollectionCreateWithoutOwnerInput[] | ListingCollectionUncheckedCreateWithoutOwnerInput[]
+    connectOrCreate?: ListingCollectionCreateOrConnectWithoutOwnerInput | ListingCollectionCreateOrConnectWithoutOwnerInput[]
+    upsert?: ListingCollectionUpsertWithWhereUniqueWithoutOwnerInput | ListingCollectionUpsertWithWhereUniqueWithoutOwnerInput[]
+    createMany?: ListingCollectionCreateManyOwnerInputEnvelope
+    set?: ListingCollectionWhereUniqueInput | ListingCollectionWhereUniqueInput[]
+    disconnect?: ListingCollectionWhereUniqueInput | ListingCollectionWhereUniqueInput[]
+    delete?: ListingCollectionWhereUniqueInput | ListingCollectionWhereUniqueInput[]
+    connect?: ListingCollectionWhereUniqueInput | ListingCollectionWhereUniqueInput[]
+    update?: ListingCollectionUpdateWithWhereUniqueWithoutOwnerInput | ListingCollectionUpdateWithWhereUniqueWithoutOwnerInput[]
+    updateMany?: ListingCollectionUpdateManyWithWhereWithoutOwnerInput | ListingCollectionUpdateManyWithWhereWithoutOwnerInput[]
+    deleteMany?: ListingCollectionScalarWhereInput | ListingCollectionScalarWhereInput[]
+  }
+
   export type ListingCreatemetaTagsInput = {
     set: string[]
   }
@@ -69361,6 +72213,13 @@ export namespace Prisma {
     connect?: ListingsRepresentativesWhereUniqueInput | ListingsRepresentativesWhereUniqueInput[]
   }
 
+  export type ListingCollectionPropertyCreateNestedManyWithoutListingInput = {
+    create?: XOR<ListingCollectionPropertyCreateWithoutListingInput, ListingCollectionPropertyUncheckedCreateWithoutListingInput> | ListingCollectionPropertyCreateWithoutListingInput[] | ListingCollectionPropertyUncheckedCreateWithoutListingInput[]
+    connectOrCreate?: ListingCollectionPropertyCreateOrConnectWithoutListingInput | ListingCollectionPropertyCreateOrConnectWithoutListingInput[]
+    createMany?: ListingCollectionPropertyCreateManyListingInputEnvelope
+    connect?: ListingCollectionPropertyWhereUniqueInput | ListingCollectionPropertyWhereUniqueInput[]
+  }
+
   export type ListingHouseUncheckedCreateNestedOneWithoutPropertyInput = {
     create?: XOR<ListingHouseCreateWithoutPropertyInput, ListingHouseUncheckedCreateWithoutPropertyInput>
     connectOrCreate?: ListingHouseCreateOrConnectWithoutPropertyInput
@@ -69453,6 +72312,13 @@ export namespace Prisma {
     connectOrCreate?: ListingsRepresentativesCreateOrConnectWithoutListingInput | ListingsRepresentativesCreateOrConnectWithoutListingInput[]
     createMany?: ListingsRepresentativesCreateManyListingInputEnvelope
     connect?: ListingsRepresentativesWhereUniqueInput | ListingsRepresentativesWhereUniqueInput[]
+  }
+
+  export type ListingCollectionPropertyUncheckedCreateNestedManyWithoutListingInput = {
+    create?: XOR<ListingCollectionPropertyCreateWithoutListingInput, ListingCollectionPropertyUncheckedCreateWithoutListingInput> | ListingCollectionPropertyCreateWithoutListingInput[] | ListingCollectionPropertyUncheckedCreateWithoutListingInput[]
+    connectOrCreate?: ListingCollectionPropertyCreateOrConnectWithoutListingInput | ListingCollectionPropertyCreateOrConnectWithoutListingInput[]
+    createMany?: ListingCollectionPropertyCreateManyListingInputEnvelope
+    connect?: ListingCollectionPropertyWhereUniqueInput | ListingCollectionPropertyWhereUniqueInput[]
   }
 
   export type NullableEnumPropertyTypeFieldUpdateOperationsInput = {
@@ -69691,6 +72557,20 @@ export namespace Prisma {
     deleteMany?: ListingsRepresentativesScalarWhereInput | ListingsRepresentativesScalarWhereInput[]
   }
 
+  export type ListingCollectionPropertyUpdateManyWithoutListingNestedInput = {
+    create?: XOR<ListingCollectionPropertyCreateWithoutListingInput, ListingCollectionPropertyUncheckedCreateWithoutListingInput> | ListingCollectionPropertyCreateWithoutListingInput[] | ListingCollectionPropertyUncheckedCreateWithoutListingInput[]
+    connectOrCreate?: ListingCollectionPropertyCreateOrConnectWithoutListingInput | ListingCollectionPropertyCreateOrConnectWithoutListingInput[]
+    upsert?: ListingCollectionPropertyUpsertWithWhereUniqueWithoutListingInput | ListingCollectionPropertyUpsertWithWhereUniqueWithoutListingInput[]
+    createMany?: ListingCollectionPropertyCreateManyListingInputEnvelope
+    set?: ListingCollectionPropertyWhereUniqueInput | ListingCollectionPropertyWhereUniqueInput[]
+    disconnect?: ListingCollectionPropertyWhereUniqueInput | ListingCollectionPropertyWhereUniqueInput[]
+    delete?: ListingCollectionPropertyWhereUniqueInput | ListingCollectionPropertyWhereUniqueInput[]
+    connect?: ListingCollectionPropertyWhereUniqueInput | ListingCollectionPropertyWhereUniqueInput[]
+    update?: ListingCollectionPropertyUpdateWithWhereUniqueWithoutListingInput | ListingCollectionPropertyUpdateWithWhereUniqueWithoutListingInput[]
+    updateMany?: ListingCollectionPropertyUpdateManyWithWhereWithoutListingInput | ListingCollectionPropertyUpdateManyWithWhereWithoutListingInput[]
+    deleteMany?: ListingCollectionPropertyScalarWhereInput | ListingCollectionPropertyScalarWhereInput[]
+  }
+
   export type ListingHouseUncheckedUpdateOneWithoutPropertyNestedInput = {
     create?: XOR<ListingHouseCreateWithoutPropertyInput, ListingHouseUncheckedCreateWithoutPropertyInput>
     connectOrCreate?: ListingHouseCreateOrConnectWithoutPropertyInput
@@ -69869,6 +72749,108 @@ export namespace Prisma {
     update?: ListingsRepresentativesUpdateWithWhereUniqueWithoutListingInput | ListingsRepresentativesUpdateWithWhereUniqueWithoutListingInput[]
     updateMany?: ListingsRepresentativesUpdateManyWithWhereWithoutListingInput | ListingsRepresentativesUpdateManyWithWhereWithoutListingInput[]
     deleteMany?: ListingsRepresentativesScalarWhereInput | ListingsRepresentativesScalarWhereInput[]
+  }
+
+  export type ListingCollectionPropertyUncheckedUpdateManyWithoutListingNestedInput = {
+    create?: XOR<ListingCollectionPropertyCreateWithoutListingInput, ListingCollectionPropertyUncheckedCreateWithoutListingInput> | ListingCollectionPropertyCreateWithoutListingInput[] | ListingCollectionPropertyUncheckedCreateWithoutListingInput[]
+    connectOrCreate?: ListingCollectionPropertyCreateOrConnectWithoutListingInput | ListingCollectionPropertyCreateOrConnectWithoutListingInput[]
+    upsert?: ListingCollectionPropertyUpsertWithWhereUniqueWithoutListingInput | ListingCollectionPropertyUpsertWithWhereUniqueWithoutListingInput[]
+    createMany?: ListingCollectionPropertyCreateManyListingInputEnvelope
+    set?: ListingCollectionPropertyWhereUniqueInput | ListingCollectionPropertyWhereUniqueInput[]
+    disconnect?: ListingCollectionPropertyWhereUniqueInput | ListingCollectionPropertyWhereUniqueInput[]
+    delete?: ListingCollectionPropertyWhereUniqueInput | ListingCollectionPropertyWhereUniqueInput[]
+    connect?: ListingCollectionPropertyWhereUniqueInput | ListingCollectionPropertyWhereUniqueInput[]
+    update?: ListingCollectionPropertyUpdateWithWhereUniqueWithoutListingInput | ListingCollectionPropertyUpdateWithWhereUniqueWithoutListingInput[]
+    updateMany?: ListingCollectionPropertyUpdateManyWithWhereWithoutListingInput | ListingCollectionPropertyUpdateManyWithWhereWithoutListingInput[]
+    deleteMany?: ListingCollectionPropertyScalarWhereInput | ListingCollectionPropertyScalarWhereInput[]
+  }
+
+  export type AccountCreateNestedOneWithoutListingCollectionsInput = {
+    create?: XOR<AccountCreateWithoutListingCollectionsInput, AccountUncheckedCreateWithoutListingCollectionsInput>
+    connectOrCreate?: AccountCreateOrConnectWithoutListingCollectionsInput
+    connect?: AccountWhereUniqueInput
+  }
+
+  export type ListingCollectionPropertyCreateNestedManyWithoutCollectionInput = {
+    create?: XOR<ListingCollectionPropertyCreateWithoutCollectionInput, ListingCollectionPropertyUncheckedCreateWithoutCollectionInput> | ListingCollectionPropertyCreateWithoutCollectionInput[] | ListingCollectionPropertyUncheckedCreateWithoutCollectionInput[]
+    connectOrCreate?: ListingCollectionPropertyCreateOrConnectWithoutCollectionInput | ListingCollectionPropertyCreateOrConnectWithoutCollectionInput[]
+    createMany?: ListingCollectionPropertyCreateManyCollectionInputEnvelope
+    connect?: ListingCollectionPropertyWhereUniqueInput | ListingCollectionPropertyWhereUniqueInput[]
+  }
+
+  export type ListingCollectionPropertyUncheckedCreateNestedManyWithoutCollectionInput = {
+    create?: XOR<ListingCollectionPropertyCreateWithoutCollectionInput, ListingCollectionPropertyUncheckedCreateWithoutCollectionInput> | ListingCollectionPropertyCreateWithoutCollectionInput[] | ListingCollectionPropertyUncheckedCreateWithoutCollectionInput[]
+    connectOrCreate?: ListingCollectionPropertyCreateOrConnectWithoutCollectionInput | ListingCollectionPropertyCreateOrConnectWithoutCollectionInput[]
+    createMany?: ListingCollectionPropertyCreateManyCollectionInputEnvelope
+    connect?: ListingCollectionPropertyWhereUniqueInput | ListingCollectionPropertyWhereUniqueInput[]
+  }
+
+  export type EnumListingCollectionAccessFieldUpdateOperationsInput = {
+    set?: $Enums.ListingCollectionAccess
+  }
+
+  export type AccountUpdateOneRequiredWithoutListingCollectionsNestedInput = {
+    create?: XOR<AccountCreateWithoutListingCollectionsInput, AccountUncheckedCreateWithoutListingCollectionsInput>
+    connectOrCreate?: AccountCreateOrConnectWithoutListingCollectionsInput
+    upsert?: AccountUpsertWithoutListingCollectionsInput
+    connect?: AccountWhereUniqueInput
+    update?: XOR<XOR<AccountUpdateToOneWithWhereWithoutListingCollectionsInput, AccountUpdateWithoutListingCollectionsInput>, AccountUncheckedUpdateWithoutListingCollectionsInput>
+  }
+
+  export type ListingCollectionPropertyUpdateManyWithoutCollectionNestedInput = {
+    create?: XOR<ListingCollectionPropertyCreateWithoutCollectionInput, ListingCollectionPropertyUncheckedCreateWithoutCollectionInput> | ListingCollectionPropertyCreateWithoutCollectionInput[] | ListingCollectionPropertyUncheckedCreateWithoutCollectionInput[]
+    connectOrCreate?: ListingCollectionPropertyCreateOrConnectWithoutCollectionInput | ListingCollectionPropertyCreateOrConnectWithoutCollectionInput[]
+    upsert?: ListingCollectionPropertyUpsertWithWhereUniqueWithoutCollectionInput | ListingCollectionPropertyUpsertWithWhereUniqueWithoutCollectionInput[]
+    createMany?: ListingCollectionPropertyCreateManyCollectionInputEnvelope
+    set?: ListingCollectionPropertyWhereUniqueInput | ListingCollectionPropertyWhereUniqueInput[]
+    disconnect?: ListingCollectionPropertyWhereUniqueInput | ListingCollectionPropertyWhereUniqueInput[]
+    delete?: ListingCollectionPropertyWhereUniqueInput | ListingCollectionPropertyWhereUniqueInput[]
+    connect?: ListingCollectionPropertyWhereUniqueInput | ListingCollectionPropertyWhereUniqueInput[]
+    update?: ListingCollectionPropertyUpdateWithWhereUniqueWithoutCollectionInput | ListingCollectionPropertyUpdateWithWhereUniqueWithoutCollectionInput[]
+    updateMany?: ListingCollectionPropertyUpdateManyWithWhereWithoutCollectionInput | ListingCollectionPropertyUpdateManyWithWhereWithoutCollectionInput[]
+    deleteMany?: ListingCollectionPropertyScalarWhereInput | ListingCollectionPropertyScalarWhereInput[]
+  }
+
+  export type ListingCollectionPropertyUncheckedUpdateManyWithoutCollectionNestedInput = {
+    create?: XOR<ListingCollectionPropertyCreateWithoutCollectionInput, ListingCollectionPropertyUncheckedCreateWithoutCollectionInput> | ListingCollectionPropertyCreateWithoutCollectionInput[] | ListingCollectionPropertyUncheckedCreateWithoutCollectionInput[]
+    connectOrCreate?: ListingCollectionPropertyCreateOrConnectWithoutCollectionInput | ListingCollectionPropertyCreateOrConnectWithoutCollectionInput[]
+    upsert?: ListingCollectionPropertyUpsertWithWhereUniqueWithoutCollectionInput | ListingCollectionPropertyUpsertWithWhereUniqueWithoutCollectionInput[]
+    createMany?: ListingCollectionPropertyCreateManyCollectionInputEnvelope
+    set?: ListingCollectionPropertyWhereUniqueInput | ListingCollectionPropertyWhereUniqueInput[]
+    disconnect?: ListingCollectionPropertyWhereUniqueInput | ListingCollectionPropertyWhereUniqueInput[]
+    delete?: ListingCollectionPropertyWhereUniqueInput | ListingCollectionPropertyWhereUniqueInput[]
+    connect?: ListingCollectionPropertyWhereUniqueInput | ListingCollectionPropertyWhereUniqueInput[]
+    update?: ListingCollectionPropertyUpdateWithWhereUniqueWithoutCollectionInput | ListingCollectionPropertyUpdateWithWhereUniqueWithoutCollectionInput[]
+    updateMany?: ListingCollectionPropertyUpdateManyWithWhereWithoutCollectionInput | ListingCollectionPropertyUpdateManyWithWhereWithoutCollectionInput[]
+    deleteMany?: ListingCollectionPropertyScalarWhereInput | ListingCollectionPropertyScalarWhereInput[]
+  }
+
+  export type ListingCollectionCreateNestedOneWithoutListingsInput = {
+    create?: XOR<ListingCollectionCreateWithoutListingsInput, ListingCollectionUncheckedCreateWithoutListingsInput>
+    connectOrCreate?: ListingCollectionCreateOrConnectWithoutListingsInput
+    connect?: ListingCollectionWhereUniqueInput
+  }
+
+  export type ListingCreateNestedOneWithoutCollectionsInput = {
+    create?: XOR<ListingCreateWithoutCollectionsInput, ListingUncheckedCreateWithoutCollectionsInput>
+    connectOrCreate?: ListingCreateOrConnectWithoutCollectionsInput
+    connect?: ListingWhereUniqueInput
+  }
+
+  export type ListingCollectionUpdateOneRequiredWithoutListingsNestedInput = {
+    create?: XOR<ListingCollectionCreateWithoutListingsInput, ListingCollectionUncheckedCreateWithoutListingsInput>
+    connectOrCreate?: ListingCollectionCreateOrConnectWithoutListingsInput
+    upsert?: ListingCollectionUpsertWithoutListingsInput
+    connect?: ListingCollectionWhereUniqueInput
+    update?: XOR<XOR<ListingCollectionUpdateToOneWithWhereWithoutListingsInput, ListingCollectionUpdateWithoutListingsInput>, ListingCollectionUncheckedUpdateWithoutListingsInput>
+  }
+
+  export type ListingUpdateOneRequiredWithoutCollectionsNestedInput = {
+    create?: XOR<ListingCreateWithoutCollectionsInput, ListingUncheckedCreateWithoutCollectionsInput>
+    connectOrCreate?: ListingCreateOrConnectWithoutCollectionsInput
+    upsert?: ListingUpsertWithoutCollectionsInput
+    connect?: ListingWhereUniqueInput
+    update?: XOR<XOR<ListingUpdateToOneWithWhereWithoutCollectionsInput, ListingUpdateWithoutCollectionsInput>, ListingUncheckedUpdateWithoutCollectionsInput>
   }
 
   export type ListingCreateNestedOneWithoutLinksInput = {
@@ -71556,6 +74538,23 @@ export namespace Prisma {
     _max?: NestedBoolFilter<$PrismaModel>
   }
 
+  export type NestedEnumListingCollectionAccessFilter<$PrismaModel = never> = {
+    equals?: $Enums.ListingCollectionAccess | EnumListingCollectionAccessFieldRefInput<$PrismaModel>
+    in?: $Enums.ListingCollectionAccess[] | ListEnumListingCollectionAccessFieldRefInput<$PrismaModel>
+    notIn?: $Enums.ListingCollectionAccess[] | ListEnumListingCollectionAccessFieldRefInput<$PrismaModel>
+    not?: NestedEnumListingCollectionAccessFilter<$PrismaModel> | $Enums.ListingCollectionAccess
+  }
+
+  export type NestedEnumListingCollectionAccessWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.ListingCollectionAccess | EnumListingCollectionAccessFieldRefInput<$PrismaModel>
+    in?: $Enums.ListingCollectionAccess[] | ListEnumListingCollectionAccessFieldRefInput<$PrismaModel>
+    notIn?: $Enums.ListingCollectionAccess[] | ListEnumListingCollectionAccessFieldRefInput<$PrismaModel>
+    not?: NestedEnumListingCollectionAccessWithAggregatesFilter<$PrismaModel> | $Enums.ListingCollectionAccess
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumListingCollectionAccessFilter<$PrismaModel>
+    _max?: NestedEnumListingCollectionAccessFilter<$PrismaModel>
+  }
+
   export type NestedDecimalFilter<$PrismaModel = never> = {
     equals?: Decimal | DecimalJsLike | number | string | DecimalFieldRefInput<$PrismaModel>
     in?: Decimal[] | DecimalJsLike[] | number[] | string[] | ListDecimalFieldRefInput<$PrismaModel>
@@ -71836,6 +74835,7 @@ export namespace Prisma {
     views?: ListingsViewCreateNestedManyWithoutPropertyInput
     competitionMaps?: PropertyCompetitionMapCreateNestedManyWithoutPropertyInput
     representatives?: ListingsRepresentativesCreateNestedManyWithoutListingInput
+    collections?: ListingCollectionPropertyCreateNestedManyWithoutListingInput
   }
 
   export type ListingUncheckedCreateWithoutLocationRecordInput = {
@@ -71877,6 +74877,7 @@ export namespace Prisma {
     views?: ListingsViewUncheckedCreateNestedManyWithoutPropertyInput
     competitionMaps?: PropertyCompetitionMapUncheckedCreateNestedManyWithoutPropertyInput
     representatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutListingInput
+    collections?: ListingCollectionPropertyUncheckedCreateNestedManyWithoutListingInput
   }
 
   export type ListingCreateOrConnectWithoutLocationRecordInput = {
@@ -72021,6 +75022,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeCreateNestedManyWithoutCreatedForInput
     propertyChangesByWorkingProfile?: ListingChangeCreateNestedManyWithoutWorkingProfileInput
     listingRepresentatives?: ListingsRepresentativesCreateNestedManyWithoutRepresentativeInput
+    listingCollections?: ListingCollectionCreateNestedManyWithoutOwnerInput
   }
 
   export type AccountUncheckedCreateWithoutWorkingProfileOfInput = {
@@ -72046,6 +75048,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeUncheckedCreateNestedManyWithoutCreatedForInput
     propertyChangesByWorkingProfile?: ListingChangeUncheckedCreateNestedManyWithoutWorkingProfileInput
     listingRepresentatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutRepresentativeInput
+    listingCollections?: ListingCollectionUncheckedCreateNestedManyWithoutOwnerInput
   }
 
   export type AccountCreateOrConnectWithoutWorkingProfileOfInput = {
@@ -72076,6 +75079,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeCreateNestedManyWithoutCreatedForInput
     propertyChangesByWorkingProfile?: ListingChangeCreateNestedManyWithoutWorkingProfileInput
     listingRepresentatives?: ListingsRepresentativesCreateNestedManyWithoutRepresentativeInput
+    listingCollections?: ListingCollectionCreateNestedManyWithoutOwnerInput
   }
 
   export type AccountUncheckedCreateWithoutWorkingProfileAccountInput = {
@@ -72101,6 +75105,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeUncheckedCreateNestedManyWithoutCreatedForInput
     propertyChangesByWorkingProfile?: ListingChangeUncheckedCreateNestedManyWithoutWorkingProfileInput
     listingRepresentatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutRepresentativeInput
+    listingCollections?: ListingCollectionUncheckedCreateNestedManyWithoutOwnerInput
   }
 
   export type AccountCreateOrConnectWithoutWorkingProfileAccountInput = {
@@ -72479,6 +75484,34 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type ListingCollectionCreateWithoutOwnerInput = {
+    id?: string
+    title: string
+    access: $Enums.ListingCollectionAccess
+    createdOn?: Date | string
+    updatedOn?: Date | string
+    listings?: ListingCollectionPropertyCreateNestedManyWithoutCollectionInput
+  }
+
+  export type ListingCollectionUncheckedCreateWithoutOwnerInput = {
+    id?: string
+    title: string
+    access: $Enums.ListingCollectionAccess
+    createdOn?: Date | string
+    updatedOn?: Date | string
+    listings?: ListingCollectionPropertyUncheckedCreateNestedManyWithoutCollectionInput
+  }
+
+  export type ListingCollectionCreateOrConnectWithoutOwnerInput = {
+    where: ListingCollectionWhereUniqueInput
+    create: XOR<ListingCollectionCreateWithoutOwnerInput, ListingCollectionUncheckedCreateWithoutOwnerInput>
+  }
+
+  export type ListingCollectionCreateManyOwnerInputEnvelope = {
+    data: ListingCollectionCreateManyOwnerInput | ListingCollectionCreateManyOwnerInput[]
+    skipDuplicates?: boolean
+  }
+
   export type AccountUpsertWithoutWorkingProfileOfInput = {
     update: XOR<AccountUpdateWithoutWorkingProfileOfInput, AccountUncheckedUpdateWithoutWorkingProfileOfInput>
     create: XOR<AccountCreateWithoutWorkingProfileOfInput, AccountUncheckedCreateWithoutWorkingProfileOfInput>
@@ -72513,6 +75546,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeUpdateManyWithoutCreatedForNestedInput
     propertyChangesByWorkingProfile?: ListingChangeUpdateManyWithoutWorkingProfileNestedInput
     listingRepresentatives?: ListingsRepresentativesUpdateManyWithoutRepresentativeNestedInput
+    listingCollections?: ListingCollectionUpdateManyWithoutOwnerNestedInput
   }
 
   export type AccountUncheckedUpdateWithoutWorkingProfileOfInput = {
@@ -72538,6 +75572,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeUncheckedUpdateManyWithoutCreatedForNestedInput
     propertyChangesByWorkingProfile?: ListingChangeUncheckedUpdateManyWithoutWorkingProfileNestedInput
     listingRepresentatives?: ListingsRepresentativesUncheckedUpdateManyWithoutRepresentativeNestedInput
+    listingCollections?: ListingCollectionUncheckedUpdateManyWithoutOwnerNestedInput
   }
 
   export type AccountUpsertWithWhereUniqueWithoutWorkingProfileAccountInput = {
@@ -72845,6 +75880,34 @@ export namespace Prisma {
     representativeId?: StringFilter<"ListingsRepresentatives"> | string
     role?: EnumPropertyRepresentativeRoleFilter<"ListingsRepresentatives"> | $Enums.PropertyRepresentativeRole
     status?: StringNullableFilter<"ListingsRepresentatives"> | string | null
+  }
+
+  export type ListingCollectionUpsertWithWhereUniqueWithoutOwnerInput = {
+    where: ListingCollectionWhereUniqueInput
+    update: XOR<ListingCollectionUpdateWithoutOwnerInput, ListingCollectionUncheckedUpdateWithoutOwnerInput>
+    create: XOR<ListingCollectionCreateWithoutOwnerInput, ListingCollectionUncheckedCreateWithoutOwnerInput>
+  }
+
+  export type ListingCollectionUpdateWithWhereUniqueWithoutOwnerInput = {
+    where: ListingCollectionWhereUniqueInput
+    data: XOR<ListingCollectionUpdateWithoutOwnerInput, ListingCollectionUncheckedUpdateWithoutOwnerInput>
+  }
+
+  export type ListingCollectionUpdateManyWithWhereWithoutOwnerInput = {
+    where: ListingCollectionScalarWhereInput
+    data: XOR<ListingCollectionUpdateManyMutationInput, ListingCollectionUncheckedUpdateManyWithoutOwnerInput>
+  }
+
+  export type ListingCollectionScalarWhereInput = {
+    AND?: ListingCollectionScalarWhereInput | ListingCollectionScalarWhereInput[]
+    OR?: ListingCollectionScalarWhereInput[]
+    NOT?: ListingCollectionScalarWhereInput | ListingCollectionScalarWhereInput[]
+    id?: UuidFilter<"ListingCollection"> | string
+    title?: StringFilter<"ListingCollection"> | string
+    access?: EnumListingCollectionAccessFilter<"ListingCollection"> | $Enums.ListingCollectionAccess
+    createdOn?: DateTimeFilter<"ListingCollection"> | Date | string
+    updatedOn?: DateTimeFilter<"ListingCollection"> | Date | string
+    ownedBy?: StringFilter<"ListingCollection"> | string
   }
 
   export type LocationCreateWithoutListingsInput = {
@@ -73259,6 +76322,26 @@ export namespace Prisma {
 
   export type ListingsRepresentativesCreateManyListingInputEnvelope = {
     data: ListingsRepresentativesCreateManyListingInput | ListingsRepresentativesCreateManyListingInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type ListingCollectionPropertyCreateWithoutListingInput = {
+    id?: string
+    collection: ListingCollectionCreateNestedOneWithoutListingsInput
+  }
+
+  export type ListingCollectionPropertyUncheckedCreateWithoutListingInput = {
+    id?: string
+    collectionId: string
+  }
+
+  export type ListingCollectionPropertyCreateOrConnectWithoutListingInput = {
+    where: ListingCollectionPropertyWhereUniqueInput
+    create: XOR<ListingCollectionPropertyCreateWithoutListingInput, ListingCollectionPropertyUncheckedCreateWithoutListingInput>
+  }
+
+  export type ListingCollectionPropertyCreateManyListingInputEnvelope = {
+    data: ListingCollectionPropertyCreateManyListingInput | ListingCollectionPropertyCreateManyListingInput[]
     skipDuplicates?: boolean
   }
 
@@ -73693,6 +76776,423 @@ export namespace Prisma {
     data: XOR<ListingsRepresentativesUpdateManyMutationInput, ListingsRepresentativesUncheckedUpdateManyWithoutListingInput>
   }
 
+  export type ListingCollectionPropertyUpsertWithWhereUniqueWithoutListingInput = {
+    where: ListingCollectionPropertyWhereUniqueInput
+    update: XOR<ListingCollectionPropertyUpdateWithoutListingInput, ListingCollectionPropertyUncheckedUpdateWithoutListingInput>
+    create: XOR<ListingCollectionPropertyCreateWithoutListingInput, ListingCollectionPropertyUncheckedCreateWithoutListingInput>
+  }
+
+  export type ListingCollectionPropertyUpdateWithWhereUniqueWithoutListingInput = {
+    where: ListingCollectionPropertyWhereUniqueInput
+    data: XOR<ListingCollectionPropertyUpdateWithoutListingInput, ListingCollectionPropertyUncheckedUpdateWithoutListingInput>
+  }
+
+  export type ListingCollectionPropertyUpdateManyWithWhereWithoutListingInput = {
+    where: ListingCollectionPropertyScalarWhereInput
+    data: XOR<ListingCollectionPropertyUpdateManyMutationInput, ListingCollectionPropertyUncheckedUpdateManyWithoutListingInput>
+  }
+
+  export type ListingCollectionPropertyScalarWhereInput = {
+    AND?: ListingCollectionPropertyScalarWhereInput | ListingCollectionPropertyScalarWhereInput[]
+    OR?: ListingCollectionPropertyScalarWhereInput[]
+    NOT?: ListingCollectionPropertyScalarWhereInput | ListingCollectionPropertyScalarWhereInput[]
+    id?: UuidFilter<"ListingCollectionProperty"> | string
+    collectionId?: UuidFilter<"ListingCollectionProperty"> | string
+    listingId?: UuidFilter<"ListingCollectionProperty"> | string
+  }
+
+  export type AccountCreateWithoutListingCollectionsInput = {
+    id: string
+    neupId?: string | null
+    accountType: string
+    createdOn?: Date | string
+    accessedOn?: Date | string
+    displayName?: string | null
+    displayImage?: string | null
+    coverImage?: string | null
+    bio?: string | null
+    moreDetails?: NullableJsonNullValueInput | InputJsonValue
+    workingProfileAccount?: AccountCreateNestedOneWithoutWorkingProfileOfInput
+    workingProfileOf?: AccountCreateNestedManyWithoutWorkingProfileAccountInput
+    agencyAgentMapAsAgency?: AgencyAgentMapCreateNestedManyWithoutAgencyInput
+    agencyAgentMapAsAgent?: AgencyAgentMapCreateNestedManyWithoutAgentInput
+    baseLeadsBelongingTo?: LeadCreateNestedManyWithoutBelongsToAccountInput
+    ownedSharedLeads?: LeadsAssignedCreateNestedManyWithoutOwnerAccountInput
+    intelligenceMappings?: IntelligenceMappingCreateNestedManyWithoutAccountInput
+    intelligenceAlerts?: IntelligenceAlertCreateNestedManyWithoutAccountInput
+    propertyChanges?: ListingChangeCreateNestedManyWithoutAccountInput
+    createdListingChanges?: ListingChangeCreateNestedManyWithoutCreatedByInput
+    propertyChangesForProfile?: ListingChangeCreateNestedManyWithoutCreatedForInput
+    propertyChangesByWorkingProfile?: ListingChangeCreateNestedManyWithoutWorkingProfileInput
+    listingRepresentatives?: ListingsRepresentativesCreateNestedManyWithoutRepresentativeInput
+  }
+
+  export type AccountUncheckedCreateWithoutListingCollectionsInput = {
+    id: string
+    neupId?: string | null
+    accountType: string
+    createdOn?: Date | string
+    accessedOn?: Date | string
+    displayName?: string | null
+    displayImage?: string | null
+    coverImage?: string | null
+    bio?: string | null
+    workingProfile?: string | null
+    moreDetails?: NullableJsonNullValueInput | InputJsonValue
+    workingProfileOf?: AccountUncheckedCreateNestedManyWithoutWorkingProfileAccountInput
+    agencyAgentMapAsAgency?: AgencyAgentMapUncheckedCreateNestedManyWithoutAgencyInput
+    agencyAgentMapAsAgent?: AgencyAgentMapUncheckedCreateNestedManyWithoutAgentInput
+    baseLeadsBelongingTo?: LeadUncheckedCreateNestedManyWithoutBelongsToAccountInput
+    ownedSharedLeads?: LeadsAssignedUncheckedCreateNestedManyWithoutOwnerAccountInput
+    intelligenceMappings?: IntelligenceMappingUncheckedCreateNestedManyWithoutAccountInput
+    intelligenceAlerts?: IntelligenceAlertUncheckedCreateNestedManyWithoutAccountInput
+    propertyChanges?: ListingChangeUncheckedCreateNestedManyWithoutAccountInput
+    createdListingChanges?: ListingChangeUncheckedCreateNestedManyWithoutCreatedByInput
+    propertyChangesForProfile?: ListingChangeUncheckedCreateNestedManyWithoutCreatedForInput
+    propertyChangesByWorkingProfile?: ListingChangeUncheckedCreateNestedManyWithoutWorkingProfileInput
+    listingRepresentatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutRepresentativeInput
+  }
+
+  export type AccountCreateOrConnectWithoutListingCollectionsInput = {
+    where: AccountWhereUniqueInput
+    create: XOR<AccountCreateWithoutListingCollectionsInput, AccountUncheckedCreateWithoutListingCollectionsInput>
+  }
+
+  export type ListingCollectionPropertyCreateWithoutCollectionInput = {
+    id?: string
+    listing: ListingCreateNestedOneWithoutCollectionsInput
+  }
+
+  export type ListingCollectionPropertyUncheckedCreateWithoutCollectionInput = {
+    id?: string
+    listingId: string
+  }
+
+  export type ListingCollectionPropertyCreateOrConnectWithoutCollectionInput = {
+    where: ListingCollectionPropertyWhereUniqueInput
+    create: XOR<ListingCollectionPropertyCreateWithoutCollectionInput, ListingCollectionPropertyUncheckedCreateWithoutCollectionInput>
+  }
+
+  export type ListingCollectionPropertyCreateManyCollectionInputEnvelope = {
+    data: ListingCollectionPropertyCreateManyCollectionInput | ListingCollectionPropertyCreateManyCollectionInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type AccountUpsertWithoutListingCollectionsInput = {
+    update: XOR<AccountUpdateWithoutListingCollectionsInput, AccountUncheckedUpdateWithoutListingCollectionsInput>
+    create: XOR<AccountCreateWithoutListingCollectionsInput, AccountUncheckedCreateWithoutListingCollectionsInput>
+    where?: AccountWhereInput
+  }
+
+  export type AccountUpdateToOneWithWhereWithoutListingCollectionsInput = {
+    where?: AccountWhereInput
+    data: XOR<AccountUpdateWithoutListingCollectionsInput, AccountUncheckedUpdateWithoutListingCollectionsInput>
+  }
+
+  export type AccountUpdateWithoutListingCollectionsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    neupId?: NullableStringFieldUpdateOperationsInput | string | null
+    accountType?: StringFieldUpdateOperationsInput | string
+    createdOn?: DateTimeFieldUpdateOperationsInput | Date | string
+    accessedOn?: DateTimeFieldUpdateOperationsInput | Date | string
+    displayName?: NullableStringFieldUpdateOperationsInput | string | null
+    displayImage?: NullableStringFieldUpdateOperationsInput | string | null
+    coverImage?: NullableStringFieldUpdateOperationsInput | string | null
+    bio?: NullableStringFieldUpdateOperationsInput | string | null
+    moreDetails?: NullableJsonNullValueInput | InputJsonValue
+    workingProfileAccount?: AccountUpdateOneWithoutWorkingProfileOfNestedInput
+    workingProfileOf?: AccountUpdateManyWithoutWorkingProfileAccountNestedInput
+    agencyAgentMapAsAgency?: AgencyAgentMapUpdateManyWithoutAgencyNestedInput
+    agencyAgentMapAsAgent?: AgencyAgentMapUpdateManyWithoutAgentNestedInput
+    baseLeadsBelongingTo?: LeadUpdateManyWithoutBelongsToAccountNestedInput
+    ownedSharedLeads?: LeadsAssignedUpdateManyWithoutOwnerAccountNestedInput
+    intelligenceMappings?: IntelligenceMappingUpdateManyWithoutAccountNestedInput
+    intelligenceAlerts?: IntelligenceAlertUpdateManyWithoutAccountNestedInput
+    propertyChanges?: ListingChangeUpdateManyWithoutAccountNestedInput
+    createdListingChanges?: ListingChangeUpdateManyWithoutCreatedByNestedInput
+    propertyChangesForProfile?: ListingChangeUpdateManyWithoutCreatedForNestedInput
+    propertyChangesByWorkingProfile?: ListingChangeUpdateManyWithoutWorkingProfileNestedInput
+    listingRepresentatives?: ListingsRepresentativesUpdateManyWithoutRepresentativeNestedInput
+  }
+
+  export type AccountUncheckedUpdateWithoutListingCollectionsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    neupId?: NullableStringFieldUpdateOperationsInput | string | null
+    accountType?: StringFieldUpdateOperationsInput | string
+    createdOn?: DateTimeFieldUpdateOperationsInput | Date | string
+    accessedOn?: DateTimeFieldUpdateOperationsInput | Date | string
+    displayName?: NullableStringFieldUpdateOperationsInput | string | null
+    displayImage?: NullableStringFieldUpdateOperationsInput | string | null
+    coverImage?: NullableStringFieldUpdateOperationsInput | string | null
+    bio?: NullableStringFieldUpdateOperationsInput | string | null
+    workingProfile?: NullableStringFieldUpdateOperationsInput | string | null
+    moreDetails?: NullableJsonNullValueInput | InputJsonValue
+    workingProfileOf?: AccountUncheckedUpdateManyWithoutWorkingProfileAccountNestedInput
+    agencyAgentMapAsAgency?: AgencyAgentMapUncheckedUpdateManyWithoutAgencyNestedInput
+    agencyAgentMapAsAgent?: AgencyAgentMapUncheckedUpdateManyWithoutAgentNestedInput
+    baseLeadsBelongingTo?: LeadUncheckedUpdateManyWithoutBelongsToAccountNestedInput
+    ownedSharedLeads?: LeadsAssignedUncheckedUpdateManyWithoutOwnerAccountNestedInput
+    intelligenceMappings?: IntelligenceMappingUncheckedUpdateManyWithoutAccountNestedInput
+    intelligenceAlerts?: IntelligenceAlertUncheckedUpdateManyWithoutAccountNestedInput
+    propertyChanges?: ListingChangeUncheckedUpdateManyWithoutAccountNestedInput
+    createdListingChanges?: ListingChangeUncheckedUpdateManyWithoutCreatedByNestedInput
+    propertyChangesForProfile?: ListingChangeUncheckedUpdateManyWithoutCreatedForNestedInput
+    propertyChangesByWorkingProfile?: ListingChangeUncheckedUpdateManyWithoutWorkingProfileNestedInput
+    listingRepresentatives?: ListingsRepresentativesUncheckedUpdateManyWithoutRepresentativeNestedInput
+  }
+
+  export type ListingCollectionPropertyUpsertWithWhereUniqueWithoutCollectionInput = {
+    where: ListingCollectionPropertyWhereUniqueInput
+    update: XOR<ListingCollectionPropertyUpdateWithoutCollectionInput, ListingCollectionPropertyUncheckedUpdateWithoutCollectionInput>
+    create: XOR<ListingCollectionPropertyCreateWithoutCollectionInput, ListingCollectionPropertyUncheckedCreateWithoutCollectionInput>
+  }
+
+  export type ListingCollectionPropertyUpdateWithWhereUniqueWithoutCollectionInput = {
+    where: ListingCollectionPropertyWhereUniqueInput
+    data: XOR<ListingCollectionPropertyUpdateWithoutCollectionInput, ListingCollectionPropertyUncheckedUpdateWithoutCollectionInput>
+  }
+
+  export type ListingCollectionPropertyUpdateManyWithWhereWithoutCollectionInput = {
+    where: ListingCollectionPropertyScalarWhereInput
+    data: XOR<ListingCollectionPropertyUpdateManyMutationInput, ListingCollectionPropertyUncheckedUpdateManyWithoutCollectionInput>
+  }
+
+  export type ListingCollectionCreateWithoutListingsInput = {
+    id?: string
+    title: string
+    access: $Enums.ListingCollectionAccess
+    createdOn?: Date | string
+    updatedOn?: Date | string
+    owner: AccountCreateNestedOneWithoutListingCollectionsInput
+  }
+
+  export type ListingCollectionUncheckedCreateWithoutListingsInput = {
+    id?: string
+    title: string
+    access: $Enums.ListingCollectionAccess
+    createdOn?: Date | string
+    updatedOn?: Date | string
+    ownedBy: string
+  }
+
+  export type ListingCollectionCreateOrConnectWithoutListingsInput = {
+    where: ListingCollectionWhereUniqueInput
+    create: XOR<ListingCollectionCreateWithoutListingsInput, ListingCollectionUncheckedCreateWithoutListingsInput>
+  }
+
+  export type ListingCreateWithoutCollectionsInput = {
+    id?: string
+    slug?: string | null
+    title?: string | null
+    description?: string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: $Enums.PropertyType | null
+    purpose?: $Enums.PropertyPurpose | null
+    status?: $Enums.PropertyStatus
+    priceBasis?: $Enums.ListingPriceBasis | null
+    priceCurrency?: string | null
+    priceListed?: Decimal | DecimalJsLike | number | string | null
+    priceNegotiable?: boolean | null
+    geoLocation?: string | null
+    details?: NullableJsonNullValueInput | InputJsonValue
+    distancing?: NullableJsonNullValueInput | InputJsonValue
+    earnings?: NullableJsonNullValueInput | InputJsonValue
+    metaTags?: ListingCreatemetaTagsInput | string[]
+    amenities?: ListingCreateamenitiesInput | string[]
+    createdAt?: Date | string
+    updatedAt?: Date | string | null
+    isFeatured?: boolean
+    isApproved?: boolean
+    isDeleted?: boolean
+    customId?: string | null
+    locationRecord?: LocationCreateNestedOneWithoutListingsInput
+    houseDetail?: ListingHouseCreateNestedOneWithoutPropertyInput
+    apartmentDetail?: ListingApartmentCreateNestedOneWithoutPropertyInput
+    landDetail?: PropertyLandDetailCreateNestedOneWithoutPropertyInput
+    roadDetails?: ListingRoadDetailCreateNestedManyWithoutPropertyInput
+    commercialDetail?: ListingCommercialCreateNestedOneWithoutPropertyInput
+    owners?: PropertyOwnerCreateNestedManyWithoutPropertyInput
+    documents?: ListingsDocumentsCreateNestedManyWithoutPropertyInput
+    changes?: ListingChangeCreateNestedManyWithoutPropertyInput
+    links?: PropertyLinkCreateNestedManyWithoutPrimaryInput
+    linkedBy?: PropertyLinkCreateNestedManyWithoutSecondaryInput
+    savedBy?: ListingsSavedCreateNestedManyWithoutPropertyInput
+    views?: ListingsViewCreateNestedManyWithoutPropertyInput
+    competitionMaps?: PropertyCompetitionMapCreateNestedManyWithoutPropertyInput
+    representatives?: ListingsRepresentativesCreateNestedManyWithoutListingInput
+  }
+
+  export type ListingUncheckedCreateWithoutCollectionsInput = {
+    id?: string
+    slug?: string | null
+    title?: string | null
+    description?: string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: $Enums.PropertyType | null
+    purpose?: $Enums.PropertyPurpose | null
+    status?: $Enums.PropertyStatus
+    priceBasis?: $Enums.ListingPriceBasis | null
+    priceCurrency?: string | null
+    priceListed?: Decimal | DecimalJsLike | number | string | null
+    priceNegotiable?: boolean | null
+    geoLocation?: string | null
+    location?: string | null
+    details?: NullableJsonNullValueInput | InputJsonValue
+    distancing?: NullableJsonNullValueInput | InputJsonValue
+    earnings?: NullableJsonNullValueInput | InputJsonValue
+    metaTags?: ListingCreatemetaTagsInput | string[]
+    amenities?: ListingCreateamenitiesInput | string[]
+    createdAt?: Date | string
+    updatedAt?: Date | string | null
+    isFeatured?: boolean
+    isApproved?: boolean
+    isDeleted?: boolean
+    customId?: string | null
+    houseDetail?: ListingHouseUncheckedCreateNestedOneWithoutPropertyInput
+    apartmentDetail?: ListingApartmentUncheckedCreateNestedOneWithoutPropertyInput
+    landDetail?: PropertyLandDetailUncheckedCreateNestedOneWithoutPropertyInput
+    roadDetails?: ListingRoadDetailUncheckedCreateNestedManyWithoutPropertyInput
+    commercialDetail?: ListingCommercialUncheckedCreateNestedOneWithoutPropertyInput
+    owners?: PropertyOwnerUncheckedCreateNestedManyWithoutPropertyInput
+    documents?: ListingsDocumentsUncheckedCreateNestedManyWithoutPropertyInput
+    changes?: ListingChangeUncheckedCreateNestedManyWithoutPropertyInput
+    links?: PropertyLinkUncheckedCreateNestedManyWithoutPrimaryInput
+    linkedBy?: PropertyLinkUncheckedCreateNestedManyWithoutSecondaryInput
+    savedBy?: ListingsSavedUncheckedCreateNestedManyWithoutPropertyInput
+    views?: ListingsViewUncheckedCreateNestedManyWithoutPropertyInput
+    competitionMaps?: PropertyCompetitionMapUncheckedCreateNestedManyWithoutPropertyInput
+    representatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutListingInput
+  }
+
+  export type ListingCreateOrConnectWithoutCollectionsInput = {
+    where: ListingWhereUniqueInput
+    create: XOR<ListingCreateWithoutCollectionsInput, ListingUncheckedCreateWithoutCollectionsInput>
+  }
+
+  export type ListingCollectionUpsertWithoutListingsInput = {
+    update: XOR<ListingCollectionUpdateWithoutListingsInput, ListingCollectionUncheckedUpdateWithoutListingsInput>
+    create: XOR<ListingCollectionCreateWithoutListingsInput, ListingCollectionUncheckedCreateWithoutListingsInput>
+    where?: ListingCollectionWhereInput
+  }
+
+  export type ListingCollectionUpdateToOneWithWhereWithoutListingsInput = {
+    where?: ListingCollectionWhereInput
+    data: XOR<ListingCollectionUpdateWithoutListingsInput, ListingCollectionUncheckedUpdateWithoutListingsInput>
+  }
+
+  export type ListingCollectionUpdateWithoutListingsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    access?: EnumListingCollectionAccessFieldUpdateOperationsInput | $Enums.ListingCollectionAccess
+    createdOn?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedOn?: DateTimeFieldUpdateOperationsInput | Date | string
+    owner?: AccountUpdateOneRequiredWithoutListingCollectionsNestedInput
+  }
+
+  export type ListingCollectionUncheckedUpdateWithoutListingsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    access?: EnumListingCollectionAccessFieldUpdateOperationsInput | $Enums.ListingCollectionAccess
+    createdOn?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedOn?: DateTimeFieldUpdateOperationsInput | Date | string
+    ownedBy?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type ListingUpsertWithoutCollectionsInput = {
+    update: XOR<ListingUpdateWithoutCollectionsInput, ListingUncheckedUpdateWithoutCollectionsInput>
+    create: XOR<ListingCreateWithoutCollectionsInput, ListingUncheckedCreateWithoutCollectionsInput>
+    where?: ListingWhereInput
+  }
+
+  export type ListingUpdateToOneWithWhereWithoutCollectionsInput = {
+    where?: ListingWhereInput
+    data: XOR<ListingUpdateWithoutCollectionsInput, ListingUncheckedUpdateWithoutCollectionsInput>
+  }
+
+  export type ListingUpdateWithoutCollectionsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    slug?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
+    purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
+    status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
+    priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
+    priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
+    priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    priceNegotiable?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
+    details?: NullableJsonNullValueInput | InputJsonValue
+    distancing?: NullableJsonNullValueInput | InputJsonValue
+    earnings?: NullableJsonNullValueInput | InputJsonValue
+    metaTags?: ListingUpdatemetaTagsInput | string[]
+    amenities?: ListingUpdateamenitiesInput | string[]
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isFeatured?: BoolFieldUpdateOperationsInput | boolean
+    isApproved?: BoolFieldUpdateOperationsInput | boolean
+    isDeleted?: BoolFieldUpdateOperationsInput | boolean
+    customId?: NullableStringFieldUpdateOperationsInput | string | null
+    locationRecord?: LocationUpdateOneWithoutListingsNestedInput
+    houseDetail?: ListingHouseUpdateOneWithoutPropertyNestedInput
+    apartmentDetail?: ListingApartmentUpdateOneWithoutPropertyNestedInput
+    landDetail?: PropertyLandDetailUpdateOneWithoutPropertyNestedInput
+    roadDetails?: ListingRoadDetailUpdateManyWithoutPropertyNestedInput
+    commercialDetail?: ListingCommercialUpdateOneWithoutPropertyNestedInput
+    owners?: PropertyOwnerUpdateManyWithoutPropertyNestedInput
+    documents?: ListingsDocumentsUpdateManyWithoutPropertyNestedInput
+    changes?: ListingChangeUpdateManyWithoutPropertyNestedInput
+    links?: PropertyLinkUpdateManyWithoutPrimaryNestedInput
+    linkedBy?: PropertyLinkUpdateManyWithoutSecondaryNestedInput
+    savedBy?: ListingsSavedUpdateManyWithoutPropertyNestedInput
+    views?: ListingsViewUpdateManyWithoutPropertyNestedInput
+    competitionMaps?: PropertyCompetitionMapUpdateManyWithoutPropertyNestedInput
+    representatives?: ListingsRepresentativesUpdateManyWithoutListingNestedInput
+  }
+
+  export type ListingUncheckedUpdateWithoutCollectionsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    slug?: NullableStringFieldUpdateOperationsInput | string | null
+    title?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    media?: NullableJsonNullValueInput | InputJsonValue
+    type?: NullableEnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType | null
+    purpose?: NullableEnumPropertyPurposeFieldUpdateOperationsInput | $Enums.PropertyPurpose | null
+    status?: EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
+    priceBasis?: NullableEnumListingPriceBasisFieldUpdateOperationsInput | $Enums.ListingPriceBasis | null
+    priceCurrency?: NullableStringFieldUpdateOperationsInput | string | null
+    priceListed?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    priceNegotiable?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
+    details?: NullableJsonNullValueInput | InputJsonValue
+    distancing?: NullableJsonNullValueInput | InputJsonValue
+    earnings?: NullableJsonNullValueInput | InputJsonValue
+    metaTags?: ListingUpdatemetaTagsInput | string[]
+    amenities?: ListingUpdateamenitiesInput | string[]
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    isFeatured?: BoolFieldUpdateOperationsInput | boolean
+    isApproved?: BoolFieldUpdateOperationsInput | boolean
+    isDeleted?: BoolFieldUpdateOperationsInput | boolean
+    customId?: NullableStringFieldUpdateOperationsInput | string | null
+    houseDetail?: ListingHouseUncheckedUpdateOneWithoutPropertyNestedInput
+    apartmentDetail?: ListingApartmentUncheckedUpdateOneWithoutPropertyNestedInput
+    landDetail?: PropertyLandDetailUncheckedUpdateOneWithoutPropertyNestedInput
+    roadDetails?: ListingRoadDetailUncheckedUpdateManyWithoutPropertyNestedInput
+    commercialDetail?: ListingCommercialUncheckedUpdateOneWithoutPropertyNestedInput
+    owners?: PropertyOwnerUncheckedUpdateManyWithoutPropertyNestedInput
+    documents?: ListingsDocumentsUncheckedUpdateManyWithoutPropertyNestedInput
+    changes?: ListingChangeUncheckedUpdateManyWithoutPropertyNestedInput
+    links?: PropertyLinkUncheckedUpdateManyWithoutPrimaryNestedInput
+    linkedBy?: PropertyLinkUncheckedUpdateManyWithoutSecondaryNestedInput
+    savedBy?: ListingsSavedUncheckedUpdateManyWithoutPropertyNestedInput
+    views?: ListingsViewUncheckedUpdateManyWithoutPropertyNestedInput
+    competitionMaps?: PropertyCompetitionMapUncheckedUpdateManyWithoutPropertyNestedInput
+    representatives?: ListingsRepresentativesUncheckedUpdateManyWithoutListingNestedInput
+  }
+
   export type ListingCreateWithoutLinksInput = {
     id?: string
     slug?: string | null
@@ -73732,6 +77232,7 @@ export namespace Prisma {
     views?: ListingsViewCreateNestedManyWithoutPropertyInput
     competitionMaps?: PropertyCompetitionMapCreateNestedManyWithoutPropertyInput
     representatives?: ListingsRepresentativesCreateNestedManyWithoutListingInput
+    collections?: ListingCollectionPropertyCreateNestedManyWithoutListingInput
   }
 
   export type ListingUncheckedCreateWithoutLinksInput = {
@@ -73773,6 +77274,7 @@ export namespace Prisma {
     views?: ListingsViewUncheckedCreateNestedManyWithoutPropertyInput
     competitionMaps?: PropertyCompetitionMapUncheckedCreateNestedManyWithoutPropertyInput
     representatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutListingInput
+    collections?: ListingCollectionPropertyUncheckedCreateNestedManyWithoutListingInput
   }
 
   export type ListingCreateOrConnectWithoutLinksInput = {
@@ -73819,6 +77321,7 @@ export namespace Prisma {
     views?: ListingsViewCreateNestedManyWithoutPropertyInput
     competitionMaps?: PropertyCompetitionMapCreateNestedManyWithoutPropertyInput
     representatives?: ListingsRepresentativesCreateNestedManyWithoutListingInput
+    collections?: ListingCollectionPropertyCreateNestedManyWithoutListingInput
   }
 
   export type ListingUncheckedCreateWithoutLinkedByInput = {
@@ -73860,6 +77363,7 @@ export namespace Prisma {
     views?: ListingsViewUncheckedCreateNestedManyWithoutPropertyInput
     competitionMaps?: PropertyCompetitionMapUncheckedCreateNestedManyWithoutPropertyInput
     representatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutListingInput
+    collections?: ListingCollectionPropertyUncheckedCreateNestedManyWithoutListingInput
   }
 
   export type ListingCreateOrConnectWithoutLinkedByInput = {
@@ -73917,6 +77421,7 @@ export namespace Prisma {
     views?: ListingsViewUpdateManyWithoutPropertyNestedInput
     competitionMaps?: PropertyCompetitionMapUpdateManyWithoutPropertyNestedInput
     representatives?: ListingsRepresentativesUpdateManyWithoutListingNestedInput
+    collections?: ListingCollectionPropertyUpdateManyWithoutListingNestedInput
   }
 
   export type ListingUncheckedUpdateWithoutLinksInput = {
@@ -73958,6 +77463,7 @@ export namespace Prisma {
     views?: ListingsViewUncheckedUpdateManyWithoutPropertyNestedInput
     competitionMaps?: PropertyCompetitionMapUncheckedUpdateManyWithoutPropertyNestedInput
     representatives?: ListingsRepresentativesUncheckedUpdateManyWithoutListingNestedInput
+    collections?: ListingCollectionPropertyUncheckedUpdateManyWithoutListingNestedInput
   }
 
   export type ListingUpsertWithoutLinkedByInput = {
@@ -74010,6 +77516,7 @@ export namespace Prisma {
     views?: ListingsViewUpdateManyWithoutPropertyNestedInput
     competitionMaps?: PropertyCompetitionMapUpdateManyWithoutPropertyNestedInput
     representatives?: ListingsRepresentativesUpdateManyWithoutListingNestedInput
+    collections?: ListingCollectionPropertyUpdateManyWithoutListingNestedInput
   }
 
   export type ListingUncheckedUpdateWithoutLinkedByInput = {
@@ -74051,6 +77558,7 @@ export namespace Prisma {
     views?: ListingsViewUncheckedUpdateManyWithoutPropertyNestedInput
     competitionMaps?: PropertyCompetitionMapUncheckedUpdateManyWithoutPropertyNestedInput
     representatives?: ListingsRepresentativesUncheckedUpdateManyWithoutListingNestedInput
+    collections?: ListingCollectionPropertyUncheckedUpdateManyWithoutListingNestedInput
   }
 
   export type ListingCreateWithoutHouseDetailInput = {
@@ -74092,6 +77600,7 @@ export namespace Prisma {
     views?: ListingsViewCreateNestedManyWithoutPropertyInput
     competitionMaps?: PropertyCompetitionMapCreateNestedManyWithoutPropertyInput
     representatives?: ListingsRepresentativesCreateNestedManyWithoutListingInput
+    collections?: ListingCollectionPropertyCreateNestedManyWithoutListingInput
   }
 
   export type ListingUncheckedCreateWithoutHouseDetailInput = {
@@ -74133,6 +77642,7 @@ export namespace Prisma {
     views?: ListingsViewUncheckedCreateNestedManyWithoutPropertyInput
     competitionMaps?: PropertyCompetitionMapUncheckedCreateNestedManyWithoutPropertyInput
     representatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutListingInput
+    collections?: ListingCollectionPropertyUncheckedCreateNestedManyWithoutListingInput
   }
 
   export type ListingCreateOrConnectWithoutHouseDetailInput = {
@@ -74190,6 +77700,7 @@ export namespace Prisma {
     views?: ListingsViewUpdateManyWithoutPropertyNestedInput
     competitionMaps?: PropertyCompetitionMapUpdateManyWithoutPropertyNestedInput
     representatives?: ListingsRepresentativesUpdateManyWithoutListingNestedInput
+    collections?: ListingCollectionPropertyUpdateManyWithoutListingNestedInput
   }
 
   export type ListingUncheckedUpdateWithoutHouseDetailInput = {
@@ -74231,6 +77742,7 @@ export namespace Prisma {
     views?: ListingsViewUncheckedUpdateManyWithoutPropertyNestedInput
     competitionMaps?: PropertyCompetitionMapUncheckedUpdateManyWithoutPropertyNestedInput
     representatives?: ListingsRepresentativesUncheckedUpdateManyWithoutListingNestedInput
+    collections?: ListingCollectionPropertyUncheckedUpdateManyWithoutListingNestedInput
   }
 
   export type ListingCreateWithoutApartmentDetailInput = {
@@ -74272,6 +77784,7 @@ export namespace Prisma {
     views?: ListingsViewCreateNestedManyWithoutPropertyInput
     competitionMaps?: PropertyCompetitionMapCreateNestedManyWithoutPropertyInput
     representatives?: ListingsRepresentativesCreateNestedManyWithoutListingInput
+    collections?: ListingCollectionPropertyCreateNestedManyWithoutListingInput
   }
 
   export type ListingUncheckedCreateWithoutApartmentDetailInput = {
@@ -74313,6 +77826,7 @@ export namespace Prisma {
     views?: ListingsViewUncheckedCreateNestedManyWithoutPropertyInput
     competitionMaps?: PropertyCompetitionMapUncheckedCreateNestedManyWithoutPropertyInput
     representatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutListingInput
+    collections?: ListingCollectionPropertyUncheckedCreateNestedManyWithoutListingInput
   }
 
   export type ListingCreateOrConnectWithoutApartmentDetailInput = {
@@ -74370,6 +77884,7 @@ export namespace Prisma {
     views?: ListingsViewUpdateManyWithoutPropertyNestedInput
     competitionMaps?: PropertyCompetitionMapUpdateManyWithoutPropertyNestedInput
     representatives?: ListingsRepresentativesUpdateManyWithoutListingNestedInput
+    collections?: ListingCollectionPropertyUpdateManyWithoutListingNestedInput
   }
 
   export type ListingUncheckedUpdateWithoutApartmentDetailInput = {
@@ -74411,6 +77926,7 @@ export namespace Prisma {
     views?: ListingsViewUncheckedUpdateManyWithoutPropertyNestedInput
     competitionMaps?: PropertyCompetitionMapUncheckedUpdateManyWithoutPropertyNestedInput
     representatives?: ListingsRepresentativesUncheckedUpdateManyWithoutListingNestedInput
+    collections?: ListingCollectionPropertyUncheckedUpdateManyWithoutListingNestedInput
   }
 
   export type ListingCreateWithoutLandDetailInput = {
@@ -74452,6 +77968,7 @@ export namespace Prisma {
     views?: ListingsViewCreateNestedManyWithoutPropertyInput
     competitionMaps?: PropertyCompetitionMapCreateNestedManyWithoutPropertyInput
     representatives?: ListingsRepresentativesCreateNestedManyWithoutListingInput
+    collections?: ListingCollectionPropertyCreateNestedManyWithoutListingInput
   }
 
   export type ListingUncheckedCreateWithoutLandDetailInput = {
@@ -74493,6 +78010,7 @@ export namespace Prisma {
     views?: ListingsViewUncheckedCreateNestedManyWithoutPropertyInput
     competitionMaps?: PropertyCompetitionMapUncheckedCreateNestedManyWithoutPropertyInput
     representatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutListingInput
+    collections?: ListingCollectionPropertyUncheckedCreateNestedManyWithoutListingInput
   }
 
   export type ListingCreateOrConnectWithoutLandDetailInput = {
@@ -74550,6 +78068,7 @@ export namespace Prisma {
     views?: ListingsViewUpdateManyWithoutPropertyNestedInput
     competitionMaps?: PropertyCompetitionMapUpdateManyWithoutPropertyNestedInput
     representatives?: ListingsRepresentativesUpdateManyWithoutListingNestedInput
+    collections?: ListingCollectionPropertyUpdateManyWithoutListingNestedInput
   }
 
   export type ListingUncheckedUpdateWithoutLandDetailInput = {
@@ -74591,6 +78110,7 @@ export namespace Prisma {
     views?: ListingsViewUncheckedUpdateManyWithoutPropertyNestedInput
     competitionMaps?: PropertyCompetitionMapUncheckedUpdateManyWithoutPropertyNestedInput
     representatives?: ListingsRepresentativesUncheckedUpdateManyWithoutListingNestedInput
+    collections?: ListingCollectionPropertyUncheckedUpdateManyWithoutListingNestedInput
   }
 
   export type ListingCreateWithoutRoadDetailsInput = {
@@ -74632,6 +78152,7 @@ export namespace Prisma {
     views?: ListingsViewCreateNestedManyWithoutPropertyInput
     competitionMaps?: PropertyCompetitionMapCreateNestedManyWithoutPropertyInput
     representatives?: ListingsRepresentativesCreateNestedManyWithoutListingInput
+    collections?: ListingCollectionPropertyCreateNestedManyWithoutListingInput
   }
 
   export type ListingUncheckedCreateWithoutRoadDetailsInput = {
@@ -74673,6 +78194,7 @@ export namespace Prisma {
     views?: ListingsViewUncheckedCreateNestedManyWithoutPropertyInput
     competitionMaps?: PropertyCompetitionMapUncheckedCreateNestedManyWithoutPropertyInput
     representatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutListingInput
+    collections?: ListingCollectionPropertyUncheckedCreateNestedManyWithoutListingInput
   }
 
   export type ListingCreateOrConnectWithoutRoadDetailsInput = {
@@ -74730,6 +78252,7 @@ export namespace Prisma {
     views?: ListingsViewUpdateManyWithoutPropertyNestedInput
     competitionMaps?: PropertyCompetitionMapUpdateManyWithoutPropertyNestedInput
     representatives?: ListingsRepresentativesUpdateManyWithoutListingNestedInput
+    collections?: ListingCollectionPropertyUpdateManyWithoutListingNestedInput
   }
 
   export type ListingUncheckedUpdateWithoutRoadDetailsInput = {
@@ -74771,6 +78294,7 @@ export namespace Prisma {
     views?: ListingsViewUncheckedUpdateManyWithoutPropertyNestedInput
     competitionMaps?: PropertyCompetitionMapUncheckedUpdateManyWithoutPropertyNestedInput
     representatives?: ListingsRepresentativesUncheckedUpdateManyWithoutListingNestedInput
+    collections?: ListingCollectionPropertyUncheckedUpdateManyWithoutListingNestedInput
   }
 
   export type ListingCreateWithoutCommercialDetailInput = {
@@ -74812,6 +78336,7 @@ export namespace Prisma {
     views?: ListingsViewCreateNestedManyWithoutPropertyInput
     competitionMaps?: PropertyCompetitionMapCreateNestedManyWithoutPropertyInput
     representatives?: ListingsRepresentativesCreateNestedManyWithoutListingInput
+    collections?: ListingCollectionPropertyCreateNestedManyWithoutListingInput
   }
 
   export type ListingUncheckedCreateWithoutCommercialDetailInput = {
@@ -74853,6 +78378,7 @@ export namespace Prisma {
     views?: ListingsViewUncheckedCreateNestedManyWithoutPropertyInput
     competitionMaps?: PropertyCompetitionMapUncheckedCreateNestedManyWithoutPropertyInput
     representatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutListingInput
+    collections?: ListingCollectionPropertyUncheckedCreateNestedManyWithoutListingInput
   }
 
   export type ListingCreateOrConnectWithoutCommercialDetailInput = {
@@ -74910,6 +78436,7 @@ export namespace Prisma {
     views?: ListingsViewUpdateManyWithoutPropertyNestedInput
     competitionMaps?: PropertyCompetitionMapUpdateManyWithoutPropertyNestedInput
     representatives?: ListingsRepresentativesUpdateManyWithoutListingNestedInput
+    collections?: ListingCollectionPropertyUpdateManyWithoutListingNestedInput
   }
 
   export type ListingUncheckedUpdateWithoutCommercialDetailInput = {
@@ -74951,6 +78478,7 @@ export namespace Prisma {
     views?: ListingsViewUncheckedUpdateManyWithoutPropertyNestedInput
     competitionMaps?: PropertyCompetitionMapUncheckedUpdateManyWithoutPropertyNestedInput
     representatives?: ListingsRepresentativesUncheckedUpdateManyWithoutListingNestedInput
+    collections?: ListingCollectionPropertyUncheckedUpdateManyWithoutListingNestedInput
   }
 
   export type ListingCreateWithoutOwnersInput = {
@@ -74992,6 +78520,7 @@ export namespace Prisma {
     views?: ListingsViewCreateNestedManyWithoutPropertyInput
     competitionMaps?: PropertyCompetitionMapCreateNestedManyWithoutPropertyInput
     representatives?: ListingsRepresentativesCreateNestedManyWithoutListingInput
+    collections?: ListingCollectionPropertyCreateNestedManyWithoutListingInput
   }
 
   export type ListingUncheckedCreateWithoutOwnersInput = {
@@ -75033,6 +78562,7 @@ export namespace Prisma {
     views?: ListingsViewUncheckedCreateNestedManyWithoutPropertyInput
     competitionMaps?: PropertyCompetitionMapUncheckedCreateNestedManyWithoutPropertyInput
     representatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutListingInput
+    collections?: ListingCollectionPropertyUncheckedCreateNestedManyWithoutListingInput
   }
 
   export type ListingCreateOrConnectWithoutOwnersInput = {
@@ -75123,6 +78653,7 @@ export namespace Prisma {
     views?: ListingsViewUpdateManyWithoutPropertyNestedInput
     competitionMaps?: PropertyCompetitionMapUpdateManyWithoutPropertyNestedInput
     representatives?: ListingsRepresentativesUpdateManyWithoutListingNestedInput
+    collections?: ListingCollectionPropertyUpdateManyWithoutListingNestedInput
   }
 
   export type ListingUncheckedUpdateWithoutOwnersInput = {
@@ -75164,6 +78695,7 @@ export namespace Prisma {
     views?: ListingsViewUncheckedUpdateManyWithoutPropertyNestedInput
     competitionMaps?: PropertyCompetitionMapUncheckedUpdateManyWithoutPropertyNestedInput
     representatives?: ListingsRepresentativesUncheckedUpdateManyWithoutListingNestedInput
+    collections?: ListingCollectionPropertyUncheckedUpdateManyWithoutListingNestedInput
   }
 
   export type LeadUpsertWithoutPropertyOwnersInput = {
@@ -75244,6 +78776,7 @@ export namespace Prisma {
     savedBy?: ListingsSavedCreateNestedManyWithoutPropertyInput
     views?: ListingsViewCreateNestedManyWithoutPropertyInput
     competitionMaps?: PropertyCompetitionMapCreateNestedManyWithoutPropertyInput
+    collections?: ListingCollectionPropertyCreateNestedManyWithoutListingInput
   }
 
   export type ListingUncheckedCreateWithoutRepresentativesInput = {
@@ -75285,6 +78818,7 @@ export namespace Prisma {
     savedBy?: ListingsSavedUncheckedCreateNestedManyWithoutPropertyInput
     views?: ListingsViewUncheckedCreateNestedManyWithoutPropertyInput
     competitionMaps?: PropertyCompetitionMapUncheckedCreateNestedManyWithoutPropertyInput
+    collections?: ListingCollectionPropertyUncheckedCreateNestedManyWithoutListingInput
   }
 
   export type ListingCreateOrConnectWithoutRepresentativesInput = {
@@ -75315,6 +78849,7 @@ export namespace Prisma {
     createdListingChanges?: ListingChangeCreateNestedManyWithoutCreatedByInput
     propertyChangesForProfile?: ListingChangeCreateNestedManyWithoutCreatedForInput
     propertyChangesByWorkingProfile?: ListingChangeCreateNestedManyWithoutWorkingProfileInput
+    listingCollections?: ListingCollectionCreateNestedManyWithoutOwnerInput
   }
 
   export type AccountUncheckedCreateWithoutListingRepresentativesInput = {
@@ -75340,6 +78875,7 @@ export namespace Prisma {
     createdListingChanges?: ListingChangeUncheckedCreateNestedManyWithoutCreatedByInput
     propertyChangesForProfile?: ListingChangeUncheckedCreateNestedManyWithoutCreatedForInput
     propertyChangesByWorkingProfile?: ListingChangeUncheckedCreateNestedManyWithoutWorkingProfileInput
+    listingCollections?: ListingCollectionUncheckedCreateNestedManyWithoutOwnerInput
   }
 
   export type AccountCreateOrConnectWithoutListingRepresentativesInput = {
@@ -75397,6 +78933,7 @@ export namespace Prisma {
     savedBy?: ListingsSavedUpdateManyWithoutPropertyNestedInput
     views?: ListingsViewUpdateManyWithoutPropertyNestedInput
     competitionMaps?: PropertyCompetitionMapUpdateManyWithoutPropertyNestedInput
+    collections?: ListingCollectionPropertyUpdateManyWithoutListingNestedInput
   }
 
   export type ListingUncheckedUpdateWithoutRepresentativesInput = {
@@ -75438,6 +78975,7 @@ export namespace Prisma {
     savedBy?: ListingsSavedUncheckedUpdateManyWithoutPropertyNestedInput
     views?: ListingsViewUncheckedUpdateManyWithoutPropertyNestedInput
     competitionMaps?: PropertyCompetitionMapUncheckedUpdateManyWithoutPropertyNestedInput
+    collections?: ListingCollectionPropertyUncheckedUpdateManyWithoutListingNestedInput
   }
 
   export type AccountUpsertWithoutListingRepresentativesInput = {
@@ -75474,6 +79012,7 @@ export namespace Prisma {
     createdListingChanges?: ListingChangeUpdateManyWithoutCreatedByNestedInput
     propertyChangesForProfile?: ListingChangeUpdateManyWithoutCreatedForNestedInput
     propertyChangesByWorkingProfile?: ListingChangeUpdateManyWithoutWorkingProfileNestedInput
+    listingCollections?: ListingCollectionUpdateManyWithoutOwnerNestedInput
   }
 
   export type AccountUncheckedUpdateWithoutListingRepresentativesInput = {
@@ -75499,6 +79038,7 @@ export namespace Prisma {
     createdListingChanges?: ListingChangeUncheckedUpdateManyWithoutCreatedByNestedInput
     propertyChangesForProfile?: ListingChangeUncheckedUpdateManyWithoutCreatedForNestedInput
     propertyChangesByWorkingProfile?: ListingChangeUncheckedUpdateManyWithoutWorkingProfileNestedInput
+    listingCollections?: ListingCollectionUncheckedUpdateManyWithoutOwnerNestedInput
   }
 
   export type ListingCreateWithoutDocumentsInput = {
@@ -75540,6 +79080,7 @@ export namespace Prisma {
     views?: ListingsViewCreateNestedManyWithoutPropertyInput
     competitionMaps?: PropertyCompetitionMapCreateNestedManyWithoutPropertyInput
     representatives?: ListingsRepresentativesCreateNestedManyWithoutListingInput
+    collections?: ListingCollectionPropertyCreateNestedManyWithoutListingInput
   }
 
   export type ListingUncheckedCreateWithoutDocumentsInput = {
@@ -75581,6 +79122,7 @@ export namespace Prisma {
     views?: ListingsViewUncheckedCreateNestedManyWithoutPropertyInput
     competitionMaps?: PropertyCompetitionMapUncheckedCreateNestedManyWithoutPropertyInput
     representatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutListingInput
+    collections?: ListingCollectionPropertyUncheckedCreateNestedManyWithoutListingInput
   }
 
   export type ListingCreateOrConnectWithoutDocumentsInput = {
@@ -75638,6 +79180,7 @@ export namespace Prisma {
     views?: ListingsViewUpdateManyWithoutPropertyNestedInput
     competitionMaps?: PropertyCompetitionMapUpdateManyWithoutPropertyNestedInput
     representatives?: ListingsRepresentativesUpdateManyWithoutListingNestedInput
+    collections?: ListingCollectionPropertyUpdateManyWithoutListingNestedInput
   }
 
   export type ListingUncheckedUpdateWithoutDocumentsInput = {
@@ -75679,6 +79222,7 @@ export namespace Prisma {
     views?: ListingsViewUncheckedUpdateManyWithoutPropertyNestedInput
     competitionMaps?: PropertyCompetitionMapUncheckedUpdateManyWithoutPropertyNestedInput
     representatives?: ListingsRepresentativesUncheckedUpdateManyWithoutListingNestedInput
+    collections?: ListingCollectionPropertyUncheckedUpdateManyWithoutListingNestedInput
   }
 
   export type ListingCreateWithoutChangesInput = {
@@ -75720,6 +79264,7 @@ export namespace Prisma {
     views?: ListingsViewCreateNestedManyWithoutPropertyInput
     competitionMaps?: PropertyCompetitionMapCreateNestedManyWithoutPropertyInput
     representatives?: ListingsRepresentativesCreateNestedManyWithoutListingInput
+    collections?: ListingCollectionPropertyCreateNestedManyWithoutListingInput
   }
 
   export type ListingUncheckedCreateWithoutChangesInput = {
@@ -75761,6 +79306,7 @@ export namespace Prisma {
     views?: ListingsViewUncheckedCreateNestedManyWithoutPropertyInput
     competitionMaps?: PropertyCompetitionMapUncheckedCreateNestedManyWithoutPropertyInput
     representatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutListingInput
+    collections?: ListingCollectionPropertyUncheckedCreateNestedManyWithoutListingInput
   }
 
   export type ListingCreateOrConnectWithoutChangesInput = {
@@ -75791,6 +79337,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeCreateNestedManyWithoutCreatedForInput
     propertyChangesByWorkingProfile?: ListingChangeCreateNestedManyWithoutWorkingProfileInput
     listingRepresentatives?: ListingsRepresentativesCreateNestedManyWithoutRepresentativeInput
+    listingCollections?: ListingCollectionCreateNestedManyWithoutOwnerInput
   }
 
   export type AccountUncheckedCreateWithoutPropertyChangesInput = {
@@ -75816,6 +79363,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeUncheckedCreateNestedManyWithoutCreatedForInput
     propertyChangesByWorkingProfile?: ListingChangeUncheckedCreateNestedManyWithoutWorkingProfileInput
     listingRepresentatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutRepresentativeInput
+    listingCollections?: ListingCollectionUncheckedCreateNestedManyWithoutOwnerInput
   }
 
   export type AccountCreateOrConnectWithoutPropertyChangesInput = {
@@ -75846,6 +79394,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeCreateNestedManyWithoutCreatedForInput
     propertyChangesByWorkingProfile?: ListingChangeCreateNestedManyWithoutWorkingProfileInput
     listingRepresentatives?: ListingsRepresentativesCreateNestedManyWithoutRepresentativeInput
+    listingCollections?: ListingCollectionCreateNestedManyWithoutOwnerInput
   }
 
   export type AccountUncheckedCreateWithoutCreatedListingChangesInput = {
@@ -75871,6 +79420,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeUncheckedCreateNestedManyWithoutCreatedForInput
     propertyChangesByWorkingProfile?: ListingChangeUncheckedCreateNestedManyWithoutWorkingProfileInput
     listingRepresentatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutRepresentativeInput
+    listingCollections?: ListingCollectionUncheckedCreateNestedManyWithoutOwnerInput
   }
 
   export type AccountCreateOrConnectWithoutCreatedListingChangesInput = {
@@ -75901,6 +79451,7 @@ export namespace Prisma {
     createdListingChanges?: ListingChangeCreateNestedManyWithoutCreatedByInput
     propertyChangesByWorkingProfile?: ListingChangeCreateNestedManyWithoutWorkingProfileInput
     listingRepresentatives?: ListingsRepresentativesCreateNestedManyWithoutRepresentativeInput
+    listingCollections?: ListingCollectionCreateNestedManyWithoutOwnerInput
   }
 
   export type AccountUncheckedCreateWithoutPropertyChangesForProfileInput = {
@@ -75926,6 +79477,7 @@ export namespace Prisma {
     createdListingChanges?: ListingChangeUncheckedCreateNestedManyWithoutCreatedByInput
     propertyChangesByWorkingProfile?: ListingChangeUncheckedCreateNestedManyWithoutWorkingProfileInput
     listingRepresentatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutRepresentativeInput
+    listingCollections?: ListingCollectionUncheckedCreateNestedManyWithoutOwnerInput
   }
 
   export type AccountCreateOrConnectWithoutPropertyChangesForProfileInput = {
@@ -75956,6 +79508,7 @@ export namespace Prisma {
     createdListingChanges?: ListingChangeCreateNestedManyWithoutCreatedByInput
     propertyChangesForProfile?: ListingChangeCreateNestedManyWithoutCreatedForInput
     listingRepresentatives?: ListingsRepresentativesCreateNestedManyWithoutRepresentativeInput
+    listingCollections?: ListingCollectionCreateNestedManyWithoutOwnerInput
   }
 
   export type AccountUncheckedCreateWithoutPropertyChangesByWorkingProfileInput = {
@@ -75981,6 +79534,7 @@ export namespace Prisma {
     createdListingChanges?: ListingChangeUncheckedCreateNestedManyWithoutCreatedByInput
     propertyChangesForProfile?: ListingChangeUncheckedCreateNestedManyWithoutCreatedForInput
     listingRepresentatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutRepresentativeInput
+    listingCollections?: ListingCollectionUncheckedCreateNestedManyWithoutOwnerInput
   }
 
   export type AccountCreateOrConnectWithoutPropertyChangesByWorkingProfileInput = {
@@ -76038,6 +79592,7 @@ export namespace Prisma {
     views?: ListingsViewUpdateManyWithoutPropertyNestedInput
     competitionMaps?: PropertyCompetitionMapUpdateManyWithoutPropertyNestedInput
     representatives?: ListingsRepresentativesUpdateManyWithoutListingNestedInput
+    collections?: ListingCollectionPropertyUpdateManyWithoutListingNestedInput
   }
 
   export type ListingUncheckedUpdateWithoutChangesInput = {
@@ -76079,6 +79634,7 @@ export namespace Prisma {
     views?: ListingsViewUncheckedUpdateManyWithoutPropertyNestedInput
     competitionMaps?: PropertyCompetitionMapUncheckedUpdateManyWithoutPropertyNestedInput
     representatives?: ListingsRepresentativesUncheckedUpdateManyWithoutListingNestedInput
+    collections?: ListingCollectionPropertyUncheckedUpdateManyWithoutListingNestedInput
   }
 
   export type AccountUpsertWithoutPropertyChangesInput = {
@@ -76115,6 +79671,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeUpdateManyWithoutCreatedForNestedInput
     propertyChangesByWorkingProfile?: ListingChangeUpdateManyWithoutWorkingProfileNestedInput
     listingRepresentatives?: ListingsRepresentativesUpdateManyWithoutRepresentativeNestedInput
+    listingCollections?: ListingCollectionUpdateManyWithoutOwnerNestedInput
   }
 
   export type AccountUncheckedUpdateWithoutPropertyChangesInput = {
@@ -76140,6 +79697,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeUncheckedUpdateManyWithoutCreatedForNestedInput
     propertyChangesByWorkingProfile?: ListingChangeUncheckedUpdateManyWithoutWorkingProfileNestedInput
     listingRepresentatives?: ListingsRepresentativesUncheckedUpdateManyWithoutRepresentativeNestedInput
+    listingCollections?: ListingCollectionUncheckedUpdateManyWithoutOwnerNestedInput
   }
 
   export type AccountUpsertWithoutCreatedListingChangesInput = {
@@ -76176,6 +79734,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeUpdateManyWithoutCreatedForNestedInput
     propertyChangesByWorkingProfile?: ListingChangeUpdateManyWithoutWorkingProfileNestedInput
     listingRepresentatives?: ListingsRepresentativesUpdateManyWithoutRepresentativeNestedInput
+    listingCollections?: ListingCollectionUpdateManyWithoutOwnerNestedInput
   }
 
   export type AccountUncheckedUpdateWithoutCreatedListingChangesInput = {
@@ -76201,6 +79760,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeUncheckedUpdateManyWithoutCreatedForNestedInput
     propertyChangesByWorkingProfile?: ListingChangeUncheckedUpdateManyWithoutWorkingProfileNestedInput
     listingRepresentatives?: ListingsRepresentativesUncheckedUpdateManyWithoutRepresentativeNestedInput
+    listingCollections?: ListingCollectionUncheckedUpdateManyWithoutOwnerNestedInput
   }
 
   export type AccountUpsertWithoutPropertyChangesForProfileInput = {
@@ -76237,6 +79797,7 @@ export namespace Prisma {
     createdListingChanges?: ListingChangeUpdateManyWithoutCreatedByNestedInput
     propertyChangesByWorkingProfile?: ListingChangeUpdateManyWithoutWorkingProfileNestedInput
     listingRepresentatives?: ListingsRepresentativesUpdateManyWithoutRepresentativeNestedInput
+    listingCollections?: ListingCollectionUpdateManyWithoutOwnerNestedInput
   }
 
   export type AccountUncheckedUpdateWithoutPropertyChangesForProfileInput = {
@@ -76262,6 +79823,7 @@ export namespace Prisma {
     createdListingChanges?: ListingChangeUncheckedUpdateManyWithoutCreatedByNestedInput
     propertyChangesByWorkingProfile?: ListingChangeUncheckedUpdateManyWithoutWorkingProfileNestedInput
     listingRepresentatives?: ListingsRepresentativesUncheckedUpdateManyWithoutRepresentativeNestedInput
+    listingCollections?: ListingCollectionUncheckedUpdateManyWithoutOwnerNestedInput
   }
 
   export type AccountUpsertWithoutPropertyChangesByWorkingProfileInput = {
@@ -76298,6 +79860,7 @@ export namespace Prisma {
     createdListingChanges?: ListingChangeUpdateManyWithoutCreatedByNestedInput
     propertyChangesForProfile?: ListingChangeUpdateManyWithoutCreatedForNestedInput
     listingRepresentatives?: ListingsRepresentativesUpdateManyWithoutRepresentativeNestedInput
+    listingCollections?: ListingCollectionUpdateManyWithoutOwnerNestedInput
   }
 
   export type AccountUncheckedUpdateWithoutPropertyChangesByWorkingProfileInput = {
@@ -76323,6 +79886,7 @@ export namespace Prisma {
     createdListingChanges?: ListingChangeUncheckedUpdateManyWithoutCreatedByNestedInput
     propertyChangesForProfile?: ListingChangeUncheckedUpdateManyWithoutCreatedForNestedInput
     listingRepresentatives?: ListingsRepresentativesUncheckedUpdateManyWithoutRepresentativeNestedInput
+    listingCollections?: ListingCollectionUncheckedUpdateManyWithoutOwnerNestedInput
   }
 
   export type AgencyMapCreateWithoutAgencyInput = {
@@ -76529,6 +80093,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeCreateNestedManyWithoutCreatedForInput
     propertyChangesByWorkingProfile?: ListingChangeCreateNestedManyWithoutWorkingProfileInput
     listingRepresentatives?: ListingsRepresentativesCreateNestedManyWithoutRepresentativeInput
+    listingCollections?: ListingCollectionCreateNestedManyWithoutOwnerInput
   }
 
   export type AccountUncheckedCreateWithoutAgencyAgentMapAsAgencyInput = {
@@ -76554,6 +80119,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeUncheckedCreateNestedManyWithoutCreatedForInput
     propertyChangesByWorkingProfile?: ListingChangeUncheckedCreateNestedManyWithoutWorkingProfileInput
     listingRepresentatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutRepresentativeInput
+    listingCollections?: ListingCollectionUncheckedCreateNestedManyWithoutOwnerInput
   }
 
   export type AccountCreateOrConnectWithoutAgencyAgentMapAsAgencyInput = {
@@ -76584,6 +80150,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeCreateNestedManyWithoutCreatedForInput
     propertyChangesByWorkingProfile?: ListingChangeCreateNestedManyWithoutWorkingProfileInput
     listingRepresentatives?: ListingsRepresentativesCreateNestedManyWithoutRepresentativeInput
+    listingCollections?: ListingCollectionCreateNestedManyWithoutOwnerInput
   }
 
   export type AccountUncheckedCreateWithoutAgencyAgentMapAsAgentInput = {
@@ -76609,6 +80176,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeUncheckedCreateNestedManyWithoutCreatedForInput
     propertyChangesByWorkingProfile?: ListingChangeUncheckedCreateNestedManyWithoutWorkingProfileInput
     listingRepresentatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutRepresentativeInput
+    listingCollections?: ListingCollectionUncheckedCreateNestedManyWithoutOwnerInput
   }
 
   export type AccountCreateOrConnectWithoutAgencyAgentMapAsAgentInput = {
@@ -76650,6 +80218,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeUpdateManyWithoutCreatedForNestedInput
     propertyChangesByWorkingProfile?: ListingChangeUpdateManyWithoutWorkingProfileNestedInput
     listingRepresentatives?: ListingsRepresentativesUpdateManyWithoutRepresentativeNestedInput
+    listingCollections?: ListingCollectionUpdateManyWithoutOwnerNestedInput
   }
 
   export type AccountUncheckedUpdateWithoutAgencyAgentMapAsAgencyInput = {
@@ -76675,6 +80244,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeUncheckedUpdateManyWithoutCreatedForNestedInput
     propertyChangesByWorkingProfile?: ListingChangeUncheckedUpdateManyWithoutWorkingProfileNestedInput
     listingRepresentatives?: ListingsRepresentativesUncheckedUpdateManyWithoutRepresentativeNestedInput
+    listingCollections?: ListingCollectionUncheckedUpdateManyWithoutOwnerNestedInput
   }
 
   export type AccountUpsertWithoutAgencyAgentMapAsAgentInput = {
@@ -76711,6 +80281,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeUpdateManyWithoutCreatedForNestedInput
     propertyChangesByWorkingProfile?: ListingChangeUpdateManyWithoutWorkingProfileNestedInput
     listingRepresentatives?: ListingsRepresentativesUpdateManyWithoutRepresentativeNestedInput
+    listingCollections?: ListingCollectionUpdateManyWithoutOwnerNestedInput
   }
 
   export type AccountUncheckedUpdateWithoutAgencyAgentMapAsAgentInput = {
@@ -76736,6 +80307,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeUncheckedUpdateManyWithoutCreatedForNestedInput
     propertyChangesByWorkingProfile?: ListingChangeUncheckedUpdateManyWithoutWorkingProfileNestedInput
     listingRepresentatives?: ListingsRepresentativesUncheckedUpdateManyWithoutRepresentativeNestedInput
+    listingCollections?: ListingCollectionUncheckedUpdateManyWithoutOwnerNestedInput
   }
 
   export type AgencyCreateWithoutCustomizationsInput = {
@@ -76853,6 +80425,7 @@ export namespace Prisma {
     views?: ListingsViewCreateNestedManyWithoutPropertyInput
     competitionMaps?: PropertyCompetitionMapCreateNestedManyWithoutPropertyInput
     representatives?: ListingsRepresentativesCreateNestedManyWithoutListingInput
+    collections?: ListingCollectionPropertyCreateNestedManyWithoutListingInput
   }
 
   export type ListingUncheckedCreateWithoutSavedByInput = {
@@ -76894,6 +80467,7 @@ export namespace Prisma {
     views?: ListingsViewUncheckedCreateNestedManyWithoutPropertyInput
     competitionMaps?: PropertyCompetitionMapUncheckedCreateNestedManyWithoutPropertyInput
     representatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutListingInput
+    collections?: ListingCollectionPropertyUncheckedCreateNestedManyWithoutListingInput
   }
 
   export type ListingCreateOrConnectWithoutSavedByInput = {
@@ -76951,6 +80525,7 @@ export namespace Prisma {
     views?: ListingsViewUpdateManyWithoutPropertyNestedInput
     competitionMaps?: PropertyCompetitionMapUpdateManyWithoutPropertyNestedInput
     representatives?: ListingsRepresentativesUpdateManyWithoutListingNestedInput
+    collections?: ListingCollectionPropertyUpdateManyWithoutListingNestedInput
   }
 
   export type ListingUncheckedUpdateWithoutSavedByInput = {
@@ -76992,6 +80567,7 @@ export namespace Prisma {
     views?: ListingsViewUncheckedUpdateManyWithoutPropertyNestedInput
     competitionMaps?: PropertyCompetitionMapUncheckedUpdateManyWithoutPropertyNestedInput
     representatives?: ListingsRepresentativesUncheckedUpdateManyWithoutListingNestedInput
+    collections?: ListingCollectionPropertyUncheckedUpdateManyWithoutListingNestedInput
   }
 
   export type ListingCreateWithoutViewsInput = {
@@ -77033,6 +80609,7 @@ export namespace Prisma {
     savedBy?: ListingsSavedCreateNestedManyWithoutPropertyInput
     competitionMaps?: PropertyCompetitionMapCreateNestedManyWithoutPropertyInput
     representatives?: ListingsRepresentativesCreateNestedManyWithoutListingInput
+    collections?: ListingCollectionPropertyCreateNestedManyWithoutListingInput
   }
 
   export type ListingUncheckedCreateWithoutViewsInput = {
@@ -77074,6 +80651,7 @@ export namespace Prisma {
     savedBy?: ListingsSavedUncheckedCreateNestedManyWithoutPropertyInput
     competitionMaps?: PropertyCompetitionMapUncheckedCreateNestedManyWithoutPropertyInput
     representatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutListingInput
+    collections?: ListingCollectionPropertyUncheckedCreateNestedManyWithoutListingInput
   }
 
   export type ListingCreateOrConnectWithoutViewsInput = {
@@ -77131,6 +80709,7 @@ export namespace Prisma {
     savedBy?: ListingsSavedUpdateManyWithoutPropertyNestedInput
     competitionMaps?: PropertyCompetitionMapUpdateManyWithoutPropertyNestedInput
     representatives?: ListingsRepresentativesUpdateManyWithoutListingNestedInput
+    collections?: ListingCollectionPropertyUpdateManyWithoutListingNestedInput
   }
 
   export type ListingUncheckedUpdateWithoutViewsInput = {
@@ -77172,6 +80751,7 @@ export namespace Prisma {
     savedBy?: ListingsSavedUncheckedUpdateManyWithoutPropertyNestedInput
     competitionMaps?: PropertyCompetitionMapUncheckedUpdateManyWithoutPropertyNestedInput
     representatives?: ListingsRepresentativesUncheckedUpdateManyWithoutListingNestedInput
+    collections?: ListingCollectionPropertyUncheckedUpdateManyWithoutListingNestedInput
   }
 
   export type LeadsAssignmentsCreateWithoutClientInput = {
@@ -77293,6 +80873,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeCreateNestedManyWithoutCreatedForInput
     propertyChangesByWorkingProfile?: ListingChangeCreateNestedManyWithoutWorkingProfileInput
     listingRepresentatives?: ListingsRepresentativesCreateNestedManyWithoutRepresentativeInput
+    listingCollections?: ListingCollectionCreateNestedManyWithoutOwnerInput
   }
 
   export type AccountUncheckedCreateWithoutBaseLeadsBelongingToInput = {
@@ -77318,6 +80899,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeUncheckedCreateNestedManyWithoutCreatedForInput
     propertyChangesByWorkingProfile?: ListingChangeUncheckedCreateNestedManyWithoutWorkingProfileInput
     listingRepresentatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutRepresentativeInput
+    listingCollections?: ListingCollectionUncheckedCreateNestedManyWithoutOwnerInput
   }
 
   export type AccountCreateOrConnectWithoutBaseLeadsBelongingToInput = {
@@ -77442,6 +81024,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeUpdateManyWithoutCreatedForNestedInput
     propertyChangesByWorkingProfile?: ListingChangeUpdateManyWithoutWorkingProfileNestedInput
     listingRepresentatives?: ListingsRepresentativesUpdateManyWithoutRepresentativeNestedInput
+    listingCollections?: ListingCollectionUpdateManyWithoutOwnerNestedInput
   }
 
   export type AccountUncheckedUpdateWithoutBaseLeadsBelongingToInput = {
@@ -77467,6 +81050,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeUncheckedUpdateManyWithoutCreatedForNestedInput
     propertyChangesByWorkingProfile?: ListingChangeUncheckedUpdateManyWithoutWorkingProfileNestedInput
     listingRepresentatives?: ListingsRepresentativesUncheckedUpdateManyWithoutRepresentativeNestedInput
+    listingCollections?: ListingCollectionUncheckedUpdateManyWithoutOwnerNestedInput
   }
 
   export type LeadCreateWithoutContactsInput = {
@@ -77669,6 +81253,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeCreateNestedManyWithoutCreatedForInput
     propertyChangesByWorkingProfile?: ListingChangeCreateNestedManyWithoutWorkingProfileInput
     listingRepresentatives?: ListingsRepresentativesCreateNestedManyWithoutRepresentativeInput
+    listingCollections?: ListingCollectionCreateNestedManyWithoutOwnerInput
   }
 
   export type AccountUncheckedCreateWithoutOwnedSharedLeadsInput = {
@@ -77694,6 +81279,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeUncheckedCreateNestedManyWithoutCreatedForInput
     propertyChangesByWorkingProfile?: ListingChangeUncheckedCreateNestedManyWithoutWorkingProfileInput
     listingRepresentatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutRepresentativeInput
+    listingCollections?: ListingCollectionUncheckedCreateNestedManyWithoutOwnerInput
   }
 
   export type AccountCreateOrConnectWithoutOwnedSharedLeadsInput = {
@@ -77798,6 +81384,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeUpdateManyWithoutCreatedForNestedInput
     propertyChangesByWorkingProfile?: ListingChangeUpdateManyWithoutWorkingProfileNestedInput
     listingRepresentatives?: ListingsRepresentativesUpdateManyWithoutRepresentativeNestedInput
+    listingCollections?: ListingCollectionUpdateManyWithoutOwnerNestedInput
   }
 
   export type AccountUncheckedUpdateWithoutOwnedSharedLeadsInput = {
@@ -77823,6 +81410,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeUncheckedUpdateManyWithoutCreatedForNestedInput
     propertyChangesByWorkingProfile?: ListingChangeUncheckedUpdateManyWithoutWorkingProfileNestedInput
     listingRepresentatives?: ListingsRepresentativesUncheckedUpdateManyWithoutRepresentativeNestedInput
+    listingCollections?: ListingCollectionUncheckedUpdateManyWithoutOwnerNestedInput
   }
 
   export type LeadsActivityUpsertWithWhereUniqueWithoutLeadInput = {
@@ -78712,6 +82300,7 @@ export namespace Prisma {
     savedBy?: ListingsSavedCreateNestedManyWithoutPropertyInput
     views?: ListingsViewCreateNestedManyWithoutPropertyInput
     representatives?: ListingsRepresentativesCreateNestedManyWithoutListingInput
+    collections?: ListingCollectionPropertyCreateNestedManyWithoutListingInput
   }
 
   export type ListingUncheckedCreateWithoutCompetitionMapsInput = {
@@ -78753,6 +82342,7 @@ export namespace Prisma {
     savedBy?: ListingsSavedUncheckedCreateNestedManyWithoutPropertyInput
     views?: ListingsViewUncheckedCreateNestedManyWithoutPropertyInput
     representatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutListingInput
+    collections?: ListingCollectionPropertyUncheckedCreateNestedManyWithoutListingInput
   }
 
   export type ListingCreateOrConnectWithoutCompetitionMapsInput = {
@@ -78849,6 +82439,7 @@ export namespace Prisma {
     savedBy?: ListingsSavedUpdateManyWithoutPropertyNestedInput
     views?: ListingsViewUpdateManyWithoutPropertyNestedInput
     representatives?: ListingsRepresentativesUpdateManyWithoutListingNestedInput
+    collections?: ListingCollectionPropertyUpdateManyWithoutListingNestedInput
   }
 
   export type ListingUncheckedUpdateWithoutCompetitionMapsInput = {
@@ -78890,6 +82481,7 @@ export namespace Prisma {
     savedBy?: ListingsSavedUncheckedUpdateManyWithoutPropertyNestedInput
     views?: ListingsViewUncheckedUpdateManyWithoutPropertyNestedInput
     representatives?: ListingsRepresentativesUncheckedUpdateManyWithoutListingNestedInput
+    collections?: ListingCollectionPropertyUncheckedUpdateManyWithoutListingNestedInput
   }
 
   export type CompetitorListingUpsertWithoutPropertyMapsInput = {
@@ -79040,6 +82632,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeCreateNestedManyWithoutCreatedForInput
     propertyChangesByWorkingProfile?: ListingChangeCreateNestedManyWithoutWorkingProfileInput
     listingRepresentatives?: ListingsRepresentativesCreateNestedManyWithoutRepresentativeInput
+    listingCollections?: ListingCollectionCreateNestedManyWithoutOwnerInput
   }
 
   export type AccountUncheckedCreateWithoutIntelligenceMappingsInput = {
@@ -79065,6 +82658,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeUncheckedCreateNestedManyWithoutCreatedForInput
     propertyChangesByWorkingProfile?: ListingChangeUncheckedCreateNestedManyWithoutWorkingProfileInput
     listingRepresentatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutRepresentativeInput
+    listingCollections?: ListingCollectionUncheckedCreateNestedManyWithoutOwnerInput
   }
 
   export type AccountCreateOrConnectWithoutIntelligenceMappingsInput = {
@@ -79165,6 +82759,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeUpdateManyWithoutCreatedForNestedInput
     propertyChangesByWorkingProfile?: ListingChangeUpdateManyWithoutWorkingProfileNestedInput
     listingRepresentatives?: ListingsRepresentativesUpdateManyWithoutRepresentativeNestedInput
+    listingCollections?: ListingCollectionUpdateManyWithoutOwnerNestedInput
   }
 
   export type AccountUncheckedUpdateWithoutIntelligenceMappingsInput = {
@@ -79190,6 +82785,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeUncheckedUpdateManyWithoutCreatedForNestedInput
     propertyChangesByWorkingProfile?: ListingChangeUncheckedUpdateManyWithoutWorkingProfileNestedInput
     listingRepresentatives?: ListingsRepresentativesUncheckedUpdateManyWithoutRepresentativeNestedInput
+    listingCollections?: ListingCollectionUncheckedUpdateManyWithoutOwnerNestedInput
   }
 
   export type CompetitorUpsertWithoutIntelligenceMappingsInput = {
@@ -79299,6 +82895,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeCreateNestedManyWithoutCreatedForInput
     propertyChangesByWorkingProfile?: ListingChangeCreateNestedManyWithoutWorkingProfileInput
     listingRepresentatives?: ListingsRepresentativesCreateNestedManyWithoutRepresentativeInput
+    listingCollections?: ListingCollectionCreateNestedManyWithoutOwnerInput
   }
 
   export type AccountUncheckedCreateWithoutIntelligenceAlertsInput = {
@@ -79324,6 +82921,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeUncheckedCreateNestedManyWithoutCreatedForInput
     propertyChangesByWorkingProfile?: ListingChangeUncheckedCreateNestedManyWithoutWorkingProfileInput
     listingRepresentatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutRepresentativeInput
+    listingCollections?: ListingCollectionUncheckedCreateNestedManyWithoutOwnerInput
   }
 
   export type AccountCreateOrConnectWithoutIntelligenceAlertsInput = {
@@ -79433,6 +83031,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeUpdateManyWithoutCreatedForNestedInput
     propertyChangesByWorkingProfile?: ListingChangeUpdateManyWithoutWorkingProfileNestedInput
     listingRepresentatives?: ListingsRepresentativesUpdateManyWithoutRepresentativeNestedInput
+    listingCollections?: ListingCollectionUpdateManyWithoutOwnerNestedInput
   }
 
   export type AccountUncheckedUpdateWithoutIntelligenceAlertsInput = {
@@ -79458,6 +83057,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeUncheckedUpdateManyWithoutCreatedForNestedInput
     propertyChangesByWorkingProfile?: ListingChangeUncheckedUpdateManyWithoutWorkingProfileNestedInput
     listingRepresentatives?: ListingsRepresentativesUncheckedUpdateManyWithoutRepresentativeNestedInput
+    listingCollections?: ListingCollectionUncheckedUpdateManyWithoutOwnerNestedInput
   }
 
   export type CompetitorUpsertWithoutIntelligenceAlertsInput = {
@@ -79603,6 +83203,7 @@ export namespace Prisma {
     views?: ListingsViewUpdateManyWithoutPropertyNestedInput
     competitionMaps?: PropertyCompetitionMapUpdateManyWithoutPropertyNestedInput
     representatives?: ListingsRepresentativesUpdateManyWithoutListingNestedInput
+    collections?: ListingCollectionPropertyUpdateManyWithoutListingNestedInput
   }
 
   export type ListingUncheckedUpdateWithoutLocationRecordInput = {
@@ -79644,6 +83245,7 @@ export namespace Prisma {
     views?: ListingsViewUncheckedUpdateManyWithoutPropertyNestedInput
     competitionMaps?: PropertyCompetitionMapUncheckedUpdateManyWithoutPropertyNestedInput
     representatives?: ListingsRepresentativesUncheckedUpdateManyWithoutListingNestedInput
+    collections?: ListingCollectionPropertyUncheckedUpdateManyWithoutListingNestedInput
   }
 
   export type ListingUncheckedUpdateManyWithoutLocationRecordInput = {
@@ -79808,6 +83410,14 @@ export namespace Prisma {
     status?: string | null
   }
 
+  export type ListingCollectionCreateManyOwnerInput = {
+    id?: string
+    title: string
+    access: $Enums.ListingCollectionAccess
+    createdOn?: Date | string
+    updatedOn?: Date | string
+  }
+
   export type AccountUpdateWithoutWorkingProfileAccountInput = {
     id?: StringFieldUpdateOperationsInput | string
     neupId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -79831,6 +83441,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeUpdateManyWithoutCreatedForNestedInput
     propertyChangesByWorkingProfile?: ListingChangeUpdateManyWithoutWorkingProfileNestedInput
     listingRepresentatives?: ListingsRepresentativesUpdateManyWithoutRepresentativeNestedInput
+    listingCollections?: ListingCollectionUpdateManyWithoutOwnerNestedInput
   }
 
   export type AccountUncheckedUpdateWithoutWorkingProfileAccountInput = {
@@ -79856,6 +83467,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeUncheckedUpdateManyWithoutCreatedForNestedInput
     propertyChangesByWorkingProfile?: ListingChangeUncheckedUpdateManyWithoutWorkingProfileNestedInput
     listingRepresentatives?: ListingsRepresentativesUncheckedUpdateManyWithoutRepresentativeNestedInput
+    listingCollections?: ListingCollectionUncheckedUpdateManyWithoutOwnerNestedInput
   }
 
   export type AccountUncheckedUpdateManyWithoutWorkingProfileAccountInput = {
@@ -80249,6 +83861,32 @@ export namespace Prisma {
     status?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
+  export type ListingCollectionUpdateWithoutOwnerInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    access?: EnumListingCollectionAccessFieldUpdateOperationsInput | $Enums.ListingCollectionAccess
+    createdOn?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedOn?: DateTimeFieldUpdateOperationsInput | Date | string
+    listings?: ListingCollectionPropertyUpdateManyWithoutCollectionNestedInput
+  }
+
+  export type ListingCollectionUncheckedUpdateWithoutOwnerInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    access?: EnumListingCollectionAccessFieldUpdateOperationsInput | $Enums.ListingCollectionAccess
+    createdOn?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedOn?: DateTimeFieldUpdateOperationsInput | Date | string
+    listings?: ListingCollectionPropertyUncheckedUpdateManyWithoutCollectionNestedInput
+  }
+
+  export type ListingCollectionUncheckedUpdateManyWithoutOwnerInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    access?: EnumListingCollectionAccessFieldUpdateOperationsInput | $Enums.ListingCollectionAccess
+    createdOn?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedOn?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type ListingRoadDetailCreateManyPropertyInput = {
     id?: string
     directionFromProperty?: string | null
@@ -80322,6 +83960,11 @@ export namespace Prisma {
     representativeId: string
     role: $Enums.PropertyRepresentativeRole
     status?: string | null
+  }
+
+  export type ListingCollectionPropertyCreateManyListingInput = {
+    id?: string
+    collectionId: string
   }
 
   export type ListingRoadDetailUpdateWithoutPropertyInput = {
@@ -80547,6 +84190,41 @@ export namespace Prisma {
     representativeId?: StringFieldUpdateOperationsInput | string
     role?: EnumPropertyRepresentativeRoleFieldUpdateOperationsInput | $Enums.PropertyRepresentativeRole
     status?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type ListingCollectionPropertyUpdateWithoutListingInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    collection?: ListingCollectionUpdateOneRequiredWithoutListingsNestedInput
+  }
+
+  export type ListingCollectionPropertyUncheckedUpdateWithoutListingInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    collectionId?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type ListingCollectionPropertyUncheckedUpdateManyWithoutListingInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    collectionId?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type ListingCollectionPropertyCreateManyCollectionInput = {
+    id?: string
+    listingId: string
+  }
+
+  export type ListingCollectionPropertyUpdateWithoutCollectionInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    listing?: ListingUpdateOneRequiredWithoutCollectionsNestedInput
+  }
+
+  export type ListingCollectionPropertyUncheckedUpdateWithoutCollectionInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    listingId?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type ListingCollectionPropertyUncheckedUpdateManyWithoutCollectionInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    listingId?: StringFieldUpdateOperationsInput | string
   }
 
   export type AgencyMapCreateManyAgencyInput = {
