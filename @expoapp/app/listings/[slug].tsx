@@ -428,19 +428,20 @@ export default function PropertyDetails() {
             if (representative.type === 'assistant') {
               return <TouchableOpacity key={representative.id} accessibilityRole="button" accessibilityLabel="Talk with Nia about this property" activeOpacity={0.85} onPress={() => void openPropertyAssist()} style={representativeCardStyle}>
                 <View style={styles.niaAvatar}><Text name="title3" style={styles.niaAvatarText}>N</Text></View>
-                <View style={styles.agentDetails}><Text name="caption">AI ASSISTANT</Text><Text name="title3">Nia</Text></View>
+                <View style={styles.agentDetails}><Text name="title3">Nia</Text><Text name="caption">AI Assistant</Text></View>
                 <View style={styles.agentArrow}><BaseIcon name="arrow-left" rotation={180} size={16} color="#557d54" /></View>
               </TouchableOpacity>;
             }
             const representativeImage = imageUri(representative.image);
             const representativeName = firstText(representative.name) || 'Representative';
             const role = representativeRole(representative, index);
+            const roleLabel = representativeName.trim().toLocaleLowerCase() === role.trim().toLocaleLowerCase() ? null : role;
             const agentProfile = isAgentRepresentative(representative);
             const agencyProfile = isAgencyRepresentative(representative);
             const profileLink = agentProfile || agencyProfile;
             const cardContent = <>
               {representativeImage ? <Image source={{ uri: representativeImage }} style={styles.agentAvatarPlaceholder} resizeMode="cover" /> : <View style={styles.agentAvatarPlaceholder} />}
-              <View style={styles.agentDetails}><Text name="caption">{role.toUpperCase()}</Text><Text name="title3">{representativeName}</Text>{agentProfile && agencyRepresentative?.name ? <Text name="caption">{agencyRepresentative.name}</Text> : null}</View>
+              <View style={styles.agentDetails}><Text name="title3">{representativeName}</Text>{roleLabel ? <Text name="caption">{roleLabel}</Text> : null}{agentProfile && agencyRepresentative?.name ? <Text name="caption">{agencyRepresentative.name}</Text> : null}</View>
               {profileLink ? <View style={styles.agentArrow}><BaseIcon name="arrow-left" rotation={180} size={16} color="#557d54" /></View> : null}
             </>;
             if (!profileLink) {
@@ -673,6 +674,18 @@ function isAgencyRepresentative(representative: Record<string, any>): boolean {
   return representative.isAgency === true || representativeType(representative).includes('agency');
 }
 function representativeRole(representative: Record<string, any>, index: number): string {
+  const role = typeof representative.role === 'string' ? representative.role.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').trim().toLowerCase() : '';
+  const roleLabels: Record<string, string> = {
+    listingowner: 'Listing Owner',
+    'listing owner': 'Listing Owner',
+    listingparty: 'Listing Party',
+    'listing party': 'Listing Party',
+    listingsubparty: 'Listing Subparty',
+    'listing sub party': 'Listing Subparty',
+    propertyowner: 'Property Owner',
+    'property owner': 'Property Owner',
+  };
+  if (roleLabels[role]) return roleLabels[role];
   const type = representativeType(representative);
   if (type) return type.replace(/\b\w/g, (character) => character.toUpperCase());
   return index === 0 ? 'Listed by' : `Representative ${index + 1}`;
