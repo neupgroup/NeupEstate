@@ -522,7 +522,7 @@ export function mapRecord(record: any): Listing {
 
   return {
     id:               record.id,
-    slug:             record.slug || record.id,
+    slug:             record.slug ?? '',
     title:            record.title || 'Untitled Property',
     description:      record.description || '',
     price: { currency: priceCurrency ?? 'NPR', basis: priceBasis, amount: priceAmount },

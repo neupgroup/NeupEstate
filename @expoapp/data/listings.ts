@@ -47,8 +47,8 @@ export type ListingLocationOption = { id: string; title: string; type: string; p
 export function normalizeListing<T extends Record<string, any>>(listing: T): T & { id: string; slug: string } {
   const listingSlug = String(listing.slug ?? '');
   const internalId = String(listing.id ?? '');
-  const slug = listingSlug.includes('--') || !internalId
-    ? listingSlug || internalId
+  const slug = listingSlug.includes('--')
+    ? listingSlug
     : `${listingSlug}--${internalId}`;
   return { ...listing, id: slug, slug };
 }

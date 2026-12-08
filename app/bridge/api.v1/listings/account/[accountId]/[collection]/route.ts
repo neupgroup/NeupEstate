@@ -11,6 +11,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requireIdentity } from '@/services/listings/action-helpers';
 import { hasPermission } from '@/services/permissions';
 import { PERMISSIONS } from '@/services/permission-names';
+import { getListingSlugId } from '@/services/listings/slug';
 import {
   getListingsBeingWorked,
   getListingsByAccount,
@@ -56,7 +57,10 @@ export async function GET(request: NextRequest, context: Context) {
       owned: getListingsOwned,
       'being-worked': getListingsBeingWorked,
     }[collection as (typeof COLLECTIONS)[number]];
-    const listings = await getListings(accountId, offset, limit);
+    const listings = (await getListings(accountId, offset, limit)).map(({ id, slug, ...listing }) => ({
+      ...listing,
+      slug: getListingSlugId({ id, slug }),
+    }));
     return NextResponse.json({
       success: true,
       listings,

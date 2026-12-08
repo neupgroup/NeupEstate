@@ -4,8 +4,9 @@
 
 ::public
 
-GET returns the detailed public payload for one approved property. The `slug`
-path parameter must be the canonical `slug--id` identifier. Use `representatives.*` to return the
+GET returns the detailed public payload for one approved property. An authenticated listing owner
+can also read their own pending or draft property. The `slug` path parameter must be the canonical
+`slug--id` identifier. Use `representatives.*` to return the
 listing owner, agents, agency, and property owners. Select a subset with
 `representatives.listingOwner`, `representatives.agents`,
 `representatives.agent`, `representatives.agency`, or
@@ -39,6 +40,7 @@ handlers; clients no longer need `/view` or `/edit` endpoints.
 */
 import { NextRequest } from 'next/server';
 import { getListing } from '@/services/listings/single/get';
+import { requireIdentity } from '@/services/listings/action-helpers';
 import { updateListing } from '@/services/listings/single/update';
 import { deleteListing } from '@/services/listings/single/delete';
 import { getListingAgentRepresentatives } from '@/services/listings/representatives/agents';
@@ -152,7 +154,15 @@ const getHandler = async (req: NextRequest, context: Context) => {
       ...(includes.fields ?? []),
       ...(includes.representatives.all || includes.representatives.owners ? ['owners'] : []),
     ])];
-    const property = await getListing({ slug: parsedSlug ? slug : undefined, propertyCode, fields });
+    let property = await getListing({ slug: parsedSlug ? slug : undefined, propertyCode, fields });
+    if (!property && parsedSlug) {
+      try {
+        const accountId = await requireIdentity();
+        property = await getListing({ slug, fields, accountId });
+      } catch {
+        // Unpublished listings remain unavailable when the viewer is not an authorized owner.
+      }
+    }
     if (!property) return Response.json({ success: false, error: 'Property not found.' }, { status: 404 });
     const supportingAgentIds = (property.details as any)?.supportingAgents ?? [];
     const canonicalSlug = typeof property.slug === 'string' ? property.slug : null;

@@ -1,5 +1,5 @@
 import { prisma } from '@neup/core/database/prisma';
-import { parseListingSlugId } from '@/services/listings/slug';
+import { listingSlugWhere, parseListingSlugId } from '@/services/listings/slug';
 
 export type AgentRepresentative = {
   id: string;
@@ -19,7 +19,7 @@ export async function getListingAgentRepresentatives(input: {
 }): Promise<AgentRepresentative[]> {
   const parsedSlug = parseListingSlugId(input.slug);
   if (!parsedSlug) return [];
-  const property = await prisma.listing.findFirst({ where: { id: parsedSlug.id, slug: parsedSlug.slug }, select: { id: true } });
+  const property = await prisma.listing.findFirst({ where: listingSlugWhere(input.slug)!, select: { id: true } });
   if (!property) return [];
   const propertyRepresentatives = await prisma.listingsRepresentatives.findMany({
     where: { listingId: property.id, role: { in: ['listingOwner', 'listingParty'] } },
