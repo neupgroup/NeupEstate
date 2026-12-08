@@ -97,6 +97,7 @@ export const PROPERTY_INCLUDE = {
       ownerClient: {
         select: {
           id: true,
+          belongsTo: true,
           firstName: true,
           lastName: true,
           contact: true,
@@ -507,6 +508,7 @@ export function mapRecord(record: any): Listing {
   const owners = record.owners?.length
     ? record.owners.map((o: any) => ({
         ownerClientId: o.ownerClientId,
+        ownerAccountId: o.ownerClient?.belongsTo,
         isPrimaryOwner: Boolean(o.isPrimaryOwner),
         clientName: [o.ownerClient?.firstName, o.ownerClient?.lastName].filter(Boolean).join(' ') || undefined,
         clientEmail: o.ownerClient?.contacts?.find((contact: any) => contact.type?.toLowerCase() === 'email')?.value || o.ownerClient?.contact?.email || undefined,
