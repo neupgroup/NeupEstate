@@ -1,5 +1,5 @@
 import { requireIdentity } from '@/services/listings/action-helpers';
-import { getCurrentListingRepresentative } from '@/services/listings/representatives/current';
+import { getCurrentListingRepresentatives } from '@/services/listings/representatives/current';
 import { parseListingSlugId } from '@/services/listings/slug';
 
 export const dynamic = 'force-dynamic';
@@ -13,8 +13,8 @@ export async function GET(_request: Request, context: Context) {
     if (!parseListingSlugId(slug)) {
       return Response.json({ success: false, error: 'A canonical slug--id listing identifier is required.' }, { status: 400 });
     }
-    const representative = await getCurrentListingRepresentative({ slug, accountId });
-    return Response.json({ success: true, representative });
+    const representatives = await getCurrentListingRepresentatives({ slug, accountId });
+    return Response.json({ success: true, representatives });
   } catch (error) {
     const unauthenticated = error && typeof error === 'object' && 'code' in error && error.code === 'UNAUTHENTICATED';
     return Response.json(

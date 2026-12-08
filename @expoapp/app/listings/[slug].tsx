@@ -214,9 +214,13 @@ export default function PropertyDetails() {
         if (source === 'profile.properties.listed') {
           try {
             const representativeResponse = await getCurrentListingRepresentative(slug);
-            const currentRepresentative = (representativeResponse.body as any)?.representative;
-            if (representativeResponse.ok && (representativeResponse.body as any)?.success && currentRepresentative?.id) {
-              representatives = [...representatives.filter((item: any) => item.id !== currentRepresentative.id), currentRepresentative];
+            const currentRepresentatives = (representativeResponse.body as any)?.representatives;
+            if (representativeResponse.ok && (representativeResponse.body as any)?.success && Array.isArray(currentRepresentatives)) {
+              const existingRoles = new Set(representatives.map((item: any) => `${item.id}:${item.role ?? item.type ?? ''}`));
+              representatives = [
+                ...representatives,
+                ...currentRepresentatives.filter((item: any) => item?.id && !existingRoles.has(`${item.id}:${item.role ?? item.type ?? ''}`)),
+              ];
             }
           } catch {
             // Keep the public representatives visible if the account-specific lookup fails.

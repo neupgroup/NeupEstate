@@ -4,42 +4,44 @@ import { listingSlugWhere, parseListingSlugId } from '@/services/listings/slug';
 export type CurrentListingRepresentative = {
   id: string;
   accountId: string;
-  type: 'owner';
-  role: 'propertyOwner';
+  type: 'owner' | 'listingParty';
+  role: 'propertyOwner' | 'listingParty';
   name: string | null;
   isPrimaryOwner: boolean;
 };
 
-// Return the authenticated account's property-owner role, excluding listing-owner-only roles.
-export async function getCurrentListingRepresentative(input: {
+// Return the authenticated account's non-public listing roles; listingOwner is included in the public response.
+export async function getCurrentListingRepresentatives(input: {
   slug: string;
   accountId: string;
-}): Promise<CurrentListingRepresentative | null> {
+}): Promise<CurrentListingRepresentative[]> {
   const parsedSlug = parseListingSlugId(input.slug);
-  if (!parsedSlug) return null;
+  if (!parsedSlug) return [];
 
   const listing = await prisma.listing.findFirst({
     where: listingSlugWhere(input.slug) ?? undefined,
     select: { id: true },
   });
-  if (!listing || listing.id !== parsedSlug.id) return null;
+  if (!listing || listing.id !== parsedSlug.id) return [];
 
-  const representative = await prisma.listingsRepresentatives.findFirst({
+  const representatives = await prisma.listingsRepresentatives.findMany({
     where: {
       listingId: parsedSlug.id,
       representativeId: input.accountId,
-      role: 'propertyOwner',
+      role: { in: ['propertyOwner', 'listingParty'] },
     },
     include: { representative: { select: { id: true, displayName: true } } },
   });
-  if (!representative) return null;
 
-  return {
-    id: representative.representative.id,
-    accountId: representative.representative.id,
-    type: 'owner',
-    role: 'propertyOwner',
-    name: representative.representative.displayName,
-    isPrimaryOwner: false,
-  };
+  return representatives.flatMap((representative) => {
+    if (representative.role !== 'propertyOwner' && representative.role !== 'listingParty') return [];
+    return [{
+      id: representative.representative.id,
+      accountId: representative.representative.id,
+      type: representative.role === 'propertyOwner' ? 'owner' as const : 'listingParty' as const,
+      role: representative.role,
+      name: representative.representative.displayName,
+      isPrimaryOwner: false,
+    }];
+  });
 }
