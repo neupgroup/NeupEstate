@@ -467,7 +467,7 @@ export function mapRecord(record: any): Listing {
 
   const { latitude, longitude } = parseGeoLocation(record.geoLocation);
   const representatives = (record.representatives ?? [])
-    .filter((entry: any) => entry.role === 'listingOwner' && entry.representative)
+    .filter((entry: any) => ['listingOwner', 'listingOwner_propertyOwner'].includes(entry.role) && entry.representative)
     .map((entry: any) => entry.representative);
   const agencyRepresentative = representatives.find((account: any) =>
     ['brand', 'brand.agency', 'subbrand', 'subbrand.agency'].includes(account.accountType),

@@ -297,7 +297,10 @@ export default function PropertyDetails() {
   const isPropertyOwner = Boolean(signedInAccountId && representatives.some((representative) =>
     String(representative.accountId ?? representative.id ?? '') === signedInAccountId && representative.type === 'owner',
   ));
-  const showMoreActions = authenticated && (isListingOwner || isPropertyOwner);
+  const isActiveListing = String(property?.status ?? '').toUpperCase() === 'ACTIVE';
+  const canManageListing = authenticated && (isListingOwner || isPropertyOwner);
+  const showMoreActions = canManageListing && isActiveListing;
+  const showInactiveEditAction = canManageListing && !isActiveListing;
   const owners = representatives.filter((representative) => representative.type === 'owner');
   const openAgentProfile = (representative: Record<string, any>) => {
     const targetAgentId = firstText(representative.id);
@@ -438,6 +441,13 @@ export default function PropertyDetails() {
             }
             return <TouchableOpacity key={`${representative.id || role}-${index}`} accessibilityRole="button" accessibilityLabel={`View ${role.toLowerCase()} ${representativeName}`} onPress={() => agentProfile ? openAgentProfile(representative) : openAgencyProfile(representative)} style={representativeCardStyle}>{cardContent}</TouchableOpacity>;
           })}
+          {showInactiveEditAction ? <View style={styles.moreActions}>
+            <Text name="title2" style={styles.sectionTitle}>More Action</Text>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Edit this listing now" style={styles.actionCard} onPress={() => void openListingManagement('edit')}>
+              <View style={styles.actionCopy}><Text name="title3" style={styles.actionTitle}>Edit Listing</Text><Text name="caption" style={styles.actionDescription}>Edit this listing now.</Text></View>
+              <BaseIcon name="arrow-left" rotation={180} size={16} color="#557d54" />
+            </TouchableOpacity>
+          </View> : null}
           {isMortgageEligibleListing(property, purpose) && mortgagePrice !== null ? <MortgageCalculator price={mortgagePrice} numberingSystem={numberingSystem} /> : null}
 
           {similar.length > 0 || relatedLoading ? <>
