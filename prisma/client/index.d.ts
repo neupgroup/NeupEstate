@@ -317,7 +317,8 @@ export type PropertyCompetitionStatus = (typeof PropertyCompetitionStatus)[keyof
 export const PropertyRepresentativeRole: {
   propertyOwner: 'propertyOwner',
   listingOwner: 'listingOwner',
-  listingParty: 'listingParty'
+  listingParty: 'listingParty',
+  listingSubParty: 'listingSubParty'
 };
 
 export type PropertyRepresentativeRole = (typeof PropertyRepresentativeRole)[keyof typeof PropertyRepresentativeRole]

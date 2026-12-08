@@ -432,17 +432,15 @@ export async function replaceListingOwners(propertyId: string, owners: CreateLis
 }
 
 // Replace listing ownership with the selected working account, falling back to its agency account.
-async function replaceListingRepresentatives(propertyId: string, agencyId?: string | null, listingOwnerId?: string | null) {
+async function replaceListingRepresentatives(propertyId: string, agencyId?: string | null, listingOwnerId?: string | null, listingPartyId?: string | null, assignListingParty = false) {
   const representativeId = (listingOwnerId ?? agencyId)?.trim();
   await prisma.listingsRepresentatives.deleteMany({ where: { listingId: propertyId, role: 'listingOwner' } });
   if (!representativeId) return;
   await prisma.listingsRepresentatives.createMany({
-    data: [{
-      listingId: propertyId,
-      representativeId,
-      role: 'listingOwner',
-      status: null,
-    }],
+    data: [
+      { listingId: propertyId, representativeId, role: 'listingOwner', status: null },
+      ...(assignListingParty ? [{ listingId: propertyId, representativeId: listingPartyId?.trim() || representativeId, role: 'listingParty' as const, status: null }] : []),
+    ],
   });
 }
 
@@ -457,7 +455,7 @@ export async function createListingRecord(d: CreateListingInput & { creatorId?: 
   try {
     const coreData = buildCoreData({ ...d, status: 'approved', isApproved: true });
     const created = await createListingRecordWithGeneratedSlug(coreData);
-    await replaceListingRepresentatives(created.id, d.agency, d.listingOwner ?? d.agent);
+    await replaceListingRepresentatives(created.id, d.agency, d.listingOwner ?? d.agent, d.creatorId, true);
     if (!created.slug) await prisma.listing.update({ where: { id: created.id }, data: { slug: created.id } });
     if (created.type) await upsertDetailTable(created.id, created.type, d);
     await upsertMedia(created.id, d.images ?? []);
@@ -480,7 +478,7 @@ export async function addListing(d: Omit<ExtractedListingData, 'embedding'>): Pr
     const { isListingPage: _, ...rest } = d as any;
     const coreData = buildCoreData({ ...rest, status: 'pending', isApproved: false });
     const created = await createListingRecordWithGeneratedSlug(coreData);
-    await replaceListingRepresentatives(created.id, rest.agency, rest.listingOwner ?? rest.agent);
+    await replaceListingRepresentatives(created.id, rest.agency, rest.listingOwner ?? rest.agent, rest.creatorId ?? rest.createdById, true);
     if (!created.slug) await prisma.listing.update({ where: { id: created.id }, data: { slug: created.id } });
     if (created.type) await upsertDetailTable(created.id, created.type, rest);
     await upsertMedia(created.id, rest.images ?? []);

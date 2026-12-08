@@ -52,6 +52,7 @@ enum PropertyRepresentativeRole {
   propertyOwner
   listingOwner
   listingParty
+  listingSubParty
 }
 
 enum ListingLogStatus {
