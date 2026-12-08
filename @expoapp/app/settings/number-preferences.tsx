@@ -1,4 +1,4 @@
-import { PageHeader } from '@/components/element/page-header';
+import { PageHeader } from '@/components/elements/page-header';
 import { useAppTheme } from '@/components/theme/AppThemeProvider';
 import { formatNumber as formatGroupedNumber, type NumberingSystem } from '@neup/numbering-system';
 import theme from '@base/theme.json';
@@ -6,7 +6,7 @@ import { Text } from '@neup/components/ui/text';
 import { useRouter } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import { AppPressable as TouchableOpacity } from '@/components/element/touch-feedback';
+import { AppPressable as TouchableOpacity } from '@/components/elements/touch-feedback';
 import { useNumberingSystem } from '@/components/numbering/NumberingSystemProvider';
 
 const numberingSystems: NumberingSystem[] = [

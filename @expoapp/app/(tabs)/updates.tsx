@@ -1,4 +1,4 @@
-import { AppPressable as TouchableOpacity } from '@/components/element/touch-feedback';
+import { AppPressable as TouchableOpacity } from '@/components/elements/touch-feedback';
 import { StatusBar } from 'expo-status-bar';
 import { Animated, NativeScrollEvent, NativeSyntheticEvent, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -8,9 +8,9 @@ import { runApi } from '@neup/core/infrastructure/api';
 import { getErrorMessage } from '@neup/core/error-messages';
 import { useEffect, useRef, useState } from 'react';
 import theme from '@base/theme.json';
-import { BaseIcon, type BaseIconName } from '@/components/element/base-icon';
+import { BaseIcon, type BaseIconName } from '@/components/elements/base-icon';
 import { HeaderFloating, HeaderStatic } from '@neup/components/ui/header';
-import { SignInPromptCard } from '@/components/element/sign-in-prompt-card';
+import { SignInPromptCard } from '@/components/elements/sign-in-prompt-card';
 
 const updatesPath = '/bridge/api.v1/notification/me';
 

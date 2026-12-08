@@ -1,11 +1,11 @@
-import { AppPressable as TouchableOpacity } from '@/components/element/touch-feedback';
+import { AppPressable as TouchableOpacity } from '@/components/elements/touch-feedback';
 import { Image, ScrollView, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Text } from '@neup/components/ui/text';
-import { AppButton as Button } from '@/components/element/app-button';
+import { AppButton as Button } from '@/components/elements/app-button';
 import { useUserInfo } from '@neup/auth/auth';
 import { getProfile } from '@neup/auth/user-info';
-import { PageHeader } from '@/components/element/page-header';
+import { PageHeader } from '@/components/elements/page-header';
 import theme from '@base/theme.json';
 const headingDescriptionGap = theme.spacing.headingDescriptionGap;
 export default function ReferralProfile(){const router=useRouter();const user=useUserInfo();const profile=getProfile(user);return <ScrollView style={s.page} contentContainerStyle={s.content}><PageHeader onBack={() => router.back()} /><Text name="title" style={s.title}>My Referral Profile</Text><Text name="regular" style={s.subtitle}>Manage your referral details and withdrawal preferences.</Text>{user.isAuthenticated && <View style={s.card}>{profile.image && <Image source={{ uri: profile.image }} style={{ width: 56, height: 56, borderRadius: 28, marginBottom: theme.spacing.space12 }} />}<Text name="title3" style={s.label}>{profile.name || profile.neupid || 'Your account'}</Text>{profile.neupid && <Text name="regular" style={s.muted}>NeupID: {profile.neupid}</Text>}</View>}<View style={s.card}><Text name="title3" style={s.label}>Withdrawal methods</Text><Text name="regular" style={s.muted}>No withdrawal method added yet.</Text><Button variant="outlined" style={s.outline}><Text name="title3" style={s.outlineText}>Add withdrawal method</Text></Button></View><View style={s.card}><Text name="title3" style={s.label}>Referral status</Text><Text name="regular" style={s.muted}>Your referral rewards and activity will appear here.</Text></View></ScrollView>};

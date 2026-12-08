@@ -1,6 +1,6 @@
-import { AppPressable as TouchableOpacity } from '@/components/element/touch-feedback';
-import { ProfilePropertyCard } from '@/components/element/profile-property-card';
-import { BaseIcon } from '@/components/element/base-icon';
+import { AppPressable as TouchableOpacity } from '@/components/elements/touch-feedback';
+import { ProfilePropertyCard } from '@/components/elements/profile-property-card';
+import { BaseIcon } from '@/components/elements/base-icon';
 import { Text } from '@neup/components/ui/text';
 import { logica } from '@neup/logica';
 import { normalizeListing, searchListings } from '@/data/listings';
@@ -10,7 +10,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Animated, Image, NativeScrollEvent, NativeSyntheticEvent, StyleSheet, View } from 'react-native';
 import { HeaderFloating, HeaderStatic } from '@neup/components/ui/header';
 import theme from '@base/theme.json';
-import { listingPath } from '@/components/element/listing-route';
+import { listingPath } from '@/components/elements/listing-route';
 
 type LocationProperty = Record<string, any> & { id: string };
 type LocationProfile = EstateLocation & { description?: string; lifestyle?: Record<string, unknown>; lifestyleIndex?: Record<string, unknown> };

@@ -7,9 +7,9 @@ import { useAuthSession } from '@neup/auth/AuthSessionProvider';
 import * as SecureStore from 'expo-secure-store';
 import { runApi } from '@neup/core/infrastructure/api';
 import { Text } from '@neup/components/ui/text';
-import { AppPressable as TouchableOpacity } from '@/components/element/touch-feedback';
-import { PageHeader } from '@/components/element/page-header';
-import { BaseIcon } from '@/components/element/base-icon';
+import { AppPressable as TouchableOpacity } from '@/components/elements/touch-feedback';
+import { PageHeader } from '@/components/elements/page-header';
+import { BaseIcon } from '@/components/elements/base-icon';
 import theme from '@base/theme.json';
 
 const DEFAULT_API_BASE_URL = 'https://neupgroup.com/estate';

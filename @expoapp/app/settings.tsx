@@ -1,4 +1,4 @@
-import { AppPressable as TouchableOpacity } from '@/components/element/touch-feedback';
+import { AppPressable as TouchableOpacity } from '@/components/elements/touch-feedback';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
@@ -6,7 +6,7 @@ import { useRouter } from 'expo-router';
 import { Text } from '@neup/components/ui/text';
 import * as SecureStore from 'expo-secure-store';
 import { useAppTheme, ThemePreference } from '@/components/theme/AppThemeProvider';
-import { PageHeader } from '@/components/element/page-header';
+import { PageHeader } from '@/components/elements/page-header';
 import theme from '@base/theme.json';
 const headingDescriptionGap = theme.spacing.headingDescriptionGap;
 

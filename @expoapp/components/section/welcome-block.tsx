@@ -1,4 +1,4 @@
-import { AppPressable as TouchableOpacity } from '@/components/element/touch-feedback';
+import { AppPressable as TouchableOpacity } from '@/components/elements/touch-feedback';
 import { useRouter } from 'expo-router';
 import { Text, View } from 'react-native';
 import { StyleSheet } from 'react-native';
@@ -7,7 +7,7 @@ import theme from '@base/theme.json';
 import { Text as AppText } from '@neup/components/ui/text';
 import { useUserInfo } from '@neup/auth/auth';
 import { getFirstName } from '@neup/auth/user-info';
-import { BaseIcon } from '@/components/element/base-icon';
+import { BaseIcon } from '@/components/elements/base-icon';
 
 const beforeItemGap = theme.spacing.space8;
 

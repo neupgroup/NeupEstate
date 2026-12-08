@@ -1,12 +1,12 @@
-import { AppPressable as TouchableOpacity } from '@/components/element/touch-feedback';
+import { AppPressable as TouchableOpacity } from '@/components/elements/touch-feedback';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Text } from '@neup/components/ui/text';
-import { AppButton as Button } from '@/components/element/app-button';
+import { AppButton as Button } from '@/components/elements/app-button';
 import { getReferrals } from '@neup/core/database/estate';
-import { PageHeader } from '@/components/element/page-header';
+import { PageHeader } from '@/components/elements/page-header';
 import theme from '@base/theme.json';
-import { BaseIcon } from '@/components/element/base-icon';
+import { BaseIcon } from '@/components/elements/base-icon';
 const headingDescriptionGap = theme.spacing.headingDescriptionGap;
 
 export default function Referrals() {

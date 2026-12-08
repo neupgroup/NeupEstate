@@ -1,4 +1,4 @@
-import { AppPressable as Pressable } from '@/components/element/touch-feedback';
+import { AppPressable as Pressable } from '@/components/elements/touch-feedback';
 import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Image, ScrollView, StyleSheet, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -6,7 +6,7 @@ import { StatusBar } from 'expo-status-bar';
 import { getListing } from '@/data/listings';
 import { getStoredProperty } from '@neup/core/database/estate';
 import { Text } from '@neup/components/ui/text';
-import { PageHeader } from '@/components/element/page-header';
+import { PageHeader } from '@/components/elements/page-header';
 import theme from '@base/theme.json';
 
 type GalleryProperty = Record<string, any> & { images?: unknown[] };

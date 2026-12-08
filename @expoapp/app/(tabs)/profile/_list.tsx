@@ -1,10 +1,10 @@
-import { AppPressable as TouchableOpacity } from '@/components/element/touch-feedback';
+import { AppPressable as TouchableOpacity } from '@/components/elements/touch-feedback';
 import { Image, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '@neup/components/ui/text';
 import { useRouter } from 'expo-router';
-import { PageHeader } from '@/components/element/page-header';
-import { LocationIcon } from '@/components/element/location-icon';
-import { BaseIcon } from '@/components/element/base-icon';
+import { PageHeader } from '@/components/elements/page-header';
+import { LocationIcon } from '@/components/elements/location-icon';
+import { BaseIcon } from '@/components/elements/base-icon';
 import theme from '@base/theme.json';
 const headingDescriptionGap = theme.spacing.headingDescriptionGap;
 

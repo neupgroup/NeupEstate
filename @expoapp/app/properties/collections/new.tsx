@@ -3,7 +3,7 @@ import { StyleSheet, TextInput, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Text } from '@neup/components/ui/text';
 import { Button } from '@neup/components/ui/button';
-import { PageHeader } from '@/components/element/page-header';
+import { PageHeader } from '@/components/elements/page-header';
 import { runApi } from '@neup/core/infrastructure/api';
 import { getAuthAccountToken } from '@neup/core/auth/session';
 import theme from '@base/theme.json';

@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { PageHeader } from '@/components/element/page-header';
+import { PageHeader } from '@/components/elements/page-header';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { Input } from '@neup/components/ui/input';
 import { Text } from '@neup/components/ui/text';
-import { AppButton as Button } from '@/components/element/app-button';
+import { AppButton as Button } from '@/components/elements/app-button';
 import outfitFonts from '@base/fonts/outfitfonts';
 import theme from '@base/theme.json';
 import logica from '@neup/logica';

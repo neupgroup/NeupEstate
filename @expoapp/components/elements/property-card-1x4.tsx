@@ -1,15 +1,15 @@
-import { AppPressable } from '@/components/element/touch-feedback';
+import { AppPressable } from '@/components/elements/touch-feedback';
 import { Image, StyleSheet, View } from 'react-native';
 import { useEffect, useState } from 'react';
-import { LocationIcon } from '@/components/element/location-icon';
+import { LocationIcon } from '@/components/elements/location-icon';
 import { Text } from '@neup/components/ui/text';
 import theme from '@base/theme.json';
-import { formatPropertyPrice } from '@base/area-units';
-import { getAreaUnitPreference, type AreaUnitPreference } from '@base/area-units';
+import { formatPropertyPrice, getAreaUnitPreference, type AreaUnitPreference } from '@base/area-units';
 import { useNumberingSystem } from '@/components/numbering/NumberingSystemProvider';
 
-export type ProfileProperty = Record<string, any> & { id: string };
+export type PropertyCard1x4Listing = Record<string, any> & { id: string };
 
+// Resolve a usable image URL from the listing's supported image shapes.
 function imageUri(value: unknown): string | undefined {
   if (typeof value === 'string') return value;
   if (!value || typeof value !== 'object') return undefined;
@@ -17,6 +17,7 @@ function imageUri(value: unknown): string | undefined {
   return imageUri(image.uri ?? image.url ?? image.src);
 }
 
+// Format a structured or text location for the card.
 function propertyLocation(value: unknown): string {
   if (typeof value === 'string' && value.trim()) return value;
   if (value && typeof value === 'object') {
@@ -27,7 +28,8 @@ function propertyLocation(value: unknown): string {
   return 'Location unavailable';
 }
 
-export function ProfilePropertyCard({ property, onPress }: { property: ProfileProperty; onPress: () => void }) {
+// Render the standard property image, title, location, and formatted price card.
+export function PropertyCard1x4({ property, onPress }: { property: PropertyCard1x4Listing; onPress: () => void }) {
   const { numberingSystem } = useNumberingSystem();
   const [areaPreference, setAreaPreference] = useState<AreaUnitPreference>('Aana system');
   const photo = imageUri(Array.isArray(property.images) ? property.images[0] : property.image);
@@ -44,8 +46,8 @@ export function ProfilePropertyCard({ property, onPress }: { property: ProfilePr
   );
 }
 
-// Show a property-card-shaped placeholder while saved property details load.
-export function ProfilePropertySkeletonCard() {
+// Show a property-card-shaped placeholder while listing details load.
+export function PropertyCard1x4Skeleton() {
   return <View style={styles.skeletonCard}><View style={styles.skeletonImage} /><View style={styles.skeletonDetails}><View style={styles.skeletonTitle} /><View style={styles.skeletonLocation} /><View style={styles.skeletonPrice} /></View></View>;
 }
 

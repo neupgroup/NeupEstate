@@ -1,5 +1,5 @@
-import { AppPressable as TouchableOpacity } from '@/components/element/touch-feedback';
-import { BaseIcon } from '@/components/element/base-icon';
+import { AppPressable as TouchableOpacity } from '@/components/elements/touch-feedback';
+import { BaseIcon } from '@/components/elements/base-icon';
 import { Text } from '@neup/components/ui/text';
 import theme from '@base/theme.json';
 import { formatPropertyArea, formatPropertyPrice, propertyAreaInSquareMeters, type AreaUnitPreference } from '@base/area-units';

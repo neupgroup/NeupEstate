@@ -3,17 +3,17 @@ import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, S
 import { Input } from '@neup/components/ui/input';
 import { StatusBar } from 'expo-status-bar';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { AppPressable as TouchableOpacity } from '@/components/element/touch-feedback';
+import { AppPressable as TouchableOpacity } from '@/components/elements/touch-feedback';
 import { Text } from '@neup/components/ui/text';
 import outfitFonts from '@base/fonts/outfitfonts';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { PageHeader } from '@/components/element/page-header';
+import { PageHeader } from '@/components/elements/page-header';
 import theme from '@base/theme.json';
-import { BaseIcon } from '@/components/element/base-icon';
+import { BaseIcon } from '@/components/elements/base-icon';
 import { logica } from '@neup/logica';
 import type { AssistMessage as AssistChatMessage } from '@neup/logica/assist';
 import { useAuthSession } from '@neup/auth/AuthSessionProvider';
-import { MarkdownMessage } from '@/components/element/markdown-message';
+import { MarkdownMessage } from '@/components/elements/markdown-message';
 
 type Message = { id: string; text: string; from: 'nia' | 'you' };
 

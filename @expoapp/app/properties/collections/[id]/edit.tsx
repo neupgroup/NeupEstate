@@ -3,10 +3,10 @@ import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Text } from '@neup/components/ui/text';
 import { Button } from '@neup/components/ui/button';
-import { PageHeader } from '@/components/element/page-header';
+import { PageHeader } from '@/components/elements/page-header';
 import { runApi } from '@neup/core/infrastructure/api';
 import { getAuthAccountToken } from '@neup/core/auth/session';
-import { CollectionLoadingCard } from '@/components/element/collection-loading-card';
+import { CollectionLoadingCard } from '@/components/elements/collection-loading-card';
 import theme from '@base/theme.json';
 
 const API_BASE_URL = 'https://neupgroup.com/estate';

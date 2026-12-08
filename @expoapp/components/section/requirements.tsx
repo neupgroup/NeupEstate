@@ -1,10 +1,10 @@
-import { AppPressable as TouchableOpacity } from '@/components/element/touch-feedback';
+import { AppPressable as TouchableOpacity } from '@/components/elements/touch-feedback';
 import { StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 
 import { Text } from '@neup/components/ui/text';
 import theme from '@base/theme.json';
-import { BaseIcon } from '@/components/element/base-icon';
+import { BaseIcon } from '@/components/elements/base-icon';
 
 const betweenSectionsGap = theme.spacing.betweenSections;
 const beforeItemGap = theme.spacing.beforeItem;

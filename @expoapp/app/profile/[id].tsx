@@ -2,13 +2,13 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Image, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { PageHeader } from '@/components/element/page-header';
-import { ProfilePropertyCard } from '@/components/element/profile-property-card';
+import { PageHeader } from '@/components/elements/page-header';
+import { ProfilePropertyCard } from '@/components/elements/profile-property-card';
 import logica from '@neup/logica';
 import { listListings, normalizeListing } from '@/data/listings';
 import { Text } from '@neup/components/ui/text';
 import theme from '@base/theme.json';
-import { listingPath } from '@/components/element/listing-route';
+import { listingPath } from '@/components/elements/listing-route';
 
 type ProfileRecord = Record<string, any>;
 type ProfileProperty = Record<string, any> & { id: string };

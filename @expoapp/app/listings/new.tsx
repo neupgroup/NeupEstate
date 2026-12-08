@@ -4,9 +4,9 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ActivityIndicator, Alert, Animated, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { Text } from '@neup/components/ui/text';
-import { AppButton as Button } from '@/components/element/app-button';
+import { AppButton as Button } from '@/components/elements/app-button';
 import theme from '@base/theme.json';
-import { BaseIcon } from '@/components/element/base-icon';
+import { BaseIcon } from '@/components/elements/base-icon';
 import { initializeGuidedListingCreation, searchListingLocations, updateGuidedListingCreation, type ListingCreationRequirement, type ListingCreationResponse, type ListingLocationOption } from '@/data/listings';
 import { HeaderFloating, HeaderStatic } from '@neup/components/ui/header';
 

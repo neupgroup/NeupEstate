@@ -7,11 +7,11 @@ import { useUserInfo } from '@neup/auth/auth';
 import logica from '@neup/logica';
 import { Input } from '@neup/components/ui/input';
 import { Text } from '@neup/components/ui/text';
-import { BaseIcon } from '@/components/element/base-icon';
+import { BaseIcon } from '@/components/elements/base-icon';
 import { HeaderFloating, HeaderStatic } from '@neup/components/ui/header';
 import theme from '@base/theme.json';
-import { rememberProfileLead } from '@/components/element/profile-lead-cache';
-import { SignInPromptCard } from '@/components/element/sign-in-prompt-card';
+import { rememberProfileLead } from '@/components/elements/profile-lead-cache';
+import { SignInPromptCard } from '@/components/elements/sign-in-prompt-card';
 
 type LeadKind = 'my' | 'team' | 'base';
 type Lead = Record<string, any>;

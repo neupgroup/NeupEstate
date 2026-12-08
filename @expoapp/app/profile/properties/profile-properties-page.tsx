@@ -4,9 +4,9 @@ import { useAuthSession } from '@neup/auth/AuthSessionProvider';
 import { useUserInfo } from '@neup/auth/auth';
 import { getListing, listAccountListings, listSavedListings, normalizeListing } from '@/data/listings';
 import { getStoredProperty } from '@neup/core/database/estate';
-import { ProfilePropertiesList } from '@/components/element/profile-properties-list';
-import type { ProfileProperty } from '@/components/element/profile-property-card';
-import { listingPath } from '@/components/element/listing-route';
+import { ProfilePropertiesList } from '@/components/elements/profile-properties-list';
+import type { ProfileProperty } from '@/components/elements/profile-property-card';
+import { listingPath } from '@/components/elements/listing-route';
 
 type PropertyKind = 'listed' | 'mine' | 'saved';
 type PropertyRecord = Record<string, any> & { id: string };

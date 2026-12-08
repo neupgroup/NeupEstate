@@ -1,4 +1,4 @@
-import { AppPressable as TouchableOpacity } from '@/components/element/touch-feedback';
+import { AppPressable as TouchableOpacity } from '@/components/elements/touch-feedback';
 import { StatusBar } from 'expo-status-bar';
 import { Animated, NativeScrollEvent, NativeSyntheticEvent, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
@@ -6,7 +6,7 @@ import { useRef, useState } from 'react';
 
 import { Text } from '@neup/components/ui/text';
 import theme from '@base/theme.json';
-import { BaseIcon, type BaseIconName } from '@/components/element/base-icon';
+import { BaseIcon, type BaseIconName } from '@/components/elements/base-icon';
 import { HeaderFloating, HeaderStatic } from '@neup/components/ui/header';
 const headingDescriptionGap = theme.spacing.headingDescriptionGap;
 

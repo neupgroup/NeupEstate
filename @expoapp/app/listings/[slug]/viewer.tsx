@@ -1,4 +1,4 @@
-import { AppPressable as Pressable } from '@/components/element/touch-feedback';
+import { AppPressable as Pressable } from '@/components/elements/touch-feedback';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Image, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';

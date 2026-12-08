@@ -1,5 +1,5 @@
-import { AppPressable as TouchableOpacity } from '@/components/element/touch-feedback';
-import { BaseIcon, type BaseIconName } from '@/components/element/base-icon';
+import { AppPressable as TouchableOpacity } from '@/components/elements/touch-feedback';
+import { BaseIcon, type BaseIconName } from '@/components/elements/base-icon';
 import { Text } from '@neup/components/ui/text';
 import { StyleSheet, View } from 'react-native';
 

@@ -1,8 +1,8 @@
 import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { Text } from '@neup/components/ui/text';
-import { PageHeader } from '@/components/element/page-header';
-import { ProfilePropertyCard, ProfilePropertySkeletonCard, type ProfileProperty } from '@/components/element/profile-property-card';
-import { SignInPromptCard } from '@/components/element/sign-in-prompt-card';
+import { PageHeader } from '@/components/elements/page-header';
+import { ProfilePropertyCard, ProfilePropertySkeletonCard, type ProfileProperty } from '@/components/elements/profile-property-card';
+import { SignInPromptCard } from '@/components/elements/sign-in-prompt-card';
 import theme from '@base/theme.json';
 const headingDescriptionGap = theme.spacing.headingDescriptionGap;
 

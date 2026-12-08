@@ -8,14 +8,14 @@ import { useUserInfo } from '@neup/auth/auth';
 import logica from '@neup/logica';
 import { listListings, normalizeListing } from '@/data/listings';
 import { Text } from '@neup/components/ui/text';
-import { AppButton as Button } from '@/components/element/app-button';
-import { BaseIcon } from '@/components/element/base-icon';
+import { AppButton as Button } from '@/components/elements/app-button';
+import { BaseIcon } from '@/components/elements/base-icon';
 import { Input } from '@neup/components/ui/input';
 import type { EstateLeadActivityInput } from '@neup/logica/estate/lead';
 import { HeaderFloating, HeaderStatic } from '@neup/components/ui/header';
-import { getRememberedProfileLead, type ProfileLeadRecord } from '@/components/element/profile-lead-cache';
+import { getRememberedProfileLead, type ProfileLeadRecord } from '@/components/elements/profile-lead-cache';
 import theme from '@base/theme.json';
-import { SignInPromptCard } from '@/components/element/sign-in-prompt-card';
+import { SignInPromptCard } from '@/components/elements/sign-in-prompt-card';
 
 type LeadScope = 'shared' | 'base';
 type ActivityType = EstateLeadActivityInput['activityType'];

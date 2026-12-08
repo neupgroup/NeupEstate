@@ -1,13 +1,13 @@
-import { AppPressable } from '@/components/element/touch-feedback';
+import { AppPressable } from '@/components/elements/touch-feedback';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { estateDatabase, getStoredProperty } from '@neup/core/database/estate';
 import { Text } from '@neup/components/ui/text';
-import { PageHeader } from '@/components/element/page-header';
-import { ProfilePropertyCard } from '@/components/element/profile-property-card';
+import { PageHeader } from '@/components/elements/page-header';
+import { ProfilePropertyCard } from '@/components/elements/profile-property-card';
 import theme from '@base/theme.json';
-import { listingPath } from '@/components/element/listing-route';
+import { listingPath } from '@/components/elements/listing-route';
 
 type RecentProperty = Record<string, any> & { id: string };
 type RecentView = { activity_on: string };

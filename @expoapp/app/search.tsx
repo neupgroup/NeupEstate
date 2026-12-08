@@ -1,15 +1,15 @@
-import { AppPressable as TouchableOpacity } from '@/components/element/touch-feedback';
+import { AppPressable as TouchableOpacity } from '@/components/elements/touch-feedback';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Animated, Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, NativeSyntheticEvent, NativeScrollEvent } from 'react-native';
 import { Input } from '@neup/components/ui/input';
 import { Text } from '@neup/components/ui/text';
-import { BaseIcon } from '@/components/element/base-icon';
+import { BaseIcon } from '@/components/elements/base-icon';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { normalizeListing, searchListings } from '@/data/listings';
 import { recordActivity } from '@neup/core/database/estate';
 import { HeaderFloating, HeaderStatic } from '@neup/components/ui/header';
 import theme from '@base/theme.json';
-import { listingPath } from '@/components/element/listing-route';
+import { listingPath } from '@/components/elements/listing-route';
 import { formatPropertyPrice, getAreaUnitPreference, type AreaUnitPreference } from '@base/area-units';
 import { useNumberingSystem } from '@/components/numbering/NumberingSystemProvider';
 

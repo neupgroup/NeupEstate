@@ -1,4 +1,4 @@
-import { AppPressable as TouchableOpacity } from '@/components/element/touch-feedback';
+import { AppPressable as TouchableOpacity } from '@/components/elements/touch-feedback';
 import { StatusBar } from 'expo-status-bar';
 import { Animated, Image, NativeScrollEvent, NativeSyntheticEvent, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
@@ -8,13 +8,13 @@ import { useUserInfo } from '@neup/auth/auth';
 
 import { listListings, listSavedListings, normalizeListing, removeSavedListing, saveListing } from '@/data/listings';
 import { Text } from '@neup/components/ui/text';
-import { PropertyCardSkeleton } from '@/components/element/propertyCard.skeleton';
-import { ListingCard, type ListingCardProperty } from '@/components/element/listing-card';
+import { PropertyCardSkeleton } from '@/components/elements/propertyCard.skeleton';
+import { ListingCard, type ListingCardProperty } from '@/components/elements/listing-card';
 import { RequirementsSection } from '@/components/section/requirements';
 import { getWelcomeCopy, WelcomeBlock } from '@/components/section/welcome-block';
 import { recordActivity } from '@neup/core/database/estate';
 import theme from '@base/theme.json';
-import { listingPath } from '@/components/element/listing-route';
+import { listingPath } from '@/components/elements/listing-route';
 import AppIcon from '@base/images/icon.png';
 import { HeaderFloating, HeaderStatic } from '@neup/components/ui/header';
 import { getAreaUnitPreference, type AreaUnitPreference } from '@base/area-units';

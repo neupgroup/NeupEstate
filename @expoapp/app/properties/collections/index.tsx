@@ -2,11 +2,11 @@ import { useCallback, useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Text } from '@neup/components/ui/text';
-import { AppPressable } from '@/components/element/touch-feedback';
-import { PageHeader } from '@/components/element/page-header';
+import { AppPressable } from '@/components/elements/touch-feedback';
+import { PageHeader } from '@/components/elements/page-header';
 import { runApi } from '@neup/core/infrastructure/api';
 import { getAuthAccountToken } from '@neup/core/auth/session';
-import { CollectionLoadingCards } from '@/components/element/collection-loading-card';
+import { CollectionLoadingCards } from '@/components/elements/collection-loading-card';
 import theme from '@base/theme.json';
 
 const API_BASE_URL = 'https://neupgroup.com/estate';
