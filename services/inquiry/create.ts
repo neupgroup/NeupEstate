@@ -1,6 +1,6 @@
 import { prisma } from '@neup/core/database/prisma';
 import type { CreateInquiryFormValues } from '@/types';
-import { getListingBySlug } from '@/services/listings/view';
+import { getListingBySlug } from '@/services/listings/get';
 
 export class InquiryServiceError extends Error { status: number; constructor(message: string, status: number) { super(message); this.name = 'InquiryServiceError'; this.status = status; } }
 export type InquiryType = 'property' | 'bridge';

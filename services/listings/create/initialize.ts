@@ -5,11 +5,24 @@ import { firstPositivePrice } from '@/services/listings/action-helpers';
 export type ListingCreationInitialization = {
   creationId: string;
   stage: 'initialized' | 'collecting' | 'ready_for_review';
-  step: 1 | 2 | 3 | 4 | 5 | 6;
+  step: ListingCreationStep;
   type: string | null;
   purpose: string | null;
   required: ListingCreationRequirement[];
 };
+
+export const LISTING_CREATION_STEPS = ['basics', 'photos', 'property-details', 'road-access', 'location', 'pricing', 'listing-copy'] as const;
+export type ListingCreationStep = typeof LISTING_CREATION_STEPS[number];
+const LEGACY_STEP_MAP: Record<number, ListingCreationStep> = {
+  1: 'basics', 2: 'photos', 3: 'property-details', 4: 'road-access', 5: 'location', 6: 'pricing', 7: 'listing-copy',
+};
+
+// Convert persisted numeric step markers from existing drafts to stable string keys.
+function normalizeSavedStep(value: unknown): ListingCreationStep | null {
+  if (typeof value === 'string' && (LISTING_CREATION_STEPS as readonly string[]).includes(value)) return value as ListingCreationStep;
+  const legacyStep = Number(value);
+  return Number.isInteger(legacyStep) ? LEGACY_STEP_MAP[legacyStep] ?? null : null;
+}
 
 export type ListingCreationValueType = 'string' | 'boolean' | 'date' | 'date.yyyy' | 'date.yyyymm' | 'date.yyyymmdd' | 'datetime' | 'enum' | 'object' | 'array' | `int(${number})` | `decimal(${number},${number})`;
 
@@ -83,7 +96,7 @@ function describeRequirements(requirements: ListingCreationRequirement[], data: 
   });
 }
 
-// Build the Step 2 fields shown by the full listing creation form for the selected category.
+// Build the property-specific fields shown after the required photo step.
 function getPropertySpecificRequirements(category: string): ListingCreationRequirement[] {
   const categoryName = category.toLowerCase();
   const houseCategories = ['house', 'bungalow', 'villa', 'multiplex'];
@@ -127,18 +140,20 @@ function getRoadAccessRequirements(): ListingCreationRequirement[] {
 }
 
 // Determine the current guided step from the saved values so API clients can render consistent progress.
-export function getListingCreationStep(data: Record<string, unknown>): 1 | 2 | 3 | 4 | 5 | 6 {
-  const savedStep = Number(data._guidedStep);
-  if (savedStep >= 1 && savedStep <= 6) return savedStep as 1 | 2 | 3 | 4 | 5 | 6;
-  if (typeof data.purpose !== 'string' || typeof data.category !== 'string' || !Array.isArray(data.types) || data.types.length === 0) return 1;
-  if (!data.locationId) return 4;
-  return typeof data.title === 'string' && typeof data.description === 'string' ? 5 : 6;
+export function getListingCreationStep(data: Record<string, unknown>): ListingCreationStep {
+  const savedStep = normalizeSavedStep(data._guidedStep);
+  if (savedStep) return savedStep;
+  if (typeof data.purpose !== 'string' || typeof data.category !== 'string' || !Array.isArray(data.types) || data.types.length === 0) return 'basics';
+  if (!Array.isArray(data.images) || data.images.filter((image) => typeof image === 'string' && image.trim()).length === 0) return 'photos';
+  if (!data.locationId) return 'location';
+  if (typeof data.title !== 'string' || typeof data.description !== 'string') return 'listing-copy';
+  return 'pricing';
 }
 
 // Describe the minimum next fields using the same listing vocabulary and enums as the form schema.
 export function getListingCreationRequirements(data: Record<string, unknown>): ListingCreationRequirement[] {
   const step = getListingCreationStep(data);
-  if (step === 1) {
+  if (step === 'basics') {
     const requirements: ListingCreationRequirement[] = [
       { key: 'purpose', type: 'enum', options: PURPOSE_OPTIONS },
       { key: 'type', type: 'enum', options: CATEGORY_OPTIONS },
@@ -146,17 +161,20 @@ export function getListingCreationRequirements(data: Record<string, unknown>): L
     ];
     return describeRequirements(requirements.filter(({ key }) => key === 'type' ? typeof data.category !== 'string' : key === 'types' ? !Array.isArray(data.types) || data.types.length === 0 : typeof data.purpose !== 'string'), data);
   }
-  if (step === 2) return describeRequirements(getPropertySpecificRequirements(String(data.category)).filter(({ key }) => {
+  if (step === 'photos') return describeRequirements([
+    { key: 'images', fieldCode: 'photos', title: 'Property Photos', section: 'Photos', type: 'array' as const },
+  ].filter(() => !Array.isArray(data.images) || data.images.filter((image) => typeof image === 'string' && image.trim()).length === 0), data);
+  if (step === 'property-details') return describeRequirements(getPropertySpecificRequirements(String(data.category)).filter(({ key }) => {
     const value = key.split('.').reduce<unknown>((current, part) =>
       current && typeof current === 'object' ? (current as Record<string, unknown>)[part] : undefined, data);
     return value === undefined || value === null || value === '' || (typeof value === 'object' && Object.keys(value as Record<string, unknown>).length === 0);
   }) as ListingCreationRequirement[], data);
-  if (step === 3) return describeRequirements(getRoadAccessRequirements().filter(({ key }) => {
+  if (step === 'road-access') return describeRequirements(getRoadAccessRequirements().filter(({ key }) => {
     const value = key.split('.').reduce<unknown>((current, part) => current && typeof current === 'object' ? (current as Record<string, unknown>)[part] : undefined, data);
     return value === undefined || value === null || value === '';
   }), data);
-  if (step === 4) return describeRequirements([{ key: 'location', type: 'string' }], data);
-  if (step === 6) return describeRequirements(([
+  if (step === 'location') return describeRequirements([{ key: 'location', type: 'string' }], data);
+  if (step === 'listing-copy') return describeRequirements(([
     { key: 'title', type: 'string' },
     { key: 'description', type: 'string' },
   ] as ListingCreationRequirement[]).filter(({ key }) => typeof data[key] !== 'string' || !(data[key] as string).trim()), data);
@@ -219,7 +237,7 @@ export async function initializeListingCreation(input: {
   });
   const data = {
     stage: 'initialized',
-    _guidedStep: 1,
+    _guidedStep: 'basics',
     purpose: null,
     category: null,
     types: [],
@@ -236,7 +254,7 @@ export async function initializeListingCreation(input: {
   return {
     creationId: listing.id,
     stage: 'initialized',
-    step: 1,
+    step: 'basics',
     type: null,
     purpose: null,
     required: getListingCreationRequirements(data),

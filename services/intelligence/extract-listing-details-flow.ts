@@ -9,7 +9,7 @@
  */
 
 import { z } from 'zod';
-import { addListing, updateListingWithExtractedData } from '@/services/listings/update';
+import { addListing, updateListingWithExtractedData } from '@/services/listings/create';
 import { ExtractedListingSchema } from '@/types';
 import { fetchPageSourceCode } from '@/services/crawl/fetch-page-source';
 import { getPrompt } from '@/services/intelligence/prompts';

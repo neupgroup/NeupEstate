@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { reviewListingChangeAction } from '@/services/listings/drafts';
+import { reviewListingChangeAction } from '@/services/listings/review';
 import { Button } from "@neup/components/ui/button";
 import { Checkbox } from "@neup/components/ui/checkbox";
 import { useToast } from "@neup/core/hooks/useToast";

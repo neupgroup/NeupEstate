@@ -1,5 +1,6 @@
 import { getAuthenticatedAccount } from '@/services/auth/account';
 import { updateGuidedListingCreation } from '@/services/listings/create/addinfo';
+import { LISTING_CREATION_STEPS, type ListingCreationStep } from '@/services/listings/create/initialize';
 
 type GuidedCreationInput = {
   body?: Record<string, unknown>;
@@ -70,8 +71,10 @@ export async function handleGuidedListingCreation(input: GuidedCreationInput): P
 }
 
 // Accept only the guided creation stages supported by the listing form.
-function readGuidedStep(value: unknown): 1 | 2 | 3 | 4 | 5 | 6 | undefined {
-  return value === 1 || value === 2 || value === 3 || value === 4 || value === 5 || value === 6 ? value : undefined;
+function readGuidedStep(value: unknown): ListingCreationStep | undefined {
+  return typeof value === 'string' && (LISTING_CREATION_STEPS as readonly string[]).includes(value)
+    ? value as ListingCreationStep
+    : undefined;
 }
 
 // Read a trimmed string from an untyped request value.

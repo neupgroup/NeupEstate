@@ -1,6 +1,6 @@
 
 
-import { getSavedListings } from "@/services/listings/view";
+import { getSavedListings } from "@/services/listings/get";
 import { ListingCard } from "@/components/property-card";
 import { Alert, AlertDescription, AlertTitle } from "@neup/components/ui/alert";
 import { Heart, AlertCircle } from "lucide-react";

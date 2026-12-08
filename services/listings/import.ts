@@ -14,7 +14,7 @@ and one-to-many data, plus root-level many-to-one and many-to-many lookups.
 */
 
 import type { ExtractedListingData } from '@/types';
-import { addListing } from '@/services/listings/update';
+import { addListing } from '@/services/listings/create';
 import { areaValueToSqm } from '@/types';
 
 type JsonObject = Record<string, unknown>;

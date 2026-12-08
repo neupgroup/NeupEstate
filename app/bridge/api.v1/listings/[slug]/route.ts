@@ -41,8 +41,8 @@ handlers; clients no longer need `/view` or `/edit` endpoints.
 import { NextRequest } from 'next/server';
 import { getListing } from '@/services/listings/single/get';
 import { requireIdentity } from '@/services/listings/action-helpers';
-import { updateListing } from '@/services/listings/single/update';
-import { deleteListing } from '@/services/listings/single/delete';
+import { requestListingChange as updateListing } from '@/services/listings/review';
+import { deleteListing } from '@/services/listings/review';
 import { getListingAgentRepresentatives } from '@/services/listings/representatives/agents';
 import { getListingAgencyRepresentative } from '@/services/listings/representatives/agencies';
 import { getListingOwnerRepresentatives } from '@/services/listings/representatives/owners';

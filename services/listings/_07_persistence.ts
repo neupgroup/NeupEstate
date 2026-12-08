@@ -14,7 +14,10 @@ import { areaValueToSqm } from '@/types';
 import { mapPurposeToEnum, mapStatusToEnum, mapTypeToEnum } from '@/inapp/database/adapters';
 import { cleanPricingMetadata, getListingPriceFields } from '@/services/listings/action-helpers';
 import slugify from 'slugify';
-import { getListingById } from '../listings/view';
+import { getListingById } from '@/services/listings/get';
+import { replaceListingMediaById } from '@/services/listings/_02_media';
+import { replacePropertyOwnersByListingId } from '@/services/listings/_06_propertyOwnership';
+import { updateListingOwner, updateListingParty } from '@/services/listings/_00_listingOwnership';
 import { PROPERTY_TYPE, type ListingTypeValue } from './shared';
 
 
@@ -355,23 +358,6 @@ function normalizeListingMedia(images: unknown): Array<{ type: string; url: stri
 
 
 /**
- * normalizeArrayLikeValue handles the property-service operation, including its input normalization, domain rules, persistence, and returned application value.
- *
- * Callers should provide the typed values described by the signature; transport-specific parsing and response handling remain outside this service.
- */
-function normalizeArrayLikeValue(value: unknown): unknown[] {
-  if (Array.isArray(value)) return value;
-  if (!value || typeof value !== 'object') return [];
-
-  return Object.entries(value as Record<string, unknown>)
-    .sort(([left], [right]) => Number(left) - Number(right))
-    .map(([, entry]) => entry)
-    .filter((entry) => entry !== undefined);
-}
-
-
-
-/**
  * normalizePropertyOwners handles the property-service operation, including its input normalization, domain rules, persistence, and returned application value.
  *
  * Callers should provide the typed values described by the signature; transport-specific parsing and response handling remain outside this service.
@@ -401,13 +387,9 @@ function normalizeListingOwners(owners: unknown): NonNullable<CreateListingInput
 
 
 
-/**
- * upsertMedia handles the property-service operation, including its input normalization, domain rules, persistence, and returned application value.
- *
- * Callers should provide the typed values described by the signature; transport-specific parsing and response handling remain outside this service.
- */
-export async function upsertMedia(propertyId: string, images: unknown) {
-  await prisma.listing.update({ where: { id: propertyId }, data: { media: normalizeListingMedia(images) } });
+// Replace listing media through the shared media service.
+async function upsertMedia(propertyId: string, images: unknown) {
+  await replaceListingMediaById(propertyId, images);
 }
 
 
@@ -417,34 +399,9 @@ export async function upsertMedia(propertyId: string, images: unknown) {
  *
  * Callers should provide the typed values described by the signature; transport-specific parsing and response handling remain outside this service.
  */
-export async function replaceListingOwners(propertyId: string, owners: CreateListingInput['owners'] = []) {
-  const normalizedOwners = normalizeListingOwners(owners);
-  await prisma.propertyOwner.deleteMany({ where: { propertyId } });
-  if (!normalizedOwners.length) return;
-
-  await prisma.propertyOwner.createMany({
-    data: normalizedOwners.map((owner, index) => ({
-      propertyId,
-      ownerClientId: owner.ownerClientId,
-      isPrimaryOwner: owner.isPrimaryOwner ?? index === 0,
-    })),
-  });
+async function replaceListingOwners(propertyId: string, owners: CreateListingInput['owners'] = []) {
+  await replacePropertyOwnersByListingId(propertyId, normalizeListingOwners(owners));
 }
-
-// Replace listing ownership with the selected working account, falling back to its agency account.
-async function replaceListingRepresentatives(propertyId: string, agencyId?: string | null, listingOwnerId?: string | null, listingPartyId?: string | null, assignListingParty = false) {
-  const representativeId = (listingOwnerId ?? agencyId)?.trim();
-  await prisma.listingsRepresentatives.deleteMany({ where: { listingId: propertyId, role: 'listingOwner' } });
-  if (!representativeId) return;
-  await prisma.listingsRepresentatives.createMany({
-    data: [
-      { listingId: propertyId, representativeId, role: 'listingOwner', status: null },
-      ...(assignListingParty ? [{ listingId: propertyId, representativeId: listingPartyId?.trim() || representativeId, role: 'listingParty' as const, status: null }] : []),
-    ],
-  });
-}
-
-
 
 /**
  * createProperty handles the property-service operation, including its input normalization, domain rules, persistence, and returned application value.
@@ -455,7 +412,11 @@ export async function createListingRecord(d: CreateListingInput & { creatorId?: 
   try {
     const coreData = buildCoreData({ ...d, status: 'approved', isApproved: true });
     const created = await createListingRecordWithGeneratedSlug(coreData);
-    await replaceListingRepresentatives(created.id, d.agency, d.listingOwner ?? d.agent, d.creatorId, true);
+    const listingSlug = `${created.slug ?? ''}--${created.id}`;
+    const listingOwnerId = (d.listingOwner ?? d.agent ?? d.agency)?.trim();
+    if (listingOwnerId) await updateListingOwner(listingSlug, listingOwnerId);
+    const listingPartyId = d.creatorId?.trim() || listingOwnerId;
+    if (listingPartyId) await updateListingParty(listingSlug, listingPartyId);
     if (!created.slug) await prisma.listing.update({ where: { id: created.id }, data: { slug: created.id } });
     if (created.type) await upsertDetailTable(created.id, created.type, d);
     await upsertMedia(created.id, d.images ?? []);
@@ -478,7 +439,11 @@ export async function addListing(d: Omit<ExtractedListingData, 'embedding'>): Pr
     const { isListingPage: _, ...rest } = d as any;
     const coreData = buildCoreData({ ...rest, status: 'pending', isApproved: false });
     const created = await createListingRecordWithGeneratedSlug(coreData);
-    await replaceListingRepresentatives(created.id, rest.agency, rest.listingOwner ?? rest.agent, rest.creatorId ?? rest.createdById, true);
+    const listingSlug = `${created.slug ?? ''}--${created.id}`;
+    const listingOwnerId = (rest.listingOwner ?? rest.agent ?? rest.agency)?.trim();
+    if (listingOwnerId) await updateListingOwner(listingSlug, listingOwnerId);
+    const listingPartyId = (rest.creatorId ?? rest.createdById)?.trim() || listingOwnerId;
+    if (listingPartyId) await updateListingParty(listingSlug, listingPartyId);
     if (!created.slug) await prisma.listing.update({ where: { id: created.id }, data: { slug: created.id } });
     if (created.type) await upsertDetailTable(created.id, created.type, rest);
     await upsertMedia(created.id, rest.images ?? []);
@@ -498,7 +463,9 @@ export async function updateListing(id: string, d: UpdateListingInput): Promise<
     const merged = await resolveMergedListingData(id, d as Partial<CreateListingInput> & Record<string, any>);
     const coreData = buildCoreData(merged);
     await prisma.listing.update({ where: { id }, data: coreData as any });
-    await replaceListingRepresentatives(id, merged.agency, merged.listingOwner);
+    const representativeId = (merged.listingOwner ?? merged.agency)?.trim();
+    if (representativeId) await updateListingOwner(`${merged.slug ?? ''}--${id}`, representativeId);
+    else await prisma.listingsRepresentatives.deleteMany({ where: { listingId: id, role: 'listingOwner' } });
     await upsertDetailTable(id, mapTypeToEnum(merged.category), merged);
     if (merged.images !== undefined) await upsertMedia(id, merged.images ?? []);
     await replaceListingOwners(id, merged.owners);

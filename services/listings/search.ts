@@ -5,7 +5,7 @@ import { naturalLanguageListingSearch as naturalLanguageListingSearchFlow } from
 import { recommendListings as recommendListingsFlow } from "@/services/intelligence/ai-powered-recommendations";
 import { extractAndSaveListing as extractAndSaveListingFlow, type ExtractListingDetailsOutput } from "@/services/intelligence/extract-listing-details-flow";
 import { getPaginatedListings } from '@/services/listings/list';
-import { updateListingImages } from '@/services/listings/update';
+import { updateListingImages } from '@/services/listings/create';
 import type { NaturalLanguageSearchOutput, Listing, ListingFilters } from "@/types";
 import { revalidatePath, unstable_noStore as noStore } from "next/cache";
 import { getAccountPreferences } from '@/services/accounts/single/preferences';

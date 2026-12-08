@@ -8,7 +8,7 @@ Renders the public property gallery grid and optionally the full-page selected-i
 
 import { Link } from "@neup/components/ui/link";
 import { notFound, redirect } from "next/navigation";
-import { getListingById, getListingBySlug } from "@/services/listings/view";
+import { getListingById, getListingBySlug } from "@/services/listings/get";
 import { ListingGalleryFullPage } from "@/components/manage/property-gallery-full-page";
 import { Button } from "@neup/components/ui/button";
 import { ArrowLeft } from "lucide-react";

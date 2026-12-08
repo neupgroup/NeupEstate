@@ -5,9 +5,10 @@
 GET returns a paginated listing collection. `mode=create` initializes an
 authenticated guided listing draft and returns its creation ID and required
 fields. POST initializes or updates an authenticated guided listing draft. Send
-the current `step` (1–6) with each incremental `data` patch; title and
-description are requested together in the final step. Step 3 collects road
-access and road type, and the former later steps follow one step later. Each `required` field
+the current string `step` (`basics`, `photos`, `property-details`, `road-access`,
+`location`, `pricing`, or `listing-copy`) with each incremental `data` patch.
+`basics` collects purpose, category, and property nature; `photos` requires at
+least one photo URL in `images`; subsequent property details follow after that. Each `required` field
 includes a storage `key`, form-safe `fieldCode`, display `title`, typed `value`, and
 `type` (`string`, `int(n)`, `decimal(p,s)`, `boolean`, `date`, `date.yyyy`,
 `date.yyyymm`, `date.yyyymmdd`, `datetime`, `enum`, `object`, or `array`). Date

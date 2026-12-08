@@ -12,7 +12,7 @@ an awaiting-review request and return its request ID.
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { prisma } from '@neup/core/database/prisma';
-import { updateListing } from '@/services/listings/single/update';
+import { requestListingChange as updateListing } from '@/services/listings/review';
 import { CreateListingSchema } from '@/types';
 import { requirePermission } from '@/services/permissions';
 import { PERMISSIONS } from '@/services/permission-names';

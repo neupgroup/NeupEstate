@@ -2,7 +2,7 @@ import { prisma } from '@neup/core/database/prisma';
 import { Prisma } from '@/prisma/client';
 import { mapPurposeToEnum, mapTypeToEnum } from '@/inapp/database/adapters';
 import { getListingPriceFields } from '@/services/listings/action-helpers';
-import { upsertDetailTable } from '@/services/listings/update';
+import { upsertDetailTable } from '@/services/listings/_07_persistence';
 
 // Persist the creation draft to listing columns and store only the form snapshot in the existing creation log.
 export async function createListingDraft(input: { ownerId: string; formData: Record<string, unknown> }) {

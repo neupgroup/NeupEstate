@@ -4,7 +4,7 @@ import { mapPurposeToEnum, mapTypeToEnum } from '@/inapp/database/adapters';
 import { resolveListingCreateContext, type ListingCreateContext } from '@/services/listings/create/context';
 import { createListingDraft, getListingCreationDraft, saveListingCreationDraft } from '@/services/listings/create/_listingDraft';
 import { cleanPricing, firstPositivePrice, formatLocationString, normalizeOwnerEntries } from '@/services/listings/action-helpers';
-import { getListingCreationRequirements, getListingCreationStep, initializeListingCreation, type ListingCreationInitialization } from '@/services/listings/create/initialize';
+import { getListingCreationRequirements, getListingCreationStep, initializeListingCreation, type ListingCreationInitialization, type ListingCreationStep } from '@/services/listings/create/initialize';
 
 export type CreateListingContext = Pick<ListingCreateContext, 'actorAccountId'> & { actorId?: string; postingAgencyId?: string | null; workingProfileId?: string | null };
 export type CreateListingResult = { requestId: string; propertyId: string };
@@ -165,7 +165,7 @@ export async function addListingCreationInfo(input: {
   actorAccountId: string;
   workingProfileId?: string | null;
   patch: Record<string, unknown>;
-  step?: 1 | 2 | 3 | 4 | 5 | 6;
+  step?: ListingCreationStep;
 }): Promise<ListingCreationInitialization & { complete: boolean }> {
   const request = await prisma.listing.findUnique({
     where: { id: input.creationId },
@@ -240,7 +240,7 @@ export async function addListingCreationInfo(input: {
     delete current.apartmentUnits;
   }
   const activeStep = input.step ?? getListingCreationStep(current);
-  if (activeStep === 5) {
+  if (activeStep === 'pricing') {
     current.bedrooms ??= 0;
     current.bathrooms ??= 0;
   }
@@ -254,11 +254,12 @@ export async function addListingCreationInfo(input: {
     await saveListingCreationDraft(request.id, current, input.actorAccountId);
   }
 
-  if (activeStep === 1 && getListingCreationRequirements(current).length === 0) current._guidedStep = 2;
-  if (activeStep === 2) current._guidedStep = 3;
-  if (activeStep === 3) current._guidedStep = 4;
-  if (activeStep === 4 && typeof current.locationId === 'string') current._guidedStep = 5;
-  if (activeStep === 5 && getListingCreationRequirements(current).length === 0) current._guidedStep = 6;
+  if (activeStep === 'basics' && getListingCreationRequirements(current).length === 0) current._guidedStep = 'photos';
+  if (activeStep === 'photos' && getListingCreationRequirements(current).length === 0) current._guidedStep = 'property-details';
+  if (activeStep === 'property-details') current._guidedStep = 'road-access';
+  if (activeStep === 'road-access') current._guidedStep = 'location';
+  if (activeStep === 'location' && typeof current.locationId === 'string') current._guidedStep = 'pricing';
+  if (activeStep === 'pricing' && getListingCreationRequirements(current).length === 0) current._guidedStep = 'listing-copy';
 
   const completeParse = CreateListingSchema.safeParse(current);
   const required = getListingCreationRequirements(current);
@@ -271,7 +272,7 @@ export async function addListingCreationInfo(input: {
     return {
       creationId: request.id,
       stage: 'ready_for_review',
-      step: 6,
+      step: 'listing-copy',
       type: typeof current.category === 'string' ? current.category : null,
       purpose: typeof current.purpose === 'string' ? current.purpose : null,
       required,
@@ -297,7 +298,7 @@ export async function updateGuidedListingCreation(input: {
   workingProfileId?: string | null;
   creationId?: string | null;
   patch?: Record<string, unknown>;
-  step?: 1 | 2 | 3 | 4 | 5 | 6;
+  step?: ListingCreationStep;
 }): Promise<ListingCreationInitialization & { complete?: boolean }> {
   if (!input.creationId) {
     return initializeListingCreation({ actorAccountId: input.actorAccountId, workingProfileId: input.workingProfileId });

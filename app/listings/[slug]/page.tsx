@@ -25,7 +25,7 @@ import type { Metadata, ResolvingMetadata } from 'next';
 import { getHiddenPriceLabel } from '@/services/listings/price-display';
 import { getListingSlugId } from '@/services/listings/slug';
 import { ListingMediaGallery } from '@/components/manage/property-media-gallery';
-import { getLocation } from '@/services/listings/create/location';
+import { getLocation } from '@/services/listings/_05_location';
 import { DisplayArea, DisplayCurrency, DisplayListingPrice, DisplayPriceBasis } from '@/components/display-preferences';
 
 function stripHtml(html: string) {
