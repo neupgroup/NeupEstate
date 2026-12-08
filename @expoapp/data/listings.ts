@@ -13,8 +13,13 @@ type ListingResponse = {
   representatives?: ListingRepresentativeGroups;
   totalCount?: number;
   pagination?: { hasMore?: boolean; total?: number };
+  result?: ListingAnalytics;
   error?: string;
 };
+
+export type ListingAnalyticsMetrics = { views: number; inquiries: number; visitRequests: number; saves: number; shares: number };
+export type ListingAnalyticsInterval = { from?: string; to?: string };
+export type ListingAnalytics = { listing: { slug: string; title: string }; interval: { from: string; to: string }; metrics: ListingAnalyticsMetrics };
 
 export type ListingCreationRequirement = {
   key: string;
@@ -150,6 +155,17 @@ export async function submitListingEdit(slug: string, accountId: string, data: R
 // Load the authenticated viewer's role-filtered representative groups for one listing.
 export function getListingRepresentatives(slug: string) {
   return requestListingApi({ path: `/bridge/api.v1/listings/${encodeURIComponent(slug)}/representatives` });
+}
+
+// Request listing metrics for an optional inclusive date interval.
+export async function requestListingAnalytics(slug: string, interval: ListingAnalyticsInterval = {}): Promise<ListingAnalytics> {
+  const response = await requestListingApi({ path: `/bridge/api.v1/listings/${encodeURIComponent(slug)}/analytics`, query: interval });
+  const body = response.body as { success?: boolean; result?: ListingAnalytics; error?: string | { description?: string } };
+  if (!response.ok || body?.success === false || !body?.result?.listing || !body.result.interval || !body.result.metrics) {
+    const description = typeof body?.error === 'string' ? body.error : body?.error?.description;
+    throw new Error(description || 'Unable to load listing analytics.');
+  }
+  return body.result;
 }
 
 // List the signed-in account's saved listing slugs.

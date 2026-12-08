@@ -1,10 +1,15 @@
-import { getListing, getListingRepresentatives as requestListingRepresentatives, listAccountListings, listSavedListings, normalizeListing, type ListingRepresentative, type ListingRepresentativeGroups } from '@/data/listings';
+import { getListing, getListingRepresentatives as requestListingRepresentatives, listAccountListings, listSavedListings, normalizeListing, requestListingAnalytics, type ListingAnalytics, type ListingAnalyticsInterval, type ListingRepresentative, type ListingRepresentativeGroups } from '@/data/listings';
 import { getStoredProperty } from '@neup/core/database/estate';
 
 export type ListingServiceOptions = { limit?: number; offset?: number };
 export type AccountListing = Record<string, any> & { id: string; slug: string };
 export type ListingPage = { listings: AccountListing[]; offset: number; nextOffset: number; limit: number; hasMore: boolean };
 export type ListingRepresentativeCardData = ListingRepresentative & { id: string; type: string };
+
+// Fetch listing analytics for the requested interval using the listing data service.
+export function getListingAnalytics(slug: string, interval: ListingAnalyticsInterval = {}): Promise<ListingAnalytics> {
+  return requestListingAnalytics(slug, interval);
+}
 
 // Keep singular representative roles to one entry while preserving all multi-person roles.
 function normalizeListingRepresentativeGroups(groups: ListingRepresentativeGroups) {

@@ -28,7 +28,6 @@ import { listingPath } from '@/components/elements/listing-route';
 import { HeaderFloating } from '@neup/components/ui/header';
 import { useAuthSession } from '@neup/auth/AuthSessionProvider';
 import { useUserInfo } from '@neup/auth/auth';
-import * as WebBrowser from 'expo-web-browser';
 import theme from '@base/theme.json';
 const headingDescriptionGap = theme.spacing.headingDescriptionGap;
 
@@ -457,6 +456,10 @@ export default function PropertyDetails() {
               <View style={styles.actionCopy}><Text name="title3" style={styles.actionTitle}>View analytics</Text><Text name="caption" style={styles.actionDescription}>See activity for this listing.</Text></View>
               <BaseIcon name="arrow-left" rotation={180} size={16} color="#557d54" />
             </TouchableOpacity> : null}
+            {isListingOwner || isPropertyOwner ? <TouchableOpacity accessibilityRole="button" style={styles.actionCard}>
+              <View style={styles.actionCopy}><Text name="title3" style={styles.actionTitle}>View probable leads</Text><Text name="caption" style={styles.actionDescription}>Find potential leads that may match this listing.</Text></View>
+              <BaseIcon name="arrow-left" rotation={180} size={16} color="#557d54" />
+            </TouchableOpacity> : null}
             {isListingOwner ? <TouchableOpacity accessibilityRole="button" style={styles.actionCard} onPress={() => setOwnersExpanded((expanded) => !expanded)}>
               <View style={styles.actionCopy}><Text name="title3" style={styles.actionTitle}>{ownersExpanded ? 'Hide Owners' : 'View Owners'}</Text><Text name="caption" style={styles.actionDescription}>Review the owners recorded for this listing.</Text></View>
               <BaseIcon name="arrow-left" rotation={ownersExpanded ? 270 : 180} size={16} color="#557d54" />
@@ -490,15 +493,14 @@ export default function PropertyDetails() {
     setAreaUnitOverride(units[(units.indexOf(current) + 1) % units.length]);
   }
 
-  // Open the existing web management screen for this listing action.
-  async function openListingManagement(action: 'edit' | 'analytics') {
-    const listingId = String(property?.id ?? id);
+  // Open the matching Expo listing management screen.
+  function openListingManagement(action: 'edit' | 'analytics') {
+    const listingSlug = String(property?.slug ?? slug);
     if (action === 'edit') {
-      router.push({ pathname: '/listings/[slug]/edit', params: { slug: String(property?.slug ?? slug) } });
+      router.push({ pathname: '/listings/[slug]/edit', params: { slug: listingSlug } });
       return;
     }
-    const destination = `https://neupgroup.com/estate/manage/analytics?listingId=${encodeURIComponent(listingId)}`;
-    await WebBrowser.openBrowserAsync(destination);
+    router.push({ pathname: '/listings/[slug]/analytics', params: { slug: listingSlug } });
   }
 
   /* Creates a single app conversation with context for the current property. */
