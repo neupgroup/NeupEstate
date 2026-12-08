@@ -7,11 +7,12 @@ import { upsertDetailTable } from '@/services/listings/update';
 // Persist the creation draft to listing columns and store only the form snapshot in the existing creation log.
 export async function createListingDraft(input: { ownerId: string; formData: Record<string, unknown> }) {
   const listing = await prisma.listing.create({ data: { status: 'PENDING', slug: '' }, select: { id: true } });
+  await replaceDraftListingRepresentatives(listing.id, input.formData);
   await saveListingCreationDraft(listing.id, input.formData, input.ownerId);
   return listing;
 }
 
-// Keep draft listing ownership representatives aligned with the saved creation form.
+// Keep draft listing owner and creator party representatives aligned with the saved creation form.
 async function replaceDraftListingRepresentatives(listingId: string, formData: Record<string, unknown>) {
   const listingOwnerId = typeof formData.listingOwner === 'string'
     ? formData.listingOwner
@@ -21,11 +22,19 @@ async function replaceDraftListingRepresentatives(listingId: string, formData: R
         ? formData.postingAgencyId
         : typeof formData.agency === 'string' ? formData.agency : null;
 
-  await prisma.listingsRepresentatives.deleteMany({ where: { listingId, role: 'listingOwner' } });
+  const listingPartyId = typeof formData.createdById === 'string' && formData.createdById.trim()
+    ? formData.createdById.trim()
+    : listingOwnerId?.trim();
+  await prisma.listingsRepresentatives.deleteMany({
+    where: { listingId, role: { in: ['listingOwner', 'listingParty'] } },
+  });
   if (!listingOwnerId?.trim()) return;
 
-  await prisma.listingsRepresentatives.create({
-    data: { listingId, representativeId: listingOwnerId.trim(), role: 'listingOwner', status: null },
+  await prisma.listingsRepresentatives.createMany({
+    data: [
+      { listingId, representativeId: listingOwnerId.trim(), role: 'listingOwner', status: null },
+      ...(listingPartyId ? [{ listingId, representativeId: listingPartyId, role: 'listingParty' as const, status: null }] : []),
+    ],
   });
 }
 

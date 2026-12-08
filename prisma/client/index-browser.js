@@ -741,8 +741,7 @@ exports.ListingCollectionRole = exports.$Enums.ListingCollectionRole = {
 exports.PropertyRepresentativeRole = exports.$Enums.PropertyRepresentativeRole = {
   propertyOwner: 'propertyOwner',
   listingOwner: 'listingOwner',
-  listingParty: 'listingParty',
-  listingOwner_propertyOwner: 'listingOwner_propertyOwner'
+  listingParty: 'listingParty'
 };
 
 exports.ListingLogStatus = exports.$Enums.ListingLogStatus = {

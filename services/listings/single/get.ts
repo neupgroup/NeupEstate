@@ -25,7 +25,7 @@ export async function getListing(input: GetListingInput): Promise<(Partial<Listi
       where: parsedSlug
         ? {
             ...listingSlugWhere(slug)!,
-            ...(accountId ? { representatives: { some: { representativeId: accountId, role: { in: ['listingOwner', 'listingOwner_propertyOwner'] } } } } : {}),
+            ...(accountId ? { representatives: { some: { representativeId: accountId, role: 'listingOwner' } } } : {}),
           }
         : propertyCode
           ? { customId: propertyCode }

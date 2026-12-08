@@ -52,7 +52,6 @@ enum PropertyRepresentativeRole {
   propertyOwner
   listingOwner
   listingParty
-  listingOwner_propertyOwner @map("listingOwner.propertyOwner")
 }
 
 enum ListingLogStatus {

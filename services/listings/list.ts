@@ -564,9 +564,9 @@ async function listAccountListings(
     }
 
     const representativeRoles = collection === 'listed'
-      ? ['listingOwner', 'listingOwner_propertyOwner']
+      ? ['listingOwner']
       : collection === 'owned'
-        ? ['propertyOwner', 'listingOwner_propertyOwner']
+        ? ['propertyOwner']
         : collection === 'beingWorked'
           ? ['listingParty']
           : undefined;

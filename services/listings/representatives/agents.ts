@@ -22,10 +22,10 @@ export async function getListingAgentRepresentatives(input: {
   const property = await prisma.listing.findFirst({ where: listingSlugWhere(input.slug)!, select: { id: true } });
   if (!property) return [];
   const propertyRepresentatives = await prisma.listingsRepresentatives.findMany({
-    where: { listingId: property.id, role: { in: ['listingOwner', 'listingOwner_propertyOwner', 'listingParty'] } },
+    where: { listingId: property.id, role: { in: ['listingOwner', 'listingParty'] } },
     include: { representative: { select: { id: true, accountType: true, displayName: true, displayImage: true } } },
   });
-  const listingOwner = propertyRepresentatives.find((entry) => ['listingOwner', 'listingOwner_propertyOwner'].includes(entry.role) && entry.representative.accountType === 'individual.agent');
+  const listingOwner = propertyRepresentatives.find((entry) => entry.role === 'listingOwner' && entry.representative.accountType === 'individual.agent');
   const listingOwnerAccount = listingOwner?.representative;
   const listingOwnerId = listingOwnerAccount?.id || input.listingOwnerId?.trim() || '';
   const supportingAgentIds = [...new Set((input.supportingAgentIds ?? [])

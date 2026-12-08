@@ -25,7 +25,7 @@ export async function getCurrentListingRepresentative(input: {
     where: {
       listingId: listing.id,
       representativeId: input.accountId,
-      role: { in: ['propertyOwner', 'listingOwner_propertyOwner'] },
+      role: 'propertyOwner',
     },
     include: { representative: { select: { id: true, displayName: true } } },
   });

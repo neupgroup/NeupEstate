@@ -16,7 +16,7 @@ export async function getListingAgencyRepresentative(slug?: string | null): Prom
   const entry = await prisma.listingsRepresentatives.findFirst({
     where: {
       listingId: property.id,
-      role: { in: ['listingOwner', 'listingOwner_propertyOwner'] },
+      role: 'listingOwner',
       representative: { accountType: { in: ['brand', 'brand.agency', 'subbrand', 'subbrand.agency'] } },
     },
     include: { representative: { select: { id: true, displayName: true, displayImage: true } } },
