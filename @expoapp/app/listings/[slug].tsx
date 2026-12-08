@@ -308,6 +308,7 @@ export default function PropertyDetails() {
   const canManageListing = authenticated && (isListingOwner || isPropertyOwner);
   const showMoreActions = source === 'profile.properties.listed' || (canManageListing && isActiveListing);
   const showInactiveEditAction = canManageListing && !isActiveListing;
+  const showMoreActionsSection = showMoreActions || showInactiveEditAction;
   const owners = representatives.filter((representative) => representative.type === 'owner');
   const openRepresentativeProfile = (representative: Record<string, any>) => {
     const targetAccountId = firstText(representative.accountId, representative.id);
@@ -436,13 +437,6 @@ export default function PropertyDetails() {
             }
             return <TouchableOpacity key={`${representative.id || role}-${index}`} accessibilityRole="button" accessibilityLabel={`View ${role.toLowerCase()} ${representativeName}`} onPress={() => openRepresentativeProfile(representative)} style={representativeCardStyle}>{cardContent}</TouchableOpacity>;
           })}
-          {showInactiveEditAction ? <View style={styles.moreActions}>
-            <Text name="title2" style={styles.sectionTitle}>More Action</Text>
-            <TouchableOpacity accessibilityRole="button" accessibilityLabel="Edit this listing now" style={styles.actionCard} onPress={() => void openListingManagement('edit')}>
-              <View style={styles.actionCopy}><Text name="title3" style={styles.actionTitle}>Edit Listing</Text><Text name="caption" style={styles.actionDescription}>Edit this listing now.</Text></View>
-              <BaseIcon name="arrow-left" rotation={180} size={16} color="#557d54" />
-            </TouchableOpacity>
-          </View> : null}
           {isMortgageEligibleListing(property, purpose) && mortgagePrice !== null ? <MortgageCalculator price={mortgagePrice} numberingSystem={numberingSystem} /> : null}
 
           {similar.length > 0 || relatedLoading ? <>
@@ -453,10 +447,10 @@ export default function PropertyDetails() {
               : similar.map((item) => <ProfilePropertyCard key={`similar-${item.id}`} property={item} onPress={() => router.push(listingPath(item))} />)}
           </> : null}
 
-          {showMoreActions ? <View style={styles.moreActions}>
+          {showMoreActionsSection ? <View style={styles.moreActions}>
             <Text name="title2" style={styles.sectionTitle}>More Actions</Text>
-            {isListingOwner || isPropertyOwner ? <TouchableOpacity accessibilityRole="button" style={styles.actionCard} onPress={() => void openListingManagement('edit')}>
-              <View style={styles.actionCopy}><Text name="title3" style={styles.actionTitle}>Edit Listing</Text><Text name="caption" style={styles.actionDescription}>Update this listing’s information.</Text></View>
+            {showInactiveEditAction || isListingOwner || isPropertyOwner ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="Edit this listing" style={styles.actionCard} onPress={() => void openListingManagement('edit')}>
+              <View style={styles.actionCopy}><Text name="title3" style={styles.actionTitle}>Edit Listing</Text><Text name="caption" style={styles.actionDescription}>{showInactiveEditAction ? 'Edit this listing now.' : 'Update this listing’s information.'}</Text></View>
               <BaseIcon name="arrow-left" rotation={180} size={16} color="#557d54" />
             </TouchableOpacity> : null}
             {isListingOwner || isPropertyOwner ? <TouchableOpacity accessibilityRole="button" style={styles.actionCard} onPress={() => void openListingManagement('analytics')}>
@@ -499,9 +493,11 @@ export default function PropertyDetails() {
   // Open the existing web management screen for this listing action.
   async function openListingManagement(action: 'edit' | 'analytics') {
     const listingId = String(property?.id ?? id);
-    const destination = action === 'edit'
-      ? `https://neupgroup.com/estate/manage/listings/${encodeURIComponent(listingId)}/edit`
-      : `https://neupgroup.com/estate/manage/analytics?listingId=${encodeURIComponent(listingId)}`;
+    if (action === 'edit') {
+      router.push({ pathname: '/listings/[slug]/edit', params: { slug: String(property?.slug ?? slug) } });
+      return;
+    }
+    const destination = `https://neupgroup.com/estate/manage/analytics?listingId=${encodeURIComponent(listingId)}`;
     await WebBrowser.openBrowserAsync(destination);
   }
 

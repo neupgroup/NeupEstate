@@ -1,10 +1,22 @@
-import { getListing, getListingRepresentatives as requestListingRepresentatives, listAccountListings, listSavedListings, normalizeListing, type ListingRepresentative } from '@/data/listings';
+import { getListing, getListingRepresentatives as requestListingRepresentatives, listAccountListings, listSavedListings, normalizeListing, type ListingRepresentative, type ListingRepresentativeGroups } from '@/data/listings';
 import { getStoredProperty } from '@neup/core/database/estate';
 
 export type ListingServiceOptions = { limit?: number; offset?: number };
 export type AccountListing = Record<string, any> & { id: string; slug: string };
 export type ListingPage = { listings: AccountListing[]; offset: number; nextOffset: number; limit: number; hasMore: boolean };
 export type ListingRepresentativeCardData = ListingRepresentative & { id: string; type: string };
+
+// Keep singular representative roles to one entry while preserving all multi-person roles.
+function normalizeListingRepresentativeGroups(groups: ListingRepresentativeGroups) {
+  return [
+    ...(['listingOwner', 'listingParty'] as const).flatMap((role) =>
+      Array.isArray(groups[role]) ? groups[role]!.slice(0, 1).map((representative) => ({ role, representative })) : [],
+    ),
+    ...(['listingSubParty', 'propertyOwner'] as const).flatMap((role) =>
+      Array.isArray(groups[role]) ? groups[role]!.map((representative) => ({ role, representative })) : [],
+    ),
+  ];
+}
 
 // Read role-filtered representative groups and flatten them for listing detail cards.
 export async function getListingRepresentatives(slug: string): Promise<ListingRepresentativeCardData[]> {
@@ -13,9 +25,8 @@ export async function getListingRepresentatives(slug: string): Promise<ListingRe
   if (!response.ok || !body?.success || !body.representatives) {
     throw new Error(body?.error || 'Unable to load listing representatives.');
   }
-  const groups = body.representatives;
-  return ['listingOwner', 'listingParty', 'listingSubParty', 'propertyOwner']
-    .flatMap((role) => Array.isArray(groups[role]) ? groups[role]!.map((representative) => ({
+  return normalizeListingRepresentativeGroups(body.representatives)
+    .map(({ role, representative }) => ({
       ...representative,
       id: representative.accountId,
       type: role === 'propertyOwner'
@@ -25,7 +36,7 @@ export async function getListingRepresentatives(slug: string): Promise<ListingRe
           : ['brand', 'brand.agency', 'subbrand', 'subbrand.agency'].includes(representative.accountType)
             ? 'agency'
             : role,
-    })) : []);
+    }));
 }
 
 // Extract saved-list records from the API response and supported envelopes.

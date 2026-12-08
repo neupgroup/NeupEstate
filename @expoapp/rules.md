@@ -29,3 +29,12 @@ for storing things like:
 for files that are only specific to android or ios use:
 "@android/*" -> "./android/*"
 "@ios/*" -> respective folder for ios specific code generated.
+
+## Listing representative roles
+
+When displaying listing representatives in the Expo app, a listing can have
+at most one `listingOwner` and one `listingParty`. It can have multiple
+`listingSubParty` representatives and multiple `propertyOwner` representatives.
+Normalize API responses to these cardinalities before rendering: keep the first
+representative for each single-person role and retain every representative for
+the multi-person roles.

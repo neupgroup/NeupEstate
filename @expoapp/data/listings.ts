@@ -40,7 +40,7 @@ export type ListingCreationResponse = {
   complete?: boolean;
 };
 
-type ListingRequest = { path: string; query?: ApiQuery; method?: 'GET' | 'POST' | 'DELETE'; body?: BodyInit | Record<string, unknown> | unknown[] | null };
+type ListingRequest = { path: string; query?: ApiQuery; method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'; body?: BodyInit | Record<string, unknown> | unknown[] | null };
 
 export type ListingLocationOption = { id: string; title: string; type: string; parent?: { title: string } | null };
 export type ListingRepresentative = { accountId: string; role: string; accountType: string; name: string | null; image: string | null; status: string | null };
@@ -131,6 +131,20 @@ export function searchListings(query: ApiQuery = {}) {
 // Read a listing using its canonical public slug--id identifier.
 export function getListing(slug: string, include?: string) {
   return requestListingApi({ path: `/bridge/api.v1/listings/${encodeURIComponent(slug)}`, query: { include } });
+}
+
+// Submit listing edits for review through the canonical listing endpoint.
+export async function submitListingEdit(slug: string, accountId: string, data: Record<string, unknown>) {
+  const response = await requestListingApi({
+    path: `/bridge/api.v1/listings/${encodeURIComponent(slug)}`,
+    method: 'PATCH',
+    body: { accountId, data },
+  });
+  const body = response.body as ListingResponse & { requestId?: string };
+  if (!response.ok || body?.success === false || !body?.requestId) {
+    throw new Error(body?.error || 'Unable to submit listing changes.');
+  }
+  return body.requestId;
 }
 
 // Load the authenticated viewer's role-filtered representative groups for one listing.
