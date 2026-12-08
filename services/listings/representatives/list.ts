@@ -1,4 +1,5 @@
 import { prisma } from '@neup/core/database/prisma';
+import { logica } from '@neup/logica';
 import { listingSlugWhere, parseListingSlugId } from '@/services/listings/slug';
 
 const RETURNED_ROLES = ['listingOwner', 'listingParty', 'listingSubParty', 'propertyOwner'] as const;
@@ -20,9 +21,23 @@ export type ListingRepresentativeGroups = {
 };
 
 // Get the listing's representatives with property owner visibility based on the viewer's role.
-export async function listListingRepresentatives(input: { slug: string; accountId?: string | null }): Promise<ListingRepresentativeGroups | null> {
+export async function listListingRepresentatives(input: { slug: string; authToken?: string | null }): Promise<{ representatives: ListingRepresentativeGroups } | { error: 'invalid_slug' } | null> {
   const parsedSlug = parseListingSlugId(input.slug);
-  if (!parsedSlug) return null;
+  if (!parsedSlug) return { error: 'invalid_slug' };
+
+  let accountId: string | null = null;
+  const authToken = input.authToken?.trim();
+  if (authToken) {
+    try {
+      const verification = await logica.account.auth.verify(authToken);
+      const verifiedAccountId = verification?.payload?.aid;
+      if (verification?.valid && typeof verifiedAccountId === 'string' && verifiedAccountId.trim()) {
+        accountId = verifiedAccountId.trim();
+      }
+    } catch {
+      // Invalid optional credentials use the public representative visibility.
+    }
+  }
 
   const listing = await prisma.listing.findFirst({
     where: listingSlugWhere(input.slug) ?? undefined,
@@ -35,8 +50,8 @@ export async function listListingRepresentatives(input: { slug: string; accountI
     include: { representative: { select: { id: true, displayName: true, displayImage: true } } },
     orderBy: [{ role: 'asc' }, { id: 'asc' }],
   });
-  const accountRepresentatives = input.accountId
-    ? records.filter((record) => record.representativeId === input.accountId)
+  const accountRepresentatives = accountId
+    ? records.filter((record) => record.representativeId === accountId)
     : [];
   const canViewPropertyOwners = accountRepresentatives.some((record) =>
     record.role === 'listingOwner' || record.role === 'listingParty' || record.role === 'propertyOwner'
@@ -62,10 +77,10 @@ export async function listListingRepresentatives(input: { slug: string; accountI
       status: record.status,
     });
   }
-  return {
+  return { representatives: {
     listingOwner: grouped.listingOwner,
     listingParty: grouped.listingParty,
     listingSubParty: grouped.listingSubParty,
     ...(canViewPropertyOwners ? { propertyOwner: grouped.propertyOwner } : {}),
-  };
+  } };
 }
