@@ -1,7 +1,7 @@
 import { AppPressable as Pressable, AppPressable as TouchableOpacity } from '@/components/element/touch-feedback';
 import { AppButton as Button } from '@/components/element/app-button';
 import { StatusBar } from 'expo-status-bar';
-import { ActivityIndicator, Alert, Animated, Image, LayoutAnimation, ScrollView, Share, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Alert, Animated, Image, LayoutAnimation, ScrollView, Share, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Reanimated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
@@ -23,7 +23,7 @@ import { RoomsAndSpacing } from '@/components/section/rooms-and-spacing';
 import { PropertyFeaturesAmenities } from '@/components/section/property-features-amenities';
 import { getStoredProperty, recordActivity, saveVisitedProperty } from '@neup/core/database/estate';
 import { PROPERTY_REPRESENTATIVES_INCLUDE } from '@/components/element/property-list-includes';
-import { ProfilePropertyCard } from '@/components/element/profile-property-card';
+import { ProfilePropertyCard, ProfilePropertySkeletonCard } from '@/components/element/profile-property-card';
 import { listingPath } from '@/components/element/listing-route';
 import { HeaderFloating } from '@neup/components/ui/header';
 import { useAuthSession } from '@neup/auth/AuthSessionProvider';
@@ -34,17 +34,16 @@ const headingDescriptionGap = theme.spacing.headingDescriptionGap;
 
 const betweenSectionsGap = theme.spacing.betweenSections;
 const beforeItemGap = theme.spacing.beforeItem;
-const betweenItemsGap = theme.spacing.betweenItems;
 const RELATED_LISTING_LIMIT = 8;
 
 type RelatedListing = Record<string, any> & { id: string };
 
 // Read a location label from the listing's supported location formats.
 function listingLocationText(location: unknown): string {
-  if (typeof location === 'string') return location.trim();
+  if (typeof location === 'string') return location.split(',')[0].trim();
   if (!location || typeof location !== 'object') return '';
   const value = location as Record<string, unknown>;
-  return String(value.formatted ?? value.text ?? value.name ?? value.structured ?? '').trim();
+  return String(value.title ?? value.name ?? value.formatted ?? value.text ?? value.structured ?? '').split(',')[0].trim();
 }
 
 // Normalize the common requirements response shapes into a record array.
@@ -70,6 +69,26 @@ function requirementFilters(requirement: Record<string, any>): Record<string, st
   return filters;
 }
 
+// Search with price bounds first, then fall back to the same location if no listings match that narrow range.
+async function findSimilarListings(filters: Record<string, string | number>, currentSlug: string): Promise<RelatedListing[]> {
+  if (!filters.location) return [];
+  const requests = [filters];
+  if ('minPrice' in filters || 'maxPrice' in filters) requests.push({ location: filters.location, limit: RELATED_LISTING_LIMIT });
+  for (const searchFilters of requests) {
+    try {
+      const response = await searchListings({ ...searchFilters, limit: RELATED_LISTING_LIMIT });
+      if (!response.ok || !Array.isArray(response.body?.listings)) continue;
+      const listings = response.body.listings
+        .map(normalizeListing)
+        .filter((item: any) => Boolean(item?.slug) && String(item.slug) !== currentSlug) as RelatedListing[];
+      if (listings.length) return listings.slice(0, RELATED_LISTING_LIMIT);
+    } catch {
+      // Keep trying the broader location search if a narrower search fails.
+    }
+  }
+  return [];
+}
+
 // Load location and budget matches plus requirement based recommendations without duplicates.
 function useRelatedListings(property: Record<string, any> | null, currentId: string) {
   const [similar, setSimilar] = useState<RelatedListing[]>([]);
@@ -82,48 +101,66 @@ function useRelatedListings(property: Record<string, any> | null, currentId: str
     let active = true;
     async function load() {
       setLoading(true);
-      const location = listingLocationText(activeProperty.location);
-      const price = listingTotalPriceNumber(activeProperty);
-      const similarFilters: Record<string, string | number> = {};
-      if (location) similarFilters.location = location;
-      if (price) {
-        similarFilters.minPrice = Math.floor(price * 0.9);
-        similarFilters.maxPrice = Math.ceil(price * 1.1);
-      }
+      setSimilar([]);
+      setRecommended([]);
       try {
-        const [similarResponse, requirementsResponse] = await Promise.all([
-          Object.keys(similarFilters).length
-            ? searchListings({ ...similarFilters, limit: RELATED_LISTING_LIMIT })
-            : Promise.resolve(null),
+        const location = listingLocationText(activeProperty.location);
+        const price = listingTotalPriceNumber(activeProperty);
+        const similarFilters: Record<string, string | number> = {};
+        if (location) similarFilters.location = location;
+        if (price) {
+          similarFilters.minPrice = Math.floor(price * 0.9);
+          similarFilters.maxPrice = Math.ceil(price * 1.1);
+        }
+        const [similarResult, requirementsResult] = await Promise.allSettled([
+          findSimilarListings(similarFilters, String(activeProperty.slug ?? '')),
           logica.estate.requirement.my.list({ limit: 50, offset: 0 }),
         ]);
-        const similarItems = similarResponse?.ok && Array.isArray(similarResponse.body?.listings)
-          ? similarResponse.body.listings.map(normalizeListing).filter((item: any) => String(item?.slug) !== String(activeProperty.slug)) as RelatedListing[]
-          : [];
         if (!active) return;
-        setSimilar(similarItems.slice(0, RELATED_LISTING_LIMIT));
+        const similarItems = similarResult.status === 'fulfilled' ? similarResult.value : [];
+        setSimilar(similarItems);
 
-        const requirements = requirementsResponse.ok ? requirementRecords(requirementsResponse.body) : [];
+        const requirementsResponse = requirementsResult.status === 'fulfilled' ? requirementsResult.value : null;
+        const requirements = requirementsResponse?.ok ? requirementRecords(requirementsResponse.body) : [];
         const candidates = new Map<string, RelatedListing>();
         for (const requirement of requirements) {
           const filters = requirementFilters(requirement);
           if (!Object.keys(filters).length) continue;
-          const response = await searchListings({ ...filters, limit: RELATED_LISTING_LIMIT });
-          if (!response.ok || !Array.isArray(response.body?.listings)) continue;
-          for (const rawItem of response.body.listings as RelatedListing[]) {
-            const item = normalizeListing(rawItem);
-            const itemSlug = String(item?.slug ?? '');
-            if (!itemSlug || itemSlug === activeProperty.slug) continue;
-            candidates.set(itemSlug, item);
-            if (candidates.size >= RELATED_LISTING_LIMIT * 2) break;
+          try {
+            const response = await searchListings({ ...filters, limit: RELATED_LISTING_LIMIT });
+            if (!response.ok || !Array.isArray(response.body?.listings)) continue;
+            for (const rawItem of response.body.listings as RelatedListing[]) {
+              const item = normalizeListing(rawItem);
+              const itemSlug = String(item?.slug ?? '');
+              if (!itemSlug || itemSlug === activeProperty.slug) continue;
+              candidates.set(itemSlug, item);
+              if (candidates.size >= RELATED_LISTING_LIMIT * 2) break;
+            }
+          } catch {
+            // A failed requirement search should not hide results from other requirements.
           }
           if (candidates.size >= RELATED_LISTING_LIMIT * 2) break;
         }
+        if (candidates.size === 0) {
+          try {
+            const fallbackResponse = await searchListings({ limit: RELATED_LISTING_LIMIT });
+            if (fallbackResponse.ok && Array.isArray(fallbackResponse.body?.listings)) {
+              for (const rawItem of fallbackResponse.body.listings as RelatedListing[]) {
+                const item = normalizeListing(rawItem);
+                const itemSlug = String(item?.slug ?? '');
+                if (itemSlug && itemSlug !== activeProperty.slug) candidates.set(itemSlug, item);
+              }
+            }
+          } catch {
+            // Recommendations remain empty if neither saved requirements nor available listings can be loaded.
+          }
+        }
         if (!active) return;
         const similarSlugs = new Set(similarItems.map((item) => String(item.slug)));
-        setRecommended([...candidates.values()].filter((item) => !similarSlugs.has(String(item.slug))).slice(0, RELATED_LISTING_LIMIT));
+        const distinctRecommendations = [...candidates.values()].filter((item) => !similarSlugs.has(String(item.slug)));
+        setRecommended((distinctRecommendations.length ? distinctRecommendations : [...candidates.values()]).slice(0, RELATED_LISTING_LIMIT));
       } catch {
-        if (active) { setSimilar([]); setRecommended([]); }
+        if (active) setRecommended([]);
       } finally {
         if (active) setLoading(false);
       }
@@ -249,6 +286,8 @@ export default function PropertyDetails() {
   const representatives: Record<string, any>[] = Array.isArray(property?.representatives)
     ? property.representatives.map((value: unknown) => objectRecord(value)).filter((representative: Record<string, any> | undefined): representative is Record<string, any> => Boolean(representative))
     : [];
+  // Keep Nia in the same rendered representative collection as listing contacts.
+  const displayedRepresentatives = [...representatives, { id: 'nia-assistant', type: 'assistant', name: 'Nia' }];
   const agencyRepresentative = representatives.find(isAgencyRepresentative);
   const signedInAccountId = user.isAuthenticated ? String(user.account.id) : '';
   const isListingOwner = Boolean(signedInAccountId && representatives.some((representative) =>
@@ -349,6 +388,7 @@ export default function PropertyDetails() {
               <View style={styles.galleryHeadingRow}>
                 <Text name="title2" style={styles.sectionTitle}>Take a closer look</Text>
               </View>
+              <Text name="caption" style={styles.relatedDescription}>Browse the photos to see more of this property.</Text>
             </View>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.thumbs}>
               {images.slice(0, 7).map((image, index) => <TouchableOpacity key={`${image}-${index}`} activeOpacity={0.85} onPress={() => router.push(`/listings/${encodeURIComponent(slug)}/viewer?imageIndex=${index}`)} accessibilityLabel={`Open photo ${index + 1} full screen`}><Image source={{ uri: image }} style={styles.thumb} /></TouchableOpacity>)}
@@ -364,8 +404,24 @@ export default function PropertyDetails() {
             </ScrollView>
           </>}
 
-          {representatives.length > 0 && <Text name="title2" style={[styles.sectionTitle, { marginTop: betweenSectionsGap }]}>Representatives</Text>}
-          {representatives.map((representative, index) => {
+          {displayedRepresentatives.length > 0 && <>
+            <Text name="title2" style={[styles.sectionTitle, { marginTop: betweenSectionsGap }]}>Representatives</Text>
+            <Text name="caption" style={styles.relatedDescription}>Connect with the people and assistant supporting this listing.</Text>
+          </>}
+          {displayedRepresentatives.map((representative, index) => {
+            const representativeCardStyle = [
+              styles.agentCard,
+              styles.representativeCard,
+              index === 0 && styles.firstRepresentativeCard,
+              index === displayedRepresentatives.length - 1 && styles.lastRepresentativeCard,
+            ];
+            if (representative.type === 'assistant') {
+              return <TouchableOpacity key={representative.id} accessibilityRole="button" accessibilityLabel="Talk with Nia about this property" activeOpacity={0.85} onPress={() => void openPropertyAssist()} style={representativeCardStyle}>
+                <View style={styles.niaAvatar}><Text name="title3" style={styles.niaAvatarText}>N</Text></View>
+                <View style={styles.agentDetails}><Text name="caption">AI ASSISTANT</Text><Text name="title3">Nia</Text></View>
+                <View style={styles.agentArrow}><BaseIcon name="arrow-left" rotation={180} size={16} color="#557d54" /></View>
+              </TouchableOpacity>;
+            }
             const representativeImage = imageUri(representative.image);
             const representativeName = firstText(representative.name) || 'Representative';
             const role = representativeRole(representative, index);
@@ -378,25 +434,19 @@ export default function PropertyDetails() {
               {profileLink ? <View style={styles.agentArrow}><BaseIcon name="arrow-left" rotation={180} size={16} color="#557d54" /></View> : null}
             </>;
             if (!profileLink) {
-              return <View key={`${representative.id || role}-${index}`} style={[styles.agentCard, { marginTop: betweenItemsGap }]}>{cardContent}</View>;
+              return <View key={`${representative.id || role}-${index}`} style={representativeCardStyle}>{cardContent}</View>;
             }
-            return <TouchableOpacity key={`${representative.id || role}-${index}`} accessibilityRole="button" accessibilityLabel={`View ${role.toLowerCase()} ${representativeName}`} onPress={() => agentProfile ? openAgentProfile(representative) : openAgencyProfile(representative)} style={[styles.agentCard, { marginTop: betweenItemsGap }]}>{cardContent}</TouchableOpacity>;
+            return <TouchableOpacity key={`${representative.id || role}-${index}`} accessibilityRole="button" accessibilityLabel={`View ${role.toLowerCase()} ${representativeName}`} onPress={() => agentProfile ? openAgentProfile(representative) : openAgencyProfile(representative)} style={representativeCardStyle}>{cardContent}</TouchableOpacity>;
           })}
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Talk with Nia about this property" activeOpacity={0.85} onPress={() => void openPropertyAssist()} style={[styles.agentCard, styles.niaCard]}>
-            <View style={styles.niaAvatar}><Text name="title3" style={styles.niaAvatarText}>N</Text></View>
-            <View style={styles.agentDetails}><Text name="title3">Nia. AI Assistant.</Text></View>
-            <View style={styles.agentArrow}><BaseIcon name="arrow-left" rotation={180} size={16} color="#557d54" /></View>
-          </TouchableOpacity>
-
           {isMortgageEligibleListing(property, purpose) && mortgagePrice !== null ? <MortgageCalculator price={mortgagePrice} numberingSystem={numberingSystem} /> : null}
 
-          <Text name="title2" style={[styles.sectionTitle, { marginTop: betweenSectionsGap }]}>Similar Properties</Text>
-          <Text name="caption" style={styles.relatedDescription}>Homes in a similar location and within 10% of this budget.</Text>
-          <View style={styles.similarGrid}>{similar.map((item) => <TouchableOpacity key={`similar-${item.id}`} style={styles.similarCard} activeOpacity={0.82} onPress={() => router.push(listingPath(item))}>
-            {imageUri(Array.isArray(item.images) ? item.images[0] : item.image) ? <Image source={{ uri: imageUri(Array.isArray(item.images) ? item.images[0] : item.image) }} style={styles.similarImage} /> : <View style={[styles.similarImage, styles.similarImagePlaceholder]} />}
-            <View style={styles.similarCardDetails}><Text name="title3" numberOfLines={2} style={styles.similarCardTitle}>{item.title || item.description || 'Property listing'}</Text><Text name="caption" numberOfLines={1} style={styles.similarCardLocation}>{formatLocation(item.location)}</Text><Text name="caption" numberOfLines={1} style={styles.similarCardPrice}>{pricingText(item, activeAreaUnit, numberingSystem)}</Text></View>
-          </TouchableOpacity>)}</View>
-          {!relatedLoading && similar.length === 0 ? <Text name="caption" style={styles.relatedEmpty}>No similar properties found.</Text> : null}
+          {similar.length > 0 || relatedLoading ? <>
+            <Text name="title2" style={[styles.sectionTitle, { marginTop: betweenSectionsGap }]}>Similar Properties</Text>
+            <Text name="caption" style={styles.relatedDescription}>Homes in a similar location and within 10% of this budget.</Text>
+            {relatedLoading && similar.length === 0
+              ? Array.from({ length: 3 }, (_, index) => <ProfilePropertySkeletonCard key={`similar-skeleton-${index}`} />)
+              : similar.map((item) => <ProfilePropertyCard key={`similar-${item.id}`} property={item} onPress={() => router.push(listingPath(item))} />)}
+          </> : null}
 
           {showMoreActions ? <View style={styles.moreActions}>
             <Text name="title2" style={styles.sectionTitle}>More Actions</Text>
@@ -420,11 +470,11 @@ export default function PropertyDetails() {
             </View> : null}
           </View> : null}
 
-          <Text name="title2" style={[styles.sectionTitle, { marginTop: betweenSectionsGap }]}>Recommended Properties</Text>
-          <Text name="caption" style={styles.relatedDescription}>Listings matched to your saved requirements.</Text>
-          {recommended.map((item) => <ProfilePropertyCard key={`recommended-${item.id}`} property={item} onPress={() => router.push(listingPath(item))} />)}
-          {!relatedLoading && recommended.length === 0 ? <Text name="caption" style={styles.relatedEmpty}>No requirement matches found.</Text> : null}
-          {relatedLoading && <ActivityIndicator color="#557d54" style={styles.relatedLoader} />}
+          {recommended.length > 0 ? <>
+            <Text name="title2" style={[styles.sectionTitle, { marginTop: betweenSectionsGap }]}>Recommended Properties</Text>
+            <Text name="caption" style={styles.relatedDescription}>Other properties you may be interested in.</Text>
+            {recommended.map((item) => <ProfilePropertyCard key={`recommended-${item.id}`} property={item} onPress={() => router.push(listingPath(item))} />)}
+          </> : null}
         </View>
       </Animated.ScrollView>
       {error && !property && <View style={styles.error}><Text name="regular">Unable to load this property.</Text></View>}
@@ -661,7 +711,7 @@ function visibleIndicatorIndices(imageCount: number, activeIndex: number) {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#ffffff' }, content: { paddingBottom: theme.spacing.space105 }, hero: { height: 330, position: 'relative' }, heroCarousel: { flex: 1 }, heroImage: { width: 392, height: '100%' }, heroImagePlaceholder: { width: '100%', height: '100%', backgroundColor: '#dfe7e3' }, heroShade: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(15,35,30,0.18)' }, floatingActionsRow: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }, floatingActions: { flexDirection: 'row', gap: theme.spacing.space10 }, circleButton: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#f1f5f1', alignItems: 'center', justifyContent: 'center' }, back: { color: '#173d35', fontSize: 34, lineHeight: 32, marginTop: theme.spacing.spaceNeg3 }, icon: { color: '#173d35', fontSize: 20 }, photoCount: { position: 'absolute', bottom: 20, right: 20, backgroundColor: 'rgba(23,61,53,0.88)', borderRadius: 18, paddingVertical: theme.spacing.space8, paddingHorizontal: theme.spacing.space13 }, photoText: { color: '#fff', fontSize: 12, fontWeight: '700' }, dots: { position: 'absolute', bottom: 25, left: 20, flexDirection: 'row', gap: theme.spacing.space5 }, dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.55)' }, activeDot: { width: 18, backgroundColor: '#fff' }, body: { padding: theme.spacing.space22, backgroundColor: '#ffffff' }, eyebrowRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }, tagRow: { flexDirection: 'row', gap: theme.spacing.space8, alignItems: 'center' }, propertyTag: { backgroundColor: '#eaf2e3', borderRadius: 999, paddingHorizontal: theme.spacing.space11, paddingVertical: theme.spacing.space5 }, eyebrow: { color: '#658b4f', fontSize: 11, letterSpacing: 1.5, fontWeight: '800' }, updated: { color: '#9aa6a2', fontSize: 11 }, title: { color: '#173d35', fontSize: 27, fontWeight: '800', lineHeight: 33, letterSpacing: -0.7, marginTop: theme.spacing.space10 }, location: { color: '#71847d', fontSize: 13, marginTop: headingDescriptionGap, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space5 }, price: { color: '#173d35', fontSize: 25, fontWeight: '800', marginTop: theme.spacing.space5 }, sectionTitle: { color: '#173d35', fontSize: 18, fontWeight: '800', marginTop: theme.spacing.space25 }, description: { color: '#71817b', fontSize: 13, lineHeight: 21, marginTop: theme.spacing.space9 }, sectionDescription: { marginTop: theme.spacing.space4 }, gallerySectionHeader: { gap: theme.spacing.space4 }, galleryHeadingRow: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space5 }, spaceTop: { marginTop: theme.spacing.space27 }, thumbs: { gap: theme.spacing.space10, paddingVertical: theme.spacing.space13 }, thumb: { width: 112, height: 86, borderRadius: 12, backgroundColor: '#e8edeb' }, morePhotos: { width: 88, height: 86, borderRadius: 12, backgroundColor: '#dce6d3', alignItems: 'center', justifyContent: 'center' }, morePhotosText: { color: '#42604b', fontWeight: '800', fontSize: 13, textAlign: 'center', lineHeight: 18 }, agentCard: { backgroundColor: '#eaf2e3', borderWidth: 1, borderColor: '#cbdcc5', borderRadius: 14, padding: theme.spacing.space12, flexDirection: 'row', alignItems: 'center' }, niaCard: { marginTop: betweenSectionsGap }, niaAvatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: '#173d35', alignItems: 'center', justifyContent: 'center' }, niaAvatarText: { color: '#d8f36a' }, agentAvatarPlaceholder: { width: 48, height: 48, borderRadius: 24, backgroundColor: '#dfe7e3' }, agentDetails: { flex: 1, marginLeft: theme.spacing.space11 }, agentLabel: { color: '#9aa6a2', fontSize: 9, letterSpacing: 1.2, fontWeight: '800' }, agentName: { color: '#173d35', fontWeight: '800', fontSize: 14, marginTop: theme.spacing.space3 }, agentCompany: { color: '#87958f', fontSize: 11, marginTop: theme.spacing.space3 }, agentArrow: { width: 34, height: 34, borderRadius: 17, backgroundColor: '#eef5e7', alignItems: 'center', justifyContent: 'center' }, arrow: { color: '#557d54', fontSize: 18 }, error: { position: 'absolute', top: 52, left: 70, right: 70, backgroundColor: '#fff', padding: theme.spacing.space10, borderRadius: 12 }, errorText: { color: '#b64d43', fontSize: 12 }, bottomBar: { position: 'absolute', bottom: 0, left: 0, right: 0, borderTopWidth: 1, borderTopColor: '#edf0ee', paddingHorizontal: theme.spacing.space20, paddingTop: theme.spacing.space13, flexDirection: 'row', gap: theme.spacing.space10 }, messageButton: { flex: 1, height: 48, borderRadius: 14, backgroundColor: '#173d35', alignItems: 'center', justifyContent: 'center' }, tourText: { color: '#d8f36a', fontWeight: '800', fontSize: 13 }, moreActions: { marginTop: betweenSectionsGap }, actionCard: { backgroundColor: '#f6f8f6', borderWidth: 1, borderColor: '#dfe6e2', borderRadius: 14, padding: theme.spacing.space14, marginTop: theme.spacing.space10, flexDirection: 'row', alignItems: 'center' }, actionCopy: { flex: 1, gap: theme.spacing.space4 }, actionTitle: { color: '#173d35' }, actionDescription: { color: '#71817b' }, ownersList: { paddingHorizontal: theme.spacing.space14, paddingVertical: theme.spacing.space8 }, ownerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: theme.spacing.space10, borderBottomWidth: 1, borderBottomColor: '#edf1ee' }, ownerPrimary: { color: '#658b4f' },
+  container: { flex: 1, backgroundColor: '#ffffff' }, content: { paddingBottom: theme.spacing.space105 }, hero: { height: 330, position: 'relative' }, heroCarousel: { flex: 1 }, heroImage: { width: 392, height: '100%' }, heroImagePlaceholder: { width: '100%', height: '100%', backgroundColor: '#dfe7e3' }, heroShade: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(15,35,30,0.18)' }, floatingActionsRow: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }, floatingActions: { flexDirection: 'row', gap: theme.spacing.space10 }, circleButton: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#f1f5f1', alignItems: 'center', justifyContent: 'center' }, back: { color: '#173d35', fontSize: 34, lineHeight: 32, marginTop: theme.spacing.spaceNeg3 }, icon: { color: '#173d35', fontSize: 20 }, photoCount: { position: 'absolute', bottom: 20, right: 20, backgroundColor: 'rgba(23,61,53,0.88)', borderRadius: 18, paddingVertical: theme.spacing.space8, paddingHorizontal: theme.spacing.space13 }, photoText: { color: '#fff', fontSize: 12, fontWeight: '700' }, dots: { position: 'absolute', bottom: 25, left: 20, flexDirection: 'row', gap: theme.spacing.space5 }, dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.55)' }, activeDot: { width: 18, backgroundColor: '#fff' }, body: { padding: theme.spacing.space22, backgroundColor: '#ffffff' }, eyebrowRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }, tagRow: { flexDirection: 'row', gap: theme.spacing.space8, alignItems: 'center' }, propertyTag: { backgroundColor: '#eaf2e3', borderRadius: 999, paddingHorizontal: theme.spacing.space11, paddingVertical: theme.spacing.space5 }, eyebrow: { color: '#658b4f', fontSize: 11, letterSpacing: 1.5, fontWeight: '800' }, updated: { color: '#9aa6a2', fontSize: 11 }, title: { color: '#173d35', fontSize: 27, fontWeight: '800', lineHeight: 33, letterSpacing: -0.7, marginTop: theme.spacing.space10 }, location: { color: '#71847d', fontSize: 13, marginTop: headingDescriptionGap, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space5 }, price: { color: '#173d35', fontSize: 25, fontWeight: '800', marginTop: theme.spacing.space5 }, sectionTitle: { color: '#173d35', fontSize: 18, fontWeight: '800', marginTop: theme.spacing.space25 }, description: { color: '#71817b', fontSize: 13, lineHeight: 21, marginTop: theme.spacing.space9 }, sectionDescription: { marginTop: theme.spacing.space4 }, gallerySectionHeader: { gap: theme.spacing.space4 }, galleryHeadingRow: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space5 }, spaceTop: { marginTop: theme.spacing.space27 }, thumbs: { gap: theme.spacing.space10, paddingTop: 0, paddingBottom: theme.spacing.space13 }, thumb: { width: 112, height: 86, borderRadius: 12, backgroundColor: '#e8edeb' }, morePhotos: { width: 88, height: 86, borderRadius: 12, backgroundColor: '#dce6d3', alignItems: 'center', justifyContent: 'center' }, morePhotosText: { color: '#42604b', fontWeight: '800', fontSize: 13, textAlign: 'center', lineHeight: 18 }, agentCard: { backgroundColor: '#eaf2e3', borderWidth: 1, borderColor: '#cbdcc5', borderRadius: 14, padding: theme.spacing.space12, flexDirection: 'row', alignItems: 'center' }, representativeCard: { borderRadius: 0, marginTop: 0 }, firstRepresentativeCard: { borderTopLeftRadius: 14, borderTopRightRadius: 14 }, lastRepresentativeCard: { borderBottomLeftRadius: 14, borderBottomRightRadius: 14 }, niaAvatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: '#173d35', alignItems: 'center', justifyContent: 'center' }, niaAvatarText: { color: '#d8f36a' }, agentAvatarPlaceholder: { width: 48, height: 48, borderRadius: 24, backgroundColor: '#dfe7e3' }, agentDetails: { flex: 1, marginLeft: theme.spacing.space11 }, agentLabel: { color: '#9aa6a2', fontSize: 9, letterSpacing: 1.2, fontWeight: '800' }, agentName: { color: '#173d35', fontWeight: '800', fontSize: 14, marginTop: theme.spacing.space3 }, agentCompany: { color: '#87958f', fontSize: 11, marginTop: theme.spacing.space3 }, agentArrow: { width: 34, height: 34, borderRadius: 17, backgroundColor: '#eef5e7', alignItems: 'center', justifyContent: 'center' }, arrow: { color: '#557d54', fontSize: 18 }, error: { position: 'absolute', top: 52, left: 70, right: 70, backgroundColor: '#fff', padding: theme.spacing.space10, borderRadius: 12 }, errorText: { color: '#b64d43', fontSize: 12 }, bottomBar: { position: 'absolute', bottom: 0, left: 0, right: 0, borderTopWidth: 1, borderTopColor: '#edf0ee', paddingHorizontal: theme.spacing.space20, paddingTop: theme.spacing.space13, flexDirection: 'row', gap: theme.spacing.space10 }, messageButton: { flex: 1, height: 48, borderRadius: 14, backgroundColor: '#173d35', alignItems: 'center', justifyContent: 'center' }, tourText: { color: '#d8f36a', fontWeight: '800', fontSize: 13 }, moreActions: { marginTop: betweenSectionsGap }, actionCard: { backgroundColor: '#f6f8f6', borderWidth: 1, borderColor: '#dfe6e2', borderRadius: 14, padding: theme.spacing.space14, marginTop: theme.spacing.space10, flexDirection: 'row', alignItems: 'center' }, actionCopy: { flex: 1, gap: theme.spacing.space4 }, actionTitle: { color: '#173d35' }, actionDescription: { color: '#71817b' }, ownersList: { paddingHorizontal: theme.spacing.space14, paddingVertical: theme.spacing.space8 }, ownerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: theme.spacing.space10, borderBottomWidth: 1, borderBottomColor: '#edf1ee' }, ownerPrimary: { color: '#658b4f' },
   mortgageSection: { marginTop: betweenSectionsGap }, mortgageTitle: { color: '#173d35' }, mortgageDescription: { color: '#71817b', marginTop: theme.spacing.space4, lineHeight: 18 }, mortgageInputs: { gap: theme.spacing.space10, marginTop: theme.spacing.space16 }, mortgageStepper: { gap: theme.spacing.space6 }, mortgageInputLabel: { color: '#71817b' }, mortgageStepperControls: { minHeight: 56, paddingHorizontal: theme.spacing.space10, borderWidth: 1, borderColor: '#dfe6e2', borderRadius: 12, backgroundColor: '#fff', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }, mortgageStepButton: { width: 36, height: 36, borderRadius: 10, backgroundColor: '#eaf2e3', alignItems: 'center', justifyContent: 'center' }, mortgageStepButtonDisabled: { opacity: 0.4 }, mortgageStepSymbol: { color: '#173d35', lineHeight: 24 }, mortgageStepValue: { color: '#173d35' }, mortgageResult: { marginTop: theme.spacing.space16, paddingVertical: theme.spacing.space14, borderTopWidth: 1, borderBottomWidth: 1, borderColor: '#dfe6e2' }, mortgageResultLabel: { color: '#587166' }, mortgageAmount: { color: '#173d35', marginVertical: theme.spacing.space4 }, mortgageDisclaimer: { color: '#87958f', marginTop: theme.spacing.space10, lineHeight: 17 },
   relatedDescription: { color: '#71817b', marginTop: -theme.spacing.space4, marginBottom: theme.spacing.space12 }, relatedEmpty: { color: '#87958f', marginBottom: theme.spacing.space8 }, relatedLoader: { marginVertical: theme.spacing.space12 }, similarGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' }, similarCard: { width: '48.5%', overflow: 'hidden', borderWidth: 1, borderColor: '#dfe6e2', borderRadius: 14, marginBottom: theme.spacing.space12, backgroundColor: '#fff' }, similarImage: { width: '100%', height: 112, backgroundColor: '#e8edeb' }, similarImagePlaceholder: { backgroundColor: '#dfe7e3' }, similarCardDetails: { padding: theme.spacing.space10 }, similarCardTitle: { color: '#27413a', minHeight: 38 }, similarCardLocation: { color: '#71817b', marginTop: theme.spacing.space5 }, similarCardPrice: { color: '#173d35', fontWeight: '700', marginTop: theme.spacing.space5 },
   dotsAnimated: { position: 'absolute', bottom: 25, left: 20, height: 18, flexDirection: 'row', gap: theme.spacing.space1 }, dotsBackdrop: { ...StyleSheet.absoluteFill, top: -5, bottom: -5, left: -8, right: -8, borderRadius: 999, overflow: 'hidden' }, dotSlot: { width: 11, height: 18, alignItems: 'center', justifyContent: 'center' }, savedHeart: { color: '#d94b4b' },
