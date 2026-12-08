@@ -125,6 +125,11 @@ export function getListing(slug: string, include?: string) {
   return requestListingApi({ path: `/bridge/api.v1/listings/${encodeURIComponent(slug)}`, query: { include } });
 }
 
+// Load the signed-in account's property-owner representative for one listing.
+export function getCurrentListingRepresentative(slug: string) {
+  return requestListingApi({ path: `/bridge/api.v1/listings/${encodeURIComponent(slug)}/representatives/current` });
+}
+
 // List the signed-in account's saved listing slugs.
 export function listSavedListings(query: ApiQuery = {}) {
   return requestListingApi({ path: '/bridge/api.v1/listings/saved', query: { account: 'me', ...query } });

@@ -12,7 +12,7 @@ import { formatNumber, type NumberingSystem } from '@neup/numbering-system';
 import { useNumberingSystem } from '@/components/numbering/NumberingSystemProvider';
 import logica from '@neup/logica';
 import { logger } from '@neup/logica/logger';
-import { getListing, listSavedListings, normalizeListing, removeSavedListing, saveListing, searchListings } from '@/data/listings';
+import { getCurrentListingRepresentative, getListing, listSavedListings, normalizeListing, removeSavedListing, saveListing, searchListings } from '@/data/listings';
 import { Text } from '@neup/components/ui/text';
 import { ImagePagination } from '@neup/components/element/image-pagination';
 import { LocationIcon } from '@/components/element/location-icon';
@@ -179,8 +179,9 @@ export default function PropertyDetails() {
   const { colors } = useAppTheme();
   const { token, authenticated } = useAuthSession();
   const user = useUserInfo();
-  const { slug: routeSlug } = useLocalSearchParams<{ slug: string | string[] }>();
+  const { slug: routeSlug, source: routeSource } = useLocalSearchParams<{ slug: string | string[]; source?: string | string[] }>();
   const slug = Array.isArray(routeSlug) ? routeSlug[0] : routeSlug ?? '';
+  const source = Array.isArray(routeSource) ? routeSource[0] : routeSource;
   const id = slug.includes('--') ? slug.slice(slug.lastIndexOf('--') + 2) : slug;
   const { width: screenWidth } = useWindowDimensions();
   const [property, setProperty] = useState<any>(null);
@@ -206,10 +207,22 @@ export default function PropertyDetails() {
   useEffect(() => {
     if (!id) return;
     recordActivity('page.open', `/listings/${slug}`, { source: 'listingPage' });
-    void getListing(slug, PROPERTY_REPRESENTATIVES_INCLUDE).then((response) => {
+    void getListing(slug, PROPERTY_REPRESENTATIVES_INCLUDE).then(async (response) => {
       const loadedListing = response.body?.listing ?? response.body?.property;
       if (response.ok && response.body?.success && loadedListing) {
-        const loadedProperty = { ...loadedListing, id };
+        let representatives = Array.isArray(loadedListing.representatives) ? loadedListing.representatives : [];
+        if (source === 'listed-properties') {
+          try {
+            const representativeResponse = await getCurrentListingRepresentative(slug);
+            const currentRepresentative = (representativeResponse.body as any)?.representative;
+            if (representativeResponse.ok && (representativeResponse.body as any)?.success && currentRepresentative?.id) {
+              representatives = [...representatives.filter((item: any) => item.id !== currentRepresentative.id), currentRepresentative];
+            }
+          } catch {
+            // Keep the public representatives visible if the account-specific lookup fails.
+          }
+        }
+        const loadedProperty = { ...loadedListing, representatives, id };
         setProperty(loadedProperty);
         if (loadedProperty?.id) saveVisitedProperty(loadedProperty);
       } else {
@@ -222,7 +235,7 @@ export default function PropertyDetails() {
       if (storedProperty) setProperty(storedProperty);
       else setError(true);
     }).finally(() => setLoading(false));
-  }, [id, slug]);
+  }, [id, slug, source]);
 
   useEffect(() => {
     if (!id) return;
