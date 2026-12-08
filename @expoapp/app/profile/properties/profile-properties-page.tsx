@@ -134,7 +134,7 @@ export function ProfilePropertiesPage({ kind }: { kind: PropertyKind }) {
       onBack={() => router.back()}
       onRefresh={() => void load(true)}
       onLoadMore={loadNextPage}
-      onSelect={(property) => router.push({ pathname: listingPath(property), params: kind === 'listed' ? { source: 'listed-properties' } : undefined })}
+      onSelect={(property) => router.push({ pathname: listingPath(property), params: kind === 'listed' ? { source: 'profile.properties.listed' } : undefined })}
     />
   );
 }

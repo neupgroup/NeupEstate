@@ -211,7 +211,7 @@ export default function PropertyDetails() {
       const loadedListing = response.body?.listing ?? response.body?.property;
       if (response.ok && response.body?.success && loadedListing) {
         let representatives = Array.isArray(loadedListing.representatives) ? loadedListing.representatives : [];
-        if (source === 'listed-properties') {
+        if (source === 'profile.properties.listed') {
           try {
             const representativeResponse = await getCurrentListingRepresentative(slug);
             const currentRepresentative = (representativeResponse.body as any)?.representative;
@@ -312,7 +312,7 @@ export default function PropertyDetails() {
   ));
   const isActiveListing = String(property?.status ?? '').toUpperCase() === 'ACTIVE';
   const canManageListing = authenticated && (isListingOwner || isPropertyOwner);
-  const showMoreActions = canManageListing && isActiveListing;
+  const showMoreActions = source === 'profile.properties.listed' || (canManageListing && isActiveListing);
   const showInactiveEditAction = canManageListing && !isActiveListing;
   const owners = representatives.filter((representative) => representative.type === 'owner');
   const openAgentProfile = (representative: Record<string, any>) => {
