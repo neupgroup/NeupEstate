@@ -309,30 +309,17 @@ export default function PropertyDetails() {
   const showMoreActions = source === 'profile.properties.listed' || (canManageListing && isActiveListing);
   const showInactiveEditAction = canManageListing && !isActiveListing;
   const owners = representatives.filter((representative) => representative.type === 'owner');
-  const openAgentProfile = (representative: Record<string, any>) => {
-    const targetAgentId = firstText(representative.id);
-    if (!targetAgentId) {
-      return;
-    }
+  const openRepresentativeProfile = (representative: Record<string, any>) => {
+    const targetAccountId = firstText(representative.accountId, representative.id);
+    if (!targetAccountId) return;
+    const profileType = isAgencyRepresentative(representative) ? 'agency' : 'agent';
     const params = new URLSearchParams({
-      type: 'agent',
+      type: profileType,
       name: representative.name || '',
       image: imageUri(representative.image),
-      agency: agencyRepresentative?.name || '',
+      ...(profileType === 'agent' && agencyRepresentative?.name ? { agency: agencyRepresentative.name } : {}),
     });
-    router.push(`/profile/${encodeURIComponent(targetAgentId)}?${params.toString()}`);
-  };
-  const openAgencyProfile = (representative: Record<string, any>) => {
-    const targetAgencyId = firstText(representative.id);
-    if (!targetAgencyId) {
-      return;
-    }
-    const params = new URLSearchParams({
-      type: 'agency',
-      name: representative.name || '',
-      image: imageUri(representative.image),
-    });
-    router.push(`/profile/${encodeURIComponent(targetAgencyId)}?${params.toString()}`);
+    router.push(`/profile/${encodeURIComponent(targetAccountId)}?${params.toString()}`);
   };
   const areaValue = property?.area ?? details?.area;
   const formattedArea = formatPropertyArea(areaValue, activeAreaUnit, property?.areaUnit ?? details?.areaUnit);
@@ -438,7 +425,7 @@ export default function PropertyDetails() {
             const roleLabel = representativeName.trim().toLocaleLowerCase() === role.trim().toLocaleLowerCase() ? null : role;
             const agentProfile = isAgentRepresentative(representative);
             const agencyProfile = isAgencyRepresentative(representative);
-            const profileLink = agentProfile || agencyProfile;
+            const profileLink = Boolean(firstText(representative.accountId, representative.id));
             const cardContent = <>
               {representativeImage ? <Image source={{ uri: representativeImage }} style={styles.agentAvatarPlaceholder} resizeMode="cover" /> : <View style={styles.agentAvatarPlaceholder} />}
               <View style={styles.agentDetails}><Text name="title3">{representativeName}</Text>{roleLabel ? <Text name="caption">{roleLabel}</Text> : null}{agentProfile && agencyRepresentative?.name ? <Text name="caption">{agencyRepresentative.name}</Text> : null}</View>
@@ -447,7 +434,7 @@ export default function PropertyDetails() {
             if (!profileLink) {
               return <View key={`${representative.id || role}-${index}`} style={representativeCardStyle}>{cardContent}</View>;
             }
-            return <TouchableOpacity key={`${representative.id || role}-${index}`} accessibilityRole="button" accessibilityLabel={`View ${role.toLowerCase()} ${representativeName}`} onPress={() => agentProfile ? openAgentProfile(representative) : openAgencyProfile(representative)} style={representativeCardStyle}>{cardContent}</TouchableOpacity>;
+            return <TouchableOpacity key={`${representative.id || role}-${index}`} accessibilityRole="button" accessibilityLabel={`View ${role.toLowerCase()} ${representativeName}`} onPress={() => openRepresentativeProfile(representative)} style={representativeCardStyle}>{cardContent}</TouchableOpacity>;
           })}
           {showInactiveEditAction ? <View style={styles.moreActions}>
             <Text name="title2" style={styles.sectionTitle}>More Action</Text>
