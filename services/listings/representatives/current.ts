@@ -1,5 +1,5 @@
 import { prisma } from '@neup/core/database/prisma';
-import { listingSlugWhere } from '@/services/listings/slug';
+import { listingSlugWhere, parseListingSlugId } from '@/services/listings/slug';
 
 export type CurrentListingRepresentative = {
   id: string;
@@ -15,15 +15,18 @@ export async function getCurrentListingRepresentative(input: {
   slug: string;
   accountId: string;
 }): Promise<CurrentListingRepresentative | null> {
+  const parsedSlug = parseListingSlugId(input.slug);
+  if (!parsedSlug) return null;
+
   const listing = await prisma.listing.findFirst({
     where: listingSlugWhere(input.slug) ?? undefined,
     select: { id: true },
   });
-  if (!listing) return null;
+  if (!listing || listing.id !== parsedSlug.id) return null;
 
   const representative = await prisma.listingsRepresentatives.findFirst({
     where: {
-      listingId: listing.id,
+      listingId: parsedSlug.id,
       representativeId: input.accountId,
       role: 'propertyOwner',
     },
