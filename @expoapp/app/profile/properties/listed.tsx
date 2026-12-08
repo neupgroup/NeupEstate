@@ -47,7 +47,7 @@ export default function ListedPropertiesPage() {
     try {
       const page = await getListings(accountId, { limit: PAGE_SIZE, offset: requestOffset });
       setProperties((current) => refresh || requestOffset === 0 ? page.listings : [...current, ...page.listings]);
-      offset.current = requestOffset + page.listings.length;
+      offset.current = page.nextOffset;
       hasMore.current = page.hasMore;
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : 'Unable to load properties.');

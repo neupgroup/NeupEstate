@@ -1,9 +1,34 @@
-import { listAccountListings, listSavedListings, normalizeListing } from '@/data/listings';
-import type { ApiQuery } from '@neup/core/infrastructure/api';
+import { getListing, listAccountListings, listSavedListings, normalizeListing } from '@/data/listings';
+import { getStoredProperty } from '@neup/core/database/estate';
 
 export type ListingServiceOptions = { limit?: number; offset?: number };
 export type AccountListing = Record<string, any> & { id: string; slug: string };
-export type ListingPage = { listings: AccountListing[]; offset: number; limit: number; hasMore: boolean };
+export type ListingPage = { listings: AccountListing[]; offset: number; nextOffset: number; limit: number; hasMore: boolean };
+
+// Extract saved-list records from the API response and supported envelopes.
+function savedListingRecords(body: any): Record<string, any>[] | null {
+  const records = body?.data ?? body?.saved ?? body?.savedProperties ?? body?.properties ?? body?.data?.saved ?? body?.data?.savedProperties ?? body?.data?.properties;
+  return Array.isArray(records) ? records : null;
+}
+
+// Resolve a saved listing record to its full listing details.
+async function resolveSavedListing(record: Record<string, any>): Promise<AccountListing | null> {
+  const identifier = record.slug ?? record.propertyId ?? record.property_id ?? record.property?.slug;
+  if (identifier == null) return null;
+  const embeddedProperty = record.property && typeof record.property === 'object' ? record.property : null;
+  if (embeddedProperty) return normalizeListing({ ...embeddedProperty, id: String(embeddedProperty.id ?? identifier), slug: String(embeddedProperty.slug ?? identifier) }) as AccountListing;
+  try {
+    const response = await getListing(String(identifier));
+    const body = response.body as any;
+    const property = body?.property ?? body?.listing ?? body?.data?.property ?? body?.data?.listing ?? body?.data;
+    if (response.ok && property && typeof property === 'object' && property.slug) return normalizeListing(property) as AccountListing;
+  } catch {
+    // Continue to the local property cache when the listing request is unavailable.
+  }
+  const storedId = String(identifier).split('--').pop() ?? String(identifier);
+  const stored = getStoredProperty(storedId);
+  return stored ? normalizeListing({ ...stored, id: String(stored.id), slug: String(identifier) }) as AccountListing : null;
+}
 
 // Read one authenticated account listing collection and normalize public identifiers.
 async function getAccountListings(accountId: string, collection: 'listed' | 'owned', options: ListingServiceOptions = {}): Promise<ListingPage> {
@@ -15,7 +40,7 @@ async function getAccountListings(accountId: string, collection: 'listed' | 'own
     throw new Error(body?.error || 'Unable to load properties.');
   }
   const listings = body.listings.filter((listing) => listing?.slug || listing?.id).map(normalizeListing);
-  return { listings, offset, limit, hasMore: body.pagination?.hasMore ?? listings.length === limit };
+  return { listings, offset, nextOffset: offset + listings.length, limit, hasMore: body.pagination?.hasMore ?? listings.length === limit };
 }
 
 // Get properties the account listed, including listings across their status states.
@@ -23,9 +48,16 @@ export function getListings(accountId: string, options: ListingServiceOptions = 
   return getAccountListings(accountId, 'listed', options);
 }
 
-// Get the account's saved listing collection from the listings API.
-export function getSavedListings(query: ApiQuery = {}) {
-  return listSavedListings(query);
+// Get saved listing details and pagination from the saved-list API.
+export async function getSavedListings(options: ListingServiceOptions = {}): Promise<ListingPage> {
+  const limit = options.limit ?? 15;
+  const offset = options.offset ?? 0;
+  const response = await listSavedListings({ limit, offset });
+  const body = response.body as any;
+  const records = response.ok && body?.success !== false ? savedListingRecords(body) : null;
+  if (!records) throw new Error(body?.error || 'Unable to load saved properties.');
+  const listings = (await Promise.all(records.map(resolveSavedListing))).filter((listing): listing is AccountListing => Boolean(listing));
+  return { listings, offset, nextOffset: offset + records.length, limit, hasMore: typeof body?.pagination?.hasMore === 'boolean' ? body.pagination.hasMore : records.length === limit };
 }
 
 // Get properties the account owns, including ownership through its owner client records.
