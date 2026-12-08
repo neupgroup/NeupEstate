@@ -1,6 +1,7 @@
 'use server';
 
 import { prisma } from '@neup/core/database/prisma';
+import { Prisma } from '@/prisma/client';
 import { parseListingSlugId } from '@/services/listings/slug';
 
 const ROOM_NAMES = ['bedrooms', 'bathrooms', 'kitchens', 'livingRooms', 'diningRooms', 'attachedBathrooms', 'homeOffices', 'libraries', 'studyRooms', 'meetingRooms', 'guestRooms', 'workersCabins', 'poojaRooms', 'storeRooms'] as const;
@@ -17,7 +18,7 @@ async function updateHouseDetails(slug: string, patch: Record<string, unknown>) 
   const listing = await findHouse(slug);
   if (!listing) throw new Error('House listing was not found.');
   const details = listing.details && typeof listing.details === 'object' && !Array.isArray(listing.details) ? listing.details as Record<string, unknown> : {};
-  await prisma.listing.update({ where: { id: listing.id }, data: { details: { ...details, ...patch } } });
+  await prisma.listing.update({ where: { id: listing.id }, data: { details: { ...details, ...patch } as Prisma.InputJsonValue } });
   return { slug };
 }
 

@@ -1,4 +1,5 @@
-import type { CreateListingFormValues } from '@/types/listing';
+import type { CreateListingFormValues, ListingCreationPayload } from '@/types/listing';
+import { CreateListingSchema, ListingCreationPayloadSchema } from '@/types/listing';
 import { prisma } from '@neup/core/database/prisma';
 import { parseListingSlugId } from '@/services/listings/slug';
 import {
@@ -12,6 +13,11 @@ import { handleGuidedListingCreation } from '@/services/listings/create/guide';
 import { getListingCreationRequirements, initializeListingCreation } from '@/services/listings/create/initialize';
 import { requestListingChange } from '@/services/listings/review';
 
+export type ListingCreationContext = {
+  actorAccountId: string;
+  workingProfileId?: string | null;
+};
+
 export {
   addListingCreationInfo,
   createListingDraftRequest,
@@ -22,6 +28,51 @@ export {
   submitListingCreation,
   updateGuidedListingCreation,
 };
+
+// Convert the shared section-based mobile/web payload into the validated listing form and submit it to the existing review workflow.
+export async function createListing(payload: ListingCreationPayload, context: ListingCreationContext) {
+  const sections = ListingCreationPayloadSchema.parse(payload);
+  const details = sections.details;
+  const spacings = sections.spacings;
+  const landDetails = isRecord(details.landDetails) ? details.landDetails : {};
+  const apartmentDetails = isRecord(details.apartmentDetails) ? details.apartmentDetails : {};
+  const roadAccessDetails = {
+    ...sections.roadAccess,
+    ...(sections.roadAccess.width !== undefined ? { width: sections.roadAccess.width } : {}),
+  };
+  const formCandidate = {
+    ...details,
+    ...spacings,
+    title: sections.listingCopy.title,
+    description: sections.listingCopy.description,
+    purpose: sections.basics.purpose,
+    category: sections.basics.type,
+    types: sections.basics.nature,
+    images: sections.media.map(({ resource }) => resource),
+    locationId: sections.location.id,
+    ...(sections.location.geo ? { latitude: sections.location.geo.latitude, longitude: sections.location.geo.longitude } : {}),
+    ...(sections.location.structured ? { structuredLocation: sections.location.structured } : {}),
+    ...(Object.keys(landDetails).length ? { landDetails } : {}),
+    ...(Object.keys(apartmentDetails).length ? { apartmentDetails } : {}),
+    ...(Object.keys(roadAccessDetails).length ? { roadAccessDetails } : {}),
+    ...(Object.keys(sections.pricing).length ? { pricing: sections.pricing } : {}),
+    ...(sections.ownership?.owners ? { owners: sections.ownership.owners } : {}),
+  };
+  const listing = CreateListingSchema.parse(formCandidate);
+  const result = await submitListingCreation(listing as CreateListingFormValues, context);
+  const media = sections.media.map(({ type, meta, resource, alt }) => ({ type, meta, url: resource, alt: alt ?? '' }));
+  await prisma.listing.update({ where: { id: result.propertyId }, data: { media: media as never } });
+  const creationRequest = await prisma.listingChange.findUnique({ where: { id: result.requestId }, select: { data: true } });
+  if (creationRequest?.data && typeof creationRequest.data === 'object' && !Array.isArray(creationRequest.data)) {
+    await prisma.listingChange.update({ where: { id: result.requestId }, data: { data: { ...(creationRequest.data as Record<string, unknown>), images: media } as never } });
+  }
+  return { requestId: result.requestId };
+}
+
+// Check whether a section value is a plain object before mapping its fields.
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value && typeof value === 'object' && !Array.isArray(value));
+}
 export {
   addListing,
   createListingRecord,

@@ -52,6 +52,7 @@ export default function RootLayout() {
               <Stack.Screen name="listings/[slug]/gallery" options={{ headerShown: false }} />
               <Stack.Screen name="listings/[slug]/viewer" options={{ headerShown: false, presentation: 'fullScreenModal', animation: 'fade' }} />
               <Stack.Screen name="listings/new" options={{ headerShown: false }} />
+              <Stack.Screen name="listings/new/[step]" options={{ headerShown: false }} />
             </Stack>
           </AuthSessionProvider>
         </NumberingSystemProvider>

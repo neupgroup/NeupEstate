@@ -1,6 +1,7 @@
 'use server';
 
 import { prisma } from '@neup/core/database/prisma';
+import { Prisma } from '@/prisma/client';
 import { parseListingSlugId } from '@/services/listings/slug';
 
 // Resolve an apartment listing before updating its area allocation fields.
@@ -16,7 +17,7 @@ async function updateApartmentArea(slug: string, field: 'privateArea' | 'limited
   const listing = await findApartment(slug);
   if (!listing) throw new Error('Apartment listing was not found.');
   const details = listing.details && typeof listing.details === 'object' && !Array.isArray(listing.details) ? listing.details as Record<string, unknown> : {};
-  await prisma.listing.update({ where: { id: listing.id }, data: { details: { ...details, apartmentDetails: { ...(details.apartmentDetails as Record<string, unknown> ?? {}), [field]: value } } } });
+  await prisma.listing.update({ where: { id: listing.id }, data: { details: ({ ...details, apartmentDetails: { ...((details.apartmentDetails as Record<string, unknown>) ?? {}), [field]: value } } as Prisma.InputJsonValue) } });
   return { slug };
 }
 

@@ -1,7 +1,7 @@
 'use server';
 
 import type { Listing } from '@/types';
-import { getSavedListings, getUsersBySavedListing as getSavedListingUsers } from '../../view';
+import { getSavedListings, getUsersBySavedListing as getSavedListingUsers } from '../../get';
 
 export async function getSavedListingsForUser(userId: string): Promise<Listing[]> {
   try { return await getSavedListings(userId); }

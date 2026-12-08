@@ -21,6 +21,11 @@ decimal digits). Fields may also include a `section`, `unit`, `format`, and enum
 `options`. Pricing includes `priceCurrency` (NPR, USD, or INR), persisted to the
 listing's `priceCurrency` column.
 
+POST with `mode=createListing` accepts the complete section-based listing
+payload (`basics`, `media`, `details`, `spacings`, `roadAccess`, `location`,
+`pricing`, and `listingCopy`) and submits it directly for review. At least one
+media item is required; its resource must be an uploaded approved-host URL.
+
 ::public
 GET listing responses include `success`, `listings`, `totalCount`, `limit`,
 `offset`, and `appliedFilters`. Guided creation responses include `creationId`,
@@ -30,7 +35,8 @@ GET listing responses include `success`, `listings`, `totalCount`, `limit`,
 */
 import { NextRequest, NextResponse } from 'next/server';
 import { getListingCollection } from '@/services/listings/collection';
-import { handleGuidedListingCreation } from '@/services/listings/create';
+import { createListing, handleGuidedListingCreation } from '@/services/listings/create';
+import { getAuthenticatedAccount } from '@/services/auth/account';
 
 export const dynamic = 'force-dynamic';
 
@@ -49,6 +55,24 @@ export async function POST(request: NextRequest) {
   const body = parsedBody && typeof parsedBody === 'object' && !Array.isArray(parsedBody)
     ? parsedBody as Record<string, unknown>
     : {};
+  if (body.mode === 'createListing') {
+    const authResult = await getAuthenticatedAccount();
+    if (!authResult.success || !authResult.account.aid.trim()) {
+      return NextResponse.json({ success: false, error: { code: 'unauthenticated', description: 'The x-auth token or auth cookie is invalid or expired.' } }, { status: 401 });
+    }
+    try {
+      const response = await createListing(body.payload as never, {
+        actorAccountId: authResult.account.aid,
+        workingProfileId: typeof body.workingProfileId === 'string'
+          ? body.workingProfileId
+          : request.headers.get('workingProfileId') ?? request.headers.get('workingProfile') ?? undefined,
+      });
+      return NextResponse.json({ success: true, response }, { status: 201 });
+    } catch (error) {
+      const failure = error as Error & { status?: number; code?: string; details?: unknown };
+      return NextResponse.json({ success: false, error: { code: failure.code ?? 'listing_creation_failed', description: failure.message || 'Failed to create listing.', ...(failure.details ? { details: failure.details } : {}) } }, { status: failure.status ?? 400 });
+    }
+  }
   const result = await handleGuidedListingCreation({
     body,
     query: Object.fromEntries(request.nextUrl.searchParams.entries()),

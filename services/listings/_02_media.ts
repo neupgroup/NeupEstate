@@ -3,7 +3,7 @@
 import { prisma } from '@neup/core/database/prisma';
 import { parseListingSlugId } from '@/services/listings/slug';
 
-export type ListingMedia = { type: string; url: string; alt: string };
+export type ListingMedia = { type: string; url: string; alt: string; meta?: unknown };
 type ListingMediaResult = { success: true; result: { media: ListingMedia[] } } | {
   success: false;
   error: { code: string; description: string };
@@ -33,6 +33,7 @@ function normalizeMedia(value: unknown): ListingMedia[] {
       type: typeof record.type === 'string' && record.type.trim() ? record.type.trim() : 'image',
       url: record.url.trim(),
       alt: typeof record.alt === 'string' ? record.alt : '',
+      ...(record.meta !== undefined ? { meta: record.meta } : {}),
     }];
   });
 }
@@ -51,7 +52,7 @@ export async function replaceListingMediaById(listingId: string, images: unknown
 
 // Save an ordered media array and return its current ordering.
 async function saveMedia(listingId: string, media: ListingMedia[]): Promise<ListingMediaResult> {
-  const updated = await prisma.listing.update({ where: { id: listingId }, data: { media }, select: { media: true } });
+  const updated = await prisma.listing.update({ where: { id: listingId }, data: { media: media as unknown as import('@/prisma/client').Prisma.InputJsonValue }, select: { media: true } });
   return { success: true, result: { media: normalizeMedia(updated.media) } };
 }
 

@@ -6,7 +6,8 @@ import { upsertDetailTable } from '@/services/listings/_07_persistence';
 
 // Persist the creation draft to listing columns and store only the form snapshot in the existing creation log.
 export async function createListingDraft(input: { ownerId: string; formData: Record<string, unknown> }) {
-  const listing = await prisma.listing.create({ data: { status: 'PENDING', slug: '' }, select: { id: true } });
+  const listing = await prisma.listing.create({ data: { status: 'PENDING' }, select: { id: true } });
+  await prisma.listing.update({ where: { id: listing.id }, data: { slug: listing.id } });
   await replaceDraftListingRepresentatives(listing.id, input.formData);
   await saveListingCreationDraft(listing.id, input.formData, input.ownerId);
   return listing;
@@ -63,7 +64,7 @@ export async function saveListingCreationDraft(listingId: string, formData: Reco
   const category = typeof data.category === 'string' ? data.category : typeof data.type === 'string' ? data.type : undefined;
   const patch: Prisma.ListingUpdateInput = {
     status: 'PENDING',
-    slug: '',
+    slug: listingId,
     ...(typeof data.title === 'string' ? { title: data.title.slice(0, 255) } : {}),
     ...(typeof data.description === 'string' ? { description: data.description } : {}),
     ...(category ? { type: mapTypeToEnum(category) } : {}),

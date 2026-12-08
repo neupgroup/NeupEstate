@@ -331,7 +331,15 @@ export async function upsertDetailTable(listingId: string, type: ListingTypeValu
  */
 function normalizeListingImages(images: unknown): string[] {
   if (Array.isArray(images)) {
-    return images.filter((image): image is string => typeof image === 'string' && image.trim().length > 0);
+    return images.flatMap((image) => {
+      if (typeof image === 'string' && image.trim()) return [image.trim()];
+      if (image && typeof image === 'object' && !Array.isArray(image)) {
+        const record = image as Record<string, unknown>;
+        const url = typeof record.url === 'string' ? record.url : typeof record.resource === 'string' ? record.resource : '';
+        return url.trim() ? [url.trim()] : [];
+      }
+      return [];
+    });
   }
 
   if (typeof images === 'string') {
@@ -351,7 +359,17 @@ function normalizeListingImages(images: unknown): string[] {
 }
 
 // Convert form image URLs to the JSON shape stored on listings.media.
-function normalizeListingMedia(images: unknown): Array<{ type: string; url: string; alt: string }> {
+function normalizeListingMedia(images: unknown): Array<{ type: string; url: string; alt: string; meta?: unknown }> {
+  if (Array.isArray(images)) {
+    return images.flatMap((image) => {
+      if (typeof image === 'string' && image.trim()) return [{ type: 'image', url: image.trim(), alt: '' }];
+      if (!image || typeof image !== 'object' || Array.isArray(image)) return [];
+      const record = image as Record<string, unknown>;
+      const url = typeof record.url === 'string' ? record.url : typeof record.resource === 'string' ? record.resource : '';
+      if (!url.trim()) return [];
+      return [{ type: typeof record.type === 'string' ? record.type : 'image', url: url.trim(), alt: typeof record.alt === 'string' ? record.alt : '', ...(record.meta !== undefined ? { meta: record.meta } : {}) }];
+    });
+  }
   return normalizeListingImages(images).map((url) => ({ type: 'image', url, alt: '' }));
 }
 

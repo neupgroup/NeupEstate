@@ -3,7 +3,7 @@
 
 import { prisma } from '@neup/core/database/prisma';
 import type { VisitRequest, CreateVisitRequestFormValues } from '@/types';
-import { getListingBySlug } from '../../view';
+import { getListingBySlug } from '../../get';
 import { getAgentById } from '@/services/agents/agent/service';
 import { getListingSlugId } from '@/services/listings/slug';
 

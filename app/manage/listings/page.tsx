@@ -1,6 +1,6 @@
 
 import { getAwaitingReviewItems, getPaginatedListings } from "@/services/listings";
-import { getListingDrafts } from "@/services/listings/get";
+import { getListingDrafts } from "@/services/listings/list";
 import { checkAuthenticationForWeb } from "@/services/neupid/check-auth-web";
 import { FilePlus2 } from "lucide-react";
 import { AdminListingDraftRow, AdminListingRow } from "@/components/manage/property-row";

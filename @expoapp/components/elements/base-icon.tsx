@@ -7,6 +7,7 @@ import Bath from '@base/icons/bath.svg';
 import BellAlert from '@base/icons/bell-alert.svg';
 import Bell from '@base/icons/bell.svg';
 import Call from '@base/icons/call.svg';
+import CameraCctv from '@base/icons/camera-cctv.svg';
 import CloudDownload from '@base/icons/cloud-download.svg';
 import Comments from '@base/icons/comments.svg';
 import Dislike from '@base/icons/dislike.svg';
@@ -47,6 +48,7 @@ const icons = {
   'bell-alert': BellAlert,
   bell: Bell,
   call: Call,
+  camera: CameraCctv,
   'cloud-download': CloudDownload,
   comments: Comments,
   dislike: Dislike,

@@ -1,6 +1,7 @@
 import { getAuthAccountToken } from '@neup/core/auth/session';
 import { runApi, type ApiQuery, type ApiResponse } from '@neup/core/infrastructure/api';
 import * as SecureStore from 'expo-secure-store';
+import { FileSystemUploadType, uploadAsync } from 'expo-file-system/legacy';
 
 const DEFAULT_API_BASE_URL = 'https://neupgroup.com/estate';
 
@@ -21,33 +22,20 @@ export type ListingAnalyticsMetrics = { views: number; inquiries: number; visitR
 export type ListingAnalyticsInterval = { from?: string; to?: string };
 export type ListingAnalytics = { listing: { slug: string; title: string }; interval: { from: string; to: string }; metrics: ListingAnalyticsMetrics };
 
-export type ListingCreationRequirement = {
-  key: string;
-  fieldCode: string;
-  title?: string;
-  section?: string;
-  unit?: string;
-  format?: string;
-  value?: unknown;
-  type: 'string' | 'boolean' | 'date' | 'date.yyyy' | 'date.yyyymm' | 'date.yyyymmdd' | 'datetime' | 'enum' | 'object' | 'array' | `int(${number})` | `decimal(${number},${number})`;
-  options?: string[];
-  readAs?: Record<string, string>;
-};
-
-export type ListingCreationResponse = {
-  creationId: string;
-  stage: 'initialized' | 'collecting' | 'ready_for_review';
-  step: 1 | 2 | 3 | 4 | 5 | 6;
-  type: string | null;
-  purpose: string | null;
-  required: ListingCreationRequirement[];
-  requiredKeys: string[];
-  complete?: boolean;
-};
-
 type ListingRequest = { path: string; query?: ApiQuery; method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'; body?: BodyInit | Record<string, unknown> | unknown[] | null };
 
 export type ListingLocationOption = { id: string; title: string; type: string; parent?: { title: string } | null };
+export type ListingCreationPayload = {
+  basics: { type: string; nature: string[]; purpose: string };
+  media: { type: string; meta: Record<string, unknown> | string; resource: string; alt?: string }[];
+  details: Record<string, unknown>;
+  spacings: Record<string, unknown>;
+  roadAccess: Record<string, unknown>;
+  location: { id: string; geo?: { latitude: number; longitude: number }; structured?: Record<string, unknown> };
+  pricing: Record<string, unknown>;
+  listingCopy: { title: string; description: string };
+  ownership?: Record<string, unknown>;
+};
 export type ListingRepresentative = { accountId: string; role: string; accountType: string; name: string | null; image: string | null; status: string | null };
 export type ListingRepresentativeGroups = {
   listingOwner?: ListingRepresentative[];
@@ -85,38 +73,50 @@ export function listListings(query: ApiQuery = {}) {
   return requestListingApi({ path: '/bridge/api.v1/listings', query });
 }
 
-// Initialize or update a guided property creation draft and return its next required fields.
-export async function initializeGuidedListingCreation() {
-  const workingProfileId = await SecureStore.getItemAsync('account.workingProfileId');
-  const response = await requestListingApi({ path: '/bridge/api.v1/listings', method: 'GET', query: { mode: 'create', ...(workingProfileId ? { workingProfile: workingProfileId } : {}) } });
-  const body = response.body as ListingResponse & { response?: ListingCreationResponse };
-  if (!response.ok || body?.success === false || !body?.response?.creationId) {
-    throw new Error('Unable to start property creation. Please try again.');
-  }
-  return body.response;
-}
-
-// Send an incremental guided listing patch and return the API's next-stage response unchanged.
-export async function updateGuidedListingCreation(creationId: string, data: Record<string, unknown>, step: ListingCreationResponse['step']) {
+// Submit a complete section-based listing payload in one authenticated API request.
+export async function createListing(payload: ListingCreationPayload) {
   const workingProfileId = await SecureStore.getItemAsync('account.workingProfileId');
   const response = await requestListingApi({
     path: '/bridge/api.v1/listings',
     method: 'POST',
-    body: { creationId, step, data, ...(workingProfileId ? { workingProfileId } : {}) },
+    body: { mode: 'createListing', payload, ...(workingProfileId ? { workingProfileId } : {}) },
   });
-  const body = response.body as Omit<ListingResponse, 'error'> & { response?: ListingCreationResponse; error?: string | { description?: string } };
-  if (!response.ok || body?.success === false || !body?.response) {
-    const description = typeof body?.error === 'string'
-      ? body.error
-      : body?.error && typeof body.error === 'object' && 'description' in body.error
-        ? String(body.error.description)
-        : 'Unable to save property details. Please try again.';
-    throw new Error(description);
+  const body = response.body as { success?: boolean; response?: { requestId?: string }; error?: string | { description?: string } };
+  if (!response.ok || body?.success === false || !body?.response?.requestId) {
+    const description = typeof body?.error === 'string' ? body.error : body?.error?.description;
+    throw new Error(description || 'Unable to submit the listing.');
   }
   return body.response;
 }
 
-// Search active location records for the guided listing location selector.
+// Upload one picked or captured photo to the same CDN endpoint used by the web listing form.
+export async function uploadListingPhoto(photo: { uri: string; fileName?: string | null; mimeType?: string | null }) {
+  const fileName = photo.fileName || `property-${Date.now()}.jpg`;
+  let lastError: Error | null = null;
+  for (const endpoint of ['https://cdn.neupgroup.com/bridge/api.v1/upload', 'https://cdn.neupgroup.com/bridge/api.v1/upload.php']) {
+    try {
+      const response = await uploadAsync(endpoint, photo.uri, {
+        httpMethod: 'POST',
+        uploadType: FileSystemUploadType.MULTIPART,
+        fieldName: 'file',
+        mimeType: photo.mimeType || 'image/jpeg',
+        parameters: {
+          platform: 'property',
+          contentIds: JSON.stringify(['images']),
+          name: fileName.replace(/\.[^.]+$/, '') || 'property-photo',
+        },
+      });
+      const result = JSON.parse(response.body) as { success?: boolean; url?: string; message?: string };
+      if (response.status < 200 || response.status >= 300 || !result?.success || typeof result.url !== 'string') throw new Error(result?.message || `Photo upload failed (${response.status}).`);
+      return result.url;
+    } catch (error) {
+      lastError = error instanceof Error ? error : new Error('Photo upload failed.');
+    }
+  }
+  throw lastError ?? new Error('Photo upload failed.');
+}
+
+// Search active location records for the complete listing creation form.
 export async function searchListingLocations(query: string) {
   const apiBase = (process.env.EXPO_PUBLIC_API_BASE_URL || DEFAULT_API_BASE_URL).replace(/\/$/, '');
   const response = await runApi<{ data?: ListingLocationOption[]; success?: boolean; error?: string }>({

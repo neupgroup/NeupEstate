@@ -448,6 +448,34 @@ export const UpdateListingSchema = CreateListingSchema;
 export type CreateListingFormValues = z.infer<typeof CreateListingSchema>;
 export type UpdateListingFormValues = CreateListingFormValues;
 
+export const ListingCreationPayloadSchema = z.object({
+    basics: z.object({
+        type: ListingCategorySchema,
+        nature: z.array(ListingUsageTypeSchema).min(1),
+        purpose: ListingPurposeSchema,
+    }),
+    media: z.array(z.object({
+        type: z.string().min(1),
+        meta: z.record(z.unknown()).or(z.string()),
+        resource: z.string().url(),
+        alt: z.string().optional(),
+    })).min(1, 'Select or capture at least one photo.'),
+    details: z.record(z.unknown()).default({}),
+    spacings: z.record(z.unknown()).default({}),
+    roadAccess: z.record(z.unknown()).default({}),
+    location: z.object({
+        id: z.string().uuid(),
+        geo: z.object({ latitude: z.number().min(-90).max(90), longitude: z.number().min(-180).max(180) }).optional(),
+        structured: StructuredLocationSchema.optional(),
+    }),
+    pricing: z.record(z.unknown()).default({}),
+    listingCopy: z.object({ title: z.string().min(3), description: z.string().min(10) }),
+    ownership: z.record(z.unknown()).optional(),
+}).strict();
+
+export type ListingCreationPayload = z.input<typeof ListingCreationPayloadSchema>;
+export type ValidatedListingCreationPayload = z.output<typeof ListingCreationPayloadSchema>;
+
 export type CreateListingInput =
     Omit<CreateListingFormValues, 'amenities' | 'images' | 'pricing' | 'owners' | 'purpose' | 'area' | 'landDetails' | 'plots' | 'apartmentUnits'>
     & {

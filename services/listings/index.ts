@@ -3,6 +3,7 @@ export * from './list';
 export * from './get';
 export {
   addListing,
+  createListing,
   createListingRecord,
   requestApartmentListingCreation,
   requestApartmentListingUpdate,

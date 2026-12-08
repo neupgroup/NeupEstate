@@ -31,43 +31,6 @@ export async function getListingById(id: string, opts: { includeInactive?: boole
   } catch (e) { return null; }
 }
 
-// Return the signed-in account's creation drafts and pending listing changes.
-export async function getListingDrafts(accountId: string): Promise<ListingDraftSummary[]> {
-  try {
-    const [creationDrafts, changeDrafts] = await Promise.all([
-      prisma.listingChange.findMany({
-        where: { accountId, status: 'creation_draft', isApproved: null },
-        orderBy: { modifiedOn: 'desc' },
-        include: { property: { select: { id: true, title: true, type: true, updatedAt: true, locationRecord: { select: { title: true, parent: { select: { title: true } } } } } } },
-      }),
-      prisma.listingChange.findMany({
-        where: { accountId, isApproved: null, status: { in: ['changing', 'deleting'] } },
-        orderBy: { modifiedOn: 'desc' },
-        include: { property: { select: { id: true, title: true, type: true, locationRecord: { select: { title: true, parent: { select: { title: true } } } } } } },
-      }),
-    ]);
-    const mapDraftData = (data: unknown) => data && typeof data === 'object' && !Array.isArray(data) ? data as Record<string, any> : {};
-    const formatDraftLocation = (data: Record<string, any>, property?: { locationRecord?: { title: string; parent?: { title: string } | null } | null } | null) => {
-      const structuredLocation = data.structuredLocation && typeof data.structuredLocation === 'object' ? data.structuredLocation : {};
-      const structured = [structuredLocation.street, structuredLocation.municipality, structuredLocation.district, structuredLocation.province].filter(Boolean).join(', ');
-      return String(data.location || structured || formatLocationWithParent(property?.locationRecord) || '');
-    };
-    const creationSummaries = creationDrafts.map((draft) => {
-      const data = mapDraftData(draft.data);
-      return { id: draft.propertyId, propertyId: draft.propertyId, title: String(data.title || draft.property?.title || 'Unfinished property draft'), location: formatDraftLocation(data, draft.property), category: String(data.category || (draft.property?.type ? mapTypeFromEnum(draft.property.type) : '') || ''), status: 'creation_draft' as const, modifiedOn: draft.modifiedOn.toISOString() };
-    });
-    const changeSummaries = changeDrafts.map((draft) => {
-      const data = mapDraftData(draft.data);
-      return { id: draft.id, propertyId: draft.propertyId, title: String(data.title || draft.property?.title || 'Listing change draft'), location: formatDraftLocation(data, draft.property), category: String(data.category || (draft.property?.type ? mapTypeFromEnum(draft.property.type) : '') || ''), status: normalizeListingChangeStatus(draft.status) as ListingDraftSummary['status'], modifiedOn: draft.modifiedOn.toISOString() };
-    });
-    return [...creationSummaries, ...changeSummaries].sort((first, second) => second.modifiedOn.localeCompare(first.modifiedOn));
-  } catch {
-    return [];
-  }
-}
-
-
-
 /**
  * getPropertyBySlug handles the property-service operation, including its input normalization, domain rules, persistence, and returned application value.
  *

@@ -1,7 +1,7 @@
 "use server";
 
 import type { CreateUserActivityInput, ListingActivityEvent } from "@/types";
-import { getListingBySlug } from "../view";
+import { getListingBySlug } from "../get";
 import { parseListingSlugId } from '@/services/listings/slug';
 import { prisma } from '@neup/core/database/prisma';
 import { logActivity } from "@/services/activities/log";

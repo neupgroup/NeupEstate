@@ -26,6 +26,14 @@
         }
       ],
       [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow Estate to select property photos.",
+          "cameraPermission": "Allow Estate to take property photos.",
+          "microphonePermission": false
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "backgroundColor": "#EFEFEF",

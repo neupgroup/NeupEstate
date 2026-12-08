@@ -4,7 +4,7 @@ import { getIdentity } from '@/services/neupid/get-identity';
 import { PERMISSIONS } from '@/services/permission-names';;
 import { requirePermission } from '@/services/permissions';;
 import { revalidatePath } from 'next/cache';
-import { isListingSaved, toggleSavedListing } from '../../view';
+import { isListingSaved, toggleSavedListing } from '../../get';
 
 export async function save(accountId: string, slug: string): Promise<{ saved: boolean }> {
   await requirePermission(PERMISSIONS.estate.listing.save);
