@@ -1,9 +1,32 @@
-import { getListing, listAccountListings, listSavedListings, normalizeListing } from '@/data/listings';
+import { getListing, getListingRepresentatives as requestListingRepresentatives, listAccountListings, listSavedListings, normalizeListing, type ListingRepresentative } from '@/data/listings';
 import { getStoredProperty } from '@neup/core/database/estate';
 
 export type ListingServiceOptions = { limit?: number; offset?: number };
 export type AccountListing = Record<string, any> & { id: string; slug: string };
 export type ListingPage = { listings: AccountListing[]; offset: number; nextOffset: number; limit: number; hasMore: boolean };
+export type ListingRepresentativeCardData = ListingRepresentative & { id: string; type: string };
+
+// Read role-filtered representative groups and flatten them for listing detail cards.
+export async function getListingRepresentatives(slug: string): Promise<ListingRepresentativeCardData[]> {
+  const response = await requestListingRepresentatives(slug);
+  const body = response.body as { success?: boolean; representatives?: Record<string, ListingRepresentative[]>; error?: string };
+  if (!response.ok || !body?.success || !body.representatives) {
+    throw new Error(body?.error || 'Unable to load listing representatives.');
+  }
+  const groups = body.representatives;
+  return ['listingOwner', 'listingParty', 'listingSubParty', 'propertyOwner']
+    .flatMap((role) => Array.isArray(groups[role]) ? groups[role]!.map((representative) => ({
+      ...representative,
+      id: representative.accountId,
+      type: role === 'propertyOwner'
+        ? 'owner'
+        : representative.accountType === 'individual.agent'
+          ? 'agent'
+          : ['brand', 'brand.agency', 'subbrand', 'subbrand.agency'].includes(representative.accountType)
+            ? 'agency'
+            : role,
+    })) : []);
+}
 
 // Extract saved-list records from the API response and supported envelopes.
 function savedListingRecords(body: any): Record<string, any>[] | null {

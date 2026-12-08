@@ -10,6 +10,7 @@ type ListingResponse = {
   listing?: Record<string, any>;
   property?: Record<string, any>;
   data?: any;
+  representatives?: ListingRepresentativeGroups;
   totalCount?: number;
   pagination?: { hasMore?: boolean; total?: number };
   error?: string;
@@ -42,6 +43,13 @@ export type ListingCreationResponse = {
 type ListingRequest = { path: string; query?: ApiQuery; method?: 'GET' | 'POST' | 'DELETE'; body?: BodyInit | Record<string, unknown> | unknown[] | null };
 
 export type ListingLocationOption = { id: string; title: string; type: string; parent?: { title: string } | null };
+export type ListingRepresentative = { accountId: string; role: string; accountType: string; name: string | null; image: string | null; status: string | null };
+export type ListingRepresentativeGroups = {
+  listingOwner?: ListingRepresentative[];
+  listingParty?: ListingRepresentative[];
+  listingSubParty?: ListingRepresentative[];
+  propertyOwner?: ListingRepresentative[];
+};
 
 // Keep public listing identifiers in the UI's existing id field without exposing database IDs.
 export function normalizeListing<T extends Record<string, any>>(listing: T): T & { id: string; slug: string } {
@@ -125,9 +133,9 @@ export function getListing(slug: string, include?: string) {
   return requestListingApi({ path: `/bridge/api.v1/listings/${encodeURIComponent(slug)}`, query: { include } });
 }
 
-// Load the signed-in account's property-owner representative for one listing.
-export function getCurrentListingRepresentative(slug: string) {
-  return requestListingApi({ path: `/bridge/api.v1/listings/${encodeURIComponent(slug)}/representatives/current` });
+// Load the authenticated viewer's role-filtered representative groups for one listing.
+export function getListingRepresentatives(slug: string) {
+  return requestListingApi({ path: `/bridge/api.v1/listings/${encodeURIComponent(slug)}/representatives` });
 }
 
 // List the signed-in account's saved listing slugs.

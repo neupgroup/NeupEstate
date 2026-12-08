@@ -12,7 +12,8 @@ import { formatNumber, type NumberingSystem } from '@neup/numbering-system';
 import { useNumberingSystem } from '@/components/numbering/NumberingSystemProvider';
 import logica from '@neup/logica';
 import { logger } from '@neup/logica/logger';
-import { getCurrentListingRepresentative, getListing, listSavedListings, normalizeListing, removeSavedListing, saveListing, searchListings } from '@/data/listings';
+import { getListing, listSavedListings, normalizeListing, removeSavedListing, saveListing, searchListings } from '@/data/listings';
+import { getListingRepresentatives } from '@/services/listings';
 import { Text } from '@neup/components/ui/text';
 import { ImagePagination } from '@neup/components/element/image-pagination';
 import { LocationIcon } from '@/components/elements/location-icon';
@@ -22,7 +23,6 @@ import type { PropertyDetailStatItem } from '@/components/section/property-detai
 import { RoomsAndSpacing } from '@/components/section/rooms-and-spacing';
 import { PropertyFeaturesAmenities } from '@/components/section/property-features-amenities';
 import { getStoredProperty, recordActivity, saveVisitedProperty } from '@neup/core/database/estate';
-import { PROPERTY_REPRESENTATIVES_INCLUDE } from '@/components/elements/property-list-includes';
 import { ProfilePropertyCard, ProfilePropertySkeletonCard } from '@/components/elements/profile-property-card';
 import { listingPath } from '@/components/elements/listing-route';
 import { HeaderFloating } from '@neup/components/ui/header';
@@ -207,24 +207,14 @@ export default function PropertyDetails() {
   useEffect(() => {
     if (!id) return;
     recordActivity('page.open', `/listings/${slug}`, { source: 'listingPage' });
-    void getListing(slug, PROPERTY_REPRESENTATIVES_INCLUDE).then(async (response) => {
+    void getListing(slug).then(async (response) => {
       const loadedListing = response.body?.listing ?? response.body?.property;
       if (response.ok && response.body?.success && loadedListing) {
         let representatives = Array.isArray(loadedListing.representatives) ? loadedListing.representatives : [];
-        if (source === 'profile.properties.listed') {
-          try {
-            const representativeResponse = await getCurrentListingRepresentative(slug);
-            const currentRepresentatives = (representativeResponse.body as any)?.representatives;
-            if (representativeResponse.ok && (representativeResponse.body as any)?.success && Array.isArray(currentRepresentatives)) {
-              const existingRoles = new Set(representatives.map((item: any) => `${item.id}:${item.role ?? item.type ?? ''}`));
-              representatives = [
-                ...representatives,
-                ...currentRepresentatives.filter((item: any) => item?.id && !existingRoles.has(`${item.id}:${item.role ?? item.type ?? ''}`)),
-              ];
-            }
-          } catch {
-            // Keep the public representatives visible if the account-specific lookup fails.
-          }
+        try {
+          representatives = await getListingRepresentatives(slug);
+        } catch {
+          // Keep any representative details included by the listing response if this lookup fails.
         }
         const loadedProperty = { ...loadedListing, representatives, id };
         setProperty(loadedProperty);
@@ -239,7 +229,7 @@ export default function PropertyDetails() {
       if (storedProperty) setProperty(storedProperty);
       else setError(true);
     }).finally(() => setLoading(false));
-  }, [id, slug, source]);
+  }, [id, slug]);
 
   useEffect(() => {
     if (!id) return;

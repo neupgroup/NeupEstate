@@ -8,6 +8,7 @@ type RepresentativeRole = typeof RETURNED_ROLES[number];
 export type ListingRepresentative = {
   accountId: string;
   role: RepresentativeRole;
+  accountType: string;
   name: string | null;
   image: string | null;
   status: string | null;
@@ -47,7 +48,7 @@ export async function listListingRepresentatives(input: { slug: string; authToke
 
   const records = await prisma.listingsRepresentatives.findMany({
     where: { listingId: listing.id, role: { in: [...RETURNED_ROLES] } },
-    include: { representative: { select: { id: true, displayName: true, displayImage: true } } },
+    include: { representative: { select: { id: true, accountType: true, displayName: true, displayImage: true } } },
     orderBy: [{ role: 'asc' }, { id: 'asc' }],
   });
   const accountRepresentatives = accountId
@@ -72,6 +73,7 @@ export async function listListingRepresentatives(input: { slug: string; authToke
     grouped[role].push({
       accountId: record.representative.id,
       role,
+      accountType: record.representative.accountType,
       name: record.representative.displayName,
       image: record.representative.displayImage,
       status: record.status,
