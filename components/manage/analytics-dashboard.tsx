@@ -35,7 +35,7 @@ function StatCard({
   description: string;
 }) {
   return (
-    <Card>
+    <Card className="management-card">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <CardTitle className="text-sm font-medium">{title}</CardTitle>
         <div className="text-muted-foreground">{icon}</div>
@@ -50,7 +50,7 @@ function StatCard({
 
 function ScopeCard({ summary }: { summary: AnalyticsScopeSummary }) {
   return (
-    <Card>
+    <Card className="management-card">
       <CardHeader className="space-y-3">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
@@ -201,7 +201,7 @@ export function AnalyticsDashboard({ data = emptyAnalyticsData }: { data?: Analy
           ))}
         </Tabs>
       ) : (
-        <Card>
+        <Card className="management-card">
           <CardHeader>
             <CardTitle>No analytics available</CardTitle>
             <CardDescription>Sign in with an account that can view manage analytics.</CardDescription>

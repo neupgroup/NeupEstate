@@ -60,7 +60,7 @@ export default async function IntelligenceListingDetailPage({
             Back to listings
           </Link>
         </div>
-        <Card>
+        <Card className="management-card">
           <CardHeader>
             <CardTitle className="text-xl">Listing not found</CardTitle>
             <CardDescription>
@@ -110,7 +110,7 @@ export default async function IntelligenceListingDetailPage({
         <Badge variant="secondary">Logged</Badge>
       </div>
 
-      <Card className="overflow-hidden">
+      <Card className="management-card overflow-hidden">
         <CardHeader className="border-b bg-muted/30">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
             <div className="space-y-3">
@@ -161,7 +161,7 @@ export default async function IntelligenceListingDetailPage({
           )}
 
           <section className="grid gap-6 xl:grid-cols-[1.35fr_0.65fr]">
-            <Card>
+            <Card className="management-card">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-base">
                   <BadgeInfo className="h-4 w-4 text-primary" />
@@ -207,7 +207,7 @@ export default async function IntelligenceListingDetailPage({
               </CardContent>
             </Card>
 
-            <Card>
+            <Card className="management-card">
               <CardHeader>
                 <CardTitle className="text-base">Source and timeline</CardTitle>
                 <CardDescription>Reference data for this converted property listing.</CardDescription>

@@ -18,7 +18,7 @@ export default async function NaturalSearchCachePage() {
       </header>
 
       {searches.length === 0 ? (
-        <Card>
+        <Card className="management-card">
           <CardContent className="py-8 text-sm text-muted-foreground">
             No natural-language searches have been cached yet.
           </CardContent>
@@ -26,7 +26,7 @@ export default async function NaturalSearchCachePage() {
       ) : (
         <div className="space-y-4">
           {searches.map((search) => (
-            <Card key={search.id}>
+            <Card className="management-card" key={search.id}>
               <CardHeader>
                 <CardTitle className="text-base">{search.title}</CardTitle>
                 <CardDescription>{search.createdAt.toLocaleString()}</CardDescription>

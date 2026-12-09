@@ -10,7 +10,7 @@ export default async function AccountSavedPage({ params }: { params: Promise<{ i
   const savedListings = account?.registered ? await getSavedListings(accountId) : [];
 
   return (
-    <Card className="shadow-sm">
+    <Card className="management-card shadow-sm">
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
           <Bookmark className="h-4 w-4" />

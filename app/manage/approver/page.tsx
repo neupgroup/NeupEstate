@@ -186,7 +186,7 @@ export default function IntelligencePage() {
         return (
             <div className="mt-6 space-y-2">
                 {results.map(result => (
-                    <Card key={result.propertyId}>
+                    <Card className="management-card" key={result.propertyId}>
                         <CardContent className="p-4 flex items-center justify-between">
                             <div className="flex items-center gap-4 min-w-0">
                                 <div className="flex-shrink-0">
@@ -239,7 +239,7 @@ export default function IntelligencePage() {
             </div>
 
             <div className="grid grid-cols-1 gap-6">
-                <Card>
+                <Card className="management-card">
                     <CardHeader>
                         <CardTitle>Listing Approval Agent</CardTitle>
                         <CardDescription>
@@ -274,7 +274,7 @@ export default function IntelligencePage() {
                     </CardContent>
                 </Card>
 
-                <Card>
+                <Card className="management-card">
                     <CardHeader>
                         <CardTitle>Listing Amendment Agent</CardTitle>
                         <CardDescription>
@@ -309,7 +309,7 @@ export default function IntelligencePage() {
                     </CardContent>
                 </Card>
 
-                <Card>
+                <Card className="management-card">
                     <CardHeader>
                         <CardTitle>Listing Assurance Agent</CardTitle>
                         <CardDescription>

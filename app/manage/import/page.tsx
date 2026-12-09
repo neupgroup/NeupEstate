@@ -214,7 +214,7 @@ export default function ImportListingsPage() {
       </div>
 
       <div className="grid gap-6">
-        <Card>
+        <Card className="management-card">
           <CardHeader>
             <CardTitle>Listing JSON</CardTitle>
             <CardDescription>Source data can be an array or an object with a collection path.</CardDescription>
@@ -231,7 +231,7 @@ export default function ImportListingsPage() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="management-card">
           <CardHeader>
             <CardTitle>Listing Structure</CardTitle>
             <CardDescription>Define fields, defaults, and relationship joins for the import.</CardDescription>
@@ -250,7 +250,7 @@ export default function ImportListingsPage() {
       </div>
 
       {result && (
-        <Card>
+        <Card className="management-card">
           <CardHeader>
             <CardTitle>Import Results</CardTitle>
             <CardDescription>{result.error ?? summary}</CardDescription>

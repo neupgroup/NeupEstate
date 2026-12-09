@@ -113,9 +113,7 @@ export default async function ListingsIntelligencePage({
           const summary = getListingSummary(listing);
 
           return (
-            <Card
-              key={listing.id}
-              className="rounded-none border-t-0 first:rounded-t-lg first:border-t last:rounded-b-lg hover:border-primary transition-colors"
+            <Card className="management-card rounded-none border-t-0 first:rounded-t-lg first:border-t last:rounded-b-lg hover:border-primary transition-colors" key={listing.id}
             >
               <CardHeader className="pb-3">
                 <CardTitle className="flex items-start gap-3 text-base leading-tight min-w-0">

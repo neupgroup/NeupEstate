@@ -514,7 +514,7 @@ export default async function ListingLogsPage({ params }: PageProps) {
 
       <div className="space-y-6">
         {canApproveListing && reviewRequests.length > 0 && (
-          <Card>
+          <Card className="management-card">
             <CardHeader>
               <CardTitle>Review Requests</CardTitle>
               <CardDescription>
@@ -533,7 +533,7 @@ export default async function ListingLogsPage({ params }: PageProps) {
         )}
 
         {logs.length === 0 ? (
-          <Card>
+          <Card className="management-card">
             <CardHeader>
               <CardTitle>No timeline entries</CardTitle>
               <CardDescription>
@@ -586,7 +586,7 @@ export default async function ListingLogsPage({ params }: PageProps) {
 
                 return (
                   <li key={log.id}>
-                    <Card>
+                    <Card className="management-card">
                       <CardHeader className="pb-0">
                         <div className="space-y-1">
                           <div className="flex items-center gap-2">

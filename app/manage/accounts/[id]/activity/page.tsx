@@ -11,7 +11,7 @@ export default async function AccountActivityPage({ params }: { params: Promise<
   });
 
   return (
-    <Card className="shadow-sm">
+    <Card className="management-card shadow-sm">
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
           <Activity className="h-4 w-4" />

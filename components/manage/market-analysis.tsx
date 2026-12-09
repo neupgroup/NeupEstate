@@ -46,7 +46,7 @@ export function MarketAnalysis() {
     }, []);
 
     return (
-        <Card>
+        <Card className="management-card">
             <CardHeader>
                 <CardTitle>AI-Powered Market Rate Finder</CardTitle>
                 <CardDescription>

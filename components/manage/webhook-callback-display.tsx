@@ -29,7 +29,7 @@ export function WebhookCallbackDisplay() {
     };
 
     return (
-        <Card className="max-w-6xl mx-auto">
+        <Card className="management-card max-w-6xl mx-auto">
             <CardHeader>
                 <CardTitle>Webhook Callback URL</CardTitle>
                 <CardDescription>

@@ -18,7 +18,7 @@ import { type SavedListingEntry } from '@/services/listings';
 import { Label } from '@neup/components/ui/label';
 
 const SearchResultDisplay = ({ title, children }: { title: string, children: React.ReactNode }) => (
-    <Card className="mt-6">
+    <Card className="management-card mt-6">
         <CardHeader>
             <CardTitle>{title}</CardTitle>
         </CardHeader>
@@ -76,7 +76,7 @@ export function SavedListingsDashboard({ initialSavedListings }: { initialSavedL
                     </p>
                 </div>
             </header>
-            <Card>
+            <Card className="management-card">
                 <CardHeader className="pb-3">
                     <div className="flex items-start gap-3">
                         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><Search aria-hidden="true" className="h-5 w-5" /></span>
@@ -134,7 +134,7 @@ export function SavedListingsDashboard({ initialSavedListings }: { initialSavedL
                 </SearchResultDisplay>
             )}
 
-            <Card>
+            <Card className="management-card">
                 <CardHeader>
                     <div className="flex items-start gap-3">
                         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><History aria-hidden="true" className="h-5 w-5" /></span>

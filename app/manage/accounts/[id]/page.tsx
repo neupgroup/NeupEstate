@@ -90,7 +90,7 @@ export default async function ManageAccountPage({ params }: { params: Promise<{ 
             Access control assigned to this account in the authorization system.
           </p>
         </div>
-        <Card className="shadow-sm">
+        <Card className="management-card shadow-sm">
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-base">
               <Shield className="h-4 w-4" />
@@ -181,7 +181,7 @@ export default async function ManageAccountPage({ params }: { params: Promise<{ 
           <h3 className="text-sm font-semibold">Activity</h3>
           <p className="text-xs text-muted-foreground">Latest interactions and events for this account.</p>
         </div>
-        <Card className="shadow-sm">
+        <Card className="management-card shadow-sm">
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-base">
               <Activity className="h-4 w-4" />
@@ -220,7 +220,7 @@ export default async function ManageAccountPage({ params }: { params: Promise<{ 
           <h3 className="text-sm font-semibold">Listings</h3>
           <p className="text-xs text-muted-foreground">Listings linked to this account.</p>
         </div>
-        <Card className="shadow-sm">
+        <Card className="management-card shadow-sm">
           <CardHeader className="pb-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <CardTitle className="flex items-center gap-2 text-base">
@@ -257,7 +257,7 @@ export default async function ManageAccountPage({ params }: { params: Promise<{ 
           <h3 className="text-sm font-semibold">Requirements</h3>
           <p className="text-xs text-muted-foreground">Saved preferences and needs.</p>
         </div>
-        <Card className="shadow-sm">
+        <Card className="management-card shadow-sm">
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-base">
               <Target className="h-4 w-4" />
@@ -324,7 +324,7 @@ export default async function ManageAccountPage({ params }: { params: Promise<{ 
           <h3 className="text-sm font-semibold">Saved</h3>
           <p className="text-xs text-muted-foreground">Listings bookmarked by the account.</p>
         </div>
-        <Card className="shadow-sm">
+        <Card className="management-card shadow-sm">
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-base">
               <Bookmark className="h-4 w-4" />

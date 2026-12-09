@@ -79,7 +79,7 @@ export default async function TransferListingPage({ params }: PageProps) {
         </p>
       </div>
 
-      <Card>
+      <Card className="management-card">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-lg">
             <ShieldCheck className="h-5 w-5 text-primary" />

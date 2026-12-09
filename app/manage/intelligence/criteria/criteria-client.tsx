@@ -33,7 +33,7 @@ export function IntelligenceCriteriaClient({ criteria, competitors }: { criteria
         </p>
       </div>
 
-      <Card className="overflow-hidden rounded-b-none">
+      <Card className="management-card overflow-hidden rounded-b-none">
         <button
           type="button"
           onClick={() => setIsAddOpen((open) => !open)}
@@ -112,16 +112,14 @@ export function IntelligenceCriteriaClient({ criteria, competitors }: { criteria
 
       <div className="-mt-px space-y-0">
         {criteria.length === 0 ? (
-          <Card className="rounded-none first:rounded-t-lg last:rounded-b-lg">
+          <Card className="management-card rounded-none first:rounded-t-lg last:rounded-b-lg">
             <CardContent className="py-6">
               <p className="text-sm text-muted-foreground">No criteria saved yet.</p>
             </CardContent>
           </Card>
         ) : (
           criteria.map((item) => (
-            <Card
-              key={item.id}
-              className="rounded-none border-t-0 first:rounded-t-lg first:border-t last:rounded-b-lg"
+            <Card className="management-card rounded-none border-t-0 first:rounded-t-lg first:border-t last:rounded-b-lg" key={item.id}
             >
               <CardContent className="flex flex-col gap-3 px-6 py-4 sm:flex-row sm:items-start sm:justify-between">
                 <div className="space-y-1">

@@ -15,7 +15,7 @@ export default async function UserRequirementsPage({ params }: { params: Promise
 
     return (
         <div className="space-y-6">
-            <Card>
+            <Card className="management-card">
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2">
                         <Target />

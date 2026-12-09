@@ -4,9 +4,6 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Menu } from 'lucide-react';
-import { HeaderV1 } from '@neup/components/layout/header.v1';
-import { SidebarV1 } from '@neup/components/layout/sidebar.v1';
-import { Userbar } from '@neup/components/elements/userbar';
 import { manageNav } from '@/components/manage-nav';
 import { appendWorkingProfileV1, getLongestMatchingManageNavHrefV1 } from '@/components/logic/ManageNavSelection.v1';
 
@@ -51,7 +48,7 @@ function ManageNavigation({ permissions, workingProfile, pathname }: {
   );
 }
 
-// Compose the shared header/sidebar layout without mounting another root shell.
+// Render management as a full-width workspace with its own navigation shell.
 export function ManageLayoutClient({ children, profile, permissions }: ManageLayoutClientProps) {
   const pathname = usePathname();
   const router = useRouter();
@@ -83,25 +80,32 @@ export function ManageLayoutClient({ children, profile, permissions }: ManageLay
   }
 
   return (
-    <div onClickCapture={handleProjectNavigation} className="min-h-screen w-full bg-[var(--background)] text-[var(--foreground)]">
-      <HeaderV1>
+    <div onClickCapture={handleProjectNavigation} className="min-h-screen w-full bg-background text-foreground">
+      <header className="fixed inset-x-0 top-0 z-50 flex h-16 items-center gap-4 border-b bg-background px-4 shadow-lg md:px-6">
         <Link href={manageHref} className="flex min-w-0 items-center gap-2">
-          <Image src="https://cdn.neupgroup.com/neupestate/logo.png" alt="Neup.Estate Logo" width={36} height={36} unoptimized />
-          <span className="font-headline text-lg font-bold">Neup.Estate</span>
+          <Image src="https://cdn.neupgroup.com/neupestate/logo.png" alt="Neup.Estate" width={32} height={32} unoptimized />
+          <span className="font-headline text-lg font-bold">Management</span>
         </Link>
-        <Link href={profile.neupId?.trim() ? `/@${encodeURIComponent(profile.neupId.trim())}` : '/profile'} aria-label="Open profile" className="ml-auto">
-          <Userbar displayName={profile.displayName ?? 'User'} displayImage={profile.displayImage} neupid={profile.neupId ?? ''} />
+        <Link href={profile.neupId?.trim() ? `/@${encodeURIComponent(profile.neupId.trim())}` : '/profile'} className="ml-auto flex min-w-0 items-center gap-3 rounded-full px-2 py-1 text-left hover:bg-muted" aria-label="Open profile">
+          <span className="min-w-0">
+            <span className="block max-w-40 truncate text-sm font-medium">{profile.displayName ?? 'User'}</span>
+            {profile.neupId?.trim() && <span className="block max-w-40 truncate text-xs text-muted-foreground">@{profile.neupId.trim()}</span>}
+          </span>
+          {profile.displayImage ? <Image src={profile.displayImage} alt="" width={36} height={36} unoptimized className="h-9 w-9 shrink-0 rounded-full object-cover" /> : <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-semibold">{(profile.displayName ?? 'U').slice(0, 1).toUpperCase()}</span>}
         </Link>
-        <details key={pathname} className="ml-2 md:hidden">
-          <summary aria-label="Management menu" className="cursor-pointer list-none rounded-lg p-2"><Menu className="h-5 w-5" /></summary>
-          <div className="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto border-b bg-background px-4 shadow-lg">
-            {navigation}
-          </div>
+        <details key={pathname} className="relative md:hidden">
+          <summary aria-label="Management menu" className="cursor-pointer list-none rounded-lg p-2 hover:bg-muted"><Menu className="h-5 w-5" /></summary>
+          <div className="absolute right-0 top-12 max-h-[calc(100dvh-5rem)] w-72 overflow-y-auto rounded-lg border bg-background px-4 shadow-lg">{navigation}</div>
         </details>
-      </HeaderV1>
-      <SidebarV1 sidebar={navigation}>
-        {children}
-      </SidebarV1>
+      </header>
+      <aside className="manage-sidebar-scrollbar fixed bottom-0 left-0 top-16 z-40 hidden w-64 overflow-y-auto border-r bg-background px-4 md:block" aria-label="Management navigation">
+        {navigation}
+      </aside>
+      <main id="main-content" className="management-content min-h-screen w-full pb-8 pt-20 md:ml-64 md:w-[calc(100%-16rem)] md:pt-16" tabIndex={-1}>
+        <div className="mx-auto w-full max-w-5xl px-4 pt-4 sm:px-6 lg:px-8">
+          {children}
+        </div>
+      </main>
     </div>
   );
 }

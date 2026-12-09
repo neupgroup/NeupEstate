@@ -337,7 +337,7 @@ function StatCard({
   icon: ReactNode;
 }) {
   return (
-    <Card>
+    <Card className="management-card">
       <CardHeader className="flex flex-row items-start justify-between space-y-0 pb-3">
         <div className="space-y-1">
           <CardTitle className="text-sm font-medium">{title}</CardTitle>
@@ -442,7 +442,7 @@ export default async function ManageReportPage({
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
-        <Card>
+        <Card className="management-card">
           <CardHeader>
             <CardTitle>Conversion Signals</CardTitle>
             <CardDescription>
@@ -483,7 +483,7 @@ export default async function ManageReportPage({
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="management-card">
           <CardHeader>
             <CardTitle>Inventory Health</CardTitle>
             <CardDescription>
@@ -512,7 +512,7 @@ export default async function ManageReportPage({
       </div>
 
       <div className="grid gap-4 xl:grid-cols-[1.5fr_1fr]">
-        <Card>
+        <Card className="management-card">
           <CardHeader>
             <CardTitle>Top Agents</CardTitle>
             <CardDescription>
@@ -559,7 +559,7 @@ export default async function ManageReportPage({
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="management-card">
           <CardHeader>
             <CardTitle>Recent Activity</CardTitle>
             <CardDescription>

@@ -154,7 +154,7 @@ export function EditUserForm({ user, account }: EditUserFormProps) {
     return (
         <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                <Card>
+                <Card className="management-card">
                     <CardHeader>
                         <CardTitle>Account Details</CardTitle>
                         <CardDescription>
@@ -189,7 +189,7 @@ export function EditUserForm({ user, account }: EditUserFormProps) {
                     </CardContent>
                 </Card>
 
-                 <Card>
+                 <Card className="management-card">
                     <CardHeader className="flex flex-col sm:flex-row justify-between sm:items-start gap-4">
                         <div>
                             <CardTitle>Account Demographics</CardTitle>
@@ -218,7 +218,7 @@ export function EditUserForm({ user, account }: EditUserFormProps) {
                     </CardContent>
                 </Card>
 
-                <Card>
+                <Card className="management-card">
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2"><Activity /> Engagement</CardTitle>
                          <CardDescription>A summary of the user's activities on the platform.</CardDescription>
@@ -245,7 +245,7 @@ export function EditUserForm({ user, account }: EditUserFormProps) {
                     </CardContent>
                 </Card>
 
-                 <Card>
+                 <Card className="management-card">
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2"><Link2 /> Account Linking</CardTitle>
                         <CardDescription>

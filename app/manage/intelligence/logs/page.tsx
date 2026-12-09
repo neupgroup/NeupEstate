@@ -88,7 +88,7 @@ export default async function ListingsIntelligencePage({
         </p>
       </div>
 
-      <Card className="border-primary/20 bg-gradient-to-br from-primary/5 to-background">
+      <Card className="management-card border-primary/20 bg-gradient-to-br from-primary/5 to-background">
         <CardHeader className="pb-3">
           <div className="flex items-start justify-between gap-4">
             <div className="space-y-2">
@@ -115,9 +115,7 @@ export default async function ListingsIntelligencePage({
 
       <div className="space-y-0">
         {currentListings.map((listing) => (
-          <Card
-            key={listing.id}
-            className="w-full overflow-hidden rounded-none border-t-0 first:rounded-t-lg first:border-t last:rounded-b-lg hover:border-primary transition-colors"
+          <Card className="management-card w-full overflow-hidden rounded-none border-t-0 first:rounded-t-lg first:border-t last:rounded-b-lg hover:border-primary transition-colors" key={listing.id}
           >
             <CardHeader className="min-w-0 pb-2">
               <CardTitle className="flex w-full items-start gap-2 text-base min-w-0">

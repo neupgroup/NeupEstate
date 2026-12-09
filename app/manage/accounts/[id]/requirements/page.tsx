@@ -9,7 +9,7 @@ export default async function AccountRequirementsPage({ params }: { params: Prom
   const requirements = await getRequirementByUserId(accountId);
 
   return (
-    <Card className="shadow-sm">
+    <Card className="management-card shadow-sm">
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center gap-2 text-base">
           <Target className="h-4 w-4" />

@@ -34,10 +34,10 @@ export function DailySchedule() {
     };
 
     return (
-        <div className="divide-y divide-border border rounded-lg">
+        <div className="cards-shadow divide-y overflow-hidden rounded-xl border bg-card">
             {schedule.map(task => (
                 <Dialog key={task.id}>
-                    <div className="flex items-center justify-between p-4 hover:bg-muted/50 transition-colors">
+                    <div className="flex items-center justify-between p-4 transition-colors hover:bg-muted/40">
                         <div className="flex items-center gap-4">
                             <Checkbox 
                                 id={task.id} 

@@ -99,11 +99,11 @@ export function LocationsManager({
         <p className="mt-1 text-sm text-muted-foreground">Add and maintain the location hierarchy.</p>
       </div>
       {message && <p role="status" className="text-sm text-muted-foreground">{message}</p>}
-      <Card>
+      <Card className="management-card">
         <CardHeader><CardTitle>Add location</CardTitle><CardDescription>Create a location and optionally choose its parent.</CardDescription></CardHeader>
         <CardContent><LocationFields /></CardContent>
       </Card>
-      <Card>
+      <Card className="management-card">
         <CardHeader><CardTitle>All locations</CardTitle><CardDescription>Showing {locations.length} of {totalLocations} locations</CardDescription></CardHeader>
         <CardContent className="space-y-4">
           <form onSubmit={searchAreas} className="flex flex-col gap-2 sm:flex-row">

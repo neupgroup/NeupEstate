@@ -2,6 +2,65 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Give the management navigation a narrow, theme-aware scrollbar. */
+.manage-sidebar-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, hsl(var(--primary)) 28%, transparent) transparent;
+  scrollbar-gutter: stable;
+}
+
+.manage-sidebar-scrollbar::-webkit-scrollbar {
+  width: 8px;
+}
+
+.manage-sidebar-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+  margin-block: 10px;
+}
+
+.manage-sidebar-scrollbar::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: color-mix(in srgb, hsl(var(--primary)) 25%, transparent);
+  background-clip: content-box;
+}
+
+.manage-sidebar-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, hsl(var(--primary)) 45%, transparent);
+  background-clip: content-box;
+}
+
+/* Use one tight, slightly stronger shadow throughout the management workspace. */
+.management-content {
+  --cards-shadow: 0 1px 4px color-mix(in srgb, var(--foreground) 12%, transparent);
+}
+
+.management-content .management-card,
+.management-content .cards-shadow {
+  box-shadow: var(--cards-shadow);
+}
+
+/* Give management cards clear separation and a consistent asymmetrical shape. */
+.management-content .management-card {
+  border-radius: 1.35rem 1.35rem 1rem 1rem;
+  border-color: transparent;
+}
+
+/* Set card header icons in a soft theme-colored tile, separate from the text. */
+.management-content [class~="bg-card"] > div:first-child svg {
+  box-sizing: content-box;
+  flex: none;
+  padding: 0.65rem;
+  border: 1px solid color-mix(in srgb, hsl(var(--primary)) 12%, transparent);
+  border-radius: 0.85rem;
+  background: color-mix(in srgb, hsl(var(--primary)) 8%, white);
+  color: hsl(var(--primary));
+}
+
+[data-theme="dark"] .management-content [class~="bg-card"] > div:first-child svg {
+  background: color-mix(in srgb, hsl(var(--primary)) 18%, hsl(var(--card)));
+}
+
 @layer base {
 
   :root {

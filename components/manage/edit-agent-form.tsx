@@ -132,7 +132,7 @@ export function EditAgentForm({ agent, users }: EditAgentFormProps) {
     };
 
     return (
-        <Card className="max-w-6xl mx-auto">
+        <Card className="management-card max-w-6xl mx-auto">
             <CardHeader>
                 <div className="flex flex-col sm:flex-row justify-between sm:items-start gap-4">
                     <div>

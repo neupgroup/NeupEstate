@@ -5,7 +5,7 @@ import { useTransition } from 'react';
 import { acceptAgencyAgentMapAction } from '@/services/agency';
 import { Badge } from '@neup/components/ui/badge';
 import { Button } from '@neup/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@neup/components/ui/card';
+import { Card, CardContent } from '@neup/components/ui/card';
 import { useToast } from '@neup/core/hooks/useToast';
 
 export type AgencyInvitationItem = {
@@ -45,13 +45,7 @@ export function AgencyInvitationsCard({ invitations }: Props) {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Agency Invitations</CardTitle>
-        <CardDescription>
-          Invitations sent to your account. Accept an invitation to activate access.
-        </CardDescription>
-      </CardHeader>
+    <Card className="management-card">
       <CardContent className="space-y-3">
         {invitations.length > 0 ? (
           invitations.map((invitation) => (

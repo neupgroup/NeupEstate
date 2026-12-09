@@ -86,7 +86,7 @@ export default function CreateAgentPage() {
     }
 
     return (
-        <Card className="max-w-6xl mx-auto">
+        <Card className="management-card max-w-6xl mx-auto">
             <CardHeader>
                 <CardTitle>Create New Agent</CardTitle>
                 <CardDescription>Fill out the form below to add a new agent.</CardDescription>

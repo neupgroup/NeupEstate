@@ -59,7 +59,7 @@ export default function CreateAgencyPage() {
     }
 
     return (
-        <Card className="max-w-6xl mx-auto">
+        <Card className="management-card max-w-6xl mx-auto">
             <CardHeader>
                 <CardTitle>Create New Agency</CardTitle>
                 <CardDescription>Fill out the form below to add a new agency.</CardDescription>

@@ -15,7 +15,7 @@ export default async function UserActivityPage({ params }: { params: Promise<{ i
 
     return (
         <div className="space-y-6">
-            <Card>
+            <Card className="management-card">
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2">
                         <List />

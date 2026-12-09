@@ -129,7 +129,7 @@ export function AgentMapManager({
       </div>
 
       {showAgencySelector ? (
-        <Card>
+        <Card className="management-card">
           <CardHeader>
             <CardTitle>Select Agency</CardTitle>
             <CardDescription>Switch the agency context before inviting or reviewing agents.</CardDescription>
@@ -166,7 +166,7 @@ export function AgentMapManager({
         </Card>
       ) : null}
 
-      <Card>
+      <Card className="management-card">
         <CardHeader>
           <CardTitle>Invited Agents</CardTitle>
           <CardDescription>

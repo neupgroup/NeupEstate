@@ -140,7 +140,7 @@ export default async function ManageCustomizationPage({
       ) : null}
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        <Card>
+        <Card className="management-card">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Settings2 className="h-4 w-4" />
@@ -164,7 +164,7 @@ export default async function ManageCustomizationPage({
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="management-card">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Settings2 className="h-4 w-4" />
@@ -188,7 +188,7 @@ export default async function ManageCustomizationPage({
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="management-card">
           <CardHeader>
             <CardTitle>Current State</CardTitle>
             <CardDescription>

@@ -66,7 +66,7 @@ export default function CompetitionPage() {
         </div>
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {competitorSnapshots.map((competitor) => (
-            <Card key={competitor.name}>
+            <Card className="management-card" key={competitor.name}>
               <CardHeader>
                 <CardTitle className="text-base">{competitor.name}</CardTitle>
                 <CardDescription>{competitor.focus}</CardDescription>
@@ -93,7 +93,7 @@ export default function CompetitionPage() {
             Weekly indicators from your core markets.
           </p>
         </div>
-        <Card>
+        <Card className="management-card">
           <CardContent className="grid gap-4 pt-6 sm:grid-cols-2 lg:grid-cols-4">
             {marketPulse.map((metric) => (
               <div key={metric.label} className="space-y-1">
@@ -116,7 +116,7 @@ export default function CompetitionPage() {
         </div>
         <div className="grid gap-4 md:grid-cols-2">
           {tools.map((tool) => (
-            <Card key={tool.title}>
+            <Card className="management-card" key={tool.title}>
               <CardHeader>
                 <CardTitle className="text-base">{tool.title}</CardTitle>
                 <CardDescription>{tool.description}</CardDescription>

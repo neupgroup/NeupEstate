@@ -61,7 +61,7 @@ export function CompetitionIndexClient({ initialCompetitors }: { initialCompetit
         </p>
       </div>
 
-      <Card>
+      <Card className="management-card">
         <CardHeader>
           <CardTitle className="text-base">Add Competitor</CardTitle>
         </CardHeader>

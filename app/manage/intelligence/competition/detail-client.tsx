@@ -199,7 +199,7 @@ export function CompetitionDetailClient({
         <Badge variant="secondary">{currentCompetitor.sources.length} sources</Badge>
       </div>
 
-      <Card>
+      <Card className="management-card">
         <CardHeader>
           <CardTitle className="text-base">Crawl Rules</CardTitle>
         </CardHeader>
@@ -217,7 +217,7 @@ export function CompetitionDetailClient({
         </CardContent>
       </Card>
 
-      <Card>
+      <Card className="management-card">
         <CardHeader>
           <CardTitle className="text-base">Add Source</CardTitle>
         </CardHeader>
@@ -267,7 +267,7 @@ export function CompetitionDetailClient({
         </CardContent>
       </Card>
 
-      <Card>
+      <Card className="management-card">
         <CardHeader className="flex flex-row items-center justify-between gap-4">
           <CardTitle className="text-base">Crawl Sources</CardTitle>
           <Button onClick={handleCrawlSources} disabled={isPending || isCrawling || currentCompetitor.sources.length === 0}>

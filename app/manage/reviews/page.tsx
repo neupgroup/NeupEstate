@@ -24,7 +24,7 @@ export default async function ManageReviewsPage() {
             <h2 className="text-2xl font-semibold leading-none tracking-tight">
                 Reviews
             </h2>
-            <Card>
+            <Card className="management-card">
                 <CardHeader>
                     <CardTitle>Recent Reviews</CardTitle>
                     <CardDescription>

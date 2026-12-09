@@ -33,7 +33,7 @@ async function getStats() {
 
 const StatCard = ({ title, value, icon, description }: { title: string, value: string | number, icon: React.ReactNode, description: string }) => {
     return (
-        <Card>
+        <Card className="management-card">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium">
                     {title}
@@ -73,48 +73,60 @@ export default async function ManageDashboardPage() {
 
     return (
         <div className="space-y-8">
-            <div>
-                <h2 className="text-2xl font-semibold tracking-tight">At a glance</h2>
-                <p className="text-sm text-muted-foreground">
-                    An overview of your real estate business.
-                </p>
-            </div>
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-                <StatCard 
-                    title="Properties Listed This Week"
-                    value={stats.listedThisWeek}
-                    icon={<Home className="h-4 w-4 text-muted-foreground" />}
-                    description="New properties added in the last 7 days."
-                />
-                <StatCard 
-                    title="Properties Sold This Week"
-                    value={stats.soldThisWeek}
-                    icon={<DollarSign className="h-4 w-4 text-muted-foreground" />}
-                    description="Sales completed in the last 7 days."
-                />
-                    <StatCard 
-                    title="Total Meetings This Week"
-                    value={stats.meetingsThisWeek}
-                    icon={<CalendarCheck className="h-4 w-4 text-muted-foreground" />}
-                    description="Scheduled client meetings this week."
-                />
-                <StatCard 
-                    title="Pending Properties"
-                    value={stats.pendingCount}
-                    icon={<Clock className="h-4 w-4 text-muted-foreground" />}
-                    description="Properties awaiting your approval."
-                />
-            </div>
+            <section className="space-y-3">
+                <div>
+                    <h2 className="text-2xl font-semibold tracking-tight">At a glance</h2>
+                    <p className="text-sm text-muted-foreground">
+                        An overview of your real estate business.
+                    </p>
+                </div>
+                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+                    <StatCard
+                        title="Properties Listed This Week"
+                        value={stats.listedThisWeek}
+                        icon={<Home className="h-4 w-4 text-muted-foreground" />}
+                        description="New properties added in the last 7 days."
+                    />
+                    <StatCard
+                        title="Properties Sold This Week"
+                        value={stats.soldThisWeek}
+                        icon={<DollarSign className="h-4 w-4 text-muted-foreground" />}
+                        description="Sales completed in the last 7 days."
+                    />
+                    <StatCard
+                        title="Total Meetings This Week"
+                        value={stats.meetingsThisWeek}
+                        icon={<CalendarCheck className="h-4 w-4 text-muted-foreground" />}
+                        description="Scheduled client meetings this week."
+                    />
+                    <StatCard
+                        title="Pending Properties"
+                        value={stats.pendingCount}
+                        icon={<Clock className="h-4 w-4 text-muted-foreground" />}
+                        description="Properties awaiting your approval."
+                    />
+                </div>
+            </section>
 
-            <AgencyInvitationsCard invitations={invitationCards} />
+            <section className="space-y-3">
+                <div>
+                    <h2 className="text-2xl font-semibold tracking-tight">Agency Invitations</h2>
+                    <p className="text-sm text-muted-foreground">
+                        Invitations sent to your account. Accept an invitation to activate access.
+                    </p>
+                </div>
+                <AgencyInvitationsCard invitations={invitationCards} />
+            </section>
             
-            <div>
-                <h2 className="text-2xl font-semibold tracking-tight">Schedule for the day</h2>
-                <p className="text-sm text-muted-foreground">
-                    A list of your appointments and tasks for today. Click on a task to view client details.
-                </p>
-            </div>
-            <DailySchedule />
+            <section className="space-y-3">
+                <div>
+                    <h2 className="text-2xl font-semibold tracking-tight">Schedule for the day</h2>
+                    <p className="text-sm text-muted-foreground">
+                        A list of your appointments and tasks for today. Click on a task to view client details.
+                    </p>
+                </div>
+                <DailySchedule />
+            </section>
         </div>
     );
 }

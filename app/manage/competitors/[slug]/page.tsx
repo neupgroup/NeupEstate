@@ -40,7 +40,7 @@ export default async function CompetitorDetailPage({ params }: { params: Promise
         {competitor.sources.length ? (
           <div className="space-y-2">
             {competitor.sources.map((source) => (
-              <Card key={source.id}>
+              <Card className="management-card" key={source.id}>
                 <CardContent className="flex flex-col gap-1 p-4 sm:flex-row sm:items-start sm:gap-4">
                   <span className="w-24 shrink-0 text-sm font-medium capitalize">{source.type}</span>
                   <a href={source.value} target="_blank" rel="noreferrer" className="break-all text-sm text-primary underline">{source.value}</a>
@@ -48,7 +48,7 @@ export default async function CompetitorDetailPage({ params }: { params: Promise
               </Card>
             ))}
           </div>
-        ) : <Card><CardContent className="p-4 text-sm text-muted-foreground">No sources configured.</CardContent></Card>}
+        ) : <Card className="management-card"><CardContent className="p-4 text-sm text-muted-foreground">No sources configured.</CardContent></Card>}
       </section>
 
       <section aria-labelledby="competitor-listings-heading" className="space-y-3">
@@ -59,13 +59,13 @@ export default async function CompetitorDetailPage({ params }: { params: Promise
         {competitor.listings.length ? (
           <div className="space-y-2">
             {competitor.listings.map((listing) => (
-              <Card key={listing.id}>
+              <Card className="management-card" key={listing.id}>
                 <CardHeader className="pb-2"><CardTitle className="text-base">{listing.title}</CardTitle></CardHeader>
                 <CardContent className="text-sm text-muted-foreground">{listing.purpose}{listing.isSold ? ' · Sold' : ''}</CardContent>
               </Card>
             ))}
           </div>
-        ) : <Card><CardContent className="p-4 text-sm text-muted-foreground">No listings recorded.</CardContent></Card>}
+        ) : <Card className="management-card"><CardContent className="p-4 text-sm text-muted-foreground">No listings recorded.</CardContent></Card>}
       </section>
     </div>
   );

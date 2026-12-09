@@ -74,7 +74,7 @@ export default async function IntelligencePage() {
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-2">
         {sections.map((s) => (
           <Link key={s.href} href={s.href}>
-            <Card className="hover:border-primary transition-colors cursor-pointer h-full">
+            <Card className="management-card hover:border-primary transition-colors cursor-pointer h-full">
               <CardHeader className="flex flex-row items-center gap-4 pb-2">
                 {s.icon}
                 <CardTitle className="text-lg">{s.title}</CardTitle>
@@ -87,7 +87,7 @@ export default async function IntelligencePage() {
         ))}
       </div>
 
-      <Card>
+      <Card className="management-card">
         <CardHeader className="pb-3">
           <CardTitle className="text-lg">Recent Alerts</CardTitle>
           <CardDescription>

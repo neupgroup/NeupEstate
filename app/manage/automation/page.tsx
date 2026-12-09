@@ -46,7 +46,7 @@ function SitemapCheckupProgress({ results }: { results: SitemapCheckResult[] }) 
     }
 
     return (
-        <Card>
+        <Card className="management-card">
             <CardHeader>
                 <CardTitle>Sitemap Checkup Status</CardTitle>
                 <CardDescription>
@@ -326,7 +326,7 @@ export default function AutomationPage() {
 
     return (
         <div className="space-y-6 max-w-6xl mx-auto">
-            <Card>
+            <Card className="management-card">
                 <CardHeader>
                     <CardTitle>Sitemap Automation</CardTitle>
                     <CardDescription>
@@ -342,7 +342,7 @@ export default function AutomationPage() {
                 </CardContent>
             </Card>
 
-            <Card>
+            <Card className="management-card">
                 <CardHeader>
                     <CardTitle>Tracked Sitemaps</CardTitle>
                 </CardHeader>
