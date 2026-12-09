@@ -246,7 +246,7 @@ export default function ListingCreationStepPage() {
     if (step === 'road-access') return <ListingRoadAccessSection fields={draft.fields} setField={setField} />;
     if (step === 'location') return <ListingLocationSection draft={draft} onDraftChange={updateDraft} manualLocation={manualLocation} onManualLocationChange={setManualLocation} />;
     if (step === 'pricing') return <ListingPricingSection fields={draft.fields} setField={setField} />;
-    return <ListingTitleDescriptionSection fields={draft.fields} setField={setField} />;
+    return <ListingTitleDescriptionSection draft={draft} setField={setField} />;
   }
 }
 
