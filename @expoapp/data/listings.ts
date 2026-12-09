@@ -4,6 +4,7 @@ import * as SecureStore from 'expo-secure-store';
 import { FileSystemUploadType, uploadAsync } from 'expo-file-system/legacy';
 
 const DEFAULT_API_BASE_URL = 'https://neupgroup.com/estate';
+let lastNominatimRequestAt = 0;
 
 type ListingResponse = {
   success?: boolean;
@@ -24,7 +25,8 @@ export type ListingAnalytics = { listing: { slug: string; title: string }; inter
 
 type ListingRequest = { path: string; query?: ApiQuery; method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'; body?: BodyInit | Record<string, unknown> | unknown[] | null };
 
-export type ListingLocationOption = { id: string; title: string; type: string; parent?: { title: string } | null };
+export type ListingLocationOption = { id: string; title: string; type: string; childOf?: string | null; parent?: ListingLocationOption | null };
+export type ListingPhotoLocation = { latitude: number; longitude: number; displayName: string; searchQuery: string };
 export type ListingCreationPayload = {
   basics: { type: string; nature: string[]; purpose: string };
   media: { type: string; meta: Record<string, unknown> | string; resource: string; alt?: string }[];
@@ -122,10 +124,39 @@ export async function searchListingLocations(query: string) {
   const response = await runApi<{ data?: ListingLocationOption[]; success?: boolean; error?: string }>({
     baseUrl: new URL(apiBase).origin,
     path: `${apiBase}/bridge/api.v1/locations`,
-    query: { query, status: 'active', limit: 20 },
+    query: { query, status: 'active', limit: 20, full: true },
   });
   if (!response.ok) throw new Error('Unable to load matching locations.');
   return response.body.data ?? [];
+}
+
+// Add a missing location beneath a selected active administrative parent.
+export async function createListingLocation(input: { title: string; type: string; parentId: string }): Promise<ListingLocationOption> {
+  const response = await requestListingApi({ path: '/bridge/api.v1/locations', method: 'POST', body: input });
+  const body = response.body as { success?: boolean; data?: ListingLocationOption; error?: string | { description?: string } };
+  if (!response.ok || body?.success === false || !body?.data?.id) {
+    const error = body?.error;
+    const description = typeof error === 'string' ? error : error && typeof error === 'object' ? error.description : undefined;
+    throw new Error(description || 'Unable to add this location.');
+  }
+  return body.data as ListingLocationOption;
+}
+
+// Reverse geocode GPS coordinates embedded in a listing photo with Nominatim.
+export async function reverseGeocodeListingPhoto(latitude: number, longitude: number): Promise<ListingPhotoLocation | null> {
+  const requestDelay = Math.max(0, 1000 - (Date.now() - lastNominatimRequestAt));
+  if (requestDelay > 0) await new Promise((resolve) => setTimeout(resolve, requestDelay));
+  lastNominatimRequestAt = Date.now();
+  const query = new URLSearchParams({ format: 'jsonv2', addressdetails: '1', zoom: '14', lat: String(latitude), lon: String(longitude) });
+  const response = await fetch(`https://nominatim.openstreetmap.org/reverse?${query.toString()}`, {
+    headers: { 'Accept-Language': 'en', 'User-Agent': 'NeupEstate/1.0 (https://neupgroup.com)' },
+  });
+  if (!response.ok) return null;
+  const result = await response.json() as { display_name?: string; address?: Record<string, string> };
+  if (!result.display_name) return null;
+  const address = result.address ?? {};
+  const searchQuery = address.neighbourhood || address.suburb || address.village || address.town || address.city || address.county || address.state || result.display_name;
+  return { latitude, longitude, displayName: result.display_name, searchQuery };
 }
 
 // Search properties through the application's listing search endpoint.

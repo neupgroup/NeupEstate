@@ -2,13 +2,14 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Alert, Animated, Image, KeyboardAvoidingView, Platform, Pressable, StyleSheet, TextInput, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
+import { SymbolView } from 'expo-symbols';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Text } from '@neup/components/ui/text';
 import { HeaderFloating, HeaderStatic } from '@neup/components/ui/header';
 import { AppButton as Button } from '@/components/elements/app-button';
 import { BaseIcon } from '@/components/elements/base-icon';
-import { createListing, searchListingLocations, uploadListingPhoto, type ListingCreationPayload, type ListingLocationOption } from '@/data/listings';
+import { createListing, createListingLocation, reverseGeocodeListingPhoto, searchListingLocations, uploadListingPhoto, type ListingCreationPayload, type ListingLocationOption } from '@/data/listings';
 import { getListingCreationDraft, saveListingCreationDraft, type ListingCreationDraft } from '@/data/listing-creation-draft';
 import theme from '@base/theme.json';
 
@@ -30,7 +31,15 @@ export default function ListingCreationStepPage() {
   const stepIndex = steps.indexOf(step);
   const [draft, setDraft] = useState<ListingCreationDraft>(() => getListingCreationDraft());
   const [locationOptions, setLocationOptions] = useState<ListingLocationOption[]>([]);
+  const [parentLocationOptions, setParentLocationOptions] = useState<ListingLocationOption[]>([]);
   const [locationLoading, setLocationLoading] = useState(false);
+  const [parentLocationLoading, setParentLocationLoading] = useState(false);
+  const [creatingLocation, setCreatingLocation] = useState(false);
+  const [newLocationTitle, setNewLocationTitle] = useState('');
+  const [newLocationType, setNewLocationType] = useState('locality');
+  const [parentLocationQuery, setParentLocationQuery] = useState('');
+  const [parentLocation, setParentLocation] = useState<ListingLocationOption | null>(null);
+  const [savingLocation, setSavingLocation] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -67,6 +76,29 @@ export default function ListingCreationStepPage() {
     };
   }, [draft.location?.title, draft.locationQuery, step]);
 
+  // Search existing administrative parents while the user adds a missing community or ward.
+  useEffect(() => {
+    if (!creatingLocation || parentLocationQuery.trim().length < 2) {
+      setParentLocationOptions([]);
+      return;
+    }
+    let active = true;
+    setParentLocationLoading(true);
+    const timeout = setTimeout(() => {
+      void searchListingLocations(parentLocationQuery.trim()).then((locations) => {
+        if (active) setParentLocationOptions(locations.filter((location) => location.type !== 'locality' && location.type !== 'ward'));
+      }).catch(() => {
+        if (active) setParentLocationOptions([]);
+      }).finally(() => {
+        if (active) setParentLocationLoading(false);
+      });
+    }, 250);
+    return () => {
+      active = false;
+      clearTimeout(timeout);
+    };
+  }, [creatingLocation, parentLocationQuery]);
+
   // Open the photo library and upload all selected photos before allowing the next page.
   async function choosePhotos() {
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -74,7 +106,7 @@ export default function ListingCreationStepPage() {
       Alert.alert('Photo access needed', 'Allow photo access to select listing photos.');
       return;
     }
-    const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsMultipleSelection: true, quality: 0.82 });
+    const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsMultipleSelection: true, exif: true, quality: 0.82 });
     if (!result.canceled && result.assets.length) await uploadPhotos(result.assets);
   }
 
@@ -85,7 +117,7 @@ export default function ListingCreationStepPage() {
       Alert.alert('Camera access needed', 'Allow camera access to capture a listing photo.');
       return;
     }
-    const result = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.82 });
+    const result = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], exif: true, quality: 0.82 });
     if (!result.canceled && result.assets.length) await uploadPhotos(result.assets);
   }
 
@@ -93,17 +125,55 @@ export default function ListingCreationStepPage() {
   async function uploadPhotos(assets: ImagePicker.ImagePickerAsset[]) {
     setUploading(true);
     try {
+      const photoLocation = await findPhotoLocation(assets);
       const media = await Promise.all(assets.map(async (asset) => ({
         type: asset.mimeType || 'image/jpeg',
         meta: { fileName: asset.fileName ?? null, width: asset.width, height: asset.height },
         resource: await uploadListingPhoto({ uri: asset.uri, fileName: asset.fileName, mimeType: asset.mimeType }),
         alt: asset.fileName ?? '',
       })));
-      updateDraft({ media: [...draft.media, ...media] });
+      updateDraft({ media: [...draft.media, ...media], ...(photoLocation && !draft.location ? { photoLocation, locationGeo: { latitude: photoLocation.latitude, longitude: photoLocation.longitude }, locationQuery: photoLocation.searchQuery } : {}) });
     } catch (error) {
       Alert.alert('Photo upload failed', error instanceof Error ? error.message : 'Unable to upload the selected photos.');
     } finally {
       setUploading(false);
+    }
+  }
+
+  // Find the first valid embedded GPS coordinate and turn it into a location suggestion.
+  async function findPhotoLocation(assets: ImagePicker.ImagePickerAsset[]) {
+    for (const asset of assets) {
+      const coordinates = photoCoordinates(asset.exif as Record<string, unknown> | null | undefined);
+      if (!coordinates) continue;
+      try {
+        const location = await reverseGeocodeListingPhoto(coordinates.latitude, coordinates.longitude);
+        if (location) return location;
+      } catch {
+        return null;
+      }
+    }
+    return null;
+  }
+
+  // Create the missing location beneath the selected administrative parent and select it.
+  async function saveNewLocation() {
+    if (!newLocationTitle.trim() || !parentLocation) {
+      Alert.alert('Complete the location', 'Enter a name and select its parent administrative location.');
+      return;
+    }
+    setSavingLocation(true);
+    try {
+      const location = await createListingLocation({ title: newLocationTitle.trim(), type: newLocationType, parentId: parentLocation.id });
+      updateDraft({ location, locationQuery: location.title, locationGeo: draft.photoLocation ? { latitude: draft.photoLocation.latitude, longitude: draft.photoLocation.longitude } : null });
+      setCreatingLocation(false);
+      setNewLocationTitle('');
+      setParentLocationQuery('');
+      setParentLocation(null);
+      setParentLocationOptions([]);
+    } catch (error) {
+      Alert.alert('Could not add location', error instanceof Error ? error.message : 'Please check the location details and try again.');
+    } finally {
+      setSavingLocation(false);
     }
   }
 
@@ -175,7 +245,7 @@ export default function ListingCreationStepPage() {
         type: draft.fields.roadType,
         ...(draft.fields.roadFacing ? { directionFromProperty: draft.fields.roadFacing } : {}),
       },
-      location: { id: draft.location.id },
+      location: { id: draft.location.id, ...(draft.locationGeo ? { geo: draft.locationGeo } : {}) },
       pricing: { listed: Number(draft.fields.price), priceCurrency: draft.fields.currency, basis: draft.fields.priceBasis, priceDisplayMode: 'show-price' },
       listingCopy: { title: draft.fields.title.trim(), description: draft.fields.description.trim() },
     };
@@ -231,16 +301,20 @@ export default function ListingCreationStepPage() {
     if (step === 'photos') return <>
       <View style={styles.photoActions}>
         <Pressable accessibilityRole="button" accessibilityLabel="Choose photos" disabled={uploading} style={({ pressed }) => [styles.photoActionCard, pressed && styles.choicePressed, uploading && styles.photoActionDisabled]} onPress={() => void choosePhotos()}>
-          <BaseIcon name="add" size={24} color="#658b4f" />
+          <SymbolView name={{ ios: 'plus', android: 'add', web: 'add' }} size={26} tintColor="#658b4f" />
         </Pressable>
         <Pressable accessibilityRole="button" accessibilityLabel="Take a photo" disabled={uploading} style={({ pressed }) => [styles.photoActionCard, pressed && styles.choicePressed, uploading && styles.photoActionDisabled]} onPress={() => void capturePhoto()}>
-          <BaseIcon name="camera" size={24} color="#658b4f" />
+          <SymbolView name={{ ios: 'camera', android: 'photo_camera', web: 'photo_camera' }} size={26} tintColor="#658b4f" />
         </Pressable>
-        {[0, 1, 2, 3].map((placeholder) => <View key={`photo-placeholder-${placeholder}`} style={styles.photoActionCard} accessibilityElementsHidden />)}
-      </View>
-      <View style={styles.photos}>
-        {draft.media.map((photo, index) => <View key={`${photo.resource}-${index}`} style={styles.photoCard}><Image source={{ uri: photo.resource }} style={styles.photoImage} /><Button variant="outlined" onPress={() => updateDraft({ media: draft.media.filter((_, photoIndex) => photoIndex !== index) })}><Text>Remove</Text></Button></View>)}
-        {uploading && <PhotoUploadSkeleton />}
+        {Array.from({ length: Math.max(8, draft.media.length + (uploading ? 1 : 0)) }, (_, index) => {
+          const photo = draft.media[index];
+          return photo ? <View key={`${photo.resource}-${index}`} style={styles.photoCard}>
+            <Image source={{ uri: photo.resource }} style={styles.photoImage} />
+            <Pressable accessibilityRole="button" accessibilityLabel={`Remove photo ${index + 1}`} style={styles.photoRemoveButton} onPress={() => updateDraft({ media: draft.media.filter((_, photoIndex) => photoIndex !== index) })}>
+              <SymbolView name={{ ios: 'xmark', android: 'close', web: 'close' }} size={14} tintColor="#173d35" />
+            </Pressable>
+          </View> : <View key={`photo-placeholder-${index}`} style={[styles.photoCard, styles.photoSkeletonImage]} accessibilityElementsHidden />;
+        })}
       </View>
     </>;
     if (step === 'details') return <>
@@ -271,10 +345,25 @@ export default function ListingCreationStepPage() {
       <Field label="Road facing" value={draft.fields.roadFacing} onChangeText={(value) => setField('roadFacing', value)} />
     </>;
     if (step === 'location') return <>
-      <Field label="Search location" value={draft.locationQuery} onChangeText={(locationQuery) => updateDraft({ locationQuery, location: null })} />
+      {draft.photoLocation && !draft.location && <Text name="caption" style={styles.helper}>Detected from photo: {draft.photoLocation.displayName}</Text>}
+      <Field label="Location" placeholder="Search and select" value={draft.locationQuery} onChangeText={(locationQuery) => updateDraft({ locationQuery, location: null, locationGeo: null })} />
+      {draft.photoLocation && <Text name="caption" style={styles.locationAttribution}>Location lookup © OpenStreetMap contributors</Text>}
       {locationLoading && <ActivityIndicator color="#557d54" />}
-      {locationOptions.map((location) => <Button key={location.id} variant="outlined" style={styles.locationOption} onPress={() => { updateDraft({ location, locationQuery: location.title }); setLocationOptions([]); }}><Text>{location.title}{location.parent?.title ? `, ${location.parent.title}` : ''}</Text></Button>)}
-      {draft.location && <Text name="caption" style={styles.helper}>Selected: {draft.location.title}</Text>}
+      {locationOptions.map((location) => <Button key={location.id} variant="outlined" style={styles.locationOption} onPress={() => { updateDraft({ location, locationQuery: location.title, locationGeo: draft.photoLocation ? { latitude: draft.photoLocation.latitude, longitude: draft.photoLocation.longitude } : null }); setLocationOptions([]); }}><Text>{location.title}{location.parent?.title ? `, ${location.parent.title}` : ''} · {locationTypeLabel(location.type, location.parent?.type)}</Text></Button>)}
+      {draft.location && <ReadOnlyLocationHierarchy location={draft.location} />}
+      {!creatingLocation ? <Button variant="outlined" style={styles.locationOption} onPress={() => setCreatingLocation(true)}><Text>Add a missing tole, ward, or administrative location</Text></Button> : <View style={styles.locationCreateForm}>
+        <Text name="title3" style={styles.locationCreateTitle}>Add a location</Text>
+        <Field label="Location name" value={newLocationTitle} onChangeText={setNewLocationTitle} />
+        <Choices label="Location level" values={['Tole / community', 'Ward', 'Municipality', 'Rural municipality', 'Sub-metropolitan city', 'Metropolitan city', 'District']} selected={[locationTypeLabel(newLocationType)]} onSelect={(value) => { setNewLocationType(locationTypeFromLabel(value)); setParentLocation(null); }} />
+        <Field label="Search parent administrative location" value={parentLocationQuery} onChangeText={(value) => { setParentLocationQuery(value); setParentLocation(null); }} />
+        {parentLocationLoading && <ActivityIndicator color="#557d54" />}
+        {parentLocationOptions.filter((location) => isValidLocationParent(newLocationType, location.type)).map((location) => <Button key={location.id} variant="outlined" style={styles.locationOption} onPress={() => { setParentLocation(location); setParentLocationQuery(''); setParentLocationOptions([]); }}><Text>{location.title}{location.parent?.title ? `, ${location.parent.title}` : ''} · {locationTypeLabel(location.type, location.parent?.type)}</Text></Button>)}
+        {parentLocation && <Text name="caption" style={styles.helper}>Parent: {parentLocation.title}</Text>}
+        <View style={styles.locationCreateActions}>
+          <Button variant="outlined" style={styles.locationCreateButton} disabled={savingLocation} onPress={() => setCreatingLocation(false)}><Text>Cancel</Text></Button>
+          <Button variant="solid" style={[styles.locationCreateButton, styles.primaryButton]} disabled={savingLocation} loading={savingLocation} onPress={() => void saveNewLocation()}><Text style={styles.primaryText}>{savingLocation ? 'Adding…' : 'Add and select'}</Text></Button>
+        </View>
+      </View>}
     </>;
     if (step === 'pricing') return <>
       <Field label="Asking price" value={draft.fields.price} onChangeText={(value) => setField('price', value)} numeric />
@@ -318,6 +407,66 @@ function sectionHeader(step: ListingStep): string {
   return labels[step];
 }
 
+// Show readable names for the location type identifiers used by the location records.
+function locationTypeLabel(type: string, parentType?: string): string {
+  if (type === 'area') return parentType === 'province' ? 'District' : 'Area';
+  const labels: Record<string, string> = {
+    locality: 'Locality', ward: 'Ward', municipality: 'Administrative Area', ruralMunicipality: 'Administrative Area',
+    subMetropolitanCity: 'Administrative Area', metropolitanCity: 'Administrative Area', province: 'Province', country: 'Country',
+  };
+  return labels[type] ?? type;
+}
+
+// Convert a user-facing location level into the stored location type.
+function locationTypeFromLabel(label: string): string {
+  const types: Record<string, string> = {
+    'Tole / community': 'locality', Ward: 'ward', Municipality: 'municipality', 'Rural municipality': 'ruralMunicipality',
+    'Sub-metropolitan city': 'subMetropolitanCity', 'Metropolitan city': 'metropolitanCity', District: 'area',
+  };
+  return types[label] ?? 'locality';
+}
+
+// Require parents to match the location hierarchy before offering them for selection.
+function isValidLocationParent(childType: string, parentType: string): boolean {
+  if (childType === 'area') return parentType === 'province';
+  if (['municipality', 'ruralMunicipality', 'subMetropolitanCity', 'metropolitanCity'].includes(childType)) return parentType === 'area';
+  if (childType === 'ward') return ['municipality', 'ruralMunicipality', 'subMetropolitanCity', 'metropolitanCity'].includes(parentType);
+  if (childType === 'locality') return ['ward', 'municipality', 'ruralMunicipality', 'subMetropolitanCity', 'metropolitanCity'].includes(parentType);
+  return false;
+}
+
+// Read GPS coordinates from common EXIF numeric, decimal, or degrees-minutes-seconds values.
+function photoCoordinates(exif: Record<string, unknown> | null | undefined): { latitude: number; longitude: number } | null {
+  if (!exif) return null;
+  const coordinate = (value: unknown, reference: unknown) => {
+    const parts = Array.isArray(value) ? value.map(exifNumber) : [exifNumber(value)];
+    if (parts.some((part) => part === null)) return null;
+    const degrees = parts[0] ?? 0;
+    const minutes = parts[1] ?? 0;
+    const seconds = parts[2] ?? 0;
+    const decimal = degrees + minutes / 60 + seconds / 3600;
+    return typeof reference === 'string' && ['S', 'W'].includes(reference.toUpperCase()) ? -decimal : decimal;
+  };
+  const latitude = coordinate(exif.GPSLatitude ?? exif.latitude, exif.GPSLatitudeRef ?? exif.latitudeRef);
+  const longitude = coordinate(exif.GPSLongitude ?? exif.longitude, exif.GPSLongitudeRef ?? exif.longitudeRef);
+  return latitude !== null && longitude !== null && Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180
+    ? { latitude, longitude }
+    : null;
+}
+
+// Convert EXIF rational values and numeric strings into decimal components.
+function exifNumber(value: unknown): number | null {
+  if (typeof value === 'number' && Number.isFinite(value)) return value;
+  if (typeof value === 'string' && value.trim() && Number.isFinite(Number(value))) return Number(value);
+  if (value && typeof value === 'object' && 'numerator' in value && 'denominator' in value) {
+    const rational = value as { numerator: unknown; denominator: unknown };
+    const numerator = Number(rational.numerator);
+    const denominator = Number(rational.denominator);
+    if (Number.isFinite(numerator) && Number.isFinite(denominator) && denominator !== 0) return numerator / denominator;
+  }
+  return null;
+}
+
 // Render selectable values as chips and preserve the selected section value.
 function Choices({ label, values, selected, onSelect }: { label: string; values: string[]; selected: string[]; onSelect: (value: string) => void }) {
   return <View style={styles.field}><Text name="caption" style={styles.label}>{label}</Text><View style={styles.choices}>{values.map((value) => {
@@ -329,15 +478,23 @@ function Choices({ label, values, selected, onSelect }: { label: string; values:
 }
 
 // Render a labeled text field for listing details.
-function Field({ label, value, onChangeText, numeric = false, multiline = false }: { label: string; value: string; onChangeText: (value: string) => void; numeric?: boolean; multiline?: boolean }) {
-  return <View style={styles.field}><Text name="caption" style={styles.label}>{label}</Text><TextInput value={value} onChangeText={onChangeText} keyboardType={numeric ? 'decimal-pad' : 'default'} multiline={multiline} style={[styles.input, multiline && styles.multiline]} placeholder={label} placeholderTextColor="#86958e" /></View>;
+function Field({ label, value, onChangeText, numeric = false, multiline = false, placeholder }: { label: string; value: string; onChangeText: (value: string) => void; numeric?: boolean; multiline?: boolean; placeholder?: string }) {
+  return <View style={styles.field}><Text name="caption" style={styles.label}>{label}</Text><TextInput value={value} onChangeText={onChangeText} keyboardType={numeric ? 'decimal-pad' : 'default'} multiline={multiline} style={[styles.input, multiline && styles.multiline]} placeholder={placeholder ?? label} placeholderTextColor="#86958e" /></View>;
 }
 
-// Show photo-shaped placeholders while selected images upload.
-function PhotoUploadSkeleton() {
-  return <View style={styles.photoCard} accessibilityLabel="Uploading photos">
-    <View style={styles.photoSkeletonImage} />
-    <View style={styles.photoSkeletonLine} />
+// Show every available ancestor level for the selected location as non-editable fields.
+function ReadOnlyLocationHierarchy({ location }: { location: ListingLocationOption }) {
+  const hierarchy: ListingLocationOption[] = [];
+  let current: ListingLocationOption | null | undefined = location;
+  while (current && hierarchy.length < 10) {
+    hierarchy.unshift(current);
+    current = current.parent;
+  }
+  return <View style={styles.locationHierarchy}>
+    {hierarchy.map((item, index) => <View key={`${item.id}-${item.type}`} style={styles.readOnlyLocationField}>
+      <Text name="caption" style={styles.label}>{locationTypeLabel(item.type, hierarchy[index - 1]?.type)}</Text>
+      <Text name="regular" style={styles.readOnlyLocationValue}>{item.title}</Text>
+    </View>)}
   </View>;
 }
 
@@ -364,15 +521,22 @@ const styles = StyleSheet.create({
   choiceText: { color: '#42604b', fontWeight: '600', fontSize: 14, lineHeight: 20 },
   choiceTextSelected: { color: '#173d35', fontWeight: '800' },
   helper: { color: '#71817b' },
+  locationAttribution: { color: '#87958f', fontSize: 11 },
   photoActions: { width: '100%', flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space8 },
-  photoActionCard: { flexBasis: '30%', flexGrow: 1, minWidth: 0, aspectRatio: 1.15, borderRadius: 10, borderWidth: 1, borderStyle: 'dotted', borderColor: '#b8c9bd', backgroundColor: '#f7f9f7', alignItems: 'center', justifyContent: 'center', padding: 0 },
+  photoActionCard: { width: '30%', height: undefined, aspectRatio: 1, flexGrow: 0, flexShrink: 0, borderRadius: 10, borderWidth: 1, borderStyle: 'dotted', borderColor: '#b8c9bd', backgroundColor: '#f7f9f7', alignItems: 'center', justifyContent: 'center', padding: 0 },
   photoActionDisabled: { opacity: 0.5 },
-  photos: { width: '100%', flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space8 },
-  photoCard: { flexBasis: '30%', flexGrow: 1, minWidth: 0, gap: theme.spacing.space6 },
-  photoImage: { width: '100%', aspectRatio: 1.15, borderRadius: 10, backgroundColor: '#eaf0ec' },
-  photoSkeletonImage: { width: '100%', aspectRatio: 1.15, borderRadius: 10, backgroundColor: '#dce5df' },
-  photoSkeletonLine: { width: 76, height: 14, borderRadius: 7, backgroundColor: '#e3ebe6' },
+  photoCard: { width: '30%', height: undefined, aspectRatio: 1, flexGrow: 0, flexShrink: 0, borderRadius: 10, overflow: 'hidden', backgroundColor: '#eaf0ec' },
+  photoImage: { width: '100%', height: '100%' },
+  photoRemoveButton: { position: 'absolute', top: theme.spacing.space6, right: theme.spacing.space6, width: 28, height: 28, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.92)', alignItems: 'center', justifyContent: 'center' },
+  photoSkeletonImage: { borderWidth: 1, borderStyle: 'dotted', borderColor: '#b8c9bd', backgroundColor: '#f7f9f7' },
   locationOption: { alignSelf: 'stretch', justifyContent: 'flex-start' },
+  locationHierarchy: { gap: theme.spacing.space8, padding: theme.spacing.space12, borderRadius: 12, backgroundColor: '#f7f9f7' },
+  readOnlyLocationField: { gap: theme.spacing.space4 },
+  readOnlyLocationValue: { minHeight: 42, borderWidth: 1, borderColor: '#d7e1dc', borderRadius: 10, paddingHorizontal: theme.spacing.space12, paddingVertical: theme.spacing.space10, color: '#53645c', backgroundColor: '#eef2ef' },
+  locationCreateForm: { gap: theme.spacing.space12, borderWidth: 1, borderColor: '#d7e1dc', borderRadius: 14, padding: theme.spacing.space14, backgroundColor: '#f8faf8' },
+  locationCreateTitle: { color: '#173d35' },
+  locationCreateActions: { flexDirection: 'row', gap: theme.spacing.space8 },
+  locationCreateButton: { flex: 1, justifyContent: 'center' },
   navButtons: { flexDirection: 'row', justifyContent: 'space-between', gap: theme.spacing.space10 },
   navButton: { minWidth: 120, justifyContent: 'center' },
   primaryButton: { flex: 1, backgroundColor: '#173d35' },
