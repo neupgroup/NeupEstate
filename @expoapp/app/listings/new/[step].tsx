@@ -1,6 +1,6 @@
-import { useRef, useState } from 'react';
-import { Alert, Animated, KeyboardAvoidingView, Platform, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
+import { Alert, Animated, KeyboardAvoidingView, LayoutAnimation, Platform, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
 import { StatusBar } from 'expo-status-bar';
 import { Text } from '@neup/components/ui/text';
@@ -9,6 +9,7 @@ import { AppPressable as TouchableOpacity } from '@/components/elements/touch-fe
 import { AppButton as Button } from '@/components/elements/app-button';
 import { BaseIcon } from '@/components/elements/base-icon';
 import ListingBasicsSection from '@/components/section/listings/new/basics';
+import ListingConstructionDetailsSection from '@/components/section/listings/new/construction-details';
 import ListingDetailsSection from '@/components/section/listings/new/details';
 import ListingDetailsSpacingsSection from '@/components/section/listings/new/details_spacings';
 import ListingLocationSection from '@/components/section/listings/new/location';
@@ -20,23 +21,30 @@ import { createListing, uploadListingPhoto, type ListingCreationPayload } from '
 import { getListingCreationDraft, saveListingCreationDraft, type ListingCreationDraft } from '@/data/listing-creation-draft';
 import theme from '@base/theme.json';
 
-const steps = ['basics', 'photos', 'details', 'spacings', 'road-access', 'location', 'pricing', 'listing-copy'] as const;
+const steps = ['basics', 'photos', 'details', 'construction-details', 'spacings', 'road-access', 'location', 'pricing', 'listing-copy'] as const;
 type ListingStep = typeof steps[number];
 
 // Render the listing creation route and pass each step's state into its section component.
 export default function ListingCreationStepPage() {
   const { step: routeStep } = useLocalSearchParams<{ step: string }>();
   const router = useRouter();
+  const navigation = useNavigation();
   const scrollY = useRef(new Animated.Value(0)).current;
   const [headerHeight, setHeaderHeight] = useState(0);
   const [draft, setDraft] = useState<ListingCreationDraft>(() => getListingCreationDraft());
   const [uploading, setUploading] = useState(false);
   const [pendingPhotoCount, setPendingPhotoCount] = useState(0);
   const [saving, setSaving] = useState(false);
+  const [isPhotoDragging, setIsPhotoDragging] = useState(false);
   const step = steps.includes(routeStep as ListingStep) ? routeStep as ListingStep : 'basics';
   const stepIndex = steps.indexOf(step);
   const canGoBack = stepIndex > 0;
   const isLastStep = step === 'listing-copy';
+
+  // Prevent scroll and edge-back navigation while a photo is being dragged.
+  useEffect(() => {
+    navigation.setOptions({ gestureEnabled: !isPhotoDragging });
+  }, [isPhotoDragging, navigation]);
 
   // Persist an update while preserving values from every other listing section.
   function updateDraft(patch: Partial<ListingCreationDraft>) {
@@ -54,7 +62,13 @@ export default function ListingCreationStepPage() {
     const [photo] = media.splice(fromIndex, 1);
     if (!photo) return;
     media.splice(toIndex, 0, photo);
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.spring);
     updateDraft({ media });
+  }
+
+  // Save the editable caption on the selected photo in the listing draft.
+  function updatePhotoAlt(index: number, alt: string) {
+    updateDraft({ media: draft.media.map((photo, photoIndex) => photoIndex === index ? { ...photo, alt } : photo) });
   }
 
   // Request access to the photo library and upload selected images.
@@ -89,7 +103,7 @@ export default function ListingCreationStepPage() {
         type: asset.mimeType || 'image/jpeg',
         meta: { fileName: asset.fileName ?? null, width: asset.width, height: asset.height },
         resource: await uploadListingPhoto({ uri: asset.uri, fileName: asset.fileName, mimeType: asset.mimeType }),
-        alt: asset.fileName ?? '',
+        alt: '',
       })));
       updateDraft({ media: [...draft.media, ...media], ...(coordinates && !draft.location && !draft.locationGeo ? { locationGeo: coordinates } : {}) });
     } catch (error) {
@@ -203,20 +217,19 @@ export default function ListingCreationStepPage() {
   return <View style={styles.page}><StatusBar style="dark" /><KeyboardAvoidingView style={styles.page} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
     <HeaderFloating scrollY={scrollY} headerHeight={headerHeight}>
       <Animated.View style={[styles.fixedHeader, { opacity: scrollY.interpolate({ inputRange: [Math.max(0, headerHeight - 1), Math.max(1, headerHeight)], outputRange: [0, 1], extrapolate: 'clamp' }) }]}>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" onPress={goBack} style={styles.floatingBack}><BaseIcon name="arrow-left" size={18} color="#173d35" /></TouchableOpacity>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Previous step" onPress={goBack} style={styles.floatingBack}><BaseIcon name="arrow-left" size={18} color="#173d35" /></TouchableOpacity>
         <Text name="title2">{fixedHeaderTitle(step)}</Text>
       </Animated.View>
     </HeaderFloating>
-    <Animated.ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} onScroll={handleScroll} scrollEventThrottle={16}>
+    <Animated.ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} onScroll={handleScroll} scrollEventThrottle={16} scrollEnabled={!isPhotoDragging}>
       <HeaderStatic onHeightChange={setHeaderHeight} style={styles.intro}>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" onPress={goBack} style={styles.staticBack}><BaseIcon name="arrow-left" size={18} color="#173d35" /><Text name="regular" style={styles.backLabel}>Back</Text></TouchableOpacity>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Previous step" onPress={goBack} style={styles.staticBack}><BaseIcon name="arrow-left" size={18} color="#173d35" /><Text name="regular" style={styles.backLabel}>Previous</Text></TouchableOpacity>
         <Text name="postHeading">Create a listing</Text>
         <Text name="postSubtitle" style={styles.subtitle}>{stepDescription(step)}</Text>
       </HeaderStatic>
       <View style={styles.progressTrack}><View style={[styles.progressValue, { width: `${((stepIndex + 1) / steps.length) * 100}%` }]} /></View>
       <View style={styles.sectionContent}>{renderStepContent()}</View>
       <View style={styles.navButtons}>
-        {canGoBack && <Button variant="outlined" style={styles.navButton} disabled={saving || uploading} onPress={() => router.replace(`/listings/new/${steps[stepIndex - 1]}` as never)}><Text>Previous</Text></Button>}
         <Button variant="solid" style={[styles.navButton, styles.primaryButton]} disabled={saving || uploading} loading={saving} onPress={() => isLastStep ? void submitListing() : continueToNextStep()}><Text style={styles.primaryText}>{saving ? 'Submitting…' : isLastStep ? 'Submit listing' : 'Continue'}</Text></Button>
       </View>
     </Animated.ScrollView>
@@ -225,8 +238,9 @@ export default function ListingCreationStepPage() {
   // Select the dedicated UI component for the active listing step.
   function renderStepContent() {
     if (step === 'basics') return <ListingBasicsSection basics={draft.basics} onChange={(basics) => updateDraft({ basics })} />;
-    if (step === 'photos') return <ListingMediaUploadSection media={draft.media} uploading={uploading} pendingPhotoCount={pendingPhotoCount} onCapture={() => void capturePhoto()} onChoose={() => void choosePhotos()} onRemove={(index) => updateDraft({ media: draft.media.filter((_, photoIndex) => photoIndex !== index) })} onMove={movePhoto} />;
+    if (step === 'photos') return <ListingMediaUploadSection media={draft.media} uploading={uploading} pendingPhotoCount={pendingPhotoCount} onCapture={() => void capturePhoto()} onChoose={() => void choosePhotos()} onMove={movePhoto} onUpdateAlt={updatePhotoAlt} onDragStateChange={setIsPhotoDragging} />;
     if (step === 'details') return <ListingDetailsSection draft={draft} setField={setField} />;
+    if (step === 'construction-details') return <ListingConstructionDetailsSection draft={draft} setField={setField} />;
     if (step === 'spacings') return <ListingDetailsSpacingsSection draft={draft} setField={setField} />;
     if (step === 'road-access') return <ListingRoadAccessSection fields={draft.fields} setField={setField} />;
     if (step === 'location') return <ListingLocationSection draft={draft} onDraftChange={updateDraft} />;
@@ -239,7 +253,7 @@ export default function ListingCreationStepPage() {
 function stepDescription(step: ListingStep): string {
   const descriptions: Record<ListingStep, string> = {
     basics: 'What is the purpose, type, and nature of this property?', photos: 'What photos would you like to share for this property?',
-    details: 'What are the area, facing, and building details?', spacings: 'How many rooms and parking spaces does it have?',
+    details: 'What are the area, facing, and building details?', 'construction-details': 'When did construction start and when was it completed?', spacings: 'How many rooms and parking spaces does it have?',
     'road-access': 'What road access does the property have?', location: 'Where is this property located?',
     pricing: 'What price would you like to ask?', 'listing-copy': 'What title and description should people see?',
   };
@@ -249,7 +263,7 @@ function stepDescription(step: ListingStep): string {
 // Label the active section as a short action in the compact fixed header.
 function fixedHeaderTitle(step: ListingStep): string {
   const labels: Record<ListingStep, string> = {
-    basics: 'Add Basics', photos: 'Add Photos', details: 'Add Details', spacings: 'Add Rooms & Parking',
+    basics: 'Add Basics', photos: 'Add Photos', details: 'Add Details', 'construction-details': 'Construction Details', spacings: 'Add Rooms & Parking',
     'road-access': 'Add Road Access', location: 'Add Location', pricing: 'Add Pricing', 'listing-copy': 'Add Listing Copy',
   };
   return labels[step];
@@ -290,7 +304,7 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: theme.spacing.space20, paddingBottom: theme.spacing.space50, gap: theme.spacing.space12 },
   intro: { marginHorizontal: -theme.spacing.space20, marginBottom: theme.spacing.space12 },
   fixedHeader: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space12 },
-  floatingBack: { width: 40, height: 40, alignItems: 'flex-start', justifyContent: 'center' },
+  floatingBack: { minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space6 },
   staticBack: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space8, marginBottom: theme.spacing.space12 },
   backLabel: { color: '#42604b' },
   progressTrack: { height: 5, backgroundColor: '#e1e9e4', borderRadius: 3, overflow: 'hidden' },
