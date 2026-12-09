@@ -11,8 +11,8 @@ import { ChartConfig, ChartContainer, ChartTooltipContent } from '@neup/componen
 import { Skeleton } from '@neup/components/ui/skeleton';
 import { DisplayNumber } from '@/components/display-preferences';
 
-// Mirrors the analytics report layout while its database-backed data loads.
-export function AnalyticsDashboardLoading() {
+// Renders the dashboard placeholder while analytics data loads.
+export function AnalyticsDashboardSkeleton() {
   return (
     <div className="space-y-6" aria-label="Loading analytics" aria-busy="true">
       <div className="flex justify-end">
@@ -276,6 +276,19 @@ export function AnalyticsDashboard({ data = emptyAnalyticsData }: { data?: Analy
         </div>
       </div>
       <AnalyticsDashboardContent data={data} />
+    </div>
+  );
+}
+
+// Keeps the analytics page heading visible while its report data loads.
+export function AnalyticsDashboardPageSkeleton() {
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-semibold leading-none tracking-tight">Analytics</h1>
+        <p className="text-sm text-muted-foreground">Real data across root, agency, and user levels.</p>
+      </div>
+      <AnalyticsDashboardSkeleton />
     </div>
   );
 }

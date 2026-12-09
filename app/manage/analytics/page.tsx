@@ -1,6 +1,6 @@
 
 import { Suspense } from 'react';
-import { AnalyticsDashboardContent, AnalyticsDashboardLoading } from '@/components/manage/analytics-dashboard';
+import { AnalyticsDashboardContent, AnalyticsDashboardSkeleton } from '@/components/manage/analytics-dashboard';
 import { getAnalyticsDashboardData } from '@/services/analytics/reports/dashboard';
 import { requirePagePermission } from '@/services/permissions';
 import { PERMISSIONS } from '@/services/permission-names';
@@ -19,7 +19,7 @@ export default function AnalyticsPage({
         <h1 className="text-2xl font-semibold leading-none tracking-tight">Analytics</h1>
         <p className="text-sm text-muted-foreground">Real data across root, agency, and user levels.</p>
       </div>
-      <Suspense fallback={<AnalyticsDashboardLoading />}>
+      <Suspense fallback={<AnalyticsDashboardSkeleton />}>
         <AnalyticsReport searchParams={searchParams} />
       </Suspense>
     </div>
