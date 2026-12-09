@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Button } from "@neup/components/ui/button";
 import { Checkbox } from "@neup/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { CardGroup, CardGroupItem } from "@/components/ui/card-group";
 import { Pencil, User, Phone } from 'lucide-react';
 import { useToast } from '@neup/core/hooks/useToast';
 
@@ -34,10 +35,10 @@ export function DailySchedule() {
     };
 
     return (
-        <div className="cards-shadow divide-y overflow-hidden rounded-xl bg-card">
+        <CardGroup>
             {schedule.map(task => (
                 <Dialog key={task.id}>
-                    <div className="flex items-center justify-between p-4 transition-colors hover:bg-muted/40">
+                    <CardGroupItem className="flex items-center justify-between transition-colors hover:bg-muted/40">
                         <div className="flex items-center gap-4">
                             <Checkbox 
                                 id={task.id} 
@@ -58,7 +59,7 @@ export function DailySchedule() {
                                 <Pencil className="h-4 w-4" />
                             </Button>
                         </div>
-                    </div>
+                    </CardGroupItem>
                     <DialogContent>
                         <DialogHeader>
                             <DialogTitle>Client Details for "{task.title}"</DialogTitle>
@@ -85,6 +86,6 @@ export function DailySchedule() {
                     </DialogContent>
                 </Dialog>
             ))}
-        </div>
+        </CardGroup>
     );
 }

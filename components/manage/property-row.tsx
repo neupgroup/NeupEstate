@@ -117,7 +117,7 @@ export function AdminListingRow({ property, draftKind }: { property: Listing; dr
     return (
         <Link
             href={`/manage/listings/${property.id}`}
-            className="flex items-center gap-4 px-5 py-4 hover:bg-muted/40 transition-colors group"
+            className="flex items-center gap-4 px-5 py-4 hover:bg-muted/20 transition-colors group"
         >
             <Thumbnail property={property} />
 
@@ -190,7 +190,7 @@ export function AdminListingDraftRow({
     return (
         <Link
             href={href}
-            className="flex items-center gap-4 px-5 py-4 hover:bg-muted/40 transition-colors group"
+            className="flex items-center gap-4 px-5 py-4 hover:bg-muted/20 transition-colors group"
         >
             <div className="h-14 w-14 shrink-0 rounded-xl overflow-hidden border border-dashed border-border bg-muted flex items-center justify-center">
                 <FileClock className="h-6 w-6 text-muted-foreground" />

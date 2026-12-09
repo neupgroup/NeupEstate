@@ -6,6 +6,7 @@ import { FilePlus2 } from "lucide-react";
 import { AdminListingDraftRow, AdminListingRow } from "@/components/manage/property-row";
 import { Pagination } from "@/components/manage/pagination";
 import { AdminListingSearch } from "@/components/manage/admin-property-search";
+import { CardGroup, CardGroupItem } from "@/components/ui/card-group";
 import { parseAdminFilter } from "@/services/intelligence/parse-admin-filter-flow";
 import type { ListingFilters } from "@/types";
 import { Link } from "@neup/components/ui/link";
@@ -296,31 +297,31 @@ export default async function ManageListingsPage({
       <AdminListingSearch />
 
       {/* List */}
-      <div className="cards-shadow overflow-hidden rounded-2xl bg-card">
-
+      <CardGroup padding="0px">
         {/* "List a Property" — always first, on every page */}
-        <Link
-          href="/manage/listings/create"
-          className="flex items-center gap-4 px-5 py-4 hover:bg-muted/40 transition-colors group"
-        >
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border-2 border-dashed border-border bg-background group-hover:border-primary transition-colors">
-            <FilePlus2 className="h-6 w-6 text-muted-foreground group-hover:text-primary transition-colors" />
-          </div>
-          <div className="min-w-0 flex-1 space-y-1">
-            <p className="text-sm font-semibold leading-snug group-hover:text-primary transition-colors">
-              List a Listing
-            </p>
-            <p className="text-xs text-muted-foreground">
-              Add a new property to your listings
-            </p>
-          </div>
-        </Link>
+        <CardGroupItem className="overflow-hidden border-2 border-transparent transition-colors hover:border-primary/20">
+          <Link
+            href="/manage/listings/create"
+            className="flex items-center gap-4 px-5 py-4 hover:bg-muted/20 transition-colors group"
+          >
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border-2 border-dashed border-border bg-background group-hover:border-primary transition-colors">
+              <FilePlus2 className="h-6 w-6 text-muted-foreground group-hover:text-primary transition-colors" />
+            </div>
+            <div className="min-w-0 flex-1 space-y-1">
+              <p className="text-sm font-semibold leading-snug group-hover:text-primary transition-colors">
+                List a Listing
+              </p>
+              <p className="text-xs text-muted-foreground">
+                Add a new property to your listings
+              </p>
+            </div>
+          </Link>
+        </CardGroupItem>
 
         {/* Property rows */}
         {draftRows.length > 0 && (
           draftRows.map((draft) => (
-            <div key={draft.id}>
-              <div className="border-t border-border" />
+            <CardGroupItem key={draft.id} className="overflow-hidden border-2 border-transparent transition-colors hover:border-primary/20">
               <AdminListingDraftRow
                 draft={{
                   id: draft.id,
@@ -332,29 +333,28 @@ export default async function ManageListingsPage({
                   modifiedOn: draft.modifiedOn ?? new Date().toISOString(),
                 }}
               />
-            </div>
+            </CardGroupItem>
           ))
         )}
         {defaultPageItems.length > 0 ? (
           defaultPageItems.map((property) => (
-            <div key={property.id}>
-              <div className="border-t border-border" />
+            <CardGroupItem key={property.id} className="overflow-hidden border-2 border-transparent transition-colors hover:border-primary/20">
               <AdminListingRow
                 property={property}
                 draftKind={draftKindsByListingId.get(property.id)}
               />
-            </div>
+            </CardGroupItem>
           ))
         ) : !hasAnyRows && draftRows.length === 0 ? (
-          <div className="border-t border-border">
+          <CardGroupItem className="overflow-hidden">
             <div className="px-5 py-8 text-center text-sm text-muted-foreground">
               {hasFilters || query
                 ? "No properties match your filters."
                 : "No properties yet. List your first one above."}
             </div>
-          </div>
+          </CardGroupItem>
         ) : null}
-      </div>
+      </CardGroup>
 
       {totalPages > 1 && <Pagination currentPage={currentPage} totalPages={totalPages} />}
     </div>
