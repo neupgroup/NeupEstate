@@ -34,7 +34,7 @@ export function DailySchedule() {
     };
 
     return (
-        <div className="cards-shadow divide-y overflow-hidden rounded-xl border bg-card">
+        <div className="cards-shadow divide-y overflow-hidden rounded-xl bg-card">
             {schedule.map(task => (
                 <Dialog key={task.id}>
                     <div className="flex items-center justify-between p-4 transition-colors hover:bg-muted/40">

@@ -43,11 +43,11 @@
 /* Give management cards clear separation and a consistent asymmetrical shape. */
 .management-content .management-card {
   border-radius: 1.35rem 1.35rem 1rem 1rem;
-  border-color: transparent;
+  border-color: transparent !important;
 }
 
 /* Set card header icons in a soft theme-colored tile, separate from the text. */
-.management-content [class~="bg-card"] > div:first-child svg {
+.management-content [class~="bg-card"] > div:first-child > svg {
   box-sizing: content-box;
   flex: none;
   padding: 0.65rem;
@@ -57,13 +57,16 @@
   color: hsl(var(--primary));
 }
 
-[data-theme="dark"] .management-content [class~="bg-card"] > div:first-child svg {
+[data-theme="dark"] .management-content [class~="bg-card"] > div:first-child > svg {
   background: color-mix(in srgb, hsl(var(--primary)) 18%, hsl(var(--card)));
 }
 
 @layer base {
 
   :root {
+    --card-group-radius-outer: 24px;
+    --card-group-radius-inner: 6px;
+    --card-group-gap: 4px;
     --primary: 60 100% 10%;
     --secondary: var(--primary);
     --tertiary: var(--primary);

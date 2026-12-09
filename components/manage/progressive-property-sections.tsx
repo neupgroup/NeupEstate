@@ -6,6 +6,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { appendCurrentProjectParamV1 } from '@/components/manage-nav';
 import type { AgencyCustomizationRule, CreateListingFormValues, User } from "@/types";
 import { Button, buttonVariants } from "@neup/components/ui/button";
+import { CardGroup, CardGroupItem } from "@/components/ui/card-group";
 import {
     AlertDialog,
     AlertDialogAction,
@@ -19,7 +20,7 @@ import {
 } from "@neup/components/ui/alert-dialog";
 import { AlertCircle, ArrowLeft, CornerDownRight } from "lucide-react";
 import { BasicDetailsSection } from "@/components/manage/property-form-sections/basic-details-section";
-import { ListingSpecificsSection } from "@/components/manage/property-form-sections/property-specifics-section";
+import { ListingConstructionSection, ListingRoadAccessSection, ListingSpecificsSection } from "@/components/manage/property-form-sections/property-specifics-section";
 import { RoomsAndSpaceSection } from "@/components/manage/property-form-sections/rooms-and-space-section";
 import { FeaturesAmenitiesSection } from "@/components/manage/property-form-sections/features-amenities-section";
 import { PricingDetailsSection } from "@/components/manage/property-form-sections/pricing-details-section";
@@ -206,9 +207,25 @@ export function ProgressiveListingSections({
             id: "specifics",
             section: "specifics",
             title: "Property Specifics",
-            description: "Enter the size, age, floors, and structural details.",
-            fields: ["area", "buildStart", "buildCompleted", "facing", "landDetails.facing", "floors", "onFloor", "landDetails", "plots", "apartmentUnits"],
+            description: "Enter the property areas, facing directions, floors, and structural details.",
+            fields: ["area", "facing", "landDetails.facing", "floors", "onFloor", "landDetails", "plots", "apartmentUnits"],
             render: () => <ListingSpecificsSection control={form.control} category={category} fieldChangeNotes={fieldChangeNotes} />,
+        },
+        ...(categories.includes("Land") ? [] : [{
+            id: "construction",
+            section: "construction",
+            title: "Construction Information",
+            description: "Add the years construction started and was completed.",
+            fields: ["buildStart", "buildCompleted"],
+            render: () => <ListingConstructionSection fieldChangeNotes={fieldChangeNotes} />,
+        } satisfies ListingFormStep]),
+        {
+            id: "road-access",
+            section: "road-access",
+            title: "Road and Access",
+            description: "Specify the road access width, road type, and direction from the property.",
+            fields: ["roadAccess", "roadAccessDetails"],
+            render: () => <ListingRoadAccessSection fieldChangeNotes={fieldChangeNotes} />,
         },
         {
             id: "location",
@@ -516,101 +533,139 @@ export function ProgressiveListingSections({
     const isLastStep = activeIndex === steps.length - 1;
 
     return (
-        <div>
-            {steps.map((step, i) => {
-                const isActive = i === activeIndex;
-                return (
-                    <Section
-                        key={step.id}
-                        index={i}
-                        title={step.title}
-                        description={step.description}
-                        isActive={isActive}
-                        hasError={errorStepIndex === i}
-                        onOpen={() => goTo(i)}
-                        isClickable={allowSectionJumping && !isActive}
-                    >
-                        {step.render()}
-                        {nextError && errorStepIndex === i && (
-                            <p className="mt-4 whitespace-pre-line text-sm text-destructive">{nextError}</p>
-                        )}
-                        <div className="flex flex-col gap-2 mt-8 mb-6">
-                            <div className="flex items-center gap-2">
-                                {activeIndex > 0 && (
-                                    <Button htmlType="button" type="outlined" size="sm" onClick={handlePrev}>
-                                        <ArrowLeft className="h-4 w-4" />
-                                        Back
-                                    </Button>
-                                )}
-                                {isLastStep ? (
-                                    <Button htmlType="submit" type="solid" size="sm" disabled={isSubmitting || submitDisabled}>{submitLabel}</Button>
-                                ) : (
-                                    <Button
-                                        htmlType="button"
-                                        size="sm"
-                                        type={nextError ? "outlined" : "tinted"}
-                                        onClick={handleNext}
-                                    >
-                                        Continue
-                                        <CornerDownRight className="h-4 w-4" />
-                                    </Button>
-                                )}
-                                {activeIndex === 0 && !isLastStep && (
-                                    <AlertDialog>
-                                        <AlertDialogTrigger asChild>
-                                            <Button
-                                                htmlType="button"
-                                                size="sm"
-                                                type="outlined" variant="danger"
-                                            >
-                                                <AlertCircle className="h-4 w-4" />
-                                                Cancel
-                                            </Button>
-                                        </AlertDialogTrigger>
-                                        <AlertDialogContent>
-                                            <AlertDialogHeader>
-                                                <AlertDialogTitle>Cancel property changes?</AlertDialogTitle>
-                                                <AlertDialogDescription>
-                                                    You will leave this form. Any unsaved changes on this section may be lost.
-                                                </AlertDialogDescription>
-                                            </AlertDialogHeader>
-                                            <AlertDialogFooter className="flex-col gap-2 sm:flex-row sm:justify-start sm:space-x-0">
-                                                {canDropCreationDraft && onDropCreationDraft && (
-                                                    <AlertDialogAction
-                                                        className={cn(
-                                                            buttonVariants({ type:"solid", variant: "danger" }),
-                                                            "hover:bg-destructive hover:text-destructive-foreground/80 active:bg-destructive active:text-destructive-foreground/70"
-                                                        )}
-                                                        disabled={isDroppingCreationDraft}
-                                                        onClick={(event) => {
-                                                            event.preventDefault();
-                                                            void handleDropCreationDraft();
-                                                        }}
-                                                    >
-                                                        {isDroppingCreationDraft ? "Dropping..." : "Drop Property"}
-                                                    </AlertDialogAction>
-                                                )}
-                                                <AlertDialogAction
-                                                    className="border border-destructive/20 bg-destructive/10 text-destructive hover:bg-destructive/25 hover:text-destructive active:bg-destructive/35"
-                                                    onClick={handleCancel}
-                                                >
+        <div className="flex w-full flex-col gap-6">
+            {activeIndex > 0 && (
+                <CardGroup>
+                    {steps.slice(0, activeIndex).map((step, i) => (
+                        <Section
+                            key={step.id}
+                            index={i}
+                            title={step.title}
+                            description={step.description}
+                            isActive={false}
+                            hasError={errorStepIndex === i}
+                            onOpen={() => goTo(i)}
+                            isClickable={allowSectionJumping}
+                        >
+                            {null}
+                        </Section>
+                    ))}
+                </CardGroup>
+            )}
+            <CardGroup outerRadius="var(--card-group-radius-outer, 24px)" innerRadius="var(--card-group-radius-outer, 24px)">
+                {steps.slice(activeIndex, activeIndex + 1).map((step) => {
+                    const i = activeIndex;
+                    return (
+                        <Section
+                            key={step.id}
+                            index={i}
+                            title={step.title}
+                            description={step.description}
+                            isActive
+                            hasError={errorStepIndex === i}
+                            onOpen={() => goTo(i)}
+                            isClickable={false}
+                        >
+                            {step.render()}
+                            {nextError && errorStepIndex === i && (
+                                <p className="mt-4 whitespace-pre-line text-sm text-destructive">{nextError}</p>
+                            )}
+                            <div className="flex flex-col gap-2 mt-8 mb-6">
+                                <div className="flex items-center gap-2">
+                                    {activeIndex > 0 && (
+                                        <Button htmlType="button" type="outlined" size="sm" onClick={handlePrev}>
+                                            <ArrowLeft className="h-4 w-4" />
+                                            Back
+                                        </Button>
+                                    )}
+                                    {isLastStep ? (
+                                        <Button htmlType="submit" type="solid" size="sm" disabled={isSubmitting || submitDisabled}>{submitLabel}</Button>
+                                    ) : (
+                                        <Button
+                                            htmlType="button"
+                                            size="sm"
+                                            type={nextError ? "outlined" : "tinted"}
+                                            onClick={handleNext}
+                                        >
+                                            Continue
+                                            <CornerDownRight className="h-4 w-4" />
+                                        </Button>
+                                    )}
+                                    {activeIndex === 0 && !isLastStep && (
+                                        <AlertDialog>
+                                            <AlertDialogTrigger asChild>
+                                                <Button htmlType="button" size="sm" type="outlined" variant="danger">
+                                                    <AlertCircle className="h-4 w-4" />
                                                     Cancel
-                                                </AlertDialogAction>
-                                                <AlertDialogCancel>Keep editing</AlertDialogCancel>
-                                            </AlertDialogFooter>
-                                        </AlertDialogContent>
-                                    </AlertDialog>
-                                )}
+                                                </Button>
+                                            </AlertDialogTrigger>
+                                            <AlertDialogContent>
+                                                <AlertDialogHeader>
+                                                    <AlertDialogTitle>Cancel property changes?</AlertDialogTitle>
+                                                    <AlertDialogDescription>
+                                                        You will leave this form. Any unsaved changes on this section may be lost.
+                                                    </AlertDialogDescription>
+                                                </AlertDialogHeader>
+                                                <AlertDialogFooter className="flex-col gap-2 sm:flex-row sm:justify-start sm:space-x-0">
+                                                    {canDropCreationDraft && onDropCreationDraft && (
+                                                        <AlertDialogAction
+                                                            className={cn(
+                                                                buttonVariants({ type: "solid", variant: "danger" }),
+                                                                "hover:bg-destructive hover:text-destructive-foreground/80 active:bg-destructive active:text-destructive-foreground/70"
+                                                            )}
+                                                            disabled={isDroppingCreationDraft}
+                                                            onClick={(event) => {
+                                                                event.preventDefault();
+                                                                void handleDropCreationDraft();
+                                                            }}
+                                                        >
+                                                            {isDroppingCreationDraft ? "Dropping..." : "Drop Property"}
+                                                        </AlertDialogAction>
+                                                    )}
+                                                    <AlertDialogAction
+                                                        className="border border-destructive/20 bg-destructive/10 text-destructive hover:bg-destructive/25 hover:text-destructive active:bg-destructive/35"
+                                                        onClick={handleCancel}
+                                                    >
+                                                        Cancel
+                                                    </AlertDialogAction>
+                                                    <AlertDialogCancel>Keep editing</AlertDialogCancel>
+                                                </AlertDialogFooter>
+                                            </AlertDialogContent>
+                                        </AlertDialog>
+                                    )}
+                                </div>
                             </div>
-                        </div>
-                    </Section>
-                );
-            })}
+                        </Section>
+                    );
+                })}
+            </CardGroup>
+            {activeIndex < steps.length - 1 && (
+                <CardGroup>
+                    {steps.slice(activeIndex + 1).map((step, offset) => {
+                        const i = activeIndex + 1 + offset;
+                        return (
+                            <Section
+                                key={step.id}
+                                index={i}
+                                title={step.title}
+                                description={step.description}
+                                isActive={false}
+                                hasError={errorStepIndex === i}
+                                onOpen={() => goTo(i)}
+                                isClickable={allowSectionJumping}
+                            >
+                                {null}
+                            </Section>
+                        );
+                    })}
+                </CardGroup>
+            )}
         </div>
     );
 }
 
 interface SectionProps {
+    className?: string;
     index: number;
     title: string;
     description: string;
@@ -621,81 +676,62 @@ interface SectionProps {
     children: React.ReactNode;
 }
 
-function Section({ index, title, description, isActive, hasError, onOpen, isClickable, children }: SectionProps) {
+function Section({ className, index, title, description, isActive, hasError, onOpen, isClickable, children }: SectionProps) {
     return (
-        <div
-            className={cn(
-                "group relative border-b border-border/40 transition-colors duration-200 hover:border-b-transparent last:border-b-0",
-                "before:pointer-events-none before:absolute before:left-0 before:right-0 before:top-0 before:h-px before:bg-primary/45 before:opacity-0 before:transition-opacity before:duration-200",
-                "after:pointer-events-none after:absolute after:left-0 after:right-0 after:bottom-0 after:h-px after:bg-primary/45 after:opacity-0 after:transition-opacity after:duration-200",
-                isActive
-                    ? "border-b-transparent before:bg-primary/80 after:bg-primary/80 before:opacity-100 after:opacity-100"
-                    : isClickable
-                        ? "hover:before:opacity-100 hover:after:opacity-100"
-                        : "hover:border-b-border/40",
-            )}
-        >
-            {/* Header — always visible, clickable when unlocked */}
-            <button
-                type="button"
-                onClick={isClickable ? onOpen : undefined}
-                aria-disabled={!isClickable}
-                className={cn(
-                    "w-full text-left py-4 px-1 transition-colors duration-200",
-                    isClickable ? "cursor-pointer" : "cursor-not-allowed",
-                )}
-            >
-                <div className="flex items-baseline gap-3">
-                    <span className={cn(
-                        "text-lg font-semibold transition-all duration-200 leading-tight shrink-0",
-                        isActive
-                            ? "text-primary"
-                            : isClickable
-                                ? "text-muted-foreground group-hover:text-primary group-hover:scale-105 group-hover:-translate-y-0.5"
-                                : "text-muted-foreground group-hover:text-muted-foreground/60",
-                        hasError && "animate-pulse text-destructive [animation-duration:1s]"
-                    )}>
-                        {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <div>
+        <CardGroupItem className={cn("group", className)}>
+                {/* Keep each section title and description inside its own card. */}
+                <button
+                    type="button"
+                    onClick={isClickable ? onOpen : undefined}
+                    aria-disabled={!isClickable}
+                    className={cn(
+                        "w-full rounded-lg text-left transition-colors duration-200",
+                        isClickable ? "cursor-pointer" : "cursor-default",
+                    )}
+                >
+                    <div className="flex items-baseline gap-3">
+                        <span className={cn(
+                            "text-lg font-semibold transition-all duration-200 leading-tight shrink-0",
+                            isActive
+                                ? "text-primary"
+                                : isClickable
+                                    ? "text-muted-foreground group-hover:text-primary group-hover:scale-105 group-hover:-translate-y-0.5"
+                                    : "text-muted-foreground",
+                            hasError && "animate-pulse text-destructive [animation-duration:1s]"
+                        )}>
+                            {String(index + 1).padStart(2, "0")}
+                        </span>
                         <h2 className={cn(
                             "text-lg font-semibold transition-colors duration-200 leading-tight",
                             isActive
                                 ? "text-primary"
                                 : isClickable
                                     ? "text-foreground group-hover:text-primary"
-                                    : "text-muted-foreground group-hover:text-muted-foreground/60",
+                                    : "text-foreground",
                             hasError && "animate-pulse text-destructive [animation-duration:1s]"
                         )}>
                             {title}
                         </h2>
                     </div>
-                </div>
-                {/* Description + separator only when active */}
-                <div className={cn(
-                    "overflow-hidden transition-all duration-300",
-                    isActive ? "max-h-10 opacity-100 mt-1" : "max-h-10 opacity-100 mt-1"
-                )}>
                     <p className={cn(
-                        "text-sm transition-colors duration-200",
+                        "mt-1 text-sm transition-colors duration-200",
                         isActive
                             ? "text-primary/80"
                             : isClickable
                                 ? "text-muted-foreground group-hover:text-primary/80"
-                                : "text-muted-foreground/70 group-hover:text-muted-foreground/50",
+                                : "text-muted-foreground",
                     )}>
                         {description}
                     </p>
-                </div>
-            </button>
+                </button>
 
-            {isActive && (
-                <div className="px-1 pt-3 pb-6">
-                    <div className="animate-in fade-in-0 duration-200">
-                        {children}
+                {isActive && (
+                    <div className="mt-4 border-t border-border/70 pt-4">
+                        <div className="animate-in fade-in-0 duration-200">
+                            {children}
+                        </div>
                     </div>
-                </div>
-            )}
-        </div>
+                )}
+        </CardGroupItem>
     );
 }

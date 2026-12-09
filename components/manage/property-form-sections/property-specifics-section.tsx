@@ -143,12 +143,10 @@ export function ListingSpecificsSection({ control, category, fieldChangeNotes }:
                         <div className="space-y-1">
                             <AreaInput label="House Area" className="w-full" note={fieldChangeNotes?.area} />
                         </div>
-                        <div className="space-y-1">
-                            <AreaInput label="Property (Land) Area" name="landDetails.area" className="w-full" note={fieldChangeNotes?.["landDetails.area"]} />
-                        </div>
-                    </div>
-                    <div className="space-y-8">
                         <CompassField name="facing" label="House Facing" variant="house" note={fieldChangeNotes?.facing} />
+                        <div className="space-y-1">
+                            <AreaInput label="Land Area" name="landDetails.area" className="w-full" note={fieldChangeNotes?.["landDetails.area"]} />
+                        </div>
                         <CompassField name="landDetails.facing" label="Land Facing" variant="land" note={fieldChangeNotes?.["landDetails.facing"]} />
                     </div>
                 </div>
@@ -168,15 +166,6 @@ export function ListingSpecificsSection({ control, category, fieldChangeNotes }:
             {isHouse && (
                 <div className="space-y-6">
                     <CounterCard name="floors" label="Total Floors" emoji="🏢" sublabel="Number of Floors" steps={[-1, 1, 2]} note={fieldChangeNotes?.floors} />
-                    <div className="space-y-8">
-                        <div className="space-y-1">
-                            <YearPickerCard name="buildStart" label="Build Start Year" emoji="🏗️" note={fieldChangeNotes?.buildStart} />
-                        </div>
-                        <div className="space-y-1">
-                            <YearPickerCard name="buildCompleted" label="Build End Year" emoji="🏁" note={fieldChangeNotes?.buildCompleted} />
-                        </div>
-                    </div>
-                    <RoadAccessCard name="roadAccess" note={fieldChangeNotes?.roadAccess} />
                     <FurnishingField name="apartmentDetails.furnishing" />
                 </div>
             )}
@@ -192,14 +181,6 @@ export function ListingSpecificsSection({ control, category, fieldChangeNotes }:
                             <CounterCard name="floors" label="Total Floors" emoji="🏢" sublabel="Number of Floors" steps={[-1, 1, 2]} note={fieldChangeNotes?.floors} />
                         </div>
                     </div>
-                    <div className="space-y-8">
-                        <div className="space-y-1">
-                            <YearPickerCard name="buildStart" label="Build Start Year" emoji="🏗️" note={fieldChangeNotes?.buildStart} />
-                        </div>
-                        <div className="space-y-1">
-                            <YearPickerCard name="buildCompleted" label="Build End Year" emoji="🏁" note={fieldChangeNotes?.buildCompleted} />
-                        </div>
-                    </div>
                     <FurnishingField name="apartmentDetails.furnishing" />
                 </div>
             )}
@@ -210,10 +191,6 @@ export function ListingSpecificsSection({ control, category, fieldChangeNotes }:
                     <div className="space-y-8">
                         <CounterCard name="onFloor" label="On Floor"     emoji="📏" sublabel="Floor Number"    steps={[-1, 1, 2]} note={fieldChangeNotes?.onFloor} />
                         <CounterCard name="floors"  label="Total Floors" emoji="🏢" sublabel="Number of Floors" steps={[-1, 1, 2]} note={fieldChangeNotes?.floors} />
-                    </div>
-                    <div className="space-y-8">
-                        <YearPickerCard name="buildStart"     label="Build Start Year" emoji="🏗️" note={fieldChangeNotes?.buildStart} />
-                        <YearPickerCard name="buildCompleted" label="Build End Year"   emoji="🏁" note={fieldChangeNotes?.buildCompleted} />
                     </div>
                     <FurnishingField name="apartmentDetails.furnishing" />
 
@@ -265,7 +242,6 @@ export function ListingSpecificsSection({ control, category, fieldChangeNotes }:
                         <div className="space-y-1"><FF control={control} name="landDetails.frontage" label="Frontage (ft)" placeholder="e.g., 20" type="number" /><Note text={fieldChangeNotes?.["landDetails.frontage"]} /></div>
                         <div className="space-y-1"><FF control={control} name="landDetails.depth" label="Depth (ft)" placeholder="e.g., 50" type="number" /><Note text={fieldChangeNotes?.["landDetails.depth"]} /></div>
                     </div>
-                    <div className="space-y-1"><RoadAccessCard name="roadAccess" /><Note text={fieldChangeNotes?.roadAccess} /></div>
                     <SelectionField name="landDetails.usage"      label="Usage"      options={LandUsageSchema.options} />
                     <SelectionField name="landDetails.zoning"     label="Zoning"     options={LandZoningSchema.options} />
                     <SelectionField name="landDetails.topography" label="Topography" options={LandTopographySchema.options} />
@@ -312,20 +288,35 @@ export function ListingSpecificsSection({ control, category, fieldChangeNotes }:
                         <CounterCard name="floors" label="Floor Number" emoji="🏢" sublabel="Floor Number" steps={[-1, 1, 2]} />
                         <Note text={fieldChangeNotes?.floors} />
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div className="space-y-1">
-                            <YearPickerCard name="buildStart" label="Build Start Year" emoji="🏗️" />
-                            <Note text={fieldChangeNotes?.buildStart} />
-                        </div>
-                        <div className="space-y-1">
-                            <YearPickerCard name="buildCompleted" label="Build End Year" emoji="🏁" />
-                            <Note text={fieldChangeNotes?.buildCompleted} />
-                        </div>
-                    </div>
-                    <div className="space-y-1"><RoadAccessCard name="roadAccess" /><Note text={fieldChangeNotes?.roadAccess} /></div>
                 </div>
             )}
 
+        </section>
+    );
+}
+
+// Keep construction dates in their own progressive form step.
+export function ListingConstructionSection({ fieldChangeNotes }: { fieldChangeNotes?: Partial<Record<string, string>> }) {
+    return (
+        <section className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+            <div className="space-y-1">
+                <YearPickerCard name="buildStart" label="Building Construction Started" emoji="🏗️" note={fieldChangeNotes?.buildStart} />
+            </div>
+            <div className="space-y-1">
+                <YearPickerCard name="buildCompleted" label="Building Construction Completed" emoji="🏁" note={fieldChangeNotes?.buildCompleted} />
+            </div>
+        </section>
+    );
+}
+
+// Group the road width and road access details in one progressive form step.
+export function ListingRoadAccessSection({ fieldChangeNotes }: { fieldChangeNotes?: Partial<Record<string, string>> }) {
+    const { control } = useFormContext<CreateListingFormValues>();
+    return (
+        <section className="space-y-6">
+            <RoadAccessCard name="roadAccess" note={fieldChangeNotes?.roadAccess} />
+            <SelectionField name="roadAccessDetails.type" label="Road Type" options={["Blacktop", "Gravel", "Dirt"]} />
+            <FF control={control} name="roadAccessDetails.directionFromProperty" label="Direction from Property" placeholder="e.g., North" />
         </section>
     );
 }

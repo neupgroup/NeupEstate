@@ -296,7 +296,7 @@ export default async function ManageListingsPage({
       <AdminListingSearch />
 
       {/* List */}
-      <div className="rounded-2xl border border-border overflow-hidden bg-card shadow-sm">
+      <div className="cards-shadow overflow-hidden rounded-2xl bg-card">
 
         {/* "List a Property" — always first, on every page */}
         <Link
