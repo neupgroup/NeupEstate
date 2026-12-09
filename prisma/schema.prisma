@@ -147,7 +147,7 @@ model Listing {
   priceBasis         ListingPriceBasis?
   priceCurrency      String?         @db.VarChar(3)
   priceListed        Decimal?        @db.Decimal(22, 10)
-  priceNegotiable    Boolean?
+  priceNegotiable    Decimal?        @db.Decimal(22, 10)
   geoLocation        String?         @db.VarChar(63)
   location           String?         @db.Uuid
   locationRecord     Location?       @relation(fields: [location], references: [id], onDelete: Restrict, onUpdate: Cascade)

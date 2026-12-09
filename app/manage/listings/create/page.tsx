@@ -62,7 +62,7 @@ const DEFAULT_CREATE_PROPERTY_VALUES: CreateListingFormValues = {
         priceCurrency: 'NPR',
         priceDisplayMode: 'show-price',
         listed: 0,
-        negotiable: false,
+        negotiable: null,
     },
     roadAccessDetails: {
         widthUnit: 'ft',

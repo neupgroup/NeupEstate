@@ -15,7 +15,7 @@ const initialDraft: ListingCreationDraft = {
   fields: {
     title: '', description: '', area: '', landArea: '', constructionStartDate: '', constructionEndDate: '', bedrooms: '0', bathrooms: '0', floors: '',
     facing: '', landFacing: '', roadWidth: '', roadType: 'Blacktop', roadFacing: '', carParkingSpots: '0',
-    bikeParkingSpots: '0', kitchens: '0', livingRooms: '0', diningRooms: '0', price: '', priceBasis: 'total', currency: 'NPR',
+    bikeParkingSpots: '0', kitchens: '0', livingRooms: '0', diningRooms: '0', price: '', isNegotiable: 'false', negotiablePrice: '', priceBasis: 'total', currency: 'NPR',
   },
   location: null,
   locationQuery: '',

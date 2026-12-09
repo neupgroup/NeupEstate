@@ -79,7 +79,7 @@ export async function saveListingCreationDraft(listingId: string, formData: Reco
     ...(data.earnings ? { earnings: data.earnings as Prisma.InputJsonValue } : {}),
     ...(typeof pricing.priceCurrency === 'string' ? { priceCurrency: pricing.priceCurrency.slice(0, 3) } : {}),
     ...(typeof pricing.listed === 'number' ? { priceListed: pricing.listed } : {}),
-    ...(typeof pricing.negotiable === 'boolean' ? { priceNegotiable: pricing.negotiable } : {}),
+    ...(pricing.negotiable === null || typeof pricing.negotiable === 'number' ? { priceNegotiable: pricing.negotiable } : {}),
     ...(typeof pricing.basis === 'string' ? { priceBasis: getListingPriceFields(pricing as any, typeof pricing.listed === 'number' ? pricing.listed : undefined).priceBasis } : {}),
   };
   await prisma.listing.update({ where: { id: listingId }, data: patch });

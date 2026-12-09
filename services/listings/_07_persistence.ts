@@ -114,7 +114,7 @@ function buildCoreData(d: Partial<CreateListingInput> & Record<string, any>) {
     priceBasis:        listingPrice.priceBasis,
     priceCurrency:     truncate(listingPrice.priceCurrency ?? d.pricing?.priceCurrency ?? 'NPR', 3),
     priceListed:      listingPrice.priceAmount,
-    priceNegotiable:  typeof d.pricing?.negotiable === 'boolean' ? d.pricing.negotiable : null,
+    priceNegotiable:  typeof d.pricing?.negotiable === 'number' ? d.pricing.negotiable : null,
     location:          resolveLocationId(d),
     geoLocation:       truncate(geo, 63),
     isFeatured:        d.isFeatured ?? false,

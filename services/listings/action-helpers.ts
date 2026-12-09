@@ -409,7 +409,7 @@ export function mapListingToCreateFormValues(property: Listing): Partial<CreateL
     pricing: {
       priceCurrency: 'NPR',
       priceDisplayMode: 'show-price',
-      negotiable: false,
+      negotiable: null,
       ...getListingFormPricing(property),
       options: Array.isArray(property.pricing?.options) ? property.pricing.options.join(', ') : '',
     },

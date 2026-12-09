@@ -36,6 +36,7 @@ export default function ListingCreationStepPage() {
   const [pendingPhotoCount, setPendingPhotoCount] = useState(0);
   const [saving, setSaving] = useState(false);
   const [isPhotoDragging, setIsPhotoDragging] = useState(false);
+  const [manualLocation, setManualLocation] = useState(false);
   const step = steps.includes(routeStep as ListingStep) ? routeStep as ListingStep : 'basics';
   const stepIndex = steps.indexOf(step);
   const canGoBack = stepIndex > 0;
@@ -162,7 +163,7 @@ export default function ListingCreationStepPage() {
     const landArea = numeric('landArea');
     const isLandFamily = ['Land', 'House', 'Bungalow', 'Villa', 'Multiplex'].includes(draft.basics.type);
     const landDetails = isLandFamily
-      ? { ...(landArea !== undefined ? { area: { sqft: landArea } } : draft.basics.type === 'Land' && area !== undefined ? { area: { sqft: area } } : {}), ...(draft.fields.landFacing ? { facing: draft.fields.landFacing } : {}) }
+      ? { ...(landArea !== undefined ? { area: { sqft: landArea } } : draft.basics.type === 'Land' && area !== undefined ? { area: { sqft: area } } : {}), facing: draft.fields.landFacing && draft.fields.landFacing !== 'None' ? draft.fields.landFacing : null }
       : undefined;
     const payload: ListingCreationPayload = {
       basics: draft.basics,
@@ -186,7 +187,7 @@ export default function ListingCreationStepPage() {
         ...(draft.fields.roadFacing ? { directionFromProperty: draft.fields.roadFacing } : {}),
       },
       location: { id: draft.location.id, ...(draft.locationGeo ? { geo: draft.locationGeo } : {}) },
-      pricing: { listed: Number(draft.fields.price), priceCurrency: draft.fields.currency, basis: draft.fields.priceBasis, priceDisplayMode: 'show-price' },
+      pricing: { listed: Number(draft.fields.price), negotiable: draft.fields.isNegotiable === 'true' && draft.fields.negotiablePrice.trim() ? Number(draft.fields.negotiablePrice) : null, priceCurrency: draft.fields.currency, basis: draft.fields.priceBasis, priceDisplayMode: 'show-price' },
       listingCopy: { title: draft.fields.title.trim(), description: draft.fields.description.trim() },
     };
     setSaving(true);
@@ -227,11 +228,11 @@ export default function ListingCreationStepPage() {
         <Text name="postHeading">Create a listing</Text>
         <Text name="postSubtitle" style={styles.subtitle}>{stepDescription(step)}</Text>
       </HeaderStatic>
-      <View style={styles.progressTrack}><View style={[styles.progressValue, { width: `${((stepIndex + 1) / steps.length) * 100}%` }]} /></View>
       <View style={styles.sectionContent}>{renderStepContent()}</View>
       <View style={styles.navButtons}>
         <Button variant="solid" style={[styles.navButton, styles.primaryButton]} disabled={saving || uploading} loading={saving} onPress={() => isLastStep ? void submitListing() : continueToNextStep()}><Text style={styles.primaryText}>{saving ? 'Submitting…' : isLastStep ? 'Submit listing' : 'Continue'}</Text></Button>
       </View>
+      {step === 'location' && <Button variant="outlined" style={styles.locationSearchAction} onPress={() => setManualLocation((isManual) => !isManual)}><Text>{manualLocation ? 'Search for Location' : 'Add manually'}</Text></Button>}
     </Animated.ScrollView>
   </KeyboardAvoidingView></View>;
 
@@ -243,7 +244,7 @@ export default function ListingCreationStepPage() {
     if (step === 'construction-details') return <ListingConstructionDetailsSection draft={draft} setField={setField} />;
     if (step === 'spacings') return <ListingDetailsSpacingsSection draft={draft} setField={setField} />;
     if (step === 'road-access') return <ListingRoadAccessSection fields={draft.fields} setField={setField} />;
-    if (step === 'location') return <ListingLocationSection draft={draft} onDraftChange={updateDraft} />;
+    if (step === 'location') return <ListingLocationSection draft={draft} onDraftChange={updateDraft} manualLocation={manualLocation} onManualLocationChange={setManualLocation} />;
     if (step === 'pricing') return <ListingPricingSection fields={draft.fields} setField={setField} />;
     return <ListingTitleDescriptionSection fields={draft.fields} setField={setField} />;
   }
@@ -307,12 +308,11 @@ const styles = StyleSheet.create({
   floatingBack: { minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space6 },
   staticBack: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space8, marginBottom: theme.spacing.space12 },
   backLabel: { color: '#42604b' },
-  progressTrack: { height: 5, backgroundColor: '#e1e9e4', borderRadius: 3, overflow: 'hidden' },
-  progressValue: { height: 5, borderRadius: 3, backgroundColor: '#87a873' },
   subtitle: { maxWidth: 330 },
   sectionContent: { gap: theme.spacing.space16, minHeight: 180 },
-  navButtons: { flexDirection: 'row', justifyContent: 'space-between', gap: theme.spacing.space10 },
+  navButtons: { flexDirection: 'row', justifyContent: 'space-between', gap: theme.spacing.space10, marginTop: theme.spacing.space4 },
   navButton: { minWidth: 120, justifyContent: 'center' },
+  locationSearchAction: { alignSelf: 'stretch', justifyContent: 'center' },
   primaryButton: { flex: 1, backgroundColor: '#173d35' },
   primaryText: { color: '#d8f36a', fontWeight: '800' },
 });

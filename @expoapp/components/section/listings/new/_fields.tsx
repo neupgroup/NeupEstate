@@ -8,7 +8,7 @@ import theme from '@base/theme.json';
 export function Choices({ label, values, selected, onSelect }: { label: string; values: string[]; selected: string[]; onSelect: (value: string) => void }) {
   return <View style={styles.field}><Text name="caption" style={styles.label}>{label}</Text><View style={styles.choices}>{values.map((value) => {
     const isSelected = selected.includes(value);
-    return <Pressable key={value} accessibilityRole="checkbox" accessibilityState={{ checked: isSelected }} style={({ pressed }) => [styles.choice, isSelected && styles.choiceSelected, pressed && styles.choicePressed]} onPress={() => onSelect(value)}>
+    return <Pressable key={value} accessibilityRole="checkbox" accessibilityState={{ checked: isSelected }} style={({ pressed }) => [styles.choice, isSelected && styles.choiceSelected, pressed && styles.choicePressed]} onPress={() => onSelect(isSelected ? '' : value)}>
       <Text style={[styles.choiceText, isSelected && styles.choiceTextSelected]}>{value}</Text>
     </Pressable>;
   })}</View></View>;
@@ -48,10 +48,10 @@ const styles = StyleSheet.create({
   inputActionField: { paddingRight: 54 },
   multiline: { minHeight: 120, paddingTop: theme.spacing.space12, textAlignVertical: 'top' },
   choices: { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space8, paddingVertical: theme.spacing.space2 },
-  choice: { minHeight: 38, flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space6, borderWidth: 1, borderColor: '#c4d2ca', backgroundColor: '#fff', paddingHorizontal: theme.spacing.space14, paddingVertical: theme.spacing.space8, borderRadius: 999, justifyContent: 'center', alignItems: 'center' },
+  choice: { minHeight: 34, flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space6, borderWidth: 1, borderColor: '#c4d2ca', backgroundColor: '#fff', paddingHorizontal: theme.spacing.space11, paddingVertical: theme.spacing.space6, borderRadius: 999, justifyContent: 'center', alignItems: 'center' },
   choiceSelected: { borderColor: '#658b4f', backgroundColor: '#eaf2e3' },
   choicePressed: { opacity: 0.72, transform: [{ scale: 0.97 }] },
-  choiceText: { color: '#42604b', fontWeight: '600', fontSize: 14, lineHeight: 20 },
+  choiceText: { color: '#42604b', fontWeight: '600', fontSize: 13, lineHeight: 18 },
   choiceTextSelected: { color: '#173d35', fontWeight: '800' },
   locationHierarchy: { gap: theme.spacing.space8, padding: theme.spacing.space12, borderRadius: 12, backgroundColor: '#f7f9f7' },
   readOnlyLocationField: { gap: theme.spacing.space4 },

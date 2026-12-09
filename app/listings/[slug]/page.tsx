@@ -492,7 +492,7 @@ export default async function ListingDetailPage({ params }: { params: Promise<{ 
                   <DetailItem label="Listed Price" value={hiddenPriceLabel || (hasPositiveValue(property.price.amount) ? <DisplayListingPrice amount={property.price.amount} sourceCurrency={property.price.currency} basis={property.price.basis} /> : 'N/A')} />
                   <DetailItem label="Minimum Price" value={hiddenPriceLabel || (property.pricing?.minimum ? <DisplayListingPrice amount={property.pricing.minimum} sourceCurrency={property.price.currency} basis={property.price.basis} /> : 'N/A')} />
                   <DetailItem label="Maximum Price" value={hiddenPriceLabel || (property.pricing?.maximum ? <DisplayListingPrice amount={property.pricing.maximum} sourceCurrency={property.price.currency} basis={property.price.basis} /> : 'N/A')} />
-                  <DetailItem label="Negotiable" value={property.pricing?.negotiable ? 'Yes' : 'No'} />
+                  <DetailItem label="Negotiable amount" value={property.pricing?.negotiable != null ? <DisplayListingPrice amount={property.pricing.negotiable} sourceCurrency={property.price.currency} basis={property.price.basis} /> : 'No'} />
                   <DetailItem label="Basis" value={<DisplayPriceBasis basis={property.price.basis} />} />
                   <DetailItem label="Options" value={safePricingOptions} />
               </DetailCard>

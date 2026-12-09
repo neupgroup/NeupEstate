@@ -272,7 +272,7 @@ Fields:
 > priceBasis: enum(total, perUnit, perMonth, perYear, perUnitPerMonth, perUnitPerYear);
 > priceCurrency: varchar(3), currency code;
 > priceListed: numeric(22,10);
-> priceNegotiable: boolean;
+> priceNegotiable: numeric(22,10), null means non-negotiable;
 > geoLocation: varchar(63);
 > location: uuid, references locations.id, ON DELETE RESTRICT, ON UPDATE CASCADE;
 > distancing: jsonb;

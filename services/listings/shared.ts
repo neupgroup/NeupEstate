@@ -463,7 +463,9 @@ export function mapRecord(record: any): Listing {
   const priceCurrency = record.priceCurrency ?? legacyPrice.priceCurrency ?? null;
   const priceBasis = record.priceBasis ?? legacyPrice.priceBasis ?? null;
   const pricingMetadata = getListingPricingMetadata(storedPricing);
-  const pricing = pricingMetadata ?? undefined;
+  const pricing = pricingMetadata || record.priceNegotiable != null
+    ? { ...(pricingMetadata ?? {}), negotiable: record.priceNegotiable == null ? null : Number(record.priceNegotiable) }
+    : undefined;
 
   const { latitude, longitude } = parseGeoLocation(record.geoLocation);
   const representatives = (record.representatives ?? [])

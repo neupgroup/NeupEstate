@@ -228,7 +228,7 @@ export const PricingSchema = z.object({
     maximum: emptyStringToUndefinedNumber,
     minimum: emptyStringToUndefinedNumber,
     listed: emptyPriceMapValueToUndefinedNumber,
-    negotiable: z.boolean().default(false),
+    negotiable: emptyPriceMapValueToUndefinedNumber.nullable().default(null),
     basis: PricingBasisSchema.optional(),
     basisPrices: optionalPriceMapSchema,
     basisNegotiable: optionalBooleanMapSchema,
