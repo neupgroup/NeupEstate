@@ -2,14 +2,32 @@ import { Suspense } from 'react';
 import Link from 'next/link';
 import { MapPin } from 'lucide-react';
 import { prisma } from '@neup/core/database/prisma';
+import { Skeleton } from '@neup/components/ui/skeleton';
 import { requirePagePermission } from '@/services/permissions';
 import { PERMISSIONS } from '@/services/permission-names';
 import { LocationsManager } from './locations-manager';
 import { Pagination } from '@/components/manage/pagination';
 import { CardGroup, CardGroupItem } from '@/components/ui/card-group';
-import LocationsLoading from './loading';
 
 const LOCATIONS_PER_PAGE = 50;
+
+// Mirrors location result rows while their database records load.
+function LocationsLoading() {
+  return (
+    <CardGroup>
+      {Array.from({ length: 7 }, (_, index) => (
+        <CardGroupItem key={index} className="flex items-center gap-4">
+          <Skeleton className="h-12 w-12 shrink-0 rounded-xl" />
+          <div className="flex-1 space-y-2">
+            <Skeleton className="h-4 w-48 max-w-full" />
+            <Skeleton className="h-3 w-64 max-w-full" />
+          </div>
+          <Skeleton className="h-3 w-16" />
+        </CardGroupItem>
+      ))}
+    </CardGroup>
+  );
+}
 
 // Keeps static page controls visible while location records load.
 export default function ManageLocationsPage({

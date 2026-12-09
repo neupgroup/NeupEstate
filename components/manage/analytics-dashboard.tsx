@@ -8,7 +8,67 @@ import { Badge } from '@neup/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@neup/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@neup/components/ui/tabs';
 import { ChartConfig, ChartContainer, ChartTooltipContent } from '@neup/components/ui/chart';
+import { Skeleton } from '@neup/components/ui/skeleton';
 import { DisplayNumber } from '@/components/display-preferences';
+
+// Mirrors the analytics report layout while its database-backed data loads.
+export function AnalyticsDashboardLoading() {
+  return (
+    <div className="space-y-6" aria-label="Loading analytics" aria-busy="true">
+      <div className="flex justify-end">
+        <Skeleton className="h-4 w-28" />
+      </div>
+      <Skeleton className="h-11 w-full rounded-xl" />
+
+      <section className="space-y-6">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-2">
+            <Skeleton className="h-6 w-48" />
+            <Skeleton className="h-4 w-64 max-w-full" />
+          </div>
+          <Skeleton className="h-6 w-32 rounded-full" />
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+          {Array.from({ length: 4 }, (_, index) => (
+            <div key={index} className="management-card space-y-4 rounded-2xl bg-card p-6 text-card-foreground">
+              <div className="flex items-center justify-between gap-4">
+                <Skeleton className="h-4 w-32" />
+                <Skeleton className="h-4 w-4 rounded-full" />
+              </div>
+              <Skeleton className="h-8 w-24" />
+              <Skeleton className="h-3 w-full" />
+              <Skeleton className="h-3 w-3/4" />
+            </div>
+          ))}
+        </div>
+
+        <div className="grid gap-4 2xl:grid-cols-2">
+          {Array.from({ length: 2 }, (_, index) => (
+            <div key={index} className="management-card space-y-5 rounded-2xl bg-card p-6 text-card-foreground">
+              <div className="flex items-start justify-between gap-4">
+                <div className="space-y-2">
+                  <Skeleton className="h-5 w-40" />
+                  <Skeleton className="h-4 w-56 max-w-full" />
+                </div>
+                <Skeleton className="h-6 w-24 rounded-full" />
+              </div>
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+                {Array.from({ length: 4 }, (_, metricIndex) => (
+                  <div key={metricIndex} className="space-y-2">
+                    <Skeleton className="h-3 w-16" />
+                    <Skeleton className="h-5 w-12" />
+                  </div>
+                ))}
+              </div>
+              <Skeleton className="h-[260px] w-full rounded-xl" />
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
 
 const chartConfig = {
   Reach: { label: 'Reach', color: 'hsl(var(--primary))' },
@@ -170,19 +230,12 @@ const emptyAnalyticsData: AnalyticsDashboardData = {
   levels: [],
 };
 
-export function AnalyticsDashboard({ data = emptyAnalyticsData }: { data?: AnalyticsDashboardData }) {
+export function AnalyticsDashboardContent({ data = emptyAnalyticsData }: { data?: AnalyticsDashboardData }) {
   const defaultLevel = data.levels[0]?.level;
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h2 className="text-2xl font-semibold leading-none tracking-tight">Analytics</h2>
-          <p className="text-sm text-muted-foreground">Real data across root, agency, and user levels.</p>
-        </div>
-        <div className="text-sm text-muted-foreground">{data.periodLabel}</div>
-      </div>
-
+      <div className="flex justify-end text-sm text-muted-foreground">{data.periodLabel}</div>
       {defaultLevel ? (
         <Tabs defaultValue={defaultLevel} className="space-y-4">
           <TabsList className="grid h-auto w-full grid-cols-1 sm:grid-cols-3">
@@ -208,6 +261,21 @@ export function AnalyticsDashboard({ data = emptyAnalyticsData }: { data?: Analy
           </CardHeader>
         </Card>
       )}
+    </div>
+  );
+}
+
+// Renders the analytics dashboard heading and report content together.
+export function AnalyticsDashboard({ data = emptyAnalyticsData }: { data?: AnalyticsDashboardData }) {
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h2 className="text-2xl font-semibold leading-none tracking-tight">Analytics</h2>
+          <p className="text-sm text-muted-foreground">Real data across root, agency, and user levels.</p>
+        </div>
+      </div>
+      <AnalyticsDashboardContent data={data} />
     </div>
   );
 }

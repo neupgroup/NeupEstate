@@ -1,4 +1,5 @@
 
+import { Suspense } from 'react';
 import { getAwaitingReviewItems, getPaginatedListings } from "@/services/listings";
 import { getListingDrafts } from "@/services/listings/list";
 import { checkAuthenticationForWeb } from "@/services/neupid/check-auth-web";
@@ -7,6 +8,7 @@ import { AdminListingDraftRow, AdminListingRow } from "@/components/manage/prope
 import { Pagination } from "@/components/manage/pagination";
 import { AdminListingSearch } from "@/components/manage/admin-property-search";
 import { CardGroup, CardGroupItem } from "@/components/ui/card-group";
+import { Skeleton } from '@neup/components/ui/skeleton';
 import { parseAdminFilter } from "@/services/intelligence/parse-admin-filter-flow";
 import type { ListingFilters } from "@/types";
 import { Link } from "@neup/components/ui/link";
@@ -19,6 +21,51 @@ import { notFound } from "next/navigation";
 const PROPERTIES_PER_PAGE = 10;
 const CREATION_DRAFT_STATUSES = new Set(['creation_draft', 'creation_pending']);
 const CHANGE_DRAFT_STATUSES = new Set(['changing', 'deleting']);
+
+// Keeps the listing creation action visible in both loading and loaded card groups.
+function ListingCreationCard() {
+  return (
+    <CardGroupItem className="overflow-hidden border-2 border-transparent transition-colors hover:border-primary/20">
+      <Link href="/manage/listings/create" className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-muted/20">
+        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border-2 border-dashed border-border bg-background transition-colors group-hover:border-primary">
+          <FilePlus2 className="h-6 w-6 text-muted-foreground transition-colors group-hover:text-primary" />
+        </div>
+        <div className="min-w-0 flex-1 space-y-1">
+          <p className="text-sm font-semibold leading-snug transition-colors group-hover:text-primary">List a Listing</p>
+          <p className="text-xs text-muted-foreground">Add a new property to your listings</p>
+        </div>
+      </Link>
+    </CardGroupItem>
+  );
+}
+
+// Mirrors the database-backed listing results while retaining the create action.
+function ListingsResultsLoading() {
+  return (
+    <div className="space-y-6" aria-label="Loading listings" aria-busy="true">
+      <div className="flex gap-2">
+        <Skeleton className="h-9 w-36 rounded-full" />
+        <Skeleton className="h-9 w-36 rounded-full" />
+      </div>
+      <Skeleton className="h-4 w-32" />
+      <CardGroup padding="0px">
+        <ListingCreationCard />
+        {Array.from({ length: 6 }, (_, index) => (
+          <CardGroupItem key={index} className="overflow-hidden p-0">
+            <div className="flex items-center gap-4 px-5 py-4">
+              <Skeleton className="h-14 w-14 shrink-0 rounded-xl" />
+              <div className="flex-1 space-y-2">
+                <Skeleton className="h-4 w-56 max-w-full" />
+                <Skeleton className="h-3 w-40 max-w-full" />
+              </div>
+              <Skeleton className="h-6 w-20 rounded-full" />
+            </div>
+          </CardGroupItem>
+        ))}
+      </CardGroup>
+    </div>
+  );
+}
 
 function normalizePurposeFilter(value: string | undefined): 'Sale' | 'Rent' | 'Lease' | '' {
   const normalized = value?.trim().toLowerCase() || '';
@@ -58,7 +105,36 @@ filters while retaining those URL parameters for account-management context.
 ::private end
 ::end
 */
-export default async function ManageListingsPage({
+// Renders the static page title and search controls before listing data loads.
+export default function ManageListingsPage({
+  searchParams,
+}: {
+  searchParams?: Promise<Record<string, string | undefined>>;
+}) {
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-semibold leading-none tracking-tight">Listings</h1>
+      </div>
+      <Suspense fallback={
+        <div className="space-y-2">
+          <Skeleton className="h-10 w-full" />
+          <div className="flex flex-wrap gap-2">
+            {Array.from({ length: 6 }, (_, index) => <Skeleton key={index} className="h-7 w-20 rounded-full" />)}
+          </div>
+        </div>
+      }>
+        <AdminListingSearch />
+      </Suspense>
+      <Suspense fallback={<ListingsResultsLoading />}>
+        <ManageListingsContent searchParams={searchParams} />
+      </Suspense>
+    </div>
+  );
+}
+
+// Loads permissions, filters, drafts, counts, and listing rows for the results area.
+async function ManageListingsContent({
   searchParams,
 }: {
   searchParams?: Promise<Record<string, string | undefined>>;
@@ -266,11 +342,7 @@ export default async function ManageListingsPage({
 
   return (
     <div className="space-y-6">
-      {/* Header */}
       <div>
-        <h2 className="text-2xl font-semibold leading-none tracking-tight">
-          Listings
-        </h2>
         <p className="text-sm text-muted-foreground mt-1">
           {hasFilters || query || isCreationDraftsView || isChangeDraftsView || statusParam === 'pending' || isActiveView
             ? `Found ${totalCount} ${countLabel}${statusParam === 'pending' ? ' awaiting review' : ''}`
@@ -293,30 +365,9 @@ export default async function ManageListingsPage({
         </nav>
       )}
 
-      {/* Search */}
-      <AdminListingSearch />
-
       {/* List */}
       <CardGroup padding="0px">
-        {/* "List a Property" — always first, on every page */}
-        <CardGroupItem className="overflow-hidden border-2 border-transparent transition-colors hover:border-primary/20">
-          <Link
-            href="/manage/listings/create"
-            className="flex items-center gap-4 px-5 py-4 hover:bg-muted/20 transition-colors group"
-          >
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border-2 border-dashed border-border bg-background group-hover:border-primary transition-colors">
-              <FilePlus2 className="h-6 w-6 text-muted-foreground group-hover:text-primary transition-colors" />
-            </div>
-            <div className="min-w-0 flex-1 space-y-1">
-              <p className="text-sm font-semibold leading-snug group-hover:text-primary transition-colors">
-                List a Listing
-              </p>
-              <p className="text-xs text-muted-foreground">
-                Add a new property to your listings
-              </p>
-            </div>
-          </Link>
-        </CardGroupItem>
+        <ListingCreationCard />
 
         {/* Property rows */}
         {draftRows.length > 0 && (
