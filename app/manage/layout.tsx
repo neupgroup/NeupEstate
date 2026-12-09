@@ -39,6 +39,7 @@ export default async function ManageLayout({
     '/manage/search/cache': canIntelListings,
     '/manage/listings': canListingView || canRootListingsView,
     '/manage/collection': canCollectionView,
+    '/manage/collections': canCollectionView,
     '/manage/leads': canLeadsHomeView,
     '/manage/leads/add': canLeadsHomeView,
     '/manage/leads/base': canLeadsBaseView,

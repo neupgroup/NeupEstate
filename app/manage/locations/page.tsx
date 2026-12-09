@@ -1,14 +1,34 @@
+import { Suspense } from 'react';
+import Link from 'next/link';
+import { MapPin } from 'lucide-react';
 import { prisma } from '@neup/core/database/prisma';
 import { requirePagePermission } from '@/services/permissions';
 import { PERMISSIONS } from '@/services/permission-names';
 import { LocationsManager } from './locations-manager';
 import { Pagination } from '@/components/manage/pagination';
+import { CardGroup, CardGroupItem } from '@/components/ui/card-group';
+import LocationsLoading from './loading';
 
 const LOCATIONS_PER_PAGE = 50;
 
+// Keeps static page controls visible while location records load.
+export default function ManageLocationsPage({
+  searchParams,
+}: {
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  return (
+    <LocationsManager>
+      <Suspense fallback={<LocationsLoading />}>
+        <ManageLocationsContent searchParams={searchParams} />
+      </Suspense>
+    </LocationsManager>
+  );
+}
+
 // Loads location records for users with the location management capability.
 // Loads a bounded page of locations while retaining the hierarchy for parent selection.
-export default async function ManageLocationsPage({
+async function ManageLocationsContent({
   searchParams,
 }: {
   searchParams?: Promise<Record<string, string | string[] | undefined>>;
@@ -52,7 +72,28 @@ export default async function ManageLocationsPage({
   ]);
   return (
     <>
-      <LocationsManager locations={locations} allLocations={allLocations} totalLocations={totalLocations} searchQuery={searchQuery} />
+      {locations.length === 0 ? (
+        <p className="text-sm text-muted-foreground">No locations match this search.</p>
+      ) : (
+        <CardGroup>
+          {locations.map((location) => (
+            <CardGroupItem key={location.id} className="overflow-hidden p-0">
+              <Link href={`/manage/locations/${location.id}`} className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-muted/20">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-muted/50">
+                  <MapPin className="h-5 w-5 text-muted-foreground transition-colors group-hover:text-primary" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-semibold transition-colors group-hover:text-primary">{location.title}</span>
+                  <span className="mt-1 block truncate text-xs text-muted-foreground">
+                    {location.childOf ? `Parent: ${allLocations.find((item) => item.id === location.childOf)?.title ?? 'Unknown'} · ` : ''}{location.type}
+                  </span>
+                </span>
+                <span className="shrink-0 text-xs text-muted-foreground">{location.status}</span>
+              </Link>
+            </CardGroupItem>
+          ))}
+        </CardGroup>
+      )}
       {totalPages > 1 && <Pagination currentPage={currentPage} totalPages={totalPages} />}
     </>
   );

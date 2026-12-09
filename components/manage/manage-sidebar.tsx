@@ -38,7 +38,7 @@ export function ManageSidebar(props: Props) {
     "/manage/analytics": props.canAnalytics,
     "/manage/intelligence": props.canIntelListings,
     "/manage/listings": props.canListingView || props.canRootListingsView,
-    "/manage/collection": props.canCollectionView,
+    "/manage/collections": props.canCollectionView,
     "/manage/accounts": props.canAccountsView,
     "/manage/leads": props.canLeadsHomeView,
     "/manage/leads/add": props.canLeadsHomeView,

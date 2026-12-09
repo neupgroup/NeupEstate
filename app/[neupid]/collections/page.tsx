@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
-import { RecommendedListings } from '@/components/estate';
+import Link from 'next/link';
 import { getAccountProfileByNeupId } from '@/services/accounts/profile';
+import { listPublicListingCollections } from '@/services/listings/collections';
 import { FolderOpen } from 'lucide-react';
 
 /** Extract the NeupID from the @prefixed dynamic route segment. */
@@ -23,6 +24,7 @@ export default async function PublicAccountCollectionsPage({
 
   const account = await getAccountProfileByNeupId(neupId);
   if (!account) notFound();
+  const collections = await listPublicListingCollections(account.profile.id);
 
   return (
     <main className="flex-1">
@@ -33,13 +35,24 @@ export default async function PublicAccountCollectionsPage({
           </p>
           <h1 className="mt-5 text-4xl font-headline font-semibold tracking-tight sm:text-5xl">Listing collections</h1>
           <p className="mt-4 max-w-2xl text-lg leading-8 text-muted-foreground">
-            Explore property recommendations from Neup.Estate.
+            Browse public listing collections curated by @{account.profile.neupid}.
           </p>
         </div>
       </section>
       <section className="bg-muted/20 px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
         <div className="container mx-auto">
-          <RecommendedListings requirements={null} />
+          {collections.length ? (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {collections.map((collection) => (
+                <Link key={collection.id} href={`/collection/${collection.id}`} className="rounded-2xl bg-card p-6 shadow-sm transition-shadow hover:shadow-md">
+                  <h2 className="text-lg font-semibold">{collection.title}</h2>
+                  <p className="mt-2 text-sm text-muted-foreground">{collection.propertyCount} {collection.propertyCount === 1 ? 'property' : 'properties'}</p>
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">There are no public collections to show.</p>
+          )}
         </div>
       </section>
     </main>

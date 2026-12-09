@@ -40,7 +40,7 @@ export function SidebarT1(props: SidebarProps) {
     "/manage/analytics": props.canAnalytics ?? true,
     "/manage/intelligence": props.canIntelListings ?? true,
     "/manage/listings": props.canListingView ?? true,
-    "/manage/collection": props.canCollectionView ?? true,
+    "/manage/collections": props.canCollectionView ?? true,
     "/manage/leads": props.canLeadsHomeView ?? true,
     "/manage/leads/add": props.canLeadsHomeView ?? true,
     "/manage/leads/base": props.canLeadsBaseView ?? true,

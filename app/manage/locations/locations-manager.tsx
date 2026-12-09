@@ -1,45 +1,25 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useState } from 'react';
+import type { ReactNode } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import Link from 'next/link';
+import { FilePlus2 } from 'lucide-react';
 import { Button } from '@neup/components/ui/button';
 import { Input } from '@neup/components/ui/input';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@neup/components/ui/card';
-import { createLocationAction, setLocationInactiveAction, updateLocationAction } from './actions';
+import { Card, CardContent } from '@neup/components/ui/card';
+import { CardGroup, CardGroupItem } from '@/components/ui/card-group';
 
-type LocationRow = {
-  id: string;
-  title: string;
-  slug: string | null;
-  type: string;
-  childOf: string | null;
-  postalCode: string | null;
-  status: string;
-};
-
-const LOCATION_TYPES = [
-  'country', 'province', 'area', 'municipality', 'ruralMunicipality',
-  'subMetropolitanCity', 'metropolitanCity', 'locality',
-];
-
-// Renders the location creation form and editable location records.
+// Renders location search, creation, and grouped location cards.
 export function LocationsManager({
-  locations,
-  allLocations,
-  totalLocations,
-  searchQuery,
+  children,
 }: {
-  locations: LocationRow[];
-  allLocations: LocationRow[];
-  totalLocations: number;
-  searchQuery: string;
+  children: ReactNode;
 }) {
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [isPending, startTransition] = useTransition();
-  const [message, setMessage] = useState('');
-  const [areaSearch, setAreaSearch] = useState(searchQuery);
+  const [areaSearch, setAreaSearch] = useState(searchParams.get('area') ?? '');
 
   // Applies the area search and resets pagination to its first page.
   function searchAreas(event: React.FormEvent<HTMLFormElement>) {
@@ -53,59 +33,14 @@ export function LocationsManager({
     router.push(queryString ? `${pathname}?${queryString}` : pathname);
   }
 
-  // Runs a server action and presents its result without leaving the page.
-  function runAction(action: () => Promise<void>, successMessage: string) {
-    setMessage('');
-    startTransition(async () => {
-      try {
-        await action();
-        setMessage(successMessage);
-      } catch (error) {
-        setMessage(error instanceof Error ? error.message : 'Unable to save location.');
-      }
-    });
-  }
-
-  // Builds one reusable editor for both adding and updating locations.
-  function LocationFields({ location }: { location?: LocationRow }) {
-    const action = location
-      ? updateLocationAction.bind(null, location.id)
-      : createLocationAction;
-    return (
-      <form action={(formData) => runAction(() => action(formData), location ? 'Location updated.' : 'Location added.')} className="grid gap-3 md:grid-cols-6">
-        <Input name="title" defaultValue={location?.title} placeholder="Title" required />
-        <Input name="slug" defaultValue={location?.slug ?? ''} placeholder="Slug" />
-        <select name="type" defaultValue={location?.type ?? ''} required className="h-10 rounded-md border border-input bg-background px-3 text-sm">
-          <option value="" disabled>Type</option>
-          {LOCATION_TYPES.map((type) => <option key={type} value={type}>{type}</option>)}
-        </select>
-        <select name="childOf" defaultValue={location?.childOf ?? ''} className="h-10 rounded-md border border-input bg-background px-3 text-sm">
-          <option value="">No parent</option>
-          {allLocations.filter((candidate) => candidate.id !== location?.id).map((candidate) => (
-            <option key={candidate.id} value={candidate.id}>{candidate.title} ({candidate.type})</option>
-          ))}
-        </select>
-        <Input name="postalCode" defaultValue={location?.postalCode ?? ''} placeholder="Postal code" />
-        <Input name="status" defaultValue={location?.status ?? 'active'} placeholder="Status" required />
-        <Button htmlType="submit" disabled={isPending}>{location ? 'Save' : 'Add location'}</Button>
-      </form>
-    );
-  }
-
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Locations</h1>
         <p className="mt-1 text-sm text-muted-foreground">Add and maintain the location hierarchy.</p>
       </div>
-      {message && <p role="status" className="text-sm text-muted-foreground">{message}</p>}
       <Card className="management-card">
-        <CardHeader><CardTitle>Add location</CardTitle><CardDescription>Create a location and optionally choose its parent.</CardDescription></CardHeader>
-        <CardContent><LocationFields /></CardContent>
-      </Card>
-      <Card className="management-card">
-        <CardHeader><CardTitle>All locations</CardTitle><CardDescription>Showing {locations.length} of {totalLocations} locations</CardDescription></CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="pt-6">
           <form onSubmit={searchAreas} className="flex flex-col gap-2 sm:flex-row">
             <Input
               type="search"
@@ -116,20 +51,22 @@ export function LocationsManager({
             />
             <Button htmlType="submit" type="outlined">Search</Button>
           </form>
-          {locations.length === 0 && <p className="text-sm text-muted-foreground">No locations match this search.</p>}
-          {locations.map((location) => (
-            <div key={location.id} className="space-y-3 rounded-md border p-4">
-              <LocationFields location={location} />
-              <div className="flex items-center justify-between text-sm text-muted-foreground">
-                <span>{location.status}{location.childOf ? ` · Parent: ${allLocations.find((item) => item.id === location.childOf)?.title ?? 'Unknown'}` : ''}</span>
-                {location.status !== 'inactive' && (
-                  <Button type="outlined" size="sm" disabled={isPending} onClick={() => runAction(() => setLocationInactiveAction(location.id), `${location.title} marked inactive.`)}>Mark inactive</Button>
-                )}
-              </div>
-            </div>
-          ))}
         </CardContent>
       </Card>
+      <CardGroup>
+        <CardGroupItem className="overflow-hidden p-0">
+          <Link href="/manage/locations/new" className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-muted/20">
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border-2 border-dashed border-border bg-background transition-colors group-hover:border-primary">
+              <FilePlus2 className="h-6 w-6 text-muted-foreground transition-colors group-hover:text-primary" />
+            </span>
+            <span className="min-w-0 flex-1 space-y-1">
+              <span className="block text-sm font-semibold leading-snug transition-colors group-hover:text-primary">Create new location</span>
+              <span className="block text-xs text-muted-foreground">Add a location and optionally choose its parent</span>
+            </span>
+          </Link>
+        </CardGroupItem>
+      </CardGroup>
+      {children}
     </div>
   );
 }

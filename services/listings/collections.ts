@@ -31,6 +31,59 @@ export async function listListingCollections(accountId: string) {
   return memberships.map(({ collection, role }) => ({ ...collection, role, propertyCount: collection._count.listings }));
 }
 
+// List public collections created or managed by one account for its public profile.
+export async function listPublicListingCollections(accountId: string) {
+  const memberships = await prisma.accessCollection.findMany({
+    where: {
+      targetId: accountId,
+      role: { in: ['owner', 'creator', 'modifier'] },
+      collection: { access: 'public' },
+    },
+    orderBy: { collection: { updatedOn: 'desc' } },
+    include: {
+      collection: {
+        include: {
+          listings: { where: { listing: { status: 'ACTIVE' } }, select: { id: true } },
+        },
+      },
+    },
+  });
+  return memberships.map(({ collection }) => ({
+    id: collection.id,
+    title: collection.title,
+    propertyCount: collection.listings.length,
+  }));
+}
+
+// Read one public collection and its active listings for unauthenticated visitors.
+export async function getPublicListingCollectionById(collectionId: string) {
+  const collection = await prisma.listingCollection.findFirst({
+    where: { id: collectionId, access: 'public' },
+    include: {
+      accessRecords: {
+        where: { role: 'creator' },
+        take: 1,
+        select: { target: { select: { neupId: true } } },
+      },
+      listings: {
+        where: { listing: { status: 'ACTIVE' } },
+        include: {
+          listing: {
+            select: { id: true, slug: true, title: true, location: true, media: true, priceListed: true, priceCurrency: true },
+          },
+        },
+      },
+    },
+  });
+  if (!collection) return null;
+  return {
+    id: collection.id,
+    title: collection.title,
+    accountNeupId: collection.accessRecords[0]?.target.neupId ?? null,
+    properties: collection.listings.map(({ listing }) => ({ ...listing, slug: getListingSlugId(listing) })),
+  };
+}
+
 // Create a collection with a validated title and access setting.
 export async function createListingCollection(input: { accountId: string; title: string; access: ListingCollectionAccess }) {
   return prisma.listingCollection.create({

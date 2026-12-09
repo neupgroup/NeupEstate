@@ -45,7 +45,7 @@ export const manageNav: ManageNavItem[] = [
   { type: "heading", label: "Property" },
   { type: "link", href: "/manage/listings", label: "Properties", icon: Home },
   { type: "link", href: "/manage/locations", label: "Locations", icon: MapPin },
-  { type: "link", href: "/manage/collection", label: "Collection", icon: Package },
+  { type: "link", href: "/manage/collections", label: "Collections", icon: Package },
   { type: "heading", label: "Leads" },
   { type: "link", href: "/manage/leads", label: "Home", icon: Home },
   { type: "link", href: "/manage/leads/add", label: "Add Lead", icon: Plus },
