@@ -1,4 +1,4 @@
-import type { ListingCreationPayload, ListingLocationOption, ListingPhotoLocation } from '@/data/listings';
+import type { ListingCreationPayload, ListingLocationOption } from '@/data/listings';
 
 export type ListingCreationDraft = {
   basics: ListingCreationPayload['basics'];
@@ -6,7 +6,6 @@ export type ListingCreationDraft = {
   fields: Record<string, string>;
   location: ListingLocationOption | null;
   locationQuery: string;
-  photoLocation: ListingPhotoLocation | null;
   locationGeo: { latitude: number; longitude: number } | null;
 };
 
@@ -20,7 +19,6 @@ const initialDraft: ListingCreationDraft = {
   },
   location: null,
   locationQuery: '',
-  photoLocation: null,
   locationGeo: null,
 };
 
@@ -47,7 +45,6 @@ export function saveListingCreationDraft(patch: Partial<ListingCreationDraft>): 
     media: patch.media ?? listingCreationDraft.media,
     location: patch.location === undefined ? listingCreationDraft.location : patch.location,
     locationQuery: patch.locationQuery ?? listingCreationDraft.locationQuery,
-    photoLocation: patch.photoLocation === undefined ? listingCreationDraft.photoLocation : patch.photoLocation,
     locationGeo: patch.locationGeo === undefined ? listingCreationDraft.locationGeo : patch.locationGeo,
   };
   return cloneDraft(listingCreationDraft);
@@ -61,7 +58,6 @@ function cloneDraft(draft: ListingCreationDraft): ListingCreationDraft {
     media: draft.media.map((item) => ({ ...item, meta: typeof item.meta === 'string' ? item.meta : { ...item.meta } })),
     fields: { ...draft.fields },
     location: draft.location ? { ...draft.location } : null,
-    photoLocation: draft.photoLocation ? { ...draft.photoLocation } : null,
     locationGeo: draft.locationGeo ? { ...draft.locationGeo } : null,
   };
 }

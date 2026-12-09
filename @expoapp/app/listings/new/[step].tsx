@@ -9,7 +9,7 @@ import { Text } from '@neup/components/ui/text';
 import { HeaderFloating, HeaderStatic } from '@neup/components/ui/header';
 import { AppButton as Button } from '@/components/elements/app-button';
 import { BaseIcon } from '@/components/elements/base-icon';
-import { createListing, createListingLocation, reverseGeocodeListingPhoto, searchListingLocations, uploadListingPhoto, type ListingCreationPayload, type ListingLocationOption } from '@/data/listings';
+import { createListing, createListingLocation, getListingLocationSuggestions, searchListingLocations, uploadListingPhoto, type ListingCreationPayload, type ListingLocationOption, type ListingLocationSuggestions } from '@/data/listings';
 import { getListingCreationDraft, saveListingCreationDraft, type ListingCreationDraft } from '@/data/listing-creation-draft';
 import theme from '@base/theme.json';
 
@@ -20,6 +20,15 @@ const propertyTypes = ['House', 'Bungalow', 'Villa', 'Multiplex', 'Land', 'Apart
 const propertyNatures = ['Residential', 'Semi-Commercial', 'Commercial', 'Industrial', 'Agricultural'];
 const roadTypes = ['Blacktop', 'Gravel', 'Dirt'];
 const directions = ['North', 'South', 'East', 'West', 'North-East', 'North-West', 'South-East', 'South-West'];
+const roomOptions = [
+  { key: 'bedrooms', label: 'Bedroom', icon: 'bed' as const },
+  { key: 'bathrooms', label: 'Bathroom', icon: 'shower' as const },
+  { key: 'kitchens', label: 'Kitchen', icon: 'home' as const },
+  { key: 'livingRooms', label: 'Living room', icon: 'home' as const },
+  { key: 'diningRooms', label: 'Dining room', icon: 'home' as const },
+  { key: 'carParkingSpots', label: 'Car parking', icon: 'parking' as const },
+  { key: 'bikeParkingSpots', label: 'Bike parking', icon: 'parking' as const },
+];
 
 // Render the section assigned to this route and retain all values in the shared creation draft.
 export default function ListingCreationStepPage() {
@@ -33,6 +42,8 @@ export default function ListingCreationStepPage() {
   const [locationOptions, setLocationOptions] = useState<ListingLocationOption[]>([]);
   const [parentLocationOptions, setParentLocationOptions] = useState<ListingLocationOption[]>([]);
   const [locationLoading, setLocationLoading] = useState(false);
+  const [locationSuggestions, setLocationSuggestions] = useState<ListingLocationSuggestions | null>(null);
+  const [suggestionsLoading, setSuggestionsLoading] = useState(false);
   const [parentLocationLoading, setParentLocationLoading] = useState(false);
   const [creatingLocation, setCreatingLocation] = useState(false);
   const [newLocationTitle, setNewLocationTitle] = useState('');
@@ -75,6 +86,22 @@ export default function ListingCreationStepPage() {
       clearTimeout(timeout);
     };
   }, [draft.location?.title, draft.locationQuery, step]);
+
+  // Load nearby stored listing locations from the photo GPS coordinates.
+  useEffect(() => {
+    if (step !== 'location' || !draft.locationGeo) {
+      setLocationSuggestions(null);
+      setSuggestionsLoading(false);
+      return;
+    }
+    let active = true;
+    setSuggestionsLoading(true);
+    void getListingLocationSuggestions(draft.locationGeo.latitude, draft.locationGeo.longitude)
+      .then((suggestions) => { if (active) setLocationSuggestions(suggestions); })
+      .catch(() => { if (active) setLocationSuggestions(null); })
+      .finally(() => { if (active) setSuggestionsLoading(false); });
+    return () => { active = false; };
+  }, [draft.locationGeo, step]);
 
   // Search existing administrative parents while the user adds a missing community or ward.
   useEffect(() => {
@@ -125,14 +152,15 @@ export default function ListingCreationStepPage() {
   async function uploadPhotos(assets: ImagePicker.ImagePickerAsset[]) {
     setUploading(true);
     try {
-      const photoLocation = await findPhotoLocation(assets);
+      const photoCoordinates = findPhotoCoordinates(assets);
+      if (photoCoordinates) console.log('Photo GPS coordinates:', photoCoordinates);
       const media = await Promise.all(assets.map(async (asset) => ({
         type: asset.mimeType || 'image/jpeg',
         meta: { fileName: asset.fileName ?? null, width: asset.width, height: asset.height },
         resource: await uploadListingPhoto({ uri: asset.uri, fileName: asset.fileName, mimeType: asset.mimeType }),
         alt: asset.fileName ?? '',
       })));
-      updateDraft({ media: [...draft.media, ...media], ...(photoLocation && !draft.location ? { photoLocation, locationGeo: { latitude: photoLocation.latitude, longitude: photoLocation.longitude }, locationQuery: photoLocation.searchQuery } : {}) });
+      updateDraft({ media: [...draft.media, ...media], ...(photoCoordinates && !draft.location && !draft.locationGeo ? { locationGeo: photoCoordinates } : {}) });
     } catch (error) {
       Alert.alert('Photo upload failed', error instanceof Error ? error.message : 'Unable to upload the selected photos.');
     } finally {
@@ -140,17 +168,11 @@ export default function ListingCreationStepPage() {
     }
   }
 
-  // Find the first valid embedded GPS coordinate and turn it into a location suggestion.
-  async function findPhotoLocation(assets: ImagePicker.ImagePickerAsset[]) {
+  // Extract the first valid embedded GPS coordinate from the selected photos.
+  function findPhotoCoordinates(assets: ImagePicker.ImagePickerAsset[]) {
     for (const asset of assets) {
       const coordinates = photoCoordinates(asset.exif as Record<string, unknown> | null | undefined);
-      if (!coordinates) continue;
-      try {
-        const location = await reverseGeocodeListingPhoto(coordinates.latitude, coordinates.longitude);
-        if (location) return location;
-      } catch {
-        return null;
-      }
+      if (coordinates) return coordinates;
     }
     return null;
   }
@@ -164,7 +186,7 @@ export default function ListingCreationStepPage() {
     setSavingLocation(true);
     try {
       const location = await createListingLocation({ title: newLocationTitle.trim(), type: newLocationType, parentId: parentLocation.id });
-      updateDraft({ location, locationQuery: location.title, locationGeo: draft.photoLocation ? { latitude: draft.photoLocation.latitude, longitude: draft.photoLocation.longitude } : null });
+      updateDraft({ location, locationQuery: location.title });
       setCreatingLocation(false);
       setNewLocationTitle('');
       setParentLocationQuery('');
@@ -331,13 +353,25 @@ export default function ListingCreationStepPage() {
       </>}
     </>;
     if (step === 'spacings') return <>
-      <Field label="Bedrooms" value={draft.fields.bedrooms} onChangeText={(value) => setField('bedrooms', value)} numeric />
-      <Field label="Bathrooms" value={draft.fields.bathrooms} onChangeText={(value) => setField('bathrooms', value)} numeric />
-      <Field label="Kitchens" value={draft.fields.kitchens} onChangeText={(value) => setField('kitchens', value)} numeric />
-      <Field label="Living rooms" value={draft.fields.livingRooms} onChangeText={(value) => setField('livingRooms', value)} numeric />
-      <Field label="Dining rooms" value={draft.fields.diningRooms} onChangeText={(value) => setField('diningRooms', value)} numeric />
-      <Field label="Car parking spots" value={draft.fields.carParkingSpots} onChangeText={(value) => setField('carParkingSpots', value)} numeric />
-      <Field label="Bike parking spots" value={draft.fields.bikeParkingSpots} onChangeText={(value) => setField('bikeParkingSpots', value)} numeric />
+      {draft.basics.type !== 'Land' && <>
+        <View style={styles.roomCards}>
+          {roomOptions.filter((room) => Number(draft.fields[room.key] || 0) > 0).map((room) => <View key={room.key} style={styles.roomCard}>
+            <View style={styles.roomCardHeading}><View style={styles.roomCardTitle}><BaseIcon name={room.icon} size={18} color="#557d54" /><Text name="title3">{room.label}</Text></View>
+              <Pressable accessibilityRole="button" accessibilityLabel={`Remove ${room.label}`} onPress={() => setField(room.key, '0')} style={styles.removeRoomButton}><SymbolView name={{ ios: 'xmark', android: 'close', web: 'close' }} size={14} tintColor="#557d54" /></Pressable>
+            </View>
+            <Text name="caption" style={styles.roomCountLabel}>Number of {room.label.toLowerCase()}s</Text>
+            <View style={styles.roomCounter}><Pressable accessibilityRole="button" accessibilityLabel={`Decrease ${room.label} count`} style={styles.counterButton} onPress={() => setField(room.key, String(Math.max(0, Number(draft.fields[room.key] || 0) - 1)))}><Text name="title3" style={styles.counterSymbol}>−</Text></Pressable>
+              <Text name="title3" style={styles.roomCount}>{draft.fields[room.key]}</Text>
+              <Pressable accessibilityRole="button" accessibilityLabel={`Increase ${room.label} count`} style={styles.counterButton} onPress={() => setField(room.key, String(Number(draft.fields[room.key] || 0) + 1))}><BaseIcon name="add" size={16} color="#173d35" /></Pressable>
+            </View>
+          </View>)}
+        </View>
+        <View style={styles.roomTags}>
+          {roomOptions.filter((room) => Number(draft.fields[room.key] || 0) <= 0).map((room) => <Pressable key={room.key} accessibilityRole="button" onPress={() => setField(room.key, '1')} style={({ pressed }) => [styles.roomTag, pressed && styles.choicePressed]}>
+            <BaseIcon name={room.icon} size={16} color="#557d54" /><Text name="caption" style={styles.roomTagText}>{room.label}</Text>
+          </Pressable>)}
+        </View>
+      </>}
     </>;
     if (step === 'road-access') return <>
       <Field label="Road width (m)" value={draft.fields.roadWidth} onChangeText={(value) => setField('roadWidth', value)} numeric />
@@ -345,11 +379,19 @@ export default function ListingCreationStepPage() {
       <Field label="Road facing" value={draft.fields.roadFacing} onChangeText={(value) => setField('roadFacing', value)} />
     </>;
     if (step === 'location') return <>
-      {draft.photoLocation && !draft.location && <Text name="caption" style={styles.helper}>Detected from photo: {draft.photoLocation.displayName}</Text>}
-      <Field label="Location" placeholder="Search and select" value={draft.locationQuery} onChangeText={(locationQuery) => updateDraft({ locationQuery, location: null, locationGeo: null })} />
-      {draft.photoLocation && <Text name="caption" style={styles.locationAttribution}>Location lookup © OpenStreetMap contributors</Text>}
+      {draft.locationGeo && <Text name="caption" style={styles.helper}>Photo GPS: {draft.locationGeo.latitude.toFixed(6)}, {draft.locationGeo.longitude.toFixed(6)}</Text>}
+      <Field label="Location" placeholder="Search and select" value={draft.locationQuery} onChangeText={(locationQuery) => updateDraft({ locationQuery, location: null })} trailingAction={<Button accessibilityRole="button" accessibilityLabel="Search locations" variant="tinted" style={styles.locationSearchButton} onPress={() => { if (draft.locationQuery.trim().length >= 2) void searchListingLocations(draft.locationQuery.trim()).then(setLocationOptions).catch(() => setLocationOptions([])); }}><BaseIcon name="search" size={18} color="#173d35" /></Button>} />
+      {draft.locationGeo && <View style={styles.locationSuggestions}>
+        <Text name="title3">Nearby locations</Text>
+        {suggestionsLoading ? <ActivityIndicator color="#557d54" /> : locationSuggestions ? <>
+          <Text name="caption" style={styles.helper}>Searching within {locationSuggestions.radiusMeters} m · {locationSuggestions.locations.length} location{locationSuggestions.locations.length === 1 ? '' : 's'} found</Text>
+          <Text name="caption" style={styles.boundaryText}>Bounds: NW {locationSuggestions.boundary.points.northWest.lat.toFixed(5)}, {locationSuggestions.boundary.points.northWest.lng.toFixed(5)} · NE {locationSuggestions.boundary.points.northEast.lat.toFixed(5)}, {locationSuggestions.boundary.points.northEast.lng.toFixed(5)} · SE {locationSuggestions.boundary.points.southEast.lat.toFixed(5)}, {locationSuggestions.boundary.points.southEast.lng.toFixed(5)} · SW {locationSuggestions.boundary.points.southWest.lat.toFixed(5)}, {locationSuggestions.boundary.points.southWest.lng.toFixed(5)}</Text>
+          {locationSuggestions.locations.map((location) => <Button key={`near-${location.id}`} variant="outlined" style={styles.locationOption} onPress={() => { updateDraft({ location, locationQuery: location.title }); setLocationOptions([]); }}><Text>{location.title} · {locationTypeLabel(location.type)} · {location.distanceMeters} m · {location.listingCount} listing{location.listingCount === 1 ? '' : 's'}</Text></Button>)}
+          {!locationSuggestions.locations.length && <Text name="caption" style={styles.helper}>No active listing locations were found within 10 km.</Text>}
+        </> : <Text name="caption" style={styles.helper}>Nearby locations could not be loaded.</Text>}
+      </View>}
       {locationLoading && <ActivityIndicator color="#557d54" />}
-      {locationOptions.map((location) => <Button key={location.id} variant="outlined" style={styles.locationOption} onPress={() => { updateDraft({ location, locationQuery: location.title, locationGeo: draft.photoLocation ? { latitude: draft.photoLocation.latitude, longitude: draft.photoLocation.longitude } : null }); setLocationOptions([]); }}><Text>{location.title}{location.parent?.title ? `, ${location.parent.title}` : ''} · {locationTypeLabel(location.type, location.parent?.type)}</Text></Button>)}
+      {locationOptions.map((location) => <Button key={location.id} variant="outlined" style={styles.locationOption} onPress={() => { updateDraft({ location, locationQuery: location.title }); setLocationOptions([]); }}><Text>{location.title}{location.parent?.title ? `, ${location.parent.title}` : ''} · {locationTypeLabel(location.type, location.parent?.type)}</Text></Button>)}
       {draft.location && <ReadOnlyLocationHierarchy location={draft.location} />}
       {!creatingLocation ? <Button variant="outlined" style={styles.locationOption} onPress={() => setCreatingLocation(true)}><Text>Add a missing tole, ward, or administrative location</Text></Button> : <View style={styles.locationCreateForm}>
         <Text name="title3" style={styles.locationCreateTitle}>Add a location</Text>
@@ -478,8 +520,8 @@ function Choices({ label, values, selected, onSelect }: { label: string; values:
 }
 
 // Render a labeled text field for listing details.
-function Field({ label, value, onChangeText, numeric = false, multiline = false, placeholder }: { label: string; value: string; onChangeText: (value: string) => void; numeric?: boolean; multiline?: boolean; placeholder?: string }) {
-  return <View style={styles.field}><Text name="caption" style={styles.label}>{label}</Text><TextInput value={value} onChangeText={onChangeText} keyboardType={numeric ? 'decimal-pad' : 'default'} multiline={multiline} style={[styles.input, multiline && styles.multiline]} placeholder={placeholder ?? label} placeholderTextColor="#86958e" /></View>;
+function Field({ label, value, onChangeText, numeric = false, multiline = false, placeholder, trailingAction }: { label: string; value: string; onChangeText: (value: string) => void; numeric?: boolean; multiline?: boolean; placeholder?: string; trailingAction?: ReactNode }) {
+  return <View style={styles.field}><Text name="caption" style={styles.label}>{label}</Text><View style={trailingAction ? styles.inputWithAction : undefined}><TextInput value={value} onChangeText={onChangeText} keyboardType={numeric ? 'decimal-pad' : 'default'} multiline={multiline} style={[styles.input, multiline && styles.multiline, trailingAction ? styles.inputActionField : undefined]} placeholder={placeholder ?? label} placeholderTextColor="#86958e" />{trailingAction}</View></View>;
 }
 
 // Show every available ancestor level for the selected location as non-editable fields.
@@ -513,6 +555,9 @@ const styles = StyleSheet.create({
   field: { gap: theme.spacing.space7 },
   label: { color: '#42604b', fontWeight: '700' },
   input: { minHeight: 48, borderWidth: 1, borderColor: '#d7e1dc', borderRadius: 10, paddingHorizontal: theme.spacing.space12, color: '#173d35', backgroundColor: '#fff' },
+  inputWithAction: { position: 'relative', justifyContent: 'center' },
+  inputActionField: { paddingRight: 54 },
+  locationSearchButton: { position: 'absolute', right: theme.spacing.space6, width: 38, height: 38, minHeight: 38, borderRadius: 8, padding: 0, alignItems: 'center', justifyContent: 'center' },
   multiline: { minHeight: 120, paddingTop: theme.spacing.space12, textAlignVertical: 'top' },
   choices: { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space8, paddingVertical: theme.spacing.space2 },
   choice: { minHeight: 38, borderWidth: 1, borderColor: '#c4d2ca', backgroundColor: '#fff', paddingHorizontal: theme.spacing.space14, paddingVertical: theme.spacing.space8, borderRadius: 999, justifyContent: 'center', alignItems: 'center' },
@@ -520,8 +565,20 @@ const styles = StyleSheet.create({
   choicePressed: { opacity: 0.72, transform: [{ scale: 0.97 }] },
   choiceText: { color: '#42604b', fontWeight: '600', fontSize: 14, lineHeight: 20 },
   choiceTextSelected: { color: '#173d35', fontWeight: '800' },
+  roomCards: { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space10 },
+  roomCard: { width: '48%', minWidth: 145, flexGrow: 1, borderWidth: 1, borderColor: '#d7e1dc', borderRadius: 12, backgroundColor: '#fff', padding: theme.spacing.space12, gap: theme.spacing.space8 },
+  roomCardHeading: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  roomCardTitle: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space6, flexShrink: 1 },
+  removeRoomButton: { width: 30, height: 30, borderRadius: 15, backgroundColor: '#eef4ed', alignItems: 'center', justifyContent: 'center' },
+  roomCountLabel: { color: '#71817b' },
+  roomCounter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderWidth: 1, borderColor: '#d7e1dc', borderRadius: 10, padding: theme.spacing.space4 },
+  counterButton: { width: 34, height: 34, borderRadius: 8, backgroundColor: '#eef4ed', alignItems: 'center', justifyContent: 'center' },
+  counterSymbol: { color: '#173d35', lineHeight: 20 },
+  roomCount: { color: '#173d35' },
+  roomTags: { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space8 },
+  roomTag: { minHeight: 38, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space6, borderWidth: 1, borderColor: '#c4d2ca', borderRadius: 999, paddingHorizontal: theme.spacing.space12, paddingVertical: theme.spacing.space8, backgroundColor: '#fff' },
+  roomTagText: { color: '#42604b', fontWeight: '600' },
   helper: { color: '#71817b' },
-  locationAttribution: { color: '#87958f', fontSize: 11 },
   photoActions: { width: '100%', flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space8 },
   photoActionCard: { width: '30%', height: undefined, aspectRatio: 1, flexGrow: 0, flexShrink: 0, borderRadius: 10, borderWidth: 1, borderStyle: 'dotted', borderColor: '#b8c9bd', backgroundColor: '#f7f9f7', alignItems: 'center', justifyContent: 'center', padding: 0 },
   photoActionDisabled: { opacity: 0.5 },
@@ -530,6 +587,8 @@ const styles = StyleSheet.create({
   photoRemoveButton: { position: 'absolute', top: theme.spacing.space6, right: theme.spacing.space6, width: 28, height: 28, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.92)', alignItems: 'center', justifyContent: 'center' },
   photoSkeletonImage: { borderWidth: 1, borderStyle: 'dotted', borderColor: '#b8c9bd', backgroundColor: '#f7f9f7' },
   locationOption: { alignSelf: 'stretch', justifyContent: 'flex-start' },
+  locationSuggestions: { gap: theme.spacing.space8, padding: theme.spacing.space12, borderRadius: 12, backgroundColor: '#f7f9f7' },
+  boundaryText: { color: '#71817b', lineHeight: 18 },
   locationHierarchy: { gap: theme.spacing.space8, padding: theme.spacing.space12, borderRadius: 12, backgroundColor: '#f7f9f7' },
   readOnlyLocationField: { gap: theme.spacing.space4 },
   readOnlyLocationValue: { minHeight: 42, borderWidth: 1, borderColor: '#d7e1dc', borderRadius: 10, paddingHorizontal: theme.spacing.space12, paddingVertical: theme.spacing.space10, color: '#53645c', backgroundColor: '#eef2ef' },

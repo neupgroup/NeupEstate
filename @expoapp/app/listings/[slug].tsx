@@ -12,7 +12,7 @@ import { formatNumber, type NumberingSystem } from '@neup/numbering-system';
 import { useNumberingSystem } from '@/components/numbering/NumberingSystemProvider';
 import logica from '@neup/logica';
 import { logger } from '@neup/logica/logger';
-import { getListing, listSavedListings, normalizeListing, removeSavedListing, saveListing, searchListings } from '@/data/listings';
+import { getListing, getListingLocation, listSavedListings, normalizeListing, removeSavedListing, saveListing, searchListings, type ListingLocationOption } from '@/data/listings';
 import { getListingRepresentatives } from '@/services/listings';
 import { Text } from '@neup/components/ui/text';
 import { ImagePagination } from '@neup/components/element/image-pagination';
@@ -184,6 +184,7 @@ export default function PropertyDetails() {
   const id = slug.includes('--') ? slug.slice(slug.lastIndexOf('--') + 2) : slug;
   const { width: screenWidth } = useWindowDimensions();
   const [property, setProperty] = useState<any>(null);
+  const [fullLocation, setFullLocation] = useState<ListingLocationOption | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
@@ -215,8 +216,17 @@ export default function PropertyDetails() {
         } catch {
           // Keep any representative details included by the listing response if this lookup fails.
         }
-        const loadedProperty = { ...loadedListing, representatives, id };
+        const loadedProperty: Record<string, any> = { ...loadedListing, representatives, id };
         setProperty(loadedProperty);
+        const location = objectRecord(loadedProperty.location);
+        const locationId = String(loadedProperty.locationId ?? loadedProperty.location_id ?? location?.id ?? '');
+        if (locationId && !location?.parent) {
+          void getListingLocation(locationId).then(setFullLocation).catch(() => setFullLocation(null));
+        } else if (location?.id) {
+          setFullLocation(location as unknown as ListingLocationOption);
+        } else {
+          setFullLocation(null);
+        }
         if (loadedProperty?.id) saveVisitedProperty(loadedProperty);
       } else {
         const storedProperty = getStoredProperty(id);
@@ -364,6 +374,7 @@ export default function PropertyDetails() {
           <View style={styles.eyebrowRow}><View style={styles.tagRow}><View style={styles.propertyTag}><Text name="caption">{formatPurpose(purpose, loading)}</Text></View><View style={styles.propertyTag}><Text name="caption">{toTitleCase(category)}</Text></View></View><Text name="caption">{formatUpdatedAt(property?.updatedAt)}</Text></View>
           <View style={styles.title}><Text name="title">{formatText(property?.title, loading ? 'Loading property…' : 'Property unavailable')}</Text></View>
           <View style={styles.location}><LocationIcon /><Text name="caption">{formatLocation(property?.location)}</Text></View>
+          {fullLocation ? <ListingLocationHierarchy location={fullLocation} /> : null}
           <View style={styles.price}><Text name="title">{pricingText(property, activeAreaUnit, numberingSystem)}</Text></View>
 
           <PropertyHighlights items={([
@@ -719,6 +730,32 @@ function formatLocation(location: unknown) {
   return 'Location unavailable';
 }
 
+// Render the selected listing location and each available ancestor as read-only fields.
+function ListingLocationHierarchy({ location }: { location: ListingLocationOption }) {
+  const hierarchy: ListingLocationOption[] = [];
+  let current: ListingLocationOption | null | undefined = location;
+  while (current && hierarchy.length < 10) {
+    hierarchy.unshift(current);
+    current = current.parent;
+  }
+  return <View style={styles.locationHierarchy}>
+    {hierarchy.map((item, index) => <View key={`${item.id}-${item.type}`} style={styles.readOnlyLocationField}>
+      <Text name="caption" style={styles.locationFieldLabel}>{listingLocationTypeLabel(item.type, hierarchy[index - 1]?.type)}</Text>
+      <Text name="regular" style={styles.readOnlyLocationValue}>{item.title}</Text>
+    </View>)}
+  </View>;
+}
+
+// Translate stored location types into the labels shown on listing forms.
+function listingLocationTypeLabel(type: string, parentType?: string): string {
+  const labels: Record<string, string> = {
+    country: 'Country', district: 'District', municipality: 'Administrative Area', ruralMunicipality: 'Administrative Area',
+    metropolitanCity: 'Administrative Area', subMetropolitanCity: 'Administrative Area', ward: 'Ward', locality: 'Locality', area: 'Area', county: 'County',
+  };
+  if (type === 'area' && parentType === 'ward') return 'Locality';
+  return labels[type] ?? 'Area';
+}
+
 function visibleIndicatorIndices(imageCount: number, activeIndex: number) {
   const visibleCount = Math.min(5, imageCount);
   const start = Math.min(Math.max(activeIndex - 1, 0), imageCount - visibleCount);
@@ -726,6 +763,10 @@ function visibleIndicatorIndices(imageCount: number, activeIndex: number) {
 }
 
 const styles = StyleSheet.create({
+  locationHierarchy: { gap: theme.spacing.space8, padding: theme.spacing.space12, borderRadius: 12, backgroundColor: '#f7f9f7', marginTop: theme.spacing.space10 },
+  readOnlyLocationField: { gap: theme.spacing.space3 },
+  locationFieldLabel: { color: '#71817b' },
+  readOnlyLocationValue: { color: '#173d35' },
   container: { flex: 1, backgroundColor: '#ffffff' }, content: { paddingBottom: theme.spacing.space105 }, hero: { height: 330, position: 'relative' }, heroCarousel: { flex: 1 }, heroImage: { width: 392, height: '100%' }, heroImagePlaceholder: { width: '100%', height: '100%', backgroundColor: '#dfe7e3' }, heroShade: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(15,35,30,0.18)' }, floatingActionsRow: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }, floatingActions: { flexDirection: 'row', gap: theme.spacing.space10 }, circleButton: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#f1f5f1', alignItems: 'center', justifyContent: 'center' }, back: { color: '#173d35', fontSize: 34, lineHeight: 32, marginTop: theme.spacing.spaceNeg3 }, icon: { color: '#173d35', fontSize: 20 }, photoCount: { position: 'absolute', bottom: 20, right: 20, backgroundColor: 'rgba(23,61,53,0.88)', borderRadius: 18, paddingVertical: theme.spacing.space8, paddingHorizontal: theme.spacing.space13 }, photoText: { color: '#fff', fontSize: 12, fontWeight: '700' }, dots: { position: 'absolute', bottom: 25, left: 20, flexDirection: 'row', gap: theme.spacing.space5 }, dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.55)' }, activeDot: { width: 18, backgroundColor: '#fff' }, body: { padding: theme.spacing.space22, backgroundColor: '#ffffff' }, eyebrowRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }, tagRow: { flexDirection: 'row', gap: theme.spacing.space8, alignItems: 'center' }, propertyTag: { backgroundColor: '#eaf2e3', borderRadius: 999, paddingHorizontal: theme.spacing.space11, paddingVertical: theme.spacing.space5 }, eyebrow: { color: '#658b4f', fontSize: 11, letterSpacing: 1.5, fontWeight: '800' }, updated: { color: '#9aa6a2', fontSize: 11 }, title: { color: '#173d35', fontSize: 27, fontWeight: '800', lineHeight: 33, letterSpacing: -0.7, marginTop: theme.spacing.space10 }, location: { color: '#71847d', fontSize: 13, marginTop: headingDescriptionGap, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space5 }, price: { color: '#173d35', fontSize: 25, fontWeight: '800', marginTop: theme.spacing.space5 }, sectionTitle: { color: '#173d35', fontSize: 18, fontWeight: '800', marginTop: theme.spacing.space25 }, description: { color: '#71817b', fontSize: 13, lineHeight: 21, marginTop: theme.spacing.space9 }, sectionDescription: { marginTop: theme.spacing.space4 }, gallerySectionHeader: { gap: theme.spacing.space4 }, galleryHeadingRow: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space5 }, spaceTop: { marginTop: theme.spacing.space27 }, thumbs: { gap: theme.spacing.space10, paddingTop: 0, paddingBottom: theme.spacing.space13 }, thumb: { width: 112, height: 86, borderRadius: 12, backgroundColor: '#e8edeb' }, morePhotos: { width: 88, height: 86, borderRadius: 12, backgroundColor: '#dce6d3', alignItems: 'center', justifyContent: 'center' }, morePhotosText: { color: '#42604b', fontWeight: '800', fontSize: 13, textAlign: 'center', lineHeight: 18 }, agentCard: { backgroundColor: '#eaf2e3', borderWidth: 1, borderColor: '#cbdcc5', borderRadius: 14, padding: theme.spacing.space12, flexDirection: 'row', alignItems: 'center' }, representativeCard: { borderRadius: 0, marginTop: 0 }, firstRepresentativeCard: { borderTopLeftRadius: 14, borderTopRightRadius: 14 }, lastRepresentativeCard: { borderBottomLeftRadius: 14, borderBottomRightRadius: 14 }, niaAvatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: '#173d35', alignItems: 'center', justifyContent: 'center' }, niaAvatarText: { color: '#d8f36a' }, agentAvatarPlaceholder: { width: 48, height: 48, borderRadius: 24, backgroundColor: '#dfe7e3' }, agentDetails: { flex: 1, marginLeft: theme.spacing.space11 }, agentLabel: { color: '#9aa6a2', fontSize: 9, letterSpacing: 1.2, fontWeight: '800' }, agentName: { color: '#173d35', fontWeight: '800', fontSize: 14, marginTop: theme.spacing.space3 }, agentCompany: { color: '#87958f', fontSize: 11, marginTop: theme.spacing.space3 }, agentArrow: { width: 34, height: 34, borderRadius: 17, backgroundColor: '#eef5e7', alignItems: 'center', justifyContent: 'center' }, arrow: { color: '#557d54', fontSize: 18 }, error: { position: 'absolute', top: 52, left: 70, right: 70, backgroundColor: '#fff', padding: theme.spacing.space10, borderRadius: 12 }, errorText: { color: '#b64d43', fontSize: 12 }, bottomBar: { position: 'absolute', bottom: 0, left: 0, right: 0, borderTopWidth: 1, borderTopColor: '#edf0ee', paddingHorizontal: theme.spacing.space20, paddingTop: theme.spacing.space13, flexDirection: 'row', gap: theme.spacing.space10 }, messageButton: { flex: 1, height: 48, borderRadius: 14, backgroundColor: '#173d35', alignItems: 'center', justifyContent: 'center' }, tourText: { color: '#d8f36a', fontWeight: '800', fontSize: 13 }, moreActions: { marginTop: betweenSectionsGap }, actionCard: { backgroundColor: '#f6f8f6', borderWidth: 1, borderColor: '#dfe6e2', borderRadius: 14, padding: theme.spacing.space14, marginTop: theme.spacing.space10, flexDirection: 'row', alignItems: 'center' }, actionCopy: { flex: 1, gap: theme.spacing.space4 }, actionTitle: { color: '#173d35' }, actionDescription: { color: '#71817b' }, ownersList: { paddingHorizontal: theme.spacing.space14, paddingVertical: theme.spacing.space8 }, ownerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: theme.spacing.space10, borderBottomWidth: 1, borderBottomColor: '#edf1ee' }, ownerPrimary: { color: '#658b4f' },
   mortgageSection: { marginTop: betweenSectionsGap }, mortgageTitle: { color: '#173d35' }, mortgageDescription: { color: '#71817b', marginTop: theme.spacing.space4, lineHeight: 18 }, mortgageInputs: { gap: theme.spacing.space10, marginTop: theme.spacing.space16 }, mortgageStepper: { gap: theme.spacing.space6 }, mortgageInputLabel: { color: '#71817b' }, mortgageStepperControls: { minHeight: 56, paddingHorizontal: theme.spacing.space10, borderWidth: 1, borderColor: '#dfe6e2', borderRadius: 12, backgroundColor: '#fff', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }, mortgageStepButton: { width: 36, height: 36, borderRadius: 10, backgroundColor: '#eaf2e3', alignItems: 'center', justifyContent: 'center' }, mortgageStepButtonDisabled: { opacity: 0.4 }, mortgageStepSymbol: { color: '#173d35', lineHeight: 24 }, mortgageStepValue: { color: '#173d35' }, mortgageResult: { marginTop: theme.spacing.space16, paddingVertical: theme.spacing.space14, borderTopWidth: 1, borderBottomWidth: 1, borderColor: '#dfe6e2' }, mortgageResultLabel: { color: '#587166' }, mortgageAmount: { color: '#173d35', marginVertical: theme.spacing.space4 }, mortgageDisclaimer: { color: '#87958f', marginTop: theme.spacing.space10, lineHeight: 17 },
   relatedDescription: { color: '#71817b', marginTop: -theme.spacing.space4, marginBottom: theme.spacing.space12 }, relatedEmpty: { color: '#87958f', marginBottom: theme.spacing.space8 }, relatedLoader: { marginVertical: theme.spacing.space12 }, similarGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' }, similarCard: { width: '48.5%', overflow: 'hidden', borderWidth: 1, borderColor: '#dfe6e2', borderRadius: 14, marginBottom: theme.spacing.space12, backgroundColor: '#fff' }, similarImage: { width: '100%', height: 112, backgroundColor: '#e8edeb' }, similarImagePlaceholder: { backgroundColor: '#dfe7e3' }, similarCardDetails: { padding: theme.spacing.space10 }, similarCardTitle: { color: '#27413a', minHeight: 38 }, similarCardLocation: { color: '#71817b', marginTop: theme.spacing.space5 }, similarCardPrice: { color: '#173d35', fontWeight: '700', marginTop: theme.spacing.space5 },
