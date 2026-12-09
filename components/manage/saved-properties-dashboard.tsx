@@ -9,13 +9,13 @@ import { Input } from '@neup/components/ui/input';
 import { Button } from '@neup/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@neup/components/ui/table";
 import { Alert, AlertDescription, AlertTitle } from '@neup/components/ui/alert';
-import { Loader2, Search, Bookmark, AlertCircle, ExternalLink, User, Clock3, History, ArrowUpRight } from 'lucide-react';
+import { Loader2, Search, Bookmark, AlertCircle, UserRound } from 'lucide-react';
 import { Listing, User as UserType } from '@/types';
 import { getSavedListingsForUser, getUsersBySavedListing } from '@/services/listings/single/engage/view';
 import { Link } from '@neup/components/ui/link';
 import { RelativeTime } from './relative-time';
 import { type SavedListingEntry } from '@/services/listings';
-import { Label } from '@neup/components/ui/label';
+import { CardGroup, CardGroupItem } from '@/components/ui/card-group';
 
 const SearchResultDisplay = ({ title, children }: { title: string, children: React.ReactNode }) => (
     <Card className="management-card mt-6">
@@ -76,23 +76,30 @@ export function SavedListingsDashboard({ initialSavedListings }: { initialSavedL
                     </p>
                 </div>
             </header>
-            <Card className="management-card">
-                <CardHeader className="pb-3">
-                    <div className="flex items-start gap-3">
-                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><Search aria-hidden="true" className="h-5 w-5" /></span>
-                        <div><CardTitle>Search saved activity</CardTitle><CardDescription className="mt-1">Search in this format: by:<span className="font-medium">userId</span> or for:<span className="font-medium">propertyId</span>.</CardDescription></div>
-                    </div>
-                </CardHeader>
-                <CardContent>
-                    <form onSubmit={searchForm.handleSubmit(handleSavedActivitySearch)} className="flex gap-2">
-                        <Input id="savedActivityQuery" aria-label="Search saved activity" placeholder="by:userId or for:propertyId" {...searchForm.register('query')} />
-                        <Button htmlType="submit" disabled={isSearchingUser || isSearchingListing} aria-label="Search">
+            <section className="space-y-2">
+                <form onSubmit={searchForm.handleSubmit(handleSavedActivitySearch)}>
+                    <div className="relative">
+                        <Button
+                            htmlType="submit"
+                            disabled={isSearchingUser || isSearchingListing}
+                            aria-label="Search"
+                            type="ghost"
+                            size="icon"
+                            className="absolute left-1 top-1/2 h-8 w-8 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                        >
                             {isSearchingUser || isSearchingListing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
                         </Button>
-                    </form>
-                    {searchError && <p role="alert" className="mt-2 text-sm text-destructive">{searchError}</p>}
-                </CardContent>
-            </Card>
+                        <Input
+                            id="savedActivityQuery"
+                            aria-label="Search saved activity"
+                            placeholder="by:userId or for:propertyId"
+                            className="pl-10"
+                            {...searchForm.register('query')}
+                        />
+                    </div>
+                </form>
+                {searchError && <p role="alert" className="text-sm text-destructive">{searchError}</p>}
+            </section>
 
             {userListingsResult && (
                 <SearchResultDisplay title={`Properties saved by ${searchMode === 'by' ? searchValue : 'user'}`}>
@@ -134,48 +141,37 @@ export function SavedListingsDashboard({ initialSavedListings }: { initialSavedL
                 </SearchResultDisplay>
             )}
 
-            <Card className="management-card">
-                <CardHeader>
-                    <div className="flex items-start gap-3">
-                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><History aria-hidden="true" className="h-5 w-5" /></span>
-                        <div>
-                            <CardTitle>Latest saved listings</CardTitle>
-                            <CardDescription className="mt-1">Showing the 20 most recently saved listings across all users.</CardDescription>
-                        </div>
-                        <span className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground"><Clock3 className="h-3.5 w-3.5" />{initialSavedListings.length}</span>
-                    </div>
-                </CardHeader>
-                <CardContent>
+            <section>
                     {initialSavedListings.length > 0 ? (
-                        <Table>
-                            <TableHeader>
-                                <TableRow>
-                                    <TableHead>Listing</TableHead>
-                                    <TableHead>Saved By User</TableHead>
-                                    <TableHead>Date</TableHead>
-                                </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                                {initialSavedListings.map((item) => (
-                                    <TableRow key={`${item.userId}-${item.propertyId}`}>
-                                        <TableCell>
-                                            <Link href={`/manage/listings/${item.propertyId}/edit`} className="group/link flex items-center gap-1 font-medium hover:text-primary hover:underline">
-                                                {item.propertyTitle} <ArrowUpRight className="h-3 w-3 opacity-60 group-hover/link:opacity-100" />
-                                            </Link>
-                                        </TableCell>
-                                        <TableCell>
-                                            <div className="flex items-center gap-2">
-                                                <User className="h-4 w-4 text-muted-foreground" />
-                                                <span>{item.userName} ({item.userId})</span>
-                                            </div>
-                                        </TableCell>
-                                        <TableCell>
-                                            <RelativeTime timestamp={item.savedAt} />
-                                        </TableCell>
-                                    </TableRow>
-                                ))}
-                            </TableBody>
-                        </Table>
+                        <CardGroup>
+                            {initialSavedListings.map((item) => (
+                                <CardGroupItem key={`${item.userId}-${item.propertyId}`} className="flex items-center gap-3 p-0">
+                                    <Link
+                                        href={`/manage/listings/${item.propertyId}/edit`}
+                                        className="group min-w-0 flex-1 rounded-[inherit] px-4 py-3 outline-none transition-colors hover:bg-muted/30 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:px-5"
+                                    >
+                                        <div className="flex min-w-0 items-start gap-3">
+                                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-primary/15 bg-primary/10 text-sm font-semibold text-primary transition-colors group-hover:border-primary/35 group-hover:bg-primary/15">
+                                                {item.userName?.trim().charAt(0).toUpperCase() || <UserRound className="h-5 w-5" />}
+                                            </span>
+                                            <span className="min-w-0 flex-1 space-y-1">
+                                                <span className="line-clamp-2 block text-sm leading-snug">
+                                                    <span className="font-medium">{item.userName || 'A user'}</span>
+                                                    <span className="text-muted-foreground">{' saved '}</span>
+                                                    <span>{item.propertyTitle}</span>
+                                                </span>
+                                                <span className="block truncate text-sm leading-snug text-muted-foreground">
+                                                    <span>on </span>
+                                                    <span>{item.propertyTitle}</span>
+                                                    <span>, </span>
+                                                    <RelativeTime timestamp={item.savedAt} />
+                                                </span>
+                                            </span>
+                                        </div>
+                                    </Link>
+                                </CardGroupItem>
+                            ))}
+                        </CardGroup>
                     ) : (
                         <Alert>
                             <AlertCircle className="h-4 w-4" />
@@ -185,8 +181,7 @@ export function SavedListingsDashboard({ initialSavedListings }: { initialSavedL
                             </AlertDescription>
                         </Alert>
                     )}
-                </CardContent>
-            </Card>
+            </section>
         </div>
     );
 }

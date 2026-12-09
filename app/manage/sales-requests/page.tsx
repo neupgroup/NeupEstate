@@ -1,9 +1,10 @@
 
 import { getSalesRequests } from '@/services/inquiry/sales-requests';
 import { Alert, AlertDescription, AlertTitle } from '@neup/components/ui/alert';
-import { AlertCircle, ChevronRight, Clock, UserRound, Inbox } from 'lucide-react';
+import { AlertCircle, Inbox, UserRound } from 'lucide-react';
 import { Link } from '@neup/components/ui/link';
 import { RelativeTime } from '@/components/manage/relative-time';
+import { CardGroup, CardGroupItem } from '@/components/ui/card-group';
 
 export default async function SalesRequestsPage() {
     const requests = await getSalesRequests();
@@ -26,30 +27,34 @@ export default async function SalesRequestsPage() {
             </header>
             <div>
                 {requests.length > 0 ? (
-                    <div className="space-y-3">
+                    <CardGroup>
                         {requests.map((request) => (
-                            <Link
-                                key={request.id}
-                                href={`/manage/sales-request/${request.id}`}
-                                className="group flex min-w-0 items-center gap-3 rounded-xl border border-border/70 bg-card px-4 py-3 text-card-foreground transition-all hover:border-primary/30 hover:bg-primary/[0.03] hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:gap-4 sm:px-5"
-                            >
-                                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-sm font-semibold text-primary">
-                                    {request.name.trim().charAt(0).toUpperCase() || <UserRound aria-hidden="true" className="h-4 w-4" />}
-                                </span>
-                                <div className="min-w-0 flex-1 space-y-1">
-                                    <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
-                                        <h2 className="min-w-0 break-words text-sm font-semibold">{request.name}</h2>
-                                        <time dateTime={request.createdAt} title={new Date(request.createdAt).toLocaleString('en-GB', { timeZone: 'Asia/Kathmandu', dateStyle: 'medium', timeStyle: 'short' }) + ' (Nepal time)'} className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                                            <Clock aria-hidden="true" className="h-3 w-3" />
-                                            <RelativeTime timestamp={request.createdAt} />
-                                        </time>
+                            <CardGroupItem key={request.id} className="flex items-center gap-3 p-0">
+                                <Link
+                                    href={`/manage/sales-request/${request.id}`}
+                                    className="group min-w-0 flex-1 rounded-[inherit] px-4 py-3 outline-none transition-colors hover:bg-muted/30 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:px-5"
+                                >
+                                    <div className="flex min-w-0 items-start gap-3">
+                                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-primary/15 bg-primary/10 text-sm font-semibold text-primary transition-colors group-hover:border-primary/35 group-hover:bg-primary/15">
+                                            {request.name.trim().charAt(0).toUpperCase() || <UserRound aria-hidden="true" className="h-5 w-5" />}
+                                        </span>
+                                        <span className="min-w-0 flex-1 space-y-1">
+                                            <span className="line-clamp-2 block text-sm leading-snug">
+                                                <span className="font-medium">{request.name}</span>
+                                                <span className="text-muted-foreground">{' wrote '}</span>
+                                                <span>{request.remarks || 'a sales request'}</span>
+                                            </span>
+                                            <span className="block truncate text-sm leading-snug text-muted-foreground">
+                                                <span>on </span>
+                                                <span>{[request.propertyType, request.propertyLocation].filter(Boolean).join(' · ') || 'their property'}, </span>
+                                                <RelativeTime timestamp={request.createdAt} />
+                                            </span>
+                                        </span>
                                     </div>
-                                    <p className="truncate text-sm text-muted-foreground">{request.remarks || 'No remarks'}</p>
-                                </div>
-                                <ChevronRight aria-hidden="true" className="h-5 w-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
-                            </Link>
+                                </Link>
+                            </CardGroupItem>
                         ))}
-                    </div>
+                    </CardGroup>
                 ) : (
                     <Alert>
                         <AlertCircle className="h-4 w-4" />
