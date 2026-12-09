@@ -8,7 +8,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { appendCurrentProjectParamV1 } from '@/components/manage-nav';
 import { useTransition, useEffect, useMemo, useState } from 'react';
 import { CreateListingSchema, type CreateListingFormValues, type User } from '@/types';
-import { createListingAction, getCurrentListingCreateDraftAction, getCurrentListingCreateContextAction, getListingAgentOptionsAction, saveListingCreateDraftAction } from '@/services/listings/drafts';
+import { createListingAction, getCurrentListingCreateDraftAction, getCurrentListingCreateContextAction, getListingAgentOptionsAction } from '@/services/listings/drafts';
 import { cancelListingChangeDraftAction } from '@/services/listings/drafts';
 import { getCurrentAccountId } from '@/services/identity';
 
@@ -107,6 +107,7 @@ export default function CreateListingPage() {
     const [actorDisplayImage, setActorDisplayImage] = useState<string | null>(null);
     const [isAgencyProfile, setIsAgencyProfile] = useState(false);
     const [draftChangeId, setDraftChangeId] = useState<string | null>(requestedChangeId);
+    const [stagedListingSlug, setStagedListingSlug] = useState<string | null>(null);
     const shouldPersistDraftChangeIdInUrl = Boolean(requestedChangeId);
     const activeWorkingProfileId = searchParams.get('workingProfile')?.trim() || null;
 
@@ -318,6 +319,10 @@ export default function CreateListingPage() {
         startTransition(async () => {
             const result = await createListingAction(values, postingAgencyId, draftChangeId, activeWorkingProfileId);
             if (result.success) {
+                if (stagedListingSlug) await fetch(`${process.env.NEXT_PUBLIC_APP_BASEPATH ?? ''}/bridge/api.v1/listings/${encodeURIComponent(stagedListingSlug)}/titile_description`, {
+                    method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ data: { title: values.title, description: values.description } }),
+                });
+                if (stagedListingSlug) await fetch(`${process.env.NEXT_PUBLIC_APP_BASEPATH ?? ''}/bridge/api.v1/listings/${encodeURIComponent(stagedListingSlug)}/media`, { method: 'DELETE' });
                 toast({ name: "default",
                     title: 'Review Requested',
                     description: `The property "${values.title}" has been saved for approval.`,
@@ -347,32 +352,56 @@ export default function CreateListingPage() {
 
     async function handleSectionAdvance(fromIndex: number, toIndex: number) {
         if (fromIndex < 0) return true;
-        const result = await saveListingCreateDraftAction({
-            changeId: draftChangeId,
-            postingAgencyId,
-            workingProfileId: activeWorkingProfileId,
-            data: form.getValues(),
-        });
-
-        if (!result.success) {
+        const values = form.getValues();
+        try {
+            if (fromIndex === 0 && !stagedListingSlug) {
+                const response = await fetch(`${process.env.NEXT_PUBLIC_APP_BASEPATH ?? ''}/bridge/api.v1/listings`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ purpose: values.purpose, type: values.types?.[0], category: values.category, ...(activeWorkingProfileId ? { workingProfileId: activeWorkingProfileId } : {}) }),
+                });
+                const body = await response.json();
+                if (!response.ok || !body?.success || !body?.result?.slug) throw new Error(body?.error?.description || 'Could not start listing draft.');
+                setStagedListingSlug(body.result.slug);
+            } else if (stagedListingSlug && fromIndex > 0) {
+                const stepKeys = ['basics', 'details', 'location', ...(values.category === 'Land' ? [] : ['spacings']), 'features', 'pricing', 'media'];
+                const currentStep = stepKeys[fromIndex];
+                const section = currentStep === 'spacings' ? 'details_spacings'
+                    : currentStep === 'features' ? 'details'
+                    : currentStep;
+                const sectionData: Record<string, unknown> = currentStep === 'details'
+                    ? { details: { area: values.area, facing: values.facing, floors: values.floors, buildStart: values.buildStart, buildCompleted: values.buildCompleted, landDetails: values.landDetails, apartmentDetails: values.apartmentDetails }, roadAccess: values.roadAccess, roadAccessDetails: values.roadAccessDetails }
+                    : currentStep === 'location' ? { id: values.locationId, structured: values.structuredLocation }
+                    : currentStep === 'spacings' ? { spacings: { bedrooms: values.bedrooms, bathrooms: values.bathrooms, kitchens: values.kitchens, diningRooms: values.diningRooms, livingRooms: values.livingRooms, carParkingSpots: values.carParkingSpots, bikeParkingSpots: values.bikeParkingSpots } }
+                    : currentStep === 'features' ? { amenities: values.amenities }
+                    : currentStep === 'pricing' ? values.pricing as Record<string, unknown>
+                    : currentStep === 'media' ? { media: values.images?.filter(Boolean).map((url) => ({ type: 'image', meta: {}, resource: url })) }
+                    : {};
+                if (section && currentStep !== 'basics') {
+                    const response = await fetch(`${process.env.NEXT_PUBLIC_APP_BASEPATH ?? ''}/bridge/api.v1/listings/${encodeURIComponent(stagedListingSlug)}/${section}`, {
+                        method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ data: sectionData }),
+                    });
+                    const body = await response.json();
+                    if (!response.ok || !body?.success) throw new Error(body?.error?.description || 'Could not save this listing step.');
+                }
+                if (currentStep === 'details') {
+                    const response = await fetch(`${process.env.NEXT_PUBLIC_APP_BASEPATH ?? ''}/bridge/api.v1/listings/${encodeURIComponent(stagedListingSlug)}/road_access`, {
+                        method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ data: { width: values.roadAccess, ...(values.roadAccessDetails as Record<string, unknown> ?? {}) } }),
+                    });
+                    const body = await response.json();
+                    if (!response.ok || !body?.success) throw new Error(body?.error?.description || 'Could not save road access.');
+                }
+            }
+        } catch (error) {
             toast({ name: "default",
                 convey: 'danger',
                 title: 'Could not save draft',
-                description: result.error || 'Please try again before continuing.',
+                description: error instanceof Error ? error.message : 'Please try again before continuing.',
             });
             return false;
         }
 
-        if (result.changeId && result.changeId !== draftChangeId) {
-            syncDraftChangeId(result.changeId);
-        }
-
         form.reset(form.getValues());
-
-        if (fromIndex === 0 && result.changeId) {
-            router.push(appendCurrentProjectParamV1(`/manage/listings/${result.changeId}/edit?section=specifics`));
-            return false;
-        }
 
         return true;
     }

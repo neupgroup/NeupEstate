@@ -17,7 +17,7 @@ import ListingMediaUploadSection from '@/components/section/listings/new/media-u
 import ListingPricingSection from '@/components/section/listings/new/pricing';
 import ListingRoadAccessSection from '@/components/section/listings/new/road-access';
 import ListingTitleDescriptionSection from '@/components/section/listings/new/title-description';
-import { createListing, uploadListingPhoto, type ListingCreationPayload } from '@/data/listings';
+import { createListing, createListingDraft, getStagedListingSlug, saveListingDraftSection, uploadListingPhoto, type ListingCreationPayload } from '@/data/listings';
 import { getListingCreationDraft, saveListingCreationDraft, type ListingCreationDraft } from '@/data/listing-creation-draft';
 import theme from '@base/theme.json';
 
@@ -46,6 +46,11 @@ export default function ListingCreationStepPage() {
   useEffect(() => {
     navigation.setOptions({ gestureEnabled: !isPhotoDragging });
   }, [isPhotoDragging, navigation]);
+
+  // Restore the server draft identity if the app was suspended during listing creation.
+  useEffect(() => {
+    void getStagedListingSlug().then((slug) => { if (slug) updateDraft({ slug }); });
+  }, []);
 
   // Persist an update while preserving values from every other listing section.
   function updateDraft(patch: Partial<ListingCreationDraft>) {
@@ -124,8 +129,8 @@ export default function ListingCreationStepPage() {
     return null;
   }
 
-  // Validate the current step and navigate to the next one.
-  function continueToNextStep() {
+  // Save the current section before moving forward in the listing form.
+  async function continueToNextStep() {
     if (step === 'basics' && (!draft.basics.purpose || !draft.basics.type || draft.basics.nature.length === 0)) {
       Alert.alert('Complete the basics', 'Choose a purpose, property type, and at least one nature.');
       return;
@@ -138,11 +143,26 @@ export default function ListingCreationStepPage() {
       Alert.alert('Select a location', 'Choose a location from the search results.');
       return;
     }
+    setSaving(true);
+    try {
+      if (step === 'basics') {
+        const created = await createListingDraft({ purpose: draft.basics.purpose, type: draft.basics.nature[0], category: draft.basics.type });
+        updateDraft({ slug: created.slug });
+      } else {
+        if (!draft.slug) throw new Error('Start the listing again from the basics step.');
+        await saveListingDraftSection(draft.slug, apiSectionFor(step), sectionPayload(step));
+      }
+    } catch (error) {
+      Alert.alert('Could not save this step', error instanceof Error ? error.message : 'Please try again.');
+      setSaving(false);
+      return;
+    }
+    setSaving(false);
     const nextStep = steps[stepIndex + 1];
     if (nextStep) router.push(`/listings/new/${nextStep}` as never);
   }
 
-  // Validate the completed draft, create the listing, and show the result.
+  // Save the final listing section, submit the completed listing, and show the result.
   async function submitListing() {
     if (saving || uploading) return;
     if (draft.media.length === 0 || !draft.location) {
@@ -192,7 +212,9 @@ export default function ListingCreationStepPage() {
     };
     setSaving(true);
     try {
-      await createListing(payload);
+      if (!draft.slug) throw new Error('Start the listing again from the basics step.');
+      await saveListingDraftSection(draft.slug, 'titile_description', { title: payload.listingCopy.title, description: payload.listingCopy.description });
+      await createListing(payload, draft.slug);
       Alert.alert('Listing submitted', 'Your listing is waiting for review.', [{ text: 'Done', onPress: () => router.replace('/(tabs)/profile') }]);
     } catch (error) {
       Alert.alert('Could not create listing', error instanceof Error ? error.message : 'Please check the details and try again.');
@@ -230,11 +252,45 @@ export default function ListingCreationStepPage() {
       </HeaderStatic>
       <View style={styles.sectionContent}>{renderStepContent()}</View>
       <View style={styles.navButtons}>
-        <Button variant="solid" style={[styles.navButton, styles.primaryButton]} disabled={saving || uploading} loading={saving} onPress={() => isLastStep ? void submitListing() : continueToNextStep()}><Text style={styles.primaryText}>{saving ? 'Submitting…' : isLastStep ? 'Submit listing' : 'Continue'}</Text></Button>
+        <Button variant="solid" style={[styles.navButton, styles.primaryButton]} disabled={saving || uploading} loading={saving} onPress={() => isLastStep ? void submitListing() : void continueToNextStep()}><Text style={styles.primaryText}>{saving ? 'Saving…' : isLastStep ? 'Submit listing' : 'Continue'}</Text></Button>
       </View>
       {step === 'location' && <Button variant="outlined" style={styles.locationSearchAction} onPress={() => setManualLocation((isManual) => !isManual)}><Text>{manualLocation ? 'Search for Location' : 'Add manually'}</Text></Button>}
     </Animated.ScrollView>
   </KeyboardAvoidingView></View>;
+
+  // Map each creation screen to its section endpoint name.
+  function apiSectionFor(currentStep: ListingStep): string {
+    const sections: Record<ListingStep, string> = {
+      basics: 'basics', photos: 'media', details: 'details', 'construction-details': 'details_construction',
+      spacings: 'details_spacings', 'road-access': 'road_access', location: 'location', pricing: 'pricing', 'listing-copy': 'titile_description',
+    };
+    return sections[currentStep];
+  }
+
+  // Build the section-specific data contract from the current form values.
+  function sectionPayload(currentStep: ListingStep): Record<string, unknown> {
+    const numeric = (name: string) => draft.fields[name]?.trim() ? Number(draft.fields[name]) : undefined;
+    if (currentStep === 'photos') return { media: draft.media };
+    if (currentStep === 'details') return { area: numeric('area'), facing: draft.fields.facing || undefined, floors: numeric('floors') };
+    if (currentStep === 'construction-details') return {
+      buildStart: numeric('constructionStartDate'), buildCompleted: draft.fields.constructionEndDate.trim() || undefined,
+      landDetails: ['Land', 'House', 'Bungalow', 'Villa', 'Multiplex'].includes(draft.basics.type)
+        ? { ...(numeric('landArea') !== undefined ? { area: { sqft: numeric('landArea') } } : {}), facing: draft.fields.landFacing && draft.fields.landFacing !== 'None' ? draft.fields.landFacing : null }
+        : undefined,
+    };
+    if (currentStep === 'spacings') return { spacings: {
+      bedrooms: numeric('bedrooms') ?? 0, bathrooms: numeric('bathrooms') ?? 0, kitchens: numeric('kitchens') ?? 0,
+      livingRooms: numeric('livingRooms') ?? 0, diningRooms: numeric('diningRooms') ?? 0,
+      carParkingSpots: numeric('carParkingSpots') ?? 0, bikeParkingSpots: numeric('bikeParkingSpots') ?? 0,
+    } };
+    if (currentStep === 'road-access') return { width: numeric('roadWidth'), widthUnit: 'm', type: draft.fields.roadType, directionFromProperty: draft.fields.roadFacing || undefined };
+    if (currentStep === 'location') return { id: draft.location?.id, geo: draft.locationGeo ?? undefined };
+    if (currentStep === 'pricing') return {
+      listed: numeric('price'), negotiable: draft.fields.isNegotiable === 'true' ? numeric('negotiablePrice') ?? null : null,
+      priceCurrency: draft.fields.currency, basis: draft.fields.priceBasis, priceDisplayMode: 'show-price',
+    };
+    return { title: draft.fields.title.trim(), description: draft.fields.description.trim() };
+  }
 
   // Select the dedicated UI component for the active listing step.
   function renderStepContent() {

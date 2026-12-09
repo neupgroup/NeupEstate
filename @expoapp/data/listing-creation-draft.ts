@@ -7,6 +7,7 @@ export type ListingCreationDraft = {
   location: ListingLocationOption | null;
   locationQuery: string;
   locationGeo: { latitude: number; longitude: number } | null;
+  slug: string | null;
 };
 
 const initialDraft: ListingCreationDraft = {
@@ -20,6 +21,7 @@ const initialDraft: ListingCreationDraft = {
   location: null,
   locationQuery: '',
   locationGeo: null,
+  slug: null,
 };
 
 let listingCreationDraft = cloneDraft(initialDraft);
@@ -46,6 +48,7 @@ export function saveListingCreationDraft(patch: Partial<ListingCreationDraft>): 
     location: patch.location === undefined ? listingCreationDraft.location : patch.location,
     locationQuery: patch.locationQuery ?? listingCreationDraft.locationQuery,
     locationGeo: patch.locationGeo === undefined ? listingCreationDraft.locationGeo : patch.locationGeo,
+    slug: patch.slug === undefined ? listingCreationDraft.slug : patch.slug,
   };
   return cloneDraft(listingCreationDraft);
 }
@@ -59,5 +62,6 @@ function cloneDraft(draft: ListingCreationDraft): ListingCreationDraft {
     fields: { ...draft.fields },
     location: draft.location ? { ...draft.location } : null,
     locationGeo: draft.locationGeo ? { ...draft.locationGeo } : null,
+    slug: draft.slug,
   };
 }

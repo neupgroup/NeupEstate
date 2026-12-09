@@ -12,6 +12,7 @@ import {
 import { handleGuidedListingCreation } from '@/services/listings/create/guide';
 import { getListingCreationRequirements, initializeListingCreation } from '@/services/listings/create/initialize';
 import { requestListingChange } from '@/services/listings/review';
+import { createStagedListing, saveStagedListingSection } from '@/services/listings/create/staged';
 
 export type ListingCreationContext = {
   actorAccountId: string;
@@ -27,6 +28,8 @@ export {
   initializeListingCreation,
   submitListingCreation,
   updateGuidedListingCreation,
+  createStagedListing,
+  saveStagedListingSection,
 };
 
 // Convert the shared section-based mobile/web payload into the validated listing form and submit it to the existing review workflow.

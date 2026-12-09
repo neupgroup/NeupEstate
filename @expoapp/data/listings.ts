@@ -4,6 +4,7 @@ import * as SecureStore from 'expo-secure-store';
 import { FileSystemUploadType, uploadAsync } from 'expo-file-system/legacy';
 
 const DEFAULT_API_BASE_URL = 'https://neupgroup.com/estate';
+const STAGED_LISTING_SLUG_KEY = 'listing.creation.stagedSlug';
 
 type ListingResponse = {
   success?: boolean;
@@ -76,19 +77,47 @@ export function listListings(query: ApiQuery = {}) {
 }
 
 // Submit a complete section-based listing payload in one authenticated API request.
-export async function createListing(payload: ListingCreationPayload) {
+export async function createListing(payload: ListingCreationPayload, stagedSlug?: string) {
   const workingProfileId = await SecureStore.getItemAsync('account.workingProfileId');
   const response = await requestListingApi({
     path: '/bridge/api.v1/listings',
     method: 'POST',
-    body: { mode: 'createListing', payload, ...(workingProfileId ? { workingProfileId } : {}) },
+    body: { mode: 'createListing', payload, ...(workingProfileId ? { workingProfileId } : {}), ...(stagedSlug ? { stagedSlug } : {}) },
   });
   const body = response.body as { success?: boolean; response?: { requestId?: string }; error?: string | { description?: string } };
   if (!response.ok || body?.success === false || !body?.response?.requestId) {
     const description = typeof body?.error === 'string' ? body.error : body?.error?.description;
     throw new Error(description || 'Unable to submit the listing.');
   }
+  await SecureStore.deleteItemAsync(STAGED_LISTING_SLUG_KEY);
   return body.response;
+}
+
+// Initialize a listing draft after the user selects its purpose, nature, and category.
+export async function createListingDraft(input: { purpose: string; type: string; category: string }): Promise<{ slug: string }> {
+  const response = await requestListingApi({ path: '/bridge/api.v1/listings', method: 'POST', body: input });
+  const body = response.body as { success?: boolean; result?: { slug?: string }; error?: string | { description?: string } };
+  if (!response.ok || !body?.success || !body.result?.slug) {
+    const error = body?.error;
+    throw new Error(typeof error === 'string' ? error : error?.description || 'Unable to start the listing draft.');
+  }
+  await SecureStore.setItemAsync(STAGED_LISTING_SLUG_KEY, body.result.slug);
+  return { slug: body.result.slug };
+}
+
+// Restore the server draft identifier when the app resumes listing creation.
+export function getStagedListingSlug(): Promise<string | null> {
+  return SecureStore.getItemAsync(STAGED_LISTING_SLUG_KEY);
+}
+
+// Persist one listing form section through its dedicated staged API endpoint.
+export async function saveListingDraftSection(slug: string, section: string, data: Record<string, unknown>): Promise<void> {
+  const response = await requestListingApi({ path: `/bridge/api.v1/listings/${encodeURIComponent(slug)}/${section}`, method: 'PATCH', body: { data } });
+  const body = response.body as { success?: boolean; error?: string | { description?: string } };
+  if (!response.ok || !body?.success) {
+    const error = body?.error;
+    throw new Error(typeof error === 'string' ? error : error?.description || `Unable to save ${section}.`);
+  }
 }
 
 // Upload one picked or captured photo to the same CDN endpoint used by the web listing form.
