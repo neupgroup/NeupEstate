@@ -390,7 +390,7 @@ function getPricingCards(property: {
     price: { currency: string; basis: string | null; amount: number | null };
     pricing?: {
         priceDisplayMode?: string | null;
-        negotiable?: boolean | null;
+        negotiable?: number | null;
     } | null;
 }) {
     const pricing = property.pricing;
@@ -408,7 +408,7 @@ function getPricingCards(property: {
         return [{
             label: labels[property.price.basis] ?? "Listed price",
             value: <DisplayListingPrice amount={canonicalAmount} sourceCurrency={currency} basis={property.price.basis} />,
-            note: pricing?.negotiable ? "Negotiable" : null,
+            note: pricing?.negotiable != null ? "Negotiable" : null,
         }];
     }
     const listed = Number(property.price.amount ?? 0);
@@ -416,7 +416,7 @@ function getPricingCards(property: {
         return [{
             label: property.price.basis ? formatPricingBasisLabel(property.price.basis) : "Listed price",
             value: <DisplayListingPrice amount={listed} sourceCurrency={currency} basis={property.price.basis} />,
-            note: pricing?.negotiable ? "Negotiable" : null,
+            note: pricing?.negotiable != null ? "Negotiable" : null,
         }];
     }
 
