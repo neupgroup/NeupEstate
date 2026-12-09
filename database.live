@@ -262,7 +262,7 @@ Fields:
 Table: listings, Model: Listing
 Fields:
 > id: uuid PK, NOT NULL, default: gen_random_uuid();
-> slug: text, INDEX listings_slug_idx(slug);
+> slug: text, INDEX listings_slug_idx(slug), not unique;
 > title: varchar(255);
 > description: text;
 > media: jsonb, default: '[]'::jsonb; array of {type, url, alt};
