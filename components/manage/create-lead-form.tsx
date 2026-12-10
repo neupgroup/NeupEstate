@@ -14,6 +14,7 @@ import { Input } from '@neup/components/ui/input';
 import { PhoneInput } from '@neup/components/ui/phone-input';
 import { Button } from '@neup/components/ui/button';
 import { SelectionCards } from '@/components/ui/selection-cards';
+import { CardGroup, CardGroupItem } from '@/components/ui/card-group';
 import { Badge } from '@neup/components/ui/badge';
 import { cn } from '@neup/core/utils';
 import { Search, UserPlus, ChevronRight, UserSearch, X } from 'lucide-react';
@@ -83,52 +84,44 @@ function Section({
 }) {
     const bodyRef = useRef<HTMLDivElement>(null);
     const [height, setHeight] = useState(0);
-    const [settled, setSettled] = useState(false);
+    const [settled, setSettled] = useState(true);
 
     useEffect(() => {
-        if (!bodyRef.current) return;
-        if (isActive) {
-            setSettled(false);
-            setHeight(bodyRef.current.scrollHeight);
-        } else {
-            setSettled(false);
-            setHeight(0);
-        }
+        if (!isActive || !bodyRef.current) return;
+        setHeight(bodyRef.current.scrollHeight);
     }, [isActive]);
 
     return (
-        <div className="border-b border-border/40 last:border-b-0">
+        <CardGroupItem className="group">
             <button
                 type="button"
                 onClick={isUnlocked ? onOpen : undefined}
-                className={cn('w-full text-left py-4 px-1', isUnlocked && !isActive && 'cursor-pointer', !isUnlocked && 'cursor-default')}
+                aria-disabled={!isUnlocked}
+                className={cn('w-full rounded-lg text-left transition-colors duration-200', isUnlocked && !isActive && 'cursor-pointer', !isUnlocked && 'cursor-default')}
             >
                 <div className="flex items-baseline gap-3">
-                    <span className={cn('text-lg font-semibold transition-colors shrink-0', isActive ? 'text-primary' : 'text-muted-foreground')}>
+                    <span className={cn('text-lg font-semibold transition-colors shrink-0', isActive ? 'text-primary' : 'text-muted-foreground group-hover:text-primary')}>
                         {String(index + 1).padStart(2, '0')}
                     </span>
-                    <h2 className={cn('text-lg font-semibold transition-colors', isActive ? 'text-primary' : isUnlocked ? 'text-foreground' : 'text-muted-foreground/50')}>
+                    <h2 className={cn('text-lg font-semibold transition-colors', isActive ? 'text-primary' : 'text-foreground')}>
                         {title}
                     </h2>
                 </div>
-                <p className={cn('text-sm mt-0.5 transition-colors', isActive ? 'text-muted-foreground' : 'text-muted-foreground/50')}>
+                <p className="mt-1 text-sm text-muted-foreground transition-colors group-hover:text-primary/80">
                     {description}
                 </p>
-                {isActive && <hr className="mt-3 border-primary" />}
             </button>
 
-            <div
-                style={settled ? undefined : { height: `${height}px` }}
-                className={cn('overflow-hidden', !settled && 'transition-[height] duration-500 ease-in-out')}
-                onTransitionEnd={() => { if (isActive) setSettled(true); }}
-            >
-                <div ref={bodyRef} className="px-1 pb-6">
-                    <div className={cn('transition-opacity duration-300', isActive ? 'opacity-100' : 'opacity-0')}>
-                        {children}
+            {isActive && (
+                <div className="mt-4 border-t border-border/70 pt-4">
+                    <div ref={bodyRef}>
+                        <div className="animate-in fade-in-0 duration-200">
+                            {children}
+                        </div>
                     </div>
                 </div>
-            </div>
-        </div>
+            )}
+        </CardGroupItem>
     );
 }
 
@@ -337,31 +330,52 @@ export function CreateLeadForm() {
         },
     ];
 
+    const sectionGroups = [
+        { indices: sections.map((_, index) => index).filter((index) => index < active), isActiveGroup: false },
+        { indices: [active], isActiveGroup: true },
+        { indices: sections.map((_, index) => index).filter((index) => index > active), isActiveGroup: false },
+    ].filter((group) => group.indices.length > 0);
+
     return (
-        <div className="space-y-1">
-            {sections.slice(0, unlocked + 1).map((s, i) => (
-                <Section
-                    key={i}
-                    index={i}
-                    title={s.title}
-                    description={s.description}
-                    isActive={active === i}
-                    isUnlocked={i <= unlocked}
-                    onOpen={() => setActive(i)}
+        <div className="flex w-full flex-col gap-6">
+            {sectionGroups.map(({ indices, isActiveGroup }, groupIndex) => (
+                <CardGroup
+                    key={groupIndex}
+                    outerRadius={isActiveGroup ? "var(--card-group-radius-outer, 24px)" : undefined}
+                    innerRadius={isActiveGroup ? "var(--card-group-radius-outer, 24px)" : undefined}
                 >
+                {indices.map((i) => {
+                    const s = sections[i];
+                    return (
+                    <Section
+                        key={i}
+                        index={i}
+                        title={s.title}
+                        description={s.description}
+                        isActive={isActiveGroup}
+                        isUnlocked={i <= unlocked}
+                        onOpen={() => setActive(i)}
+                    >
                     {/* ── 0: Search ── */}
                     {i === 0 && (
                         <div className="space-y-3 mt-2">
-                            <div className="flex gap-2">
+                            <div className="relative w-full">
                                 <Input
                                     placeholder="Name, phone or email..."
                                     value={query}
                                     onChange={(e) => setQuery(e.target.value)}
                                     onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
                                     autoFocus={active === 0}
+                                    className="pr-12"
                                 />
-                                <Button htmlType="button" onClick={handleSearch} disabled={isPending || !query.trim()}>
-                                    <Search className="h-4 w-4" />
+                                <Button
+                                    htmlType="button"
+                                    onClick={handleSearch}
+                                    disabled={isPending || !query.trim()}
+                                    className="absolute right-1 top-1/2 h-8 w-8 -translate-y-1/2 p-0"
+                                    aria-label="Search clients"
+                                >
+                                    <Search className="h-4 w-4" aria-hidden="true" />
                                 </Button>
                             </div>
                         </div>
@@ -600,7 +614,10 @@ export function CreateLeadForm() {
                             </form>
                         </Form>
                     )}
-                </Section>
+                    </Section>
+                    );
+                })}
+                </CardGroup>
             ))}
         </div>
     );
