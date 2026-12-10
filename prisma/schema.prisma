@@ -114,6 +114,7 @@ model Account {
   propertyChangesByWorkingProfile ListingChange[] @relation("ListingChangeWorkingProfile")
   listingRepresentatives ListingsRepresentatives[]
   collectionAccessRecords AccessCollection[]
+  requirements AccountRequirement[]
 
   @@index([workingProfile])
   @@map("accounts")
@@ -509,7 +510,6 @@ model Review {
 
 model Requirement {
   id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  userId        String
   minBudget     Int?
   maxBudget     Int?
   location      String?
@@ -529,9 +529,35 @@ model Requirement {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
-  @@index([userId])
+  leads         LeadRequirement[]
+  accounts      AccountRequirement[]
+
   @@index([requestStatus])
   @@map("requirements")
+}
+
+model LeadRequirement {
+  id            String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  leadId        String      @db.Uuid @map("lead_id")
+  requirementId String      @db.Uuid @map("requirement_id")
+  lead          Lead        @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  requirement   Requirement @relation(fields: [requirementId], references: [id], onDelete: Cascade)
+
+  @@unique([leadId, requirementId])
+  @@index([requirementId])
+  @@map("leads_requirements")
+}
+
+model AccountRequirement {
+  id            String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  accountId     String      @map("account_id")
+  requirementId String      @db.Uuid @map("requirement_id")
+  account       Account     @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  requirement   Requirement @relation(fields: [requirementId], references: [id], onDelete: Cascade)
+
+  @@unique([accountId, requirementId])
+  @@index([requirementId])
+  @@map("account_requirements")
 }
 
 model NaturalSearch {
@@ -609,6 +635,7 @@ model Lead {
   sharedLeads LeadsAssigned[]
   contacts  LeadsContacts[]
   propertyOwners PropertyOwner[]
+  requirements LeadRequirement[]
   belongsToAccount Account @relation("BaseLeadBelongsTo", fields: [belongsTo], references: [id], onDelete: Restrict)
 
   @@index([belongsTo])

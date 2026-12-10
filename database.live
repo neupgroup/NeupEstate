@@ -424,7 +424,6 @@ Fields:
 Table: requirements, Model: Requirement
 Fields:
 > id: uuid PK, NOT NULL, default: gen_random_uuid();
-> userId: text NOT NULL;
 > minBudget: integer;
 > maxBudget: integer;
 > location: text;
@@ -440,9 +439,29 @@ Fields:
 > minBedrooms: integer;
 > minBathrooms: integer;
 > requestRemarks: text;
-> requestStatus: text, INDEX requirements_requestStatus_idx(requestStatus);
+> requestStatus: text;
 > createdAt: timestamp(3) NOT NULL, default: CURRENT_TIMESTAMP;
 > updatedAt: timestamp(3) NOT NULL;
+Indexes:
+> INDEX requirements_requestStatus_idx(requestStatus);
+
+Table: leads_requirements, Model: LeadRequirement
+Fields:
+> id: uuid PK, NOT NULL, default: gen_random_uuid();
+> lead_id: uuid NOT NULL, references leads.id, ON DELETE CASCADE;
+> requirement_id: uuid NOT NULL, references requirements.id, ON DELETE CASCADE;
+Indexes:
+> UNIQUE leads_requirements_lead_id_requirement_id_key(lead_id, requirement_id);
+> INDEX leads_requirements_requirement_id_idx(requirement_id);
+
+Table: account_requirements, Model: AccountRequirement
+Fields:
+> id: uuid PK, NOT NULL, default: gen_random_uuid();
+> account_id: text NOT NULL, references accounts.id, ON DELETE CASCADE;
+> requirement_id: uuid NOT NULL, references requirements.id, ON DELETE CASCADE;
+Indexes:
+> UNIQUE account_requirements_account_id_requirement_id_key(account_id, requirement_id);
+> INDEX account_requirements_requirement_id_idx(requirement_id);
 
 Table: natural_searches, Model: NaturalSearch
 Fields:
