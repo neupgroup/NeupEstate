@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState, useTransition } from 'react';
+import { flushSync } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { appendCurrentProjectParamV1 } from '@/components/manage-nav';
 import { useForm } from 'react-hook-form';
@@ -83,16 +84,12 @@ function Section({
     children: React.ReactNode;
 }) {
     const bodyRef = useRef<HTMLDivElement>(null);
-    const [height, setHeight] = useState(0);
-    const [settled, setSettled] = useState(true);
-
-    useEffect(() => {
-        if (!isActive || !bodyRef.current) return;
-        setHeight(bodyRef.current.scrollHeight);
-    }, [isActive]);
 
     return (
-        <CardGroupItem className="group">
+        <CardGroupItem
+            className="group"
+            style={{ viewTransitionName: `lead-step-${index}` }}
+        >
             <button
                 type="button"
                 onClick={isUnlocked ? onOpen : undefined}
@@ -112,15 +109,30 @@ function Section({
                 </p>
             </button>
 
-            {isActive && (
-                <div className="mt-4 border-t border-border/70 pt-4">
-                    <div ref={bodyRef}>
-                        <div className="animate-in fade-in-0 duration-200">
-                            {children}
-                        </div>
+            <div
+                className={cn(
+                    'grid transition-[grid-template-rows,opacity,margin] duration-300 ease-in-out',
+                    isActive
+                        ? 'mt-4 grid-rows-[1fr] opacity-100'
+                        : 'mt-0 grid-rows-[0fr] opacity-0',
+                )}
+                aria-hidden={!isActive}
+                inert={!isActive}
+            >
+                <div className="overflow-hidden">
+                    <div
+                        ref={bodyRef}
+                        className={cn(
+                            'border-t border-border/70 pt-4',
+                            isActive
+                                ? 'animate-in fade-in-0 slide-in-from-bottom-2 duration-300'
+                                : 'animate-out fade-out-0 slide-out-to-top-2 duration-300',
+                        )}
+                    >
+                        {children}
                     </div>
                 </div>
-            )}
+            </div>
         </CardGroupItem>
     );
 }
@@ -230,8 +242,29 @@ export function CreateLeadForm() {
     }, [agencyAgents, assignedToSearch]);
 
     function advance(to: number) {
-        setActive(to);
-        setUnlocked(prev => Math.max(prev, to));
+        changeActiveSection(to);
+    }
+
+    // Commit related selection and step state together so shared card transitions capture one consistent change.
+    function changeActiveSection(nextIndex: number, updateState?: () => void) {
+        const transitionDocument = document as Document & {
+            startViewTransition?: (update: () => void) => unknown;
+        };
+
+        function commitSectionChange() {
+            updateState?.();
+            setActive(nextIndex);
+            setUnlocked((current) => Math.max(current, nextIndex));
+        }
+
+        if (transitionDocument.startViewTransition) {
+            transitionDocument.startViewTransition(() => {
+                flushSync(commitSectionChange);
+            });
+            return;
+        }
+
+        commitSectionChange();
     }
 
     // Step 0 — search
@@ -246,17 +279,19 @@ export function CreateLeadForm() {
     }
 
     function chooseNewClient() {
-        setSelectedClient(null);
-        setIsNewClient(true);
-        clientForm.reset({ firstName: '', lastName: '', email: '', phone: '', source: '' });
-        advance(2);
+        changeActiveSection(2, () => {
+            setSelectedClient(null);
+            setIsNewClient(true);
+            clientForm.reset({ firstName: '', lastName: '', email: '', phone: '', source: '' });
+        });
     }
 
     // Step 1 — pick client
     function pickClient(c: SearchedClient) {
-        setSelectedClient(c);
-        setIsNewClient(false);
-        advance(2);
+        changeActiveSection(2, () => {
+            setSelectedClient(c);
+            setIsNewClient(false);
+        });
     }
 
     // Step 2 — confirm / new client form
@@ -354,7 +389,7 @@ export function CreateLeadForm() {
                         description={s.description}
                         isActive={isActiveGroup}
                         isUnlocked={i <= unlocked}
-                        onOpen={() => setActive(i)}
+                        onOpen={() => changeActiveSection(i)}
                     >
                     {/* ── 0: Search ── */}
                     {i === 0 && (

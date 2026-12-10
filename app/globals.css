@@ -2,6 +2,15 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Keep active lead cards moving smoothly when their position changes between card groups. */
+::view-transition-group(lead-step-0),
+::view-transition-group(lead-step-1),
+::view-transition-group(lead-step-2),
+::view-transition-group(lead-step-3) {
+  animation-duration: 350ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 /* Give the management navigation a narrow, theme-aware scrollbar. */
 .manage-sidebar-scrollbar {
   scrollbar-width: thin;
