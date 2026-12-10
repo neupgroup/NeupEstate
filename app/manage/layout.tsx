@@ -1,6 +1,8 @@
 import { getAuthenticatedMeData } from '@/services/auth/me';
 import { getManageLayoutPermissionState } from '@/services/permissions';
 import { ManageLayoutClient } from './layout.client';
+import Link from 'next/link';
+import identity from '@base/identity.json';
 
 // Load management permissions and profile data for the client layout.
 export default async function ManageLayout({
@@ -24,6 +26,12 @@ export default async function ManageLayout({
     canNotificationView,
   } = await getManageLayoutPermissionState();
   const user = await getAuthenticatedMeData();
+  const brand = (
+    <Link href="/home" className="flex min-w-0 items-center gap-2 font-semibold text-foreground" aria-label={`${identity.name} home`}>
+      <img src="https://cdn.neupgroup.com/neupestate/logo.png" alt="" className="h-9 w-9 shrink-0 object-contain" />
+      <span className="truncate">{identity.name}</span>
+    </Link>
+  );
 
   const permissions = {
     '/manage': canDashboard,
@@ -53,6 +61,7 @@ export default async function ManageLayout({
   return (
     <ManageLayoutClient
       permissions={permissions}
+      brand={brand}
       profile={{
         displayName: user?.displayName ?? null,
         displayImage: user?.displayImage ?? null,

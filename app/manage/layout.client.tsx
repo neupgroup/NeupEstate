@@ -10,6 +10,7 @@ type ManageLayoutClientProps = {
   children: React.ReactNode;
   profile: { displayName: string | null; displayImage: string | null; neupId: string | null; workingProfile: string | null };
   permissions: Record<string, boolean>;
+  brand: React.ReactNode;
 };
 
 // Render the same permission-filtered navigation for desktop and mobile.
@@ -48,12 +49,14 @@ function ManageNavigation({ permissions, workingProfile, pathname }: {
 }
 
 // Render management as a full-width workspace with its own navigation shell.
-export function ManageLayoutClient({ children, profile, permissions }: ManageLayoutClientProps) {
+export function ManageLayoutClient({ children, profile, permissions, brand }: ManageLayoutClientProps) {
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
   const projectId = searchParams.get('project')?.trim() || null;
-  const manageHref = projectId ? `/manage?project=${encodeURIComponent(projectId)}` : '/manage';
+  const profileHref = profile.neupId?.trim()
+    ? `/@${encodeURIComponent(profile.neupId.trim().replace(/^@/, ''))}`
+    : '/profile';
   const navigation = <ManageNavigation permissions={permissions} workingProfile={profile.workingProfile} pathname={pathname} />;
 
   // Preserve the selected project across management navigation and keep shell-home links in management.
@@ -81,7 +84,8 @@ export function ManageLayoutClient({ children, profile, permissions }: ManageLay
   return (
     <div onClickCapture={handleProjectNavigation}>
       <HeaderAddSidebarFullScreenV1
-        manageHref={manageHref}
+        brand={brand}
+        profileHref={profileHref}
         profile={profile}
         navigation={navigation}
       >
