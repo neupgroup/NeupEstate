@@ -83,8 +83,6 @@ function Section({
     onOpen: () => void;
     children: React.ReactNode;
 }) {
-    const bodyRef = useRef<HTMLDivElement>(null);
-
     return (
         <CardGroupItem
             className="group"
@@ -119,9 +117,8 @@ function Section({
                 aria-hidden={!isActive}
                 inert={!isActive}
             >
-                <div className="overflow-hidden">
+                <div className={cn('min-h-0', isActive ? 'overflow-visible' : 'overflow-hidden')}>
                     <div
-                        ref={bodyRef}
                         className={cn(
                             'border-t border-border/70 pt-4',
                             isActive
