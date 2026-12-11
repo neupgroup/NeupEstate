@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Loader2, Plus } from 'lucide-react';
+import { ChevronRight, Loader2, Plus } from 'lucide-react';
 
 import { addLeadActivityAction } from '@/services/leads/activity/add';
 import { Badge } from '@neup/components/ui/badge';
@@ -37,6 +37,8 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from '@neup/components/ui/textarea';
 import { useToast } from '@neup/core/hooks/useToast';
+import { CardGroup, CardGroupItem } from '@/components/ui/card-group';
+import { Link } from '@neup/components/ui/link';
 
 type Lead = {
     id: string;
@@ -64,6 +66,7 @@ interface ActivityListProps {
     showLead?: boolean;
     leadId?: string;
     listings?: Listing[];
+    viewMoreHref?: string;
 }
 
 const activityTypes = ['follow_up', 'visit', 'meeting', 'remarks'] as const;
@@ -234,7 +237,7 @@ function ActivityComposer({
     return (
         <Dialog open={open} onOpenChange={handleOpenChange}>
             <DialogTrigger asChild>
-                <Button>
+                <Button type="ghost" className="h-auto w-full justify-start rounded-none px-4 py-4 text-left">
                     <Plus className="h-4 w-4" />
                     Add activity
                 </Button>
@@ -376,7 +379,7 @@ function ActivityComposer({
     );
 }
 
-export function ActivityList({ activities, leads = [], showLead = false, leadId, listings = [] }: ActivityListProps) {
+export function ActivityList({ activities, leads = [], showLead = false, leadId, listings = [], viewMoreHref }: ActivityListProps) {
     const leadMap = useMemo(() => Object.fromEntries(leads.map((lead) => [lead.id, lead])), [leads]);
     const propertiesMap = useMemo(() => new Map(listings.map((property) => [property.id, property])), [listings]);
     const [hasHydrated, setHasHydrated] = useState(false);
@@ -388,33 +391,37 @@ export function ActivityList({ activities, leads = [], showLead = false, leadId,
     if (activities.length === 0) {
         return (
             <div className="space-y-4">
-                <div className="flex items-center justify-between gap-3">
-                    <div>
-                        <h3 className="text-base font-semibold">Activity history</h3>
-                        <p className="text-sm text-muted-foreground">No activity recorded yet.</p>
-                    </div>
-                    {leadId ? <ActivityComposer leadId={leadId} listings={listings} /> : null}
+                <div>
+                    <h3 className="text-2xl font-semibold leading-none tracking-tight">Activity history</h3>
+                    <p className="mt-1 text-sm text-muted-foreground">Follow-ups, visits, meetings, and notes recorded for this lead.</p>
                 </div>
-                <p className="text-sm text-muted-foreground py-12 text-center rounded-lg border">
-                    No activity recorded yet.
-                </p>
+                <CardGroup>
+                    {leadId ? <CardGroupItem key="add-activity" className="overflow-hidden p-0"><ActivityComposer leadId={leadId} listings={listings} /></CardGroupItem> : null}
+                    <CardGroupItem key="empty-activity" className="text-sm text-muted-foreground">
+                        No activity recorded yet.
+                    </CardGroupItem>
+                    {viewMoreHref ? (
+                        <CardGroupItem key="view-more-activity" className="overflow-hidden p-0">
+                            <Link href={viewMoreHref} className="group flex items-center justify-between gap-3 px-4 py-4 text-sm font-semibold hover:bg-muted/40">
+                                <span>View more activity</span>
+                                <ChevronRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+                            </Link>
+                        </CardGroupItem>
+                    ) : null}
+                </CardGroup>
             </div>
         );
     }
 
     return (
         <div className="space-y-4">
-            <div className="flex items-center justify-between gap-3">
-                <div>
-                    <h3 className="text-base font-semibold">Activity history</h3>
-                    <p className="text-sm text-muted-foreground">
-                        {activities.length} event{activities.length !== 1 ? 's' : ''}
-                    </p>
-                </div>
-                {leadId ? <ActivityComposer leadId={leadId} listings={listings} /> : null}
+            <div>
+                <h3 className="text-2xl font-semibold leading-none tracking-tight">Activity history</h3>
+                <p className="mt-1 text-sm text-muted-foreground">Follow-ups, visits, meetings, and notes recorded for this lead.</p>
             </div>
 
-            <div className="space-y-3">
+            <CardGroup>
+                {leadId ? <CardGroupItem key="add-activity" className="overflow-hidden p-0"><ActivityComposer leadId={leadId} listings={listings} /></CardGroupItem> : null}
                 {activities.map((activity) => {
                     const data = (activity.data ?? {}) as Record<string, any>;
                     const activityType = getActivityType(data);
@@ -424,9 +431,8 @@ export function ActivityList({ activities, leads = [], showLead = false, leadId,
                     const lead = leadMap[activity.leadId];
 
                     return (
-                        <div key={activity.id} className="rounded-lg border bg-card px-5 py-4 shadow-sm">
-                            <div className="flex items-start gap-4">
-                                <div className="mt-1 h-2.5 w-2.5 rounded-full bg-primary shrink-0" />
+                        <CardGroupItem key={activity.id} className="flex items-start gap-4">
+                                <div className="mt-1.5 h-2.5 w-2.5 rounded-full bg-primary shrink-0" />
                                 <div className="min-w-0 flex-1 space-y-2">
                                     <div className="flex flex-wrap items-start justify-between gap-2">
                                         <div className="min-w-0">
@@ -465,11 +471,18 @@ export function ActivityList({ activities, leads = [], showLead = false, leadId,
                                         </div>
                                     )}
                                 </div>
-                            </div>
-                        </div>
+                        </CardGroupItem>
                     );
                 })}
-            </div>
+                {viewMoreHref ? (
+                    <CardGroupItem key="view-more-activity" className="overflow-hidden p-0">
+                        <Link href={viewMoreHref} className="group flex items-center justify-between gap-3 px-4 py-4 text-sm font-semibold hover:bg-muted/40">
+                            <span>View more activity</span>
+                            <ChevronRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+                        </Link>
+                    </CardGroupItem>
+                ) : null}
+            </CardGroup>
         </div>
     );
 }
