@@ -7,6 +7,7 @@ import { Text } from '@neup/components/ui/text';
 import { PageHeader } from '@/components/elements/page-header';
 import { ProfilePropertyCard } from '@/components/elements/profile-property-card';
 import theme from '@base/theme.json';
+import { useAppTheme } from '@/components/theme/AppThemeProvider';
 import { listingPath } from '@/components/elements/listing-route';
 
 type RecentProperty = Record<string, any> & { id: string };
@@ -32,6 +33,7 @@ function loadRecentProperties(): RecentProperty[] {
 }
 
 export default function Recents() {
+  const { colors } = useAppTheme();
   const router = useRouter();
   const [properties, setProperties] = useState<RecentProperty[]>([]);
   const [loading, setLoading] = useState(true);
@@ -56,7 +58,7 @@ export default function Recents() {
   useEffect(() => { void load(); }, [load]);
 
   return (
-    <View style={styles.page}>
+    <View style={[styles.page, { backgroundColor: colors.background }]}>
       <PageHeader onBack={() => router.back()} />
       <Text name="title" style={styles.title}>Recently viewed</Text>
       <Text name="regular" style={styles.subtitle}>Homes you’ve looked at lately</Text>
@@ -81,7 +83,7 @@ export default function Recents() {
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: '#ffffff' },
+  page: { flex: 1 },
   title: { marginHorizontal: theme.spacing.space20 },
   subtitle: { marginHorizontal: theme.spacing.space20, marginTop: theme.spacing.headingDescriptionGap, color: '#71817b' },
   list: { padding: theme.spacing.space20, paddingTop: theme.spacing.space20, paddingBottom: theme.spacing.space35 },

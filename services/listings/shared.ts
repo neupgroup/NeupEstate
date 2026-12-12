@@ -22,6 +22,7 @@ export interface SavedListingEntry {
 export interface ListingDraftSummary {
   id: string;
   propertyId?: string | null;
+  slug?: string | null;
   title: string;
   location?: string;
   category?: string;

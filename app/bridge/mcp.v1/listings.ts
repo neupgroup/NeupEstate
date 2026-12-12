@@ -14,8 +14,6 @@ import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import { ListingPurposeSchema, ListingCategorySchema, ListingUsageTypeSchema } from '@/types/listing';
 import { getPaginatedListings, getListingsSaved } from '@/services/listings/list';
-import { requirePermission } from '@/services/permissions';
-import { PERMISSIONS } from '@/services/permission-names';
 import { prisma } from '@neup/core/database/prisma';
 import { mcpSuccess } from './_shared';
 import { getListingSlugId } from '@/services/listings/slug';
@@ -60,7 +58,7 @@ export function registerListingTools(server: McpServer, actorAccountId: string, 
 
   server.registerTool('list_my_saved_properties', {
     title: 'List my saved properties',
-    description: 'Lists active properties saved by the authenticated account, newest saved first. Requires property save permission. Maximum 100 results per page.',
+    description: 'Lists active properties saved by the authenticated account, newest saved first. Maximum 100 results per page.',
     inputSchema: {
       limit: z.number().int().min(1).max(100).default(25),
       offset: z.number().int().min(0).default(0),
@@ -68,7 +66,6 @@ export function registerListingTools(server: McpServer, actorAccountId: string, 
     annotations: { readOnlyHint: true, openWorldHint: false },
   }, async ({ limit, offset }) => {
     try {
-      await requirePermission(PERMISSIONS.estate.listing.save);
       const where = { accountId: actorAccountId };
       const [data, total] = await Promise.all([
         getListingsSaved(actorAccountId, offset, limit),

@@ -1,9 +1,9 @@
 import { prisma } from '@neup/core/database/prisma';
 import { ListingCategorySchema, ListingPurposeSchema, ListingUsageTypeSchema } from '@/types/listing';
 import { mapPurposeToEnum, mapTypeToEnum } from '@/inapp/database/adapters';
-import { parseListingSlugId } from '@/services/listings/slug';
+import { listingSlugWhere } from '@/services/listings/slug';
 
-const sectionNames = ['media', 'details', 'details_construction', 'details_spacings', 'road_access', 'location', 'pricing', 'titile_description'] as const;
+const sectionNames = ['media', 'details', 'details_construction', 'details_spacings', 'road_access', 'location', 'pricing', 'owners', 'documents', 'listing-profile', 'titile_description'] as const;
 export type ListingDraftSection = typeof sectionNames[number];
 
 // Create an owned, incomplete listing row and return its public slug--id identifier.
@@ -23,17 +23,24 @@ export async function createStagedListing(input: { accountId: string; purpose: u
     ] });
     return created;
   });
-  return { slug: `${listing.slug}--${listing.id}` };
+  return { slug: listing.slug?.trim() ? `${listing.slug.trim()}--${listing.id}` : listing.id };
 }
 
 // Save one named section to an owned listing that is still being created.
 export async function saveStagedListingSection(input: { slug: string; accountId: string; section: string; data: unknown }) {
   if (!sectionNames.includes(input.section as ListingDraftSection)) throw Object.assign(new Error('Unsupported listing section.'), { code: 'invalid_section', status: 400 });
-  const parsed = parseListingSlugId(input.slug);
-  if (!parsed) throw Object.assign(new Error('A canonical slug--id listing identifier is required.'), { code: 'invalid_slug', status: 400 });
+  const identity = listingSlugWhere(input.slug);
+  if (!identity) throw Object.assign(new Error('A canonical slug--id listing identifier is required.'), { code: 'invalid_slug', status: 400 });
   if (!input.data || typeof input.data !== 'object' || Array.isArray(input.data)) throw Object.assign(new Error('Section data must be an object.'), { code: 'invalid_data', status: 400 });
   const listing = await prisma.listing.findFirst({
-    where: { id: parsed.id, slug: parsed.slug, status: 'AWAITING_CREATION', representatives: { some: { representativeId: input.accountId, role: 'listingOwner' } } },
+    where: {
+      ...identity,
+      AND: [{ OR: [
+        { status: 'AWAITING_CREATION' },
+        { status: 'PENDING', changes: { some: { accountId: input.accountId, status: 'creation_draft', isApproved: null } } },
+      ] }],
+      representatives: { some: { representativeId: input.accountId, role: { in: ['listingOwner', 'listingParty'] } } },
+    },
     select: { id: true, details: true },
   });
   if (!listing) throw Object.assign(new Error('Owned listing draft was not found.'), { code: 'listing_not_found', status: 404 });
@@ -56,6 +63,11 @@ export async function saveStagedListingSection(input: { slug: string; accountId:
     case 'details':
     case 'details_construction':
       await prisma.listing.update({ where: { id: listing.id }, data: { details: { ...details, ...(data.details && typeof data.details === 'object' ? data.details as object : data) } as never } });
+      break;
+    case 'owners':
+    case 'documents':
+    case 'listing-profile':
+      await prisma.listing.update({ where: { id: listing.id }, data: { details: { ...details, ...data } as never } });
       break;
     case 'details_spacings':
       await prisma.listing.update({ where: { id: listing.id }, data: { distancing: data.spacings && typeof data.spacings === 'object' ? data.spacings as never : data as never } });

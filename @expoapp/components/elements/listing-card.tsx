@@ -5,6 +5,7 @@ import theme from '@base/theme.json';
 import { formatPropertyArea, formatPropertyPrice, propertyAreaInSquareMeters, type AreaUnitPreference } from '@base/area-units';
 import { useNumberingSystem } from '@/components/numbering/NumberingSystemProvider';
 import { Image, StyleSheet, View } from 'react-native';
+import { useAppTheme } from '@/components/theme/AppThemeProvider';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 export type ListingCardProperty = {
@@ -101,6 +102,7 @@ export function ListingCard({
   onOpen,
   onToggleSaved,
 }: ListingCardProps) {
+  const { colors } = useAppTheme();
   const safeProperty = property && typeof property === 'object' ? property : {} as ListingCardProperty;
   const listingType = capitalizeFirst(safeProperty.listingType, 'Property');
   const purpose = capitalizeFirst(safeProperty.purpose, 'Sale');
@@ -110,7 +112,7 @@ export function ListingCard({
   const price = formatPropertyPrice(safeProperty.price, safeProperty.priceArea, safeProperty.priceAreaUnit, areaUnitPreference, numberingSystem);
 
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, { backgroundColor: colors['background-card'] }]}>
       <View style={styles.imageContainer}>
         <TouchableOpacity
           style={styles.imageTouchable}
@@ -132,7 +134,7 @@ export function ListingCard({
           <BaseIcon name="love" size={16} color={isSaved ? '#c74e55' : '#173d35'} />
         </TouchableOpacity>
       </View>
-      <TouchableOpacity style={styles.cardContent} activeOpacity={0.85} onPress={onOpen}>
+      <TouchableOpacity style={[styles.cardContent, { paddingHorizontal: theme.spacing.space16 }]} activeOpacity={0.85} onPress={onOpen}>
         <Text name="caption" style={styles.listingTitle} numberOfLines={1} ellipsizeMode="tail">
           {listingType} for {purpose} from {location}
         </Text>
@@ -150,7 +152,10 @@ export function ListingCard({
 
 const styles = StyleSheet.create({
   card: {
-    marginBottom: theme.spacing.space32,
+    marginBottom: theme.spacing.space12,
+    paddingBottom: theme.spacing.space16,
+    borderRadius: 24,
+    overflow: 'hidden',
   },
   cardContent: {
     marginTop: theme.spacing.space12,
@@ -187,11 +192,12 @@ const styles = StyleSheet.create({
   image: {
     width: '100%',
     height: 190,
-    borderRadius: 16,
+    borderRadius: 0,
   },
   imageContainer: {
     position: 'relative',
-    borderRadius: 16,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
     overflow: 'hidden',
   },
   imageTouchable: {
@@ -201,6 +207,8 @@ const styles = StyleSheet.create({
     width: '100%',
     height: 190,
     backgroundColor: '#e8eee9',
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
   },
   saveButton: {
     position: 'absolute',

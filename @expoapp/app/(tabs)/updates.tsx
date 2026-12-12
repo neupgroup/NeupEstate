@@ -8,17 +8,50 @@ import { runApi } from '@neup/core/infrastructure/api';
 import { getErrorMessage } from '@neup/core/error-messages';
 import { useEffect, useRef, useState } from 'react';
 import theme from '@base/theme.json';
+import { useAppTheme } from '@/components/theme/AppThemeProvider';
 import { BaseIcon, type BaseIconName } from '@/components/elements/base-icon';
 import { HeaderFloating, HeaderStatic } from '@neup/components/ui/header';
 import { SignInPromptCard } from '@/components/elements/sign-in-prompt-card';
+import { CardGroup, CardGroupItem } from '@/components/elements/card-group';
 
 const updatesPath = '/bridge/api.v1/notification/me';
 
 type Update = { id: string; title: string; message: string; type: string; read: boolean; createdAt: string; detail: string | null };
-type UpdatesResponse = { success?: boolean; notifications?: Update[] };
+type UpdatesResponse = { success?: boolean; notifications?: unknown[] };
+
+// Convert API notification values to safe display strings before rendering them.
+function displayText(value: unknown): string | null {
+  if (typeof value === 'string') return value;
+  if (typeof value === 'number' || typeof value === 'boolean') return String(value);
+  if (value && typeof value === 'object' && !Array.isArray(value)) {
+    const fields = value as Record<string, unknown>;
+    for (const key of ['message', 'description', 'title', 'text']) {
+      if (typeof fields[key] === 'string') return fields[key] as string;
+    }
+  }
+  return null;
+}
+
+// Normalize loosely shaped notification data into the card's display model.
+function normalizeUpdate(value: unknown, index: number): Update | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const item = value as Record<string, unknown>;
+  const text = (field: unknown, fallback: string) => displayText(field) ?? fallback;
+  const id = displayText(item.id ?? item.notificationId);
+  return {
+    id: id ?? `notification-${index}`,
+    title: text(item.title, 'Account update'),
+    message: text(item.message, ''),
+    type: text(item.type, 'update'),
+    read: item.read === true,
+    createdAt: text(item.createdAt, ''),
+    detail: displayText(item.detail),
+  };
+}
 
 // Show account activity and mark an update as read when selected.
 export default function Updates() {
+  const { colors } = useAppTheme();
   const { token, authenticated, loading: accountLoading } = useAuthSession();
   const [headerHeight, setHeaderHeight] = useState(0);
   const scrollY = useRef(new Animated.Value(0)).current;
@@ -45,7 +78,7 @@ export default function Updates() {
       if (!result.ok || result.body?.success === false) {
         setError(getErrorMessage((result.body as { error?: string })?.error, `Updates request failed (${result.status}).`));
       } else {
-        setUpdates(result.body?.notifications ?? []);
+        setUpdates((result.body?.notifications ?? []).map(normalizeUpdate).filter((item): item is Update => item !== null));
       }
     }).catch(() => {
       if (active) setError('Unable to load updates.');
@@ -84,7 +117,7 @@ export default function Updates() {
     scrollY.setValue(Math.max(0, event.nativeEvent.contentOffset.y));
   }
 
-  return <SafeAreaView style={s.safe}>
+  return <SafeAreaView style={[s.safe, { backgroundColor: colors.background }]}>
     <StatusBar style="dark" />
     <HeaderFloating scrollY={scrollY} headerHeight={headerHeight}><Text name="title2" size={20} lineHeight={27}>Updates</Text></HeaderFloating>
     <Animated.ScrollView contentContainerStyle={s.content} showsVerticalScrollIndicator={false} onScroll={handleScroll} scrollEventThrottle={16}>
@@ -97,27 +130,31 @@ export default function Updates() {
       {!accountLoading && !authenticated && <SignInPromptCard title="Sign In/Up to view updates." description="Sign In/Up to stay updated with your account." />}
       {!loading && !error && authenticated && updates.length === 0 && <Text name="regular" style={s.muted}>You have no updates.</Text>}
       {groups.map(([day, items]) => <View key={day} style={s.cardSet}>
-        {items.map((update) => <TouchableOpacity
-          key={update.id}
-          style={[s.card, !update.read && s.unread]}
-          activeOpacity={0.8}
-          onPress={() => void markAsRead(update)}
-        >
-          <View style={s.cardTopRow}>
-            <View style={[s.typeIcon, !update.read && s.unreadTypeIcon]}>
-              <BaseIcon name={getUpdateIcon(update.type)} size={18} color="#35644d" />
-            </View>
-            <View style={s.cardCopy}>
-              <View style={s.titleRow}>
-                <Text name="title3" style={s.cardTitle}>{update.title}</Text>
-                {!update.read && <View style={s.unreadDot} />}
+        <Text name="caption" style={s.dayLabel}>{day}</Text>
+        <CardGroup>
+          {items.map((update) => <CardGroupItem key={update.id} style={!update.read ? s.unreadCard : undefined}>
+            <TouchableOpacity
+              style={s.cardPressable}
+              activeOpacity={0.8}
+              onPress={() => void markAsRead(update)}
+            >
+              <View style={s.cardTopRow}>
+                <View style={[s.typeIcon, !update.read && s.unreadTypeIcon]}>
+                  <BaseIcon name={getUpdateIcon(update.type)} size={18} color="#35644d" />
+                </View>
+                <View style={s.cardCopy}>
+                  <View style={s.titleRow}>
+                    <Text name="title3" style={s.cardTitle}>{update.title}</Text>
+                    {!update.read && <View style={s.unreadDot} />}
+                  </View>
+                  <Text name="medium" style={s.message}>{update.message}</Text>
+                  {update.detail && <Text name="requirementsCardSubtitle" style={s.detail}>{update.detail}</Text>}
+                  <Text name="propertyMeta" style={s.date}>{formatUpdateDate(update.createdAt)}</Text>
+                </View>
               </View>
-              <Text name="medium" style={s.message}>{update.message}</Text>
-              {update.detail && <Text name="requirementsCardSubtitle" style={s.detail}>{update.detail}</Text>}
-              <Text name="propertyMeta" style={s.date}>{formatUpdateDate(update.createdAt)}</Text>
-            </View>
-          </View>
-        </TouchableOpacity>)}
+            </TouchableOpacity>
+          </CardGroupItem>)}
+        </CardGroup>
       </View>)}
     </Animated.ScrollView>
   </SafeAreaView>;
@@ -168,15 +205,16 @@ function SkeletonSet() {
 }
 
 const s = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#ffffff' },
+  safe: { flex: 1 },
   content: { paddingHorizontal: theme.spacing.space20, paddingBottom: theme.spacing.space40 },
   pageHeader: { marginHorizontal: -theme.spacing.space20, marginBottom: theme.spacing.space20 },
   subtitle: { marginTop: theme.spacing.headingDescriptionGap },
   muted: { color: '#70817c', fontSize: 14, marginTop: theme.spacing.space28 },
   error: { color: '#a23b35', fontSize: 14, marginTop: theme.spacing.space20 },
-  cardSet: { gap: theme.spacing.space10, marginTop: theme.spacing.space10 },
-  card: { backgroundColor: '#fff', borderWidth: 1, borderColor: '#e5ece7', borderRadius: 18, padding: theme.spacing.space14, shadowColor: '#173d35', shadowOpacity: 0.04, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 1 },
-  unread: { backgroundColor: '#f5f9f2', borderColor: '#cddfc7' },
+  cardSet: { marginTop: theme.spacing.space16 },
+  dayLabel: { marginBottom: theme.spacing.space8, color: '#71817b' },
+  unreadCard: { backgroundColor: '#f1f6ee' },
+  cardPressable: { padding: theme.spacing.space16 },
   cardTopRow: { flexDirection: 'row', alignItems: 'flex-start', gap: theme.spacing.space12 },
   typeIcon: { width: 40, height: 40, borderRadius: 14, backgroundColor: '#f0f4f1', alignItems: 'center', justifyContent: 'center' },
   unreadTypeIcon: { backgroundColor: '#e4efdf' },

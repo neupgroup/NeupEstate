@@ -44,7 +44,7 @@ export default function NumberPreferences() {
         <PageHeader onBack={() => router.back()} />
         <Text name="title" style={[styles.title, { color: colors.text }]}>Number preferences</Text>
         <Text name="regular" style={[styles.description, { color: colors.muted }]}>Choose a numbering system for displaying numbers.</Text>
-        <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+        <View style={[styles.card, { backgroundColor: colors['background-card'], borderColor: colors.border }]}>
           <Text name="title3" style={[styles.sectionTitle, { color: colors.text }]}>Number formatting</Text>
           <View style={styles.options}>
             {numberingSystems.map((system) => (

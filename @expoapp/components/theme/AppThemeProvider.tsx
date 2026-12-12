@@ -5,11 +5,11 @@ import { useColorScheme } from 'react-native';
 export type ThemePreference = 'Dark' | 'Light' | 'System';
 
 const palettes = {
-  light: { background: '#ffffff', surface: '#ffffff', navigation: '#f1f3f5', text: '#173d35', muted: '#71817b', border: '#e3ebe6', subtle: '#eaf2e3', accent: '#4c7953' },
-  dark: { background: '#101815', surface: '#19231e', navigation: '#19211d', text: '#edf5ee', muted: '#a6b5ad', border: '#34443b', subtle: '#29392f', accent: '#b3d49f' },
+  light: { background: '#f5f7f5', 'background--lvl1': '#eef2ef', 'background--lvl2': '#e3ebe6', 'background-card': '#ffffff', 'background-card--lvl1': '#f8faf8', 'background-card--lvl2': '#f0f4f1', navigation: '#f1f3f5', text: '#173d35', muted: '#71817b', border: '#e3ebe6', subtle: '#eaf2e3', accent: '#4c7953' },
+  dark: { background: '#101815', 'background--lvl1': '#19211d', 'background--lvl2': '#29392f', 'background-card': '#19231e', 'background-card--lvl1': '#202c25', 'background-card--lvl2': '#29392f', navigation: '#19211d', text: '#edf5ee', muted: '#a6b5ad', border: '#34443b', subtle: '#29392f', accent: '#b3d49f' },
 } as const;
 
-type Palette = { background: string; surface: string; navigation: string; text: string; muted: string; border: string; subtle: string; accent: string };
+type Palette = { background: string; 'background--lvl1': string; 'background--lvl2': string; 'background-card': string; 'background-card--lvl1': string; 'background-card--lvl2': string; navigation: string; text: string; muted: string; border: string; subtle: string; accent: string };
 type ThemeContextValue = { preference: ThemePreference; isDark: boolean; colors: Palette; setPreference: (value: ThemePreference) => void };
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 

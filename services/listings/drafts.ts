@@ -3,7 +3,8 @@
 import { createListingRecord, updateListingRecord as updateListingService, updateListingWithExtractedData } from '@/services/listings/create';
 import { approveListing, createListingLog } from '@/services/listings/review';
 import { deleteListing as deleteListingService } from '@/services/listings/review';
-import { getListingById } from '@/services/listings/get';
+import { getListingById, getListingBySlug } from '@/services/listings/get';
+import { listingSlugWhere, parseListingSlugId } from '@/services/listings/slug';
 import { getAgencyAgentAccountsByAgency as getAgencyAgentAccountsByAgencyService, getAgencyAgentMaps } from '@/services/agencies/agent-maps/service';
 import { getAccountById, getAccounts } from '@/services/accounts/id/lookup';
 import { createListingDraftRequest, editUncreatedListingDraftRequest } from '@/services/listings/create';
@@ -136,6 +137,80 @@ export async function getCurrentListingCreateDraftAction(changeId?: string | nul
     };
   } catch (e: any) {
     return { success: false, error: e.message || 'Failed to load property draft.' };
+  }
+}
+
+// Read an in-progress creation form from its owned listing row using canonical slug--id identity.
+export async function getStagedListingCreationAction(slug: string): Promise<{
+  success: boolean;
+  data?: Partial<CreateListingFormValues>;
+  error?: string;
+}> {
+  try {
+    const actorId = await requireIdentity();
+    const parsed = parseListingSlugId(slug.trim());
+    const identity = listingSlugWhere(slug.trim());
+    if (!parsed || !identity) return { success: false, error: 'A canonical listing slug--id value is required.' };
+    const ownedListing = await prisma.listing.findFirst({
+      where: {
+        ...identity,
+        AND: [{ OR: [
+          { status: 'AWAITING_CREATION' },
+          { status: 'PENDING', changes: { some: { accountId: actorId, status: 'creation_draft', isApproved: null } } },
+        ] }],
+        representatives: { some: { representativeId: actorId, role: { in: ['listingOwner', 'listingParty'] } } },
+      },
+      select: { id: true },
+    });
+    if (!ownedListing) return { success: false, error: 'The listing draft was not found or is not available to this account.' };
+    const listing = await getListingBySlug(slug.trim(), { includeInactive: true });
+    if (!listing) return { success: false, error: 'The listing draft could not be loaded.' };
+    const storedDetails = listing.details && typeof listing.details === 'object' && !Array.isArray(listing.details)
+      ? listing.details as Record<string, unknown>
+      : {};
+    const mappedListing = mapListingToCreateFormValues(listing);
+    const storedSpacings = listing.distancing && typeof listing.distancing === 'object' && !Array.isArray(listing.distancing)
+      ? listing.distancing as Record<string, unknown>
+      : {};
+    return {
+      success: true,
+      data: {
+        ...mappedListing,
+        ...storedSpacings,
+        ...storedDetails,
+        roadAccess: mappedListing.roadAccess ?? listing.roadAccessDetails?.width,
+        types: Array.isArray(storedDetails.types) ? storedDetails.types as CreateListingFormValues['types'] : mappedListing.types,
+      },
+    };
+  } catch (error: any) {
+    return { success: false, error: error.message || 'Failed to load listing draft.' };
+  }
+}
+
+// Remove an owned, incomplete listing row when the user drops creation.
+export async function dropStagedListingCreationAction(slug: string): Promise<{ success: boolean; error?: string }> {
+  try {
+    const actorId = await requireIdentity();
+    const parsed = parseListingSlugId(slug.trim());
+    const identity = listingSlugWhere(slug.trim());
+    if (!parsed || !identity) return { success: false, error: 'A canonical listing slug--id value is required.' };
+    const ownedListing = await prisma.listing.findFirst({
+      where: {
+        ...identity,
+        AND: [{ OR: [
+          { status: 'AWAITING_CREATION' },
+          { status: 'PENDING', changes: { some: { accountId: actorId, status: 'creation_draft', isApproved: null } } },
+        ] }],
+        representatives: { some: { representativeId: actorId, role: { in: ['listingOwner', 'listingParty'] } } },
+      },
+      select: { id: true },
+    });
+    if (!ownedListing) return { success: false, error: 'The listing draft was not found or is not available to this account.' };
+    await deleteListingService({ slug: slug.trim() }, { actorAccountId: actorId });
+    revalidatePath('/manage/listings');
+    return { success: true };
+  } catch (error: any) {
+    return { success: false, error: error.message || 'Failed to drop listing draft.' };
   }
 }
 

@@ -952,7 +952,7 @@ export default function EditListingPage() {
 
     if (!property) {
         return (
-            <div className="space-y-6 max-w-6xl mx-auto">
+            <div className="space-y-6 w-full max-w-7xl mx-auto">
                 <Skeleton className="h-24 w-full" />
                 <Skeleton className="h-96 w-full" />
                 <Skeleton className="h-64 w-full" />
@@ -961,7 +961,7 @@ export default function EditListingPage() {
     }
 
     return (
-        <div className="space-y-6 max-w-6xl mx-auto">
+        <div className="space-y-6 w-full max-w-7xl mx-auto">
             <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit, onSubmitInvalid)} className="space-y-6">
                     {(reviewMessage || showPreviouslySection) && (

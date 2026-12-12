@@ -43,7 +43,7 @@ export default function Settings() {
         <Text name="title" color={colors.text} style={styles.title}>Settings</Text>
         <Text name="regular" style={[styles.description, { color: colors.muted }]}>Manage your account and app preferences.</Text>
         <View style={styles.preferences}>
-        <View style={[styles.preferenceCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+        <View style={[styles.preferenceCard, { backgroundColor: colors['background-card'], borderColor: colors.border }]}>
           <View style={styles.preferenceHeader}>
             <Text name="title3" style={[styles.preferenceTitle, { color: colors.text }]}>Theme</Text>
             <Text name="caption" style={[styles.currentValue, { color: colors.muted }]}>{theme}</Text>
@@ -53,7 +53,7 @@ export default function Settings() {
           </View>
         </View>
         <TouchableOpacity
-          style={[styles.preferenceCard, { backgroundColor: colors.surface, borderColor: colors.border }]}
+          style={[styles.preferenceCard, { backgroundColor: colors['background-card'], borderColor: colors.border }]}
           activeOpacity={0.75}
           onPress={() => router.push('/settings/number-preferences')}
           accessibilityRole="button"
@@ -64,7 +64,7 @@ export default function Settings() {
           </View>
           <Text name="caption" style={{ color: colors.muted }}>Choose how numbers are formatted.</Text>
         </TouchableOpacity>
-        <View style={[styles.preferenceCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+        <View style={[styles.preferenceCard, { backgroundColor: colors['background-card'], borderColor: colors.border }]}>
           <View style={styles.preferenceHeader}>
             <Text name="title3" style={[styles.preferenceTitle, { color: colors.text }]}>Unit preferences</Text>
             <Text name="caption" style={[styles.currentValue, { color: colors.muted }]}>{unitPreference}</Text>

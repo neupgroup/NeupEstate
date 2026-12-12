@@ -1,20 +1,34 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
+import { Animated, NativeScrollEvent, NativeSyntheticEvent, RefreshControl, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useUserInfo } from '@neup/auth/auth';
 import { useAuthSession } from '@neup/auth/AuthSessionProvider';
 import { Text } from '@neup/components/ui/text';
 import { getListings, type AccountListing } from '@/services/listings';
-import { PropertyCard1x4 } from '@/components/elements/property-card-1x4';
-import { PageHeader } from '@/components/elements/page-header';
+import { PropertyCard1x4, PropertyCard1x4Skeleton } from '@/components/elements/property-card-1x4';
 import { SignInPromptCard } from '@/components/elements/sign-in-prompt-card';
 import { listingPath } from '@/components/elements/listing-route';
 import theme from '@base/theme.json';
+import { useAppTheme } from '@/components/theme/AppThemeProvider';
+import { CardGroupItem, CardGroupVirtualItem } from '@/components/elements/card-group';
+import { HeaderFloating, HeaderStatic } from '@neup/components/ui/header';
+import { AppPressable as TouchableOpacity } from '@/components/elements/touch-feedback';
+import { BaseIcon } from '@/components/elements/base-icon';
 
 const PAGE_SIZE = 15;
 
+// Show empty and error states inside the same themed surface as property cards.
+function PropertyStatusCard({ message }: { message: string }) {
+  return <View style={styles.statusCardInset}>
+    <CardGroupVirtualItem index={0} count={1}>
+      <CardGroupItem><Text name="regular" style={styles.statusMessage}>{message}</Text></CardGroupItem>
+    </CardGroupVirtualItem>
+  </View>;
+}
+
 // Show the signed-in account's listed properties using the listing service.
 export default function ListedPropertiesPage() {
+  const { colors } = useAppTheme();
   const router = useRouter();
   const user = useUserInfo();
   const { loading: accountLoading } = useAuthSession();
@@ -24,6 +38,8 @@ export default function ListedPropertiesPage() {
   const [refreshing, setRefreshing] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [headerHeight, setHeaderHeight] = useState(0);
+  const scrollY = useRef(new Animated.Value(0)).current;
   const offset = useRef(0);
   const hasMore = useRef(true);
   const requestActive = useRef(false);
@@ -72,45 +88,70 @@ export default function ListedPropertiesPage() {
     if (hasMore.current && !requestActive.current) void load(false);
   };
 
+  // Keep the compact title visible after the static page header scrolls away.
+  function handleScroll(event: NativeSyntheticEvent<NativeScrollEvent>) {
+    scrollY.setValue(Math.max(0, event.nativeEvent.contentOffset.y));
+  }
+
   return (
-    <View style={styles.page}>
-      <PageHeader onBack={() => router.back()} />
-      <Text name="title" style={styles.title}>Listed properties</Text>
-      <Text name="regular" style={styles.subtitle}>Properties you have listed</Text>
-      {!accountId && !accountLoading ? (
-        <SignInPromptCard title="Sign In/Up to view listed properties." description="Sign In/Up to manage your properties and saved homes." />
-      ) : loading && properties.length === 0 ? (
-        <View style={styles.message}><Text name="regular" style={styles.muted}>Loading properties…</Text></View>
-      ) : error && properties.length === 0 ? (
-        <View style={styles.message}><Text name="regular" style={styles.muted}>{error}</Text></View>
-      ) : (
-        <FlatList
-          data={properties}
-          keyExtractor={(property) => property.id}
-          contentContainerStyle={[styles.list, properties.length === 0 && styles.emptyList]}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void load(true)} />}
-          onEndReached={loadMore}
-          onEndReachedThreshold={0.45}
-          ListEmptyComponent={<Text name="regular" style={styles.muted}>{error || 'You have not listed any properties yet.'}</Text>}
-          ListFooterComponent={loadingMore ? <Text name="caption" style={styles.muted}>Loading more…</Text> : undefined}
-          renderItem={({ item }) => (
-            <PropertyCard1x4
-              property={item}
-              onPress={() => router.push({ pathname: listingPath(item), params: { source: 'profile.properties.listed' } })}
-            />
-          )}
-        />
-      )}
+    <View style={[styles.page, { backgroundColor: colors.background }]}>
+      <HeaderFloating scrollY={scrollY} headerHeight={headerHeight}>
+        <View style={styles.floatingHeaderContent}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" onPress={() => router.back()} style={styles.floatingBack}>
+            <BaseIcon name="arrow-left-bold" size={20} color={colors.text} />
+          </TouchableOpacity>
+          <Text name="title2" size={20} lineHeight={27} numberOfLines={1}>Listed property</Text>
+        </View>
+      </HeaderFloating>
+      <Animated.FlatList
+        data={properties}
+        keyExtractor={(property) => property.id}
+        contentContainerStyle={[styles.list, properties.length === 0 && styles.emptyList]}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void load(true)} />}
+        onEndReached={loadMore}
+        onEndReachedThreshold={0.45}
+        onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: false })}
+        scrollEventThrottle={16}
+        ListHeaderComponent={<HeaderStatic onHeightChange={setHeaderHeight} style={styles.listHeader}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" onPress={() => router.back()} style={styles.staticBack}>
+            <BaseIcon name="arrow-left" size={18} color={colors.text} />
+            <Text name="regular" style={{ color: colors.text }}>Back</Text>
+          </TouchableOpacity>
+          <Text name="title" style={styles.title}>Listed properties</Text>
+          <Text name="regular" style={styles.subtitle}>Properties you have listed</Text>
+        </HeaderStatic>}
+        ListEmptyComponent={!accountId && !accountLoading
+          ? <View style={styles.statusCardInset}><SignInPromptCard title="Sign In/Up to view listed properties." description="Sign In/Up to manage your properties and saved homes." /></View>
+          : loading
+            ? <View>{Array.from({ length: 3 }, (_, index) => <CardGroupVirtualItem key={index} index={index} count={3}><View style={styles.propertyCardInset}><PropertyCard1x4Skeleton /></View></CardGroupVirtualItem>)}</View>
+            : <PropertyStatusCard message={error || 'You have not listed any properties yet.'} />}
+        ListFooterComponent={loadingMore ? <View style={styles.propertyCardInset}><PropertyCard1x4Skeleton /></View> : undefined}
+        renderItem={({ item, index }) => (
+          <CardGroupVirtualItem index={index} count={properties.length}>
+            <View style={styles.propertyCardInset}>
+              <PropertyCard1x4
+                property={item}
+                onPress={() => router.push({ pathname: listingPath(item), params: { source: 'profile.properties.listed' } })}
+              />
+            </View>
+          </CardGroupVirtualItem>
+        )}
+      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: '#ffffff' },
-  title: { marginHorizontal: theme.spacing.space20 },
-  subtitle: { marginHorizontal: theme.spacing.space20, marginTop: theme.spacing.headingDescriptionGap, color: '#71817b' },
-  list: { padding: theme.spacing.space20, paddingBottom: theme.spacing.space35 },
-  emptyList: { flexGrow: 1, justifyContent: 'center' },
-  message: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: theme.spacing.space24 },
-  muted: { color: '#87958f', textAlign: 'center' },
+  page: { flex: 1 },
+  title: {},
+  subtitle: { marginTop: theme.spacing.headingDescriptionGap, color: '#71817b' },
+  list: { paddingBottom: theme.spacing.space35 },
+  listHeader: { paddingBottom: theme.spacing.space8 },
+  floatingHeaderContent: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space2 },
+  floatingBack: { width: 24, height: 44, justifyContent: 'center' },
+  staticBack: { minHeight: 44, alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space6 },
+  propertyCardInset: { marginHorizontal: theme.spacing.space20 },
+  emptyList: { flexGrow: 1 },
+  statusCardInset: { paddingHorizontal: theme.spacing.space20, marginTop: theme.spacing.space8 },
+  statusMessage: { color: '#87958f', textAlign: 'center' },
 });

@@ -1,8 +1,6 @@
 import { z } from 'zod';
 import { prisma } from '@neup/core/database/prisma';
 import { getListingsSaved } from '@/services/listings/list';
-import { requirePermission } from '@/services/permissions';
-import { PERMISSIONS } from '@/services/permission-names';
 import { mcpError, mcpSuccess, type McpToolServer } from '../_shared';
 
 /* Registers a tool for listing saved active properties belonging to the actor. */
@@ -13,7 +11,6 @@ export function registerSavedListingsTool(server: McpToolServer, actorAccountId:
     annotations: { readOnlyHint: true, openWorldHint: false },
   }, async ({ limit, offset }) => {
     try {
-      await requirePermission(PERMISSIONS.estate.listing.save);
       const [data, total] = await Promise.all([
         getListingsSaved(actorAccountId, offset, limit),
         prisma.listingsSaved.count({ where: { accountId: actorAccountId } }),

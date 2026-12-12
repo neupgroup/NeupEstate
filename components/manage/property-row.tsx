@@ -151,6 +151,7 @@ export function AdminListingDraftRow({
     draft: {
         id: string;
         propertyId?: string | null;
+        slug?: string | null;
         title: string;
         location?: string;
         category?: string;
@@ -163,7 +164,7 @@ export function AdminListingDraftRow({
 
     ::private
 
-    Incomplete creation drafts reopen the create wizard using their listing ID.
+    Incomplete creation drafts reopen the create wizard using their canonical listing slug--id.
     Pending review rows open the linked listing detail page.
 
     ::private end
@@ -175,7 +176,7 @@ export function AdminListingDraftRow({
         day: 'numeric',
     });
     const href = draft.status === 'creation_draft'
-        ? `/manage/listings/create?changeId=${draft.id}`
+        ? `/manage/listings/create?slug=${encodeURIComponent(draft.slug || `--${draft.propertyId || draft.id}`)}`
         : draft.propertyId
             ? `/manage/listings/${draft.propertyId}`
             : `/manage/listings/${draft.id}`;

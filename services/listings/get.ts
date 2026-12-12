@@ -11,7 +11,7 @@ Single-property lookup, review-log, and saved-property read services.
 import { prisma } from '@neup/core/database/prisma';
 import type { Listing } from '@/types';
 import { PROPERTY_INCLUDE, type SavedListingEntry, hydrateListingAccountLabels, mapRecord, onlyActive } from '../listings/shared';
-import { parseListingSlugId } from './slug';
+import { listingSlugWhere, parseListingSlugId } from './slug';
 import { mapTypeFromEnum } from '@/inapp/database/adapters';
 import { formatLocationWithParent, normalizeListingChangeStatus, type ListingDraftSummary } from '@/services/listings/shared';
 
@@ -38,9 +38,9 @@ export async function getListingById(id: string, opts: { includeInactive?: boole
  */
 export async function getListingBySlug(slug: string, opts: { includeInactive?: boolean } = {}): Promise<Listing | null> {
   try {
-    const parsed = parseListingSlugId(slug);
-    const record = parsed
-      ? await prisma.listing.findFirst({ where: { id: parsed.id, slug: parsed.slug }, include: PROPERTY_INCLUDE })
+    const identity = listingSlugWhere(slug);
+    const record = identity
+      ? await prisma.listing.findFirst({ where: identity, include: PROPERTY_INCLUDE })
       : null;
     if (record) {
       const [p] = await hydrateListingAccountLabels([mapRecord(record)]);

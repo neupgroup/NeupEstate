@@ -8,8 +8,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { appendCurrentProjectParamV1 } from '@/components/manage-nav';
 import { useTransition, useEffect, useMemo, useState } from 'react';
 import { CreateListingSchema, type CreateListingFormValues, type User } from '@/types';
-import { createListingAction, getCurrentListingCreateDraftAction, getCurrentListingCreateContextAction, getListingAgentOptionsAction } from '@/services/listings/drafts';
-import { cancelListingChangeDraftAction } from '@/services/listings/drafts';
+import { createListingAction, getStagedListingCreationAction, dropStagedListingCreationAction, getCurrentListingCreateContextAction, getListingAgentOptionsAction } from '@/services/listings/drafts';
 import { getCurrentAccountId } from '@/services/identity';
 
 import { Form } from '@/components/ui/form';
@@ -82,10 +81,8 @@ const DEFAULT_CREATE_PROPERTY_VALUES: CreateListingFormValues = {
 
 ::private
 
-The create flow keeps an in-progress `listings` row keyed by
-`changeId`. Draft rows link here with that listing ID to resume specific
-unfinished work. Opening `/manage/listings/create` without a `changeId` starts
-a fresh form and keeps draft persistence out of the URL.
+The create flow resumes its in-progress `listings` row by canonical `slug--id`.
+Opening `/manage/listings/create` without a slug starts a fresh form.
 
 ::private end
 ::end
@@ -94,7 +91,7 @@ export default function CreateListingPage() {
     const router = useRouter();
     const pathname = usePathname();
     const searchParams = useSearchParams();
-    const requestedChangeId = searchParams.get('changeId')?.trim() || searchParams.get('creation')?.trim() || null;
+    const requestedSlug = searchParams.get('slug')?.trim() || null;
     const { toast } = useToast();
     const [isPending, startTransition] = useTransition();
     const [users, setUsers] = React.useState<User[]>([]);
@@ -106,9 +103,8 @@ export default function CreateListingPage() {
     const [actorDisplayName, setActorDisplayName] = useState<string | null>(null);
     const [actorDisplayImage, setActorDisplayImage] = useState<string | null>(null);
     const [isAgencyProfile, setIsAgencyProfile] = useState(false);
-    const [draftChangeId, setDraftChangeId] = useState<string | null>(requestedChangeId);
-    const [stagedListingSlug, setStagedListingSlug] = useState<string | null>(null);
-    const shouldPersistDraftChangeIdInUrl = Boolean(requestedChangeId);
+    const [stagedListingSlug, setStagedListingSlug] = useState<string | null>(requestedSlug);
+    const internallyCreatedSlug = React.useRef<string | null>(null);
     const activeWorkingProfileId = searchParams.get('workingProfile')?.trim() || null;
 
     const form = useForm<CreateListingFormValues>({
@@ -117,37 +113,49 @@ export default function CreateListingPage() {
     });
     const watchedValues = form.watch();
 
-    function syncDraftChangeId(nextChangeId: string | null) {
-        setDraftChangeId(nextChangeId);
-        if (!shouldPersistDraftChangeIdInUrl) {
-            return;
-        }
-        const params = new URLSearchParams(searchParams.toString());
-        if (nextChangeId) {
-            params.set('changeId', nextChangeId);
+    useEffect(() => {
+        const params = new URLSearchParams(window.location.search);
+        if (!params.has('changeId') && !params.has('creation')) return;
+        params.delete('changeId');
+        params.delete('creation');
+        router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+    }, [pathname, router]);
+
+    function syncStagedListingSlug(nextSlug: string | null) {
+        internallyCreatedSlug.current = nextSlug;
+        setStagedListingSlug(nextSlug);
+        const params = new URLSearchParams(window.location.search);
+        params.delete('changeId');
+        params.delete('creation');
+        if (nextSlug) {
+            params.set('slug', nextSlug);
         } else {
-            params.delete('changeId');
+            params.delete('slug');
         }
         router.replace(`${pathname}?${params.toString()}`, { scroll: false });
     }
 
     useEffect(() => {
+        if (requestedSlug && requestedSlug === internallyCreatedSlug.current) return;
+        let isCurrent = true;
         async function loadContext() {
-            const [userList, currentId, draftResult, postingContextResult] = await Promise.all([
+            const [userList, currentId, stagedListingResult, postingContextResult] = await Promise.all([
                 getAccountInfo(),
                 getCurrentAccountId(),
-                requestedChangeId
-                    ? getCurrentListingCreateDraftAction(requestedChangeId)
-                    : Promise.resolve({ success: true } as Awaited<ReturnType<typeof getCurrentListingCreateDraftAction>>),
+                requestedSlug
+                    ? getStagedListingCreationAction(requestedSlug)
+                    : Promise.resolve({ success: true } as Awaited<ReturnType<typeof getStagedListingCreationAction>>),
                 getCurrentListingCreateContextAction({ workingProfileId: activeWorkingProfileId }),
             ]);
 
+            if (!isCurrent) return;
+
             setUsers(userList);
             setAccountId(currentId);
-            const resolvedDraftData = draftResult.success && draftResult.data
+            const resolvedDraftData = stagedListingResult.success && stagedListingResult.data
                 ? ({
                     ...DEFAULT_CREATE_PROPERTY_VALUES,
-                    ...draftResult.data,
+                    ...stagedListingResult.data,
                 } as CreateListingFormValues)
                 : null;
             const resolvedPostingAgencyId = postingContextResult.success
@@ -173,18 +181,12 @@ export default function CreateListingPage() {
             setActorDisplayImage(postingContextResult.success ? postingContextResult.actorDisplayImage ?? null : null);
             setIsAgencyProfile(Boolean(postingContextResult.success && postingContextResult.isAgencyProfile));
 
-            if (draftResult.success && draftResult.changeId) {
-                setDraftChangeId(draftResult.changeId);
-                if (shouldPersistDraftChangeIdInUrl && draftResult.changeId !== requestedChangeId) {
-                    const params = new URLSearchParams(searchParams.toString());
-                    params.set('changeId', draftResult.changeId);
-                    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
-                }
-            }
+            if (requestedSlug && !stagedListingResult.success) toast({ name: 'default', convey: 'danger', title: 'Could not resume listing', description: stagedListingResult.error || 'The listing draft could not be loaded.' });
         }
 
         loadContext();
-    }, [activeWorkingProfileId, form, pathname, requestedChangeId, router, searchParams, shouldPersistDraftChangeIdInUrl]);
+        return () => { isCurrent = false; };
+    }, [activeWorkingProfileId, form, requestedSlug]);
 
     useEffect(() => {
         if (!accountId || !postingAgencyId || !isAgencyProfile) {
@@ -317,21 +319,15 @@ export default function CreateListingPage() {
 
     async function onSubmit(values: CreateListingFormValues) {
         startTransition(async () => {
-            const result = await createListingAction(values, postingAgencyId, draftChangeId, activeWorkingProfileId);
+            const result = await createListingAction(values, postingAgencyId, null, activeWorkingProfileId);
             if (result.success) {
-                if (stagedListingSlug) await fetch(`${process.env.NEXT_PUBLIC_APP_BASEPATH ?? ''}/bridge/api.v1/listings/${encodeURIComponent(stagedListingSlug)}/titile_description`, {
-                    method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ data: { title: values.title, description: values.description } }),
-                });
-                if (stagedListingSlug) await fetch(`${process.env.NEXT_PUBLIC_APP_BASEPATH ?? ''}/bridge/api.v1/listings/${encodeURIComponent(stagedListingSlug)}/media`, { method: 'DELETE' });
+                if (stagedListingSlug) await dropStagedListingCreationAction(stagedListingSlug);
                 toast({ name: "default",
                     title: 'Review Requested',
                     description: `The property "${values.title}" has been saved for approval.`,
                 });
                 router.push(appendCurrentProjectParamV1('/manage/listings'));
             } else {
-                if (result.changeId && result.changeId !== draftChangeId) {
-                    syncDraftChangeId(result.changeId);
-                }
                 toast({ name: "default",
                     convey: 'danger',
                     title: 'Error creating property',
@@ -361,35 +357,37 @@ export default function CreateListingPage() {
                 });
                 const body = await response.json();
                 if (!response.ok || !body?.success || !body?.result?.slug) throw new Error(body?.error?.description || 'Could not start listing draft.');
-                setStagedListingSlug(body.result.slug);
+                syncStagedListingSlug(body.result.slug);
             } else if (stagedListingSlug && fromIndex > 0) {
-                const stepKeys = ['basics', 'details', 'location', ...(values.category === 'Land' ? [] : ['spacings']), 'features', 'pricing', 'media'];
+                const stepKeys = [
+                    'basics', 'details', ...(values.category === 'Land' ? [] : ['construction']), 'road_access', 'location',
+                    ...(values.category === 'Land' ? [] : ['spacings']), 'features', 'pricing', 'owners', 'media', 'documents', 'listing-profile', 'titile_description',
+                ];
                 const currentStep = stepKeys[fromIndex];
                 const section = currentStep === 'spacings' ? 'details_spacings'
+                    : currentStep === 'construction' ? 'details_construction'
                     : currentStep === 'features' ? 'details'
                     : currentStep;
                 const sectionData: Record<string, unknown> = currentStep === 'details'
-                    ? { details: { area: values.area, facing: values.facing, floors: values.floors, buildStart: values.buildStart, buildCompleted: values.buildCompleted, landDetails: values.landDetails, apartmentDetails: values.apartmentDetails }, roadAccess: values.roadAccess, roadAccessDetails: values.roadAccessDetails }
+                    ? { details: { area: values.area, facing: values.facing, floors: values.floors, landDetails: values.landDetails, apartmentDetails: values.apartmentDetails } }
+                    : currentStep === 'construction' ? { details: { buildStart: values.buildStart, buildCompleted: values.buildCompleted } }
+                    : currentStep === 'road_access' ? { width: values.roadAccess, ...(values.roadAccessDetails as Record<string, unknown> ?? {}) }
                     : currentStep === 'location' ? { id: values.locationId, structured: values.structuredLocation }
                     : currentStep === 'spacings' ? { spacings: { bedrooms: values.bedrooms, bathrooms: values.bathrooms, kitchens: values.kitchens, diningRooms: values.diningRooms, livingRooms: values.livingRooms, carParkingSpots: values.carParkingSpots, bikeParkingSpots: values.bikeParkingSpots } }
                     : currentStep === 'features' ? { amenities: values.amenities }
                     : currentStep === 'pricing' ? values.pricing as Record<string, unknown>
                     : currentStep === 'media' ? { media: values.images?.filter(Boolean).map((url) => ({ type: 'image', meta: {}, resource: url })) }
+                    : currentStep === 'owners' ? { owners: values.owners }
+                    : currentStep === 'documents' ? { documents: values.documents }
+                    : currentStep === 'listing-profile' ? { listingAgentAccountId: values.listingAgentAccountId }
+                    : currentStep === 'titile_description' ? { title: values.title, description: values.description }
                     : {};
-                if (section && currentStep !== 'basics') {
+                if (['details', 'details_construction', 'road_access', 'location', 'details_spacings', 'pricing', 'media', 'owners', 'documents', 'listing-profile', 'titile_description'].includes(section)) {
                     const response = await fetch(`${process.env.NEXT_PUBLIC_APP_BASEPATH ?? ''}/bridge/api.v1/listings/${encodeURIComponent(stagedListingSlug)}/${section}`, {
                         method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ data: sectionData }),
                     });
                     const body = await response.json();
                     if (!response.ok || !body?.success) throw new Error(body?.error?.description || 'Could not save this listing step.');
-                }
-                if (currentStep === 'details') {
-                    const response = await fetch(`${process.env.NEXT_PUBLIC_APP_BASEPATH ?? ''}/bridge/api.v1/listings/${encodeURIComponent(stagedListingSlug)}/road_access`, {
-                        method: 'PATCH', headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ data: { width: values.roadAccess, ...(values.roadAccessDetails as Record<string, unknown> ?? {}) } }),
-                    });
-                    const body = await response.json();
-                    if (!response.ok || !body?.success) throw new Error(body?.error?.description || 'Could not save road access.');
                 }
             }
         } catch (error) {
@@ -407,12 +405,12 @@ export default function CreateListingPage() {
     }
 
     async function handleDropCreationDraft() {
-        if (!draftChangeId) {
+        if (!stagedListingSlug) {
             router.push(appendCurrentProjectParamV1('/manage/listings'));
             return true;
         }
 
-        const result = await cancelListingChangeDraftAction(draftChangeId);
+        const result = await dropStagedListingCreationAction(stagedListingSlug);
         if (!result.success) {
             toast({ name: "default",
                 convey: 'danger',
@@ -431,7 +429,7 @@ export default function CreateListingPage() {
     }
 
     return (
-        <div className="max-w-6xl mx-auto">
+        <div className="w-full max-w-7xl mx-auto">
             <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit, onSubmitInvalid)} className="space-y-6">
                     <ProgressiveListingSections
@@ -443,9 +441,9 @@ export default function CreateListingPage() {
                         submitLabel={isPending ? 'Creating...' : 'Create Property'}
                         agencyRule={agencyRule}
                         onSectionAdvance={handleSectionAdvance}
-                        canDropCreationDraft={Boolean(draftChangeId)}
+                        canDropCreationDraft={Boolean(stagedListingSlug)}
                         onDropCreationDraft={handleDropCreationDraft}
-                        allowSectionJumping={false}
+                        allowSectionJumping
                         canEditOwnership={false}
                         listingContext={listingContext}
                         postingProfile={accountId && effectivePostingProfileId ? {

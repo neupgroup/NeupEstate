@@ -7,6 +7,7 @@ import theme from '@base/theme.json';
 import { formatPropertyPrice } from '@base/area-units';
 import { getAreaUnitPreference, type AreaUnitPreference } from '@base/area-units';
 import { useNumberingSystem } from '@/components/numbering/NumberingSystemProvider';
+import { useAppTheme } from '@/components/theme/AppThemeProvider';
 
 export type ProfileProperty = Record<string, any> & { id: string };
 
@@ -28,14 +29,15 @@ function propertyLocation(value: unknown): string {
 }
 
 export function ProfilePropertyCard({ property, onPress }: { property: ProfileProperty; onPress: () => void }) {
+  const { colors } = useAppTheme();
   const { numberingSystem } = useNumberingSystem();
   const [areaPreference, setAreaPreference] = useState<AreaUnitPreference>('Aana system');
   const photo = imageUri(Array.isArray(property.images) ? property.images[0] : property.image);
   useEffect(() => { void getAreaUnitPreference().then(setAreaPreference); }, []);
   return (
-    <AppPressable accessibilityRole="button" activeOpacity={0.82} style={styles.card} onPress={onPress}>
+    <AppPressable accessibilityRole="button" activeOpacity={0.82} style={[styles.card, { backgroundColor: colors['background-card'] }]} onPress={onPress}>
       {photo ? <Image source={{ uri: photo }} style={styles.image} /> : <View style={[styles.image, styles.placeholder]} />}
-      <View style={styles.details}>
+      <View style={[styles.details, { backgroundColor: colors['background-card'] }]}>
         <Text name="title3" numberOfLines={2} style={styles.title}>{property.title || property.description || 'Property listing'}</Text>
         <View style={styles.locationRow}><LocationIcon /><Text name="caption" numberOfLines={1} style={styles.location}>{propertyLocation(property.location)}</Text></View>
         <Text name="caption" numberOfLines={1} style={styles.price}>{formatPropertyPrice(property.price, property.area ?? property.details?.house?.area ?? property.details?.apartment?.area ?? property.details?.land?.area, property.areaUnit ?? property.details?.areaUnit ?? property.details?.house?.areaUnit ?? property.details?.apartment?.areaUnit ?? property.details?.land?.areaUnit, areaPreference, numberingSystem)}</Text>
@@ -50,10 +52,10 @@ export function ProfilePropertySkeletonCard() {
 }
 
 const styles = StyleSheet.create({
-  card: { flexDirection: 'row', alignItems: 'stretch', marginBottom: theme.spacing.space12 },
-  image: { width: 108, height: 108, borderTopLeftRadius: 12, borderBottomLeftRadius: 12, backgroundColor: '#e7e7e7' },
+  card: { flexDirection: 'row', alignItems: 'stretch', marginBottom: theme.spacing.space12, borderRadius: 24, overflow: 'hidden' },
+  image: { width: 108, height: 108, borderTopLeftRadius: 24, borderBottomLeftRadius: 24, backgroundColor: '#e7e7e7' },
   placeholder: { backgroundColor: '#e8edeb' },
-  details: { flex: 1, justifyContent: 'center', padding: theme.spacing.space12, borderWidth: 1, borderColor: '#dfe6e2', borderTopRightRadius: 12, borderBottomRightRadius: 12 },
+  details: { flex: 1, justifyContent: 'center', padding: theme.spacing.space16, borderTopRightRadius: 24, borderBottomRightRadius: 24 },
   title: { color: '#27413a' },
   locationRow: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space4, marginTop: theme.spacing.space6 },
   location: { color: '#71817b', flex: 1 },

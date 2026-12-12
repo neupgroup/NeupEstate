@@ -1,16 +1,13 @@
 'use server';
 
 import { getIdentity } from '@/services/neupid/get-identity';
-import { PERMISSIONS } from '@/services/permission-names';;
-import { requirePermission } from '@/services/permissions';;
 import { revalidatePath } from 'next/cache';
 import { toggleSavedListing } from '../../get';
 
 export async function unsave(accountId: string, slug: string): Promise<{ saved: boolean }> {
-  await requirePermission(PERMISSIONS.estate.listing.save);
   const identity = await getIdentity();
-  const verifiedUserId = identity.authenticated ? identity.account.accountId : accountId;
-  if (!verifiedUserId) throw new Error('User ID is required to unsave a property.');
+  if (!identity.authenticated || identity.account.accountId !== accountId) throw new Error('Authentication required.');
+  const verifiedUserId = identity.account.accountId;
   const result = await toggleSavedListing(verifiedUserId, slug);
   revalidatePath('/saved');
   revalidatePath('/manage/saved');

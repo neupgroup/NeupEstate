@@ -228,12 +228,12 @@ export async function getListingDrafts(accountId: string): Promise<ListingDraftS
       prisma.listingChange.findMany({
         where: { accountId, status: 'creation_draft', isApproved: null },
         orderBy: { modifiedOn: 'desc' },
-        include: { property: { select: { id: true, title: true, type: true, updatedAt: true, locationRecord: { select: { title: true, parent: { select: { title: true } } } } } } },
+        include: { property: { select: { id: true, slug: true, title: true, type: true, updatedAt: true, locationRecord: { select: { title: true, parent: { select: { title: true } } } } } } },
       }),
       prisma.listingChange.findMany({
         where: { accountId, isApproved: null, status: { in: ['changing', 'deleting'] } },
         orderBy: { modifiedOn: 'desc' },
-        include: { property: { select: { id: true, title: true, type: true, locationRecord: { select: { title: true, parent: { select: { title: true } } } } } } },
+        include: { property: { select: { id: true, slug: true, title: true, type: true, locationRecord: { select: { title: true, parent: { select: { title: true } } } } } } },
       }),
     ]);
 
@@ -253,6 +253,7 @@ export async function getListingDrafts(accountId: string): Promise<ListingDraftS
       return {
         id: draft.propertyId,
         propertyId: draft.propertyId,
+        slug: draft.property ? (draft.property.slug?.trim() ? `${draft.property.slug.trim()}--${draft.property.id}` : draft.property.id) : null,
         title: String(data.title || draft.property?.title || 'Unfinished property draft'),
         location: String(data.location || locationParts.join(', ') || formatLocationWithParent(draft.property?.locationRecord) || ''),
         category: String(data.category || (draft.property?.type ? mapTypeFromEnum(draft.property.type) : '') || ''),
@@ -271,6 +272,7 @@ export async function getListingDrafts(accountId: string): Promise<ListingDraftS
       return {
         id: draft.id,
         propertyId: draft.propertyId,
+        slug: draft.property ? (draft.property.slug?.trim() ? `${draft.property.slug.trim()}--${draft.property.id}` : draft.property.id) : null,
         title: String(data.title || draft.property?.title || 'Listing change draft'),
         location: String(data.location || locationParts.join(', ') || formatLocationWithParent(draft.property?.locationRecord) || ''),
         category: String(data.category || (draft.property?.type ? mapTypeFromEnum(draft.property.type) : '') || ''),

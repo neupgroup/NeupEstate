@@ -247,6 +247,11 @@
     --danger-900: color-mix(in srgb, var(--danger) 90%, white);
     --danger-950: color-mix(in srgb, var(--danger) 95%, white);
     --background: var(--primary-50);
+    --background--lvl1: var(--primary-100);
+    --background--lvl2: var(--primary-200);
+    --background-card: white;
+    --background-card--lvl1: var(--primary-20);
+    --background-card--lvl2: var(--primary-100);
     --foreground: var(--primary-950);
     --card: white;
     --card-foreground: var(--foreground);
@@ -302,6 +307,11 @@
     --danger-hover: color-mix(in srgb, var(--danger) 88%, white);
     --danger-press: color-mix(in srgb, var(--danger) 76%, white);
     --background: var(--primary-950);
+    --background--lvl1: var(--primary-900);
+    --background--lvl2: var(--primary-800);
+    --background-card: var(--primary-900);
+    --background-card--lvl1: var(--primary-800);
+    --background-card--lvl2: var(--primary-700);
     --foreground: var(--primary-50);
     --card: var(--primary-900);
     --card-foreground: var(--foreground);
@@ -345,6 +355,16 @@
     --sidebar-ring: var(--ring);
   }
 
+}
+
+/* Expose the shared background hierarchy as stable utility classes. */
+@layer utilities {
+  .background { background-color: var(--background); }
+  .background--lvl1 { background-color: var(--background--lvl1); }
+  .background--lvl2 { background-color: var(--background--lvl2); }
+  .background-card { background-color: var(--background-card); }
+  .background-card--lvl1 { background-color: var(--background-card--lvl1); }
+  .background-card--lvl2 { background-color: var(--background-card--lvl2); }
 }
 
 @keyframes bank-partners-scroll {

@@ -12,6 +12,8 @@ import { HeaderFloating, HeaderStatic } from '@neup/components/ui/header';
 import theme from '@base/theme.json';
 import { rememberProfileLead } from '@/components/elements/profile-lead-cache';
 import { SignInPromptCard } from '@/components/elements/sign-in-prompt-card';
+import { CardGroupItem, CardGroupVirtualItem } from '@/components/elements/card-group';
+import { useAppTheme } from '@/components/theme/AppThemeProvider';
 
 type LeadKind = 'my' | 'team' | 'base';
 type Lead = Record<string, any>;
@@ -104,13 +106,30 @@ function Meta({ label, value }: { label: string; value?: string }) {
   return <View style={styles.meta}><Text name="caption" style={styles.metaLabel}>{label}</Text><Text name="regular" style={styles.metaValue}>{value}</Text></View>;
 }
 
+// Present empty and error messages with the same card treatment as lead rows.
+function LeadEmptyCard({ message }: { message: string }) {
+  return <View style={styles.emptyStateInset}>
+    <CardGroupVirtualItem index={0} count={1}>
+      <CardGroupItem style={styles.emptyCard}><Text name="regular" style={styles.emptyText}>{message}</Text></CardGroupItem>
+    </CardGroupVirtualItem>
+  </View>;
+}
+
 // Render a lead-card placeholder while the lead list is loading.
 function LeadSkeletonCard() {
-  return <View style={styles.skeletonCard}><View style={styles.skeletonHeader}><View style={styles.skeletonTitleGroup}><View style={styles.skeletonTitle} /><View style={styles.skeletonRole} /></View><View style={styles.skeletonAge} /></View><View style={styles.skeletonBadges}><View style={styles.skeletonBadge} /><View style={styles.skeletonBadgeWide} /></View><View style={styles.skeletonMeta} /><View style={styles.skeletonMetaShort} /></View>;
+  const { colors } = useAppTheme();
+  return <CardGroupItem style={styles.cardSurface}>
+    <View style={[styles.skeletonCard, { backgroundColor: colors['background-card'] }]}>
+      <View style={styles.skeletonHeader}><View style={styles.skeletonTitleGroup}><View style={[styles.skeletonTitle, { backgroundColor: colors['background--lvl2'] }]} /><View style={[styles.skeletonRole, { backgroundColor: colors['background--lvl1'] }]} /></View><View style={[styles.skeletonAge, { backgroundColor: colors['background--lvl1'] }]} /></View>
+      <View style={styles.skeletonBadges}><View style={[styles.skeletonBadge, { backgroundColor: colors['background--lvl1'] }]} /><View style={[styles.skeletonBadgeWide, { backgroundColor: colors['background--lvl1'] }]} /></View>
+      <View style={[styles.skeletonMeta, { backgroundColor: colors['background--lvl1'] }]} /><View style={[styles.skeletonMetaShort, { backgroundColor: colors['background--lvl1'] }]} />
+    </View>
+  </CardGroupItem>;
 }
 
 export function ProfileLeadsList({ kind }: { kind: LeadKind }) {
   const router = useRouter();
+  const { colors } = useAppTheme();
   const user = useUserInfo();
   const { loading: authLoading } = useAuthSession();
   const authenticated = user.isAuthenticated;
@@ -178,9 +197,10 @@ export function ProfileLeadsList({ kind }: { kind: LeadKind }) {
 
   const query = search.trim().toLocaleLowerCase();
   const filteredLeads = query ? leads.filter((lead) => searchableText(lead).includes(query)) : leads;
+  const showSearch = leads.length > 1 || (loading && leads.length === 0);
 
-  return <View style={styles.page}>
-    <HeaderFloating scrollY={scrollY} headerHeight={headerHeight}>
+  return <View style={[styles.page, { backgroundColor: colors.background }]}>
+    <HeaderFloating scrollY={scrollY} headerHeight={headerHeight} style={{ backgroundColor: colors.background, borderBottomColor: colors.border }}>
       <View style={styles.floatingHeaderContent}>
         <Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={() => router.back()} style={styles.floatingBackButton}><BaseIcon name="arrow-left-bold" size={20} color="#173d35" /></Pressable>
         <Text name="title2" size={20} lineHeight={27} numberOfLines={1}>{pageInfo[kind].title}</Text>
@@ -194,8 +214,8 @@ export function ProfileLeadsList({ kind }: { kind: LeadKind }) {
         <Text name="title" style={styles.title}>{pageInfo[kind].title}</Text>
         <Text name="regular" style={styles.subtitle}>{pageInfo[kind].subtitle}</Text>
         </HeaderStatic>
-        <Input value={search} onChangeText={setSearch} placeholder="Search leads" style={styles.search} postIcon={<BaseIcon name="search" size={18} color="#173d35" />} />
-        {loading && leads.length === 0 && <View style={styles.skeletonList}>{Array.from({ length: 3 }, (_, index) => <LeadSkeletonCard key={index} />)}</View>}
+        {showSearch && <Input value={search} onChangeText={setSearch} placeholder="Search leads" style={styles.search} postIcon={<BaseIcon name="search" size={18} color="#173d35" />} />}
+        {loading && leads.length === 0 && <View>{Array.from({ length: 3 }, (_, index) => <CardGroupVirtualItem key={index} index={index} count={3} style={styles.cardGroupInset}><LeadSkeletonCard /></CardGroupVirtualItem>)}</View>}
       </>}
       keyExtractor={(lead, index) => String(lead.id ?? lead.leadId ?? lead._id ?? index)}
       contentContainerStyle={[styles.list, leads.length === 0 && styles.emptyList]}
@@ -209,12 +229,12 @@ export function ProfileLeadsList({ kind }: { kind: LeadKind }) {
           title={kind === 'my' ? 'Sign In/Up to view your leads.' : kind === 'team' ? 'Sign In/Up to view shared leads.' : 'Sign In/Up to view base leads.'}
           description="Sign In/Up to stay updated with your leads."
         />
-        : <Text name="regular" style={styles.emptyText}>{query ? 'No leads match your search.' : error || pageInfo[kind].empty}</Text>}
-      ListFooterComponent={loadingMore ? <LeadSkeletonCard /> : undefined}
-      renderItem={({ item }) => {
+        : <LeadEmptyCard message={query ? 'No leads match your search.' : error || pageInfo[kind].empty} />}
+      ListFooterComponent={loadingMore ? <CardGroupVirtualItem index={filteredLeads.length} count={filteredLeads.length + 1} style={styles.cardGroupInset}><LeadSkeletonCard /></CardGroupVirtualItem> : undefined}
+      renderItem={({ item, index }) => {
         const leadId = item.id ?? item.leadId ?? item._id;
         const scope = kind === 'base' ? 'base' : 'shared';
-        return <Pressable style={styles.card} disabled={leadId == null} onPress={() => {
+        return <CardGroupVirtualItem index={index} count={filteredLeads.length} style={styles.cardGroupInset}><CardGroupItem style={styles.cardSurface}><Pressable style={styles.card} disabled={leadId == null} onPress={() => {
           const id = String(leadId);
           rememberProfileLead(scope, id, item);
           router.push(scope === 'base' ? `/profile/leads/base/${id}` : `/profile/leads/shared/${id}`);
@@ -224,7 +244,7 @@ export function ProfileLeadsList({ kind }: { kind: LeadKind }) {
         <Meta label="Phone" value={firstText(item.phone, item.phoneNumber, item.contact?.phone)} />
         <Meta label="Email" value={firstText(item.email, item.contact?.email)} />
         <Meta label="Property" value={firstText(item.property?.title, item.propertyTitle, item.propertyName, item.propertyId)} />
-      </Pressable>;
+      </Pressable></CardGroupItem></CardGroupVirtualItem>;
       }}
     />
   </View>;
@@ -239,23 +259,26 @@ const styles = StyleSheet.create({
   backLabel: { color: '#173d35' },
   title: { color: '#173d35' },
   subtitle: { marginTop: 0, color: '#71817b' },
-  search: { marginTop: theme.spacing.space14, marginBottom: 0, height: 48 },
+  search: { marginTop: theme.spacing.space14, marginHorizontal: theme.spacing.space20, marginBottom: theme.spacing.space16, height: 48 },
   list: { paddingBottom: theme.spacing.space40 },
-  skeletonList: { marginTop: theme.spacing.space16 },
-  skeletonCard: { backgroundColor: '#fff', borderWidth: 1, borderColor: '#e0e8e3', borderRadius: 14, padding: theme.spacing.space16, marginHorizontal: theme.spacing.space20, marginBottom: theme.spacing.space12 },
+  cardGroupInset: { marginHorizontal: theme.spacing.space20, marginBottom: theme.spacing.space8 },
+  cardSurface: { padding: 0 },
+  skeletonCard: { padding: theme.spacing.space16 },
   skeletonHeader: { flexDirection: 'row', justifyContent: 'space-between', gap: theme.spacing.space12, marginBottom: theme.spacing.space12 },
   skeletonTitleGroup: { flex: 1, gap: theme.spacing.space7 },
-  skeletonTitle: { height: 14, width: '68%', borderRadius: 7, backgroundColor: '#e8edeb' },
-  skeletonRole: { height: 10, width: '42%', borderRadius: 6, backgroundColor: '#f0f3f1' },
-  skeletonAge: { height: 10, width: 48, borderRadius: 6, backgroundColor: '#f0f3f1' },
+  skeletonTitle: { height: 14, width: '68%', borderRadius: 7 },
+  skeletonRole: { height: 10, width: '42%', borderRadius: 6 },
+  skeletonAge: { height: 10, width: 48, borderRadius: 6 },
   skeletonBadges: { flexDirection: 'row', gap: theme.spacing.space7, marginBottom: theme.spacing.space12 },
-  skeletonBadge: { height: 22, width: 92, borderRadius: 999, backgroundColor: '#eef2ef' },
-  skeletonBadgeWide: { height: 22, width: 118, borderRadius: 999, backgroundColor: '#eef2ef' },
-  skeletonMeta: { height: 10, width: '62%', borderRadius: 6, backgroundColor: '#f0f3f1', marginBottom: theme.spacing.space8 },
-  skeletonMetaShort: { height: 10, width: '48%', borderRadius: 6, backgroundColor: '#f0f3f1' },
+  skeletonBadge: { height: 22, width: 92, borderRadius: 999 },
+  skeletonBadgeWide: { height: 22, width: 118, borderRadius: 999 },
+  skeletonMeta: { height: 10, width: '62%', borderRadius: 6, marginBottom: theme.spacing.space8 },
+  skeletonMetaShort: { height: 10, width: '48%', borderRadius: 6 },
   emptyList: { flexGrow: 1 },
+  emptyStateInset: { paddingHorizontal: theme.spacing.space20 },
+  emptyCard: { paddingVertical: theme.spacing.space20 },
   emptyText: { textAlign: 'center', color: '#71817b' },
-  card: { backgroundColor: '#fff', borderWidth: 1, borderColor: '#e0e8e3', borderRadius: 14, padding: theme.spacing.space16, marginHorizontal: theme.spacing.space20, marginBottom: theme.spacing.space12 },
+  card: { padding: theme.spacing.space16 },
   cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: theme.spacing.space12, marginBottom: theme.spacing.space9 },
   headingCopy: { flex: 1 },
   name: { color: '#173d35' },

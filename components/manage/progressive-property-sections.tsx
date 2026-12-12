@@ -347,7 +347,9 @@ export function ProgressiveListingSections({
     }
 
     function replaceSectionParam(section: string) {
-        const params = new URLSearchParams(searchParams.toString());
+        // Read the live URL so an in-flight draft ID update cannot overwrite
+        // the section selected by the user with an older searchParams snapshot.
+        const params = new URLSearchParams(window.location.search);
         params.set("section", section);
         router.replace(`${pathname}?${params.toString()}`, { scroll: false });
     }
@@ -413,6 +415,10 @@ export function ProgressiveListingSections({
 
     async function goTo(i: number) {
         if (i === activeIndex) return;
+        if (i < activeIndex) {
+            moveToPreviousStep(i);
+            return;
+        }
         if (i > activeIndex) {
             const isValid = await form.trigger(steps[activeIndex].fields as any, { shouldFocus: true });
             if (!isValid) {
@@ -497,10 +503,15 @@ export function ProgressiveListingSections({
         setNextError(null);
         setErrorStepIndex(null);
         const prev = Math.max(activeIndex - 1, 0);
-        const canAdvance = await onSectionAdvance?.(activeIndex, prev);
-        if (canAdvance === false) return;
-        setActiveIndex(prev);
-        replaceSectionParam(getSectionFromIndex(prev));
+        moveToPreviousStep(prev);
+    }
+
+    // Backward navigation must remain available even when saving a draft step fails.
+    function moveToPreviousStep(previousIndex: number) {
+        const currentIndex = activeIndex;
+        setActiveIndex(previousIndex);
+        replaceSectionParam(getSectionFromIndex(previousIndex));
+        void Promise.resolve(onSectionAdvance?.(currentIndex, previousIndex)).catch(() => undefined);
     }
 
     function handleCancel() {
@@ -534,38 +545,21 @@ export function ProgressiveListingSections({
 
     return (
         <div className="flex w-full flex-col gap-6">
-            {activeIndex > 0 && (
-                <CardGroup>
-                    {steps.slice(0, activeIndex).map((step, i) => (
-                        <Section
-                            key={step.id}
-                            index={i}
-                            title={step.title}
-                            description={step.description}
-                            isActive={false}
-                            hasError={errorStepIndex === i}
-                            onOpen={() => goTo(i)}
-                            isClickable={allowSectionJumping}
-                        >
-                            {null}
-                        </Section>
-                    ))}
-                </CardGroup>
-            )}
-            <CardGroup outerRadius="var(--card-group-radius-outer, 24px)" innerRadius="var(--card-group-radius-outer, 24px)">
-                {steps.slice(activeIndex, activeIndex + 1).map((step) => {
-                    const i = activeIndex;
+            <CardGroup detachedIndexes={[activeIndex]}>
+                {steps.map((step, i) => {
+                    const isActive = i === activeIndex;
                     return (
                         <Section
                             key={step.id}
                             index={i}
                             title={step.title}
                             description={step.description}
-                            isActive
+                            isActive={isActive}
                             hasError={errorStepIndex === i}
                             onOpen={() => goTo(i)}
-                            isClickable={false}
+                            isClickable={!isActive && i < activeIndex && allowSectionJumping}
                         >
+                            {isActive && <>
                             {step.render()}
                             {nextError && errorStepIndex === i && (
                                 <p className="mt-4 whitespace-pre-line text-sm text-destructive">{nextError}</p>
@@ -635,31 +629,11 @@ export function ProgressiveListingSections({
                                     )}
                                 </div>
                             </div>
+                            </>}
                         </Section>
                     );
                 })}
             </CardGroup>
-            {activeIndex < steps.length - 1 && (
-                <CardGroup>
-                    {steps.slice(activeIndex + 1).map((step, offset) => {
-                        const i = activeIndex + 1 + offset;
-                        return (
-                            <Section
-                                key={step.id}
-                                index={i}
-                                title={step.title}
-                                description={step.description}
-                                isActive={false}
-                                hasError={errorStepIndex === i}
-                                onOpen={() => goTo(i)}
-                                isClickable={allowSectionJumping}
-                            >
-                                {null}
-                            </Section>
-                        );
-                    })}
-                </CardGroup>
-            )}
         </div>
     );
 }
@@ -678,7 +652,10 @@ interface SectionProps {
 
 function Section({ className, index, title, description, isActive, hasError, onOpen, isClickable, children }: SectionProps) {
     return (
-        <CardGroupItem className={cn("group", className)}>
+        <CardGroupItem
+            className={cn("group transition-[border-radius] duration-[400ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none", className)}
+            style={isActive ? { borderRadius: "var(--card-group-radius-outer, 24px)" } : undefined}
+        >
                 {/* Keep each section title and description inside its own card. */}
                 <button
                     type="button"
@@ -725,13 +702,14 @@ function Section({ className, index, title, description, isActive, hasError, onO
                     </p>
                 </button>
 
-                {isActive && (
-                    <div className="mt-4 border-t border-border/70 pt-4">
-                        <div className="animate-in fade-in-0 duration-200">
-                            {children}
+                    <div className={cn(
+                        "grid transition-[grid-template-rows,opacity,margin] duration-[400ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+                        isActive ? "mt-4 grid-rows-[1fr] opacity-100" : "mt-0 grid-rows-[0fr] opacity-0",
+                    )} aria-hidden={!isActive}>
+                        <div className="min-h-0 overflow-hidden">
+                            {isActive && <div className="border-t border-border/70 pt-4">{children}</div>}
                         </div>
                     </div>
-                )}
         </CardGroupItem>
     );
 }

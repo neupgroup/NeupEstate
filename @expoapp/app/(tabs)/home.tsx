@@ -18,6 +18,7 @@ import { listingPath } from '@/components/elements/listing-route';
 import AppIcon from '@base/images/icon.png';
 import { HeaderFloating, HeaderStatic } from '@neup/components/ui/header';
 import { getAreaUnitPreference, type AreaUnitPreference } from '@base/area-units';
+import { useAppTheme } from '@/components/theme/AppThemeProvider';
 
 const betweenSectionsGap = theme.spacing.betweenSections;
 
@@ -113,6 +114,7 @@ function homeLocationText(value: unknown): string {
 const PAGE_SIZE = 10;
 
 export default function Home() {
+  const { colors } = useAppTheme();
   const router = useRouter();
   const user = useUserInfo();
   const welcomeCopy = getWelcomeCopy(user);
@@ -327,7 +329,7 @@ const loadProperties = async (isRefresh = false) => {
   }, []));
 
   return (
-    <View style={s.page}>
+    <View style={[s.page, { backgroundColor: colors.background }]}>
       <StatusBar style="dark" />
       <HeaderFloating scrollY={scrollY} headerHeight={headerHeight}>
         <View style={s.brand}><Image source={AppIcon} style={s.brandLogo} /><Text name="title2" size={20} lineHeight={27} style={s.brandText}>Neup.Estates</Text></View>

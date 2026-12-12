@@ -29,6 +29,11 @@ export default {
       },
       colors: {
         background: 'rgb(from var(--background) r g b / <alpha-value>)',
+        'background--lvl1': 'rgb(from var(--background--lvl1) r g b / <alpha-value>)',
+        'background--lvl2': 'rgb(from var(--background--lvl2) r g b / <alpha-value>)',
+        'background-card': 'rgb(from var(--background-card) r g b / <alpha-value>)',
+        'background-card--lvl1': 'rgb(from var(--background-card--lvl1) r g b / <alpha-value>)',
+        'background-card--lvl2': 'rgb(from var(--background-card--lvl2) r g b / <alpha-value>)',
         foreground: 'rgb(from var(--foreground) r g b / <alpha-value>)',
         card: {
           DEFAULT: 'rgb(from var(--card) r g b / <alpha-value>)',

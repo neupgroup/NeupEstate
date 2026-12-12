@@ -9,11 +9,14 @@ import logica from '@neup/logica';
 import { Text } from '@neup/components/ui/text';
 import { PageHeader } from '@/components/elements/page-header';
 import theme from '@base/theme.json';
+import { useAppTheme } from '@/components/theme/AppThemeProvider';
 import { formatNumber } from '@neup/numbering-system';
 import { useNumberingSystem } from '@/components/numbering/NumberingSystemProvider';
+import { CardGroup, CardGroupItem } from '@/components/elements/card-group';
 const headingDescriptionGap = theme.spacing.headingDescriptionGap;
 
 export default function Requirements() {
+  const { colors } = useAppTheme();
   const { numberingSystem } = useNumberingSystem();
   const router = useRouter();
   const { refresh: refreshKey } = useLocalSearchParams<{ refresh?: string }>();
@@ -59,7 +62,7 @@ export default function Requirements() {
   }, [refreshKey]));
 
   return (
-    <SafeAreaView style={styles.page} edges={['top']}>
+    <SafeAreaView style={[styles.page, { backgroundColor: colors.background }]} edges={['top']}>
       <StatusBar style="dark" />
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <PageHeader onBack={() => router.back()} backLabel="Back" />
@@ -86,19 +89,19 @@ export default function Requirements() {
         </View>}
         {!!error && <Text name="regular" style={styles.message}>{error}</Text>}
         {!loading && !error && requirements.length === 0 && <Text name="regular" style={styles.message}>You haven’t added any requirements yet.</Text>}
-        {!loading && requirements.map((item) => {
+        {!loading && requirements.length > 0 && <CardGroup style={styles.requirementsGroup}>{requirements.map((item) => {
           const id = item.id ?? item.requirementId ?? item._id;
           const purpose = String(item.purpose ?? 'Requirement');
           const location = typeof item.location === 'string' ? item.location : item.location?.name;
           const propertyTypes = Array.isArray(item.propertyType) ? item.propertyType.join(', ') : item.propertyType;
           const budget = [item.minBudget, item.maxBudget].filter((value) => value != null).map((value) => `NPR ${formatNumber(Number(value), numberingSystem)}`).join('–');
           const details = [propertyTypes, budget].filter(Boolean).join(' · ');
-          return <TouchableOpacity key={String(id)} style={styles.requirementCard} onPress={() => router.push(`/profile/requirements/${id}`)}>
+          return <CardGroupItem key={String(id)} style={styles.requirementCard}><TouchableOpacity style={styles.requirementPressable} onPress={() => router.push(`/profile/requirements/${id}`)}>
             <Text name="caption" style={styles.cardEyebrow}>{purpose.toUpperCase()}</Text>
             <Text name="title3" style={styles.cardTitle}>{location ? `Property in ${location}` : 'Property requirement'}</Text>
             {!!details && <Text name="regular" style={styles.cardSubtitle}>{details}</Text>}
-          </TouchableOpacity>;
-        })}
+          </TouchableOpacity></CardGroupItem>;
+        })}</CardGroup>}
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -106,7 +109,7 @@ export default function Requirements() {
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: '#ffffff' },
+  page: { flex: 1 },
   header: { paddingHorizontal: theme.spacing.space20, paddingTop: theme.spacing.space20, paddingBottom: theme.spacing.space16, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space14 },
   backButton: { width: 36, height: 36, justifyContent: 'center' },
   back: { color: '#173d35', fontSize: 35, lineHeight: 35 },
@@ -120,12 +123,14 @@ const styles = StyleSheet.create({
   addIcon: { width: 44, height: 44, borderRadius: 12, backgroundColor: '#173d35', alignItems: 'center', justifyContent: 'center' },
   addIconText: { color: '#d8f36a', fontSize: 28, lineHeight: 30 },
   cardCopy: { marginLeft: theme.spacing.space12 },
-  requirementCard: { backgroundColor: '#fff', borderWidth: 1, borderColor: '#e0e8e3', borderRadius: 14, padding: theme.spacing.space16, marginTop: theme.spacing.space12 },
+  requirementsGroup: { marginTop: theme.spacing.space12 },
+  requirementCard: { padding: 0 },
+  requirementPressable: { padding: theme.spacing.space16 },
   cardEyebrow: { color: '#658b4f' },
   cardTitle: { color: '#173d35', marginTop: theme.spacing.space5 },
   cardSubtitle: { color: '#71817b', marginTop: theme.spacing.space5 },
   skeletonList: { marginTop: theme.spacing.space12 },
-  requirementSkeleton: { backgroundColor: '#fff', borderWidth: 1, borderColor: '#e8edeb', borderRadius: 14, padding: theme.spacing.space16, marginTop: theme.spacing.space12 },
+  requirementSkeleton: { backgroundColor: '#fff', borderRadius: 24, padding: theme.spacing.space16, marginTop: theme.spacing.space12 },
   skeletonLine: { height: 13, borderRadius: 7, backgroundColor: '#e8edeb' },
   skeletonEyebrow: { width: 66, height: 10 },
   skeletonTitle: { width: '74%', height: 18, marginTop: theme.spacing.space10 },

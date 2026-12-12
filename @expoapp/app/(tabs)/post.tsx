@@ -6,6 +6,7 @@ import { useRef, useState } from 'react';
 
 import { Text } from '@neup/components/ui/text';
 import theme from '@base/theme.json';
+import { useAppTheme } from '@/components/theme/AppThemeProvider';
 import { BaseIcon, type BaseIconName } from '@/components/elements/base-icon';
 import { HeaderFloating, HeaderStatic } from '@neup/components/ui/header';
 const headingDescriptionGap = theme.spacing.headingDescriptionGap;
@@ -20,6 +21,7 @@ function PostCard({ icon, title, description, accent = false, first = false, las
 }
 
 export default function Post() {
+  const { colors } = useAppTheme();
   const router = useRouter();
   const [headerHeight, setHeaderHeight] = useState(0);
   const scrollY = useRef(new Animated.Value(0)).current;
@@ -29,7 +31,7 @@ export default function Post() {
     scrollY.setValue(Math.max(0, event.nativeEvent.contentOffset.y));
   }
 
-  return <View style={styles.page}><StatusBar style="dark" />
+  return <View style={[styles.page, { backgroundColor: colors.background }]}><StatusBar style="dark" />
     <HeaderFloating scrollY={scrollY} headerHeight={headerHeight}><Text name="title2" size={20} lineHeight={27}>Post</Text></HeaderFloating>
     <Animated.ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} onScroll={handleScroll} scrollEventThrottle={16}>
     <HeaderStatic onHeightChange={setHeaderHeight} style={styles.intro}>
@@ -41,13 +43,13 @@ export default function Post() {
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: '#ffffff' },
+  page: { flex: 1, backgroundColor: '#f5f7f5' },
   header: { paddingHorizontal: theme.spacing.space20, paddingTop: theme.spacing.space20, paddingBottom: theme.spacing.space16, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space14 },
   content: { paddingHorizontal: theme.spacing.space20, paddingBottom: theme.spacing.space40 },
   intro: { marginHorizontal: -theme.spacing.space20, marginBottom: theme.spacing.space30 },
   eyebrow: { color: '#78908a', fontSize: 11, fontWeight: '800', letterSpacing: 1.8, marginBottom: theme.spacing.space12 }, heading: { color: '#173d35', fontSize: 29, fontWeight: '800', lineHeight: 35, maxWidth: 320 },
-  subtitle: { color: '#70817c', fontSize: 14, lineHeight: 21, marginTop: headingDescriptionGap, maxWidth: 330 }, cards: { borderRadius: 22, borderWidth: 1, borderColor: '#e5e9e2', overflow: 'hidden' },
-  card: { minHeight: 116, borderRadius: 0, backgroundColor: '#fff', padding: theme.spacing.space20, flexDirection: 'row', alignItems: 'flex-start', borderBottomWidth: 1, borderBottomColor: '#edf0eb' }, firstCard: { borderTopLeftRadius: 22, borderTopRightRadius: 22 }, lastCard: { borderBottomLeftRadius: 22, borderBottomRightRadius: 22, borderBottomWidth: 0 }, royaltyCard: { backgroundColor: '#fff', minHeight: 154 },
+  subtitle: { color: '#70817c', fontSize: 14, lineHeight: 21, marginTop: headingDescriptionGap, maxWidth: 330 }, cards: { gap: 4 },
+  card: { minHeight: 116, borderRadius: 24, backgroundColor: '#fff', padding: theme.spacing.space16, flexDirection: 'row', alignItems: 'flex-start' }, firstCard: {}, lastCard: {}, royaltyCard: { backgroundColor: '#fff', minHeight: 154, marginTop: theme.spacing.space8 },
   iconWrap: { width: 54, height: 54, borderRadius: 18, backgroundColor: '#f0f4e9', alignItems: 'center', justifyContent: 'center', marginRight: theme.spacing.space16 }, royaltyIconWrap: { backgroundColor: '#e7efcf' }, cardCopy: { flex: 1, alignItems: 'flex-start' }, titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', alignSelf: 'stretch' }, cardTitle: {}, cardDescription: { marginTop: theme.spacing.space1 }, secured: {},
   brand: { flexDirection: 'row', alignItems: 'center' },
 });

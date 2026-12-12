@@ -5,7 +5,7 @@ export default function TabLayout() {
   const { colors } = useAppTheme();
   return (
     <NativeTabs
-      backgroundColor={colors.navigation}
+      backgroundColor={colors['background--lvl1']}
       iconColor={{ default: '#52635d', selected: '#173d35' }}
       rippleColor="#173d3526"
       indicatorColor="#d8e6d1"
