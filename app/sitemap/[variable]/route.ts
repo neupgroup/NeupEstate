@@ -20,7 +20,7 @@ function sitemapResponse(urls: string[]): Response {
 // ListingSitemap for this route.
 async function listingSitemap(page: number): Promise<Response> {
   const rows = await prisma.listing.findMany({
-    where: { isApproved: true, isDeleted: false },
+    where: { isApproved: true, changes: { none: { isDeleted: true } } },
     select: { id: true, slug: true },
     orderBy: { id: 'asc' },
     skip: (page - 1) * PAGE_SIZE,

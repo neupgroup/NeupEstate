@@ -46,7 +46,7 @@ export async function saveListingCreationDraft(listingId: string, formData: Reco
     'title', 'description', 'category', 'type', 'purpose', 'status', 'images', 'media', 'pricing', 'location', 'locationId', 'subType',
     'latitude', 'longitude', 'amenities', 'metaTags', 'details', 'roadAccessDetails', 'distancing', 'earnings',
     'landDetails', 'plots', 'apartmentDetails', 'area', 'bedrooms', 'bathrooms', 'floors', 'kitchens',
-    'livingRooms', 'diningRooms', 'carParkingSpots', 'bikeParkingSpots', 'furnished', 'buildYear', 'facing', 'roadAccess',
+    'livingRooms', 'diningRooms', 'carParkingSpots', 'bikeParkingSpots', 'furnished', 'construction', 'buildStart', 'buildCompleted', 'facing', 'roadAccess',
     'onFloor', 'balconies', 'lifts', 'blockName', 'unitNumber', 'superArea', 'builtUpArea', 'maintenanceFee', 'showMap',
     'showOwnerInformation', 'isPrivate', 'attachedBathrooms', 'homeOffices', 'libraries', 'studyRooms', 'meetingRooms',
     'guestRooms', 'workersCabins', 'poojaRooms', 'storeRooms', 'owners', 'documents', 'listingAgentAccountId', 'agency',
@@ -60,6 +60,8 @@ export async function saveListingCreationDraft(listingId: string, formData: Reco
     ? data.details as Record<string, unknown>
     : {};
   const details = { ...oldDetails, ...extras };
+  delete details.buildStart;
+  delete details.buildCompleted;
   const pricing = data.pricing && typeof data.pricing === 'object' ? data.pricing as Record<string, unknown> : {};
   const category = typeof data.category === 'string' ? data.category : typeof data.type === 'string' ? data.type : undefined;
   const patch: Prisma.ListingUpdateInput = {
@@ -103,6 +105,44 @@ export async function saveListingCreationDraft(listingId: string, formData: Reco
   } else {
     await prisma.listingChange.create({ data: { propertyId: listingId, accountId: ownerId, status: 'creation_draft', isApproved: null, data: jsonValue(data) } });
   }
+  const constructionInput = data.construction && typeof data.construction === 'object'
+    ? data.construction as Record<string, unknown>
+    : data.details && typeof data.details === 'object' && !Array.isArray(data.details)
+      ? data.details as Record<string, unknown>
+      : {};
+  const construction = normalizeConstructionInput(constructionInput);
+  if (construction) {
+    await prisma.listingConstructions.upsert({
+      where: { listingId },
+      create: { listingId, ...construction },
+      update: construction,
+    });
+  }
+}
+
+// Normalize construction input into dates with explicit precision metadata.
+function normalizeConstructionInput(input: Record<string, unknown>) {
+  const started = parseConstructionDate(input.startedOn ?? input.buildStart);
+  const ended = parseConstructionDate(input.endedOn ?? input.buildCompleted);
+  if (!started && !ended) return null;
+  return {
+    ...(started ? { startedOn: started.date, startedOnType: started.type } : {}),
+    ...(ended ? { endedOn: ended.date, endedOnType: ended.type } : {}),
+  };
+}
+
+// Convert YYYY, YYYYMM, YYYYMMDD, or an ISO date to a UTC date and precision.
+function parseConstructionDate(value: unknown): { date: Date; type: 'YYYY' | 'YYYYMM' | 'YYYYMMDD' } | null {
+  if (typeof value !== 'string' && typeof value !== 'number') return null;
+  const digits = String(value).replaceAll('-', '');
+  if (!/^\d{4}(\d{2}(\d{2})?)?$/.test(digits)) return null;
+  const type = digits.length === 4 ? 'YYYY' : digits.length === 6 ? 'YYYYMM' : 'YYYYMMDD';
+  const year = Number(digits.slice(0, 4));
+  const month = digits.length >= 6 ? Number(digits.slice(4, 6)) : 1;
+  const day = digits.length === 8 ? Number(digits.slice(6, 8)) : 1;
+  const date = new Date(Date.UTC(year, month - 1, day));
+  if (year < 1 || year > 9999 || date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;
+  return { date, type };
 }
 
 // Convert serialized form data to Prisma's JSON input type.

@@ -19,6 +19,12 @@ enum PropertyType {
   COMMERCIAL
 }
 
+enum ConstructionDateType {
+  YYYYMMDD
+  YYYYMM
+  YYYY
+}
+
 enum PropertyPurpose {
   SALE
   RENT
@@ -141,6 +147,7 @@ model Listing {
   slug            String?
   title           String?            @db.VarChar(255)
   description     String?
+  remarks         String?            @db.Text
   media           Json?              @default("[]")
   type            PropertyType?
   purpose         PropertyPurpose?
@@ -149,6 +156,7 @@ model Listing {
   priceCurrency   String?            @db.VarChar(3)
   priceListed     Decimal?           @db.Decimal(22, 10)
   priceNegotiable Decimal?           @db.Decimal(22, 10)
+  soldOn          DateTime?          @map("sold_on")
   geoLocation     String?            @db.VarChar(63)
   location        String?            @db.Uuid
   locationRecord  Location?          @relation(fields: [location], references: [id], onDelete: Restrict, onUpdate: Cascade)
@@ -157,18 +165,17 @@ model Listing {
   distancing      Json?
   earnings        Json?
   metaTags        String[]           @default([])
-  amenities       String[]           @default([])
   createdAt       DateTime           @default(now())
   updatedAt       DateTime?          @updatedAt
   isFeatured      Boolean            @default(false)
   isApproved      Boolean            @default(false)
-  isDeleted       Boolean            @default(false)
   customId        String?
 
   houseDetail      ListingHouse?
+  construction     ListingConstructions?
   apartmentDetail  ListingApartment?
   landDetail       PropertyLandDetail?
-  roadDetails      ListingRoadDetail[]
+  roadDetails      ListingRoad[]
   commercialDetail ListingCommercial?
   owners           PropertyOwner[]
   documents        ListingsDocuments[]
@@ -180,6 +187,9 @@ model Listing {
   competitionMaps  PropertyCompetitionMap[]
   representatives  ListingsRepresentatives[]
   collections      ListingCollectionProperty[]
+  marketingContent MarketingContent[]
+  features         ListingFeature[]
+  amenities        ListingAmmenity[]
 
   @@index([type], map: "listings_type_idx")
   @@index([purpose], map: "listings_purpose_idx")
@@ -187,6 +197,59 @@ model Listing {
   @@index([slug], map: "listings_slug_idx")
   @@index([location], map: "listings_location_idx")
   @@map("listings")
+}
+
+model MarketingContent {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  listingId String   @map("listing_id") @db.Uuid
+  platform  String
+  url       String   @db.Text
+  content   String?  @db.Text
+  addedOn   DateTime @default(now()) @map("added_on")
+
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([listingId], map: "marketing_content_listing_id_idx")
+  @@map("marketing_content")
+}
+
+model ListingFeature {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  listingId String   @map("listing_id") @db.Uuid
+  feature   String   @db.VarChar(100)
+  addedOn   DateTime @default(now()) @map("added_on")
+
+  listing    Listing           @relation(fields: [listingId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  masterdata MasterdataFeature @relation(fields: [feature], references: [code], onDelete: Restrict, onUpdate: Cascade)
+
+  @@unique([listingId, feature], map: "listings_features_listing_id_feature_key")
+  @@index([listingId], map: "listings_features_listing_id_idx")
+  @@map("listings_features")
+}
+
+model MasterdataFeature {
+  code     String           @id @db.VarChar(100)
+  listings ListingFeature[]
+
+  @@map("masterdata_features")
+}
+
+model MasterdataAmmenity {
+  code     String            @id @db.VarChar(100)
+  listings ListingAmmenity[]
+
+  @@map("masterdata_ammenities")
+}
+
+model ListingAmmenity {
+  listingId    String             @map("listing_id") @db.Uuid
+  ammenityCode String             @map("ammenity_code") @db.VarChar(100)
+  listing      Listing            @relation(fields: [listingId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  masterdata   MasterdataAmmenity @relation(fields: [ammenityCode], references: [code], onDelete: Restrict, onUpdate: Cascade)
+
+  @@id([listingId, ammenityCode])
+  @@index([ammenityCode], map: "listings_ammenities_ammenity_code_idx")
+  @@map("listings_ammenities")
 }
 
 enum ListingCollectionAccess {
@@ -260,14 +323,24 @@ model ListingHouse {
   carParkingSpots  Int
   bikeParkingSpots Int
   furnished        Boolean
-  buildYear        Int
   area             Decimal @db.Decimal(18, 8)
   facing           String  @db.VarChar(50)
-  roadAccess       Decimal @db.Decimal(18, 8)
 
   property Listing @relation(fields: [listingsId], references: [id], onDelete: Cascade)
 
   @@map("listings_details__house")
+}
+
+model ListingConstructions {
+  listingId     String                @id @map("listing_id") @db.Uuid
+  startedOn     DateTime?             @db.Timestamp(3)
+  startedOnType ConstructionDateType? @map("started_on_type")
+  endedOn       DateTime?             @db.Timestamp(3)
+  endedOnType   ConstructionDateType? @map("ended_on_type")
+
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@map("listings_constructions")
 }
 
 model ListingApartment {
@@ -296,7 +369,6 @@ model PropertyLandDetail {
   listingsId           String   @id @unique(map: "listings_details__land_listings_id_key") @map("listings_id") @db.Uuid
   area                 Decimal  @db.Decimal(18, 8)
   facing               String   @db.VarChar(50)
-  roadAccess           Decimal  @db.Decimal(18, 8)
   plotShape            String   @db.VarChar(100)
   cornerPlot           Boolean
   waterAvailable       Boolean
@@ -314,17 +386,17 @@ model PropertyLandDetail {
   @@map("listings_details__land")
 }
 
-model ListingRoadDetail {
+model ListingRoad {
   id                    String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   directionFromProperty String?  @map("direction_from_property") @db.VarChar(50)
-  listingsId            String   @map("listings_id") @db.Uuid
+  listingId             String   @map("listing_id") @db.Uuid
   type                  String?  @db.VarChar(50)
   width                 Decimal? @db.Decimal(18, 8)
 
-  property Listing @relation(fields: [listingsId], references: [id], onDelete: Cascade)
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
-  @@index([listingsId])
-  @@map("listing_details_road")
+  @@index([listingId], map: "listings_road_listing_id_idx")
+  @@map("listings_road")
 }
 
 model ListingCommercial {
@@ -398,6 +470,8 @@ model ListingChange {
   modifiedOn       DateTime         @default(now()) @map("modified_on")
   approvedBy       String?          @map("responded_by")
   approvedOn       DateTime?        @map("responded_on")
+  deletedOn        DateTime?        @map("deleted_on")
+  isDeleted        Boolean          @default(false) @map("is_deleted")
   property         Listing          @relation(fields: [propertyId], references: [id], onDelete: Restrict)
   account          Account?         @relation(fields: [accountId], references: [id], onDelete: SetNull)
   createdBy        Account?         @relation("ListingChangeCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
@@ -405,6 +479,7 @@ model ListingChange {
   workingProfile   Account?         @relation("ListingChangeWorkingProfile", fields: [workingProfileId], references: [id], onDelete: SetNull)
 
   @@index([propertyId], map: "listings_logs_listing_id_idx")
+  @@index([propertyId, isDeleted], map: "listings_logs_listing_id_is_deleted_idx")
   @@index([accountId], map: "listings_logs_requested_by_idx")
   @@index([approvedBy], map: "listings_logs_responded_by_idx")
   @@index([createdById], map: "listings_logs_created_by_id_idx")

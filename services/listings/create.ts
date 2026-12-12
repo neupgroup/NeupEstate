@@ -37,6 +37,7 @@ export async function createListing(payload: ListingCreationPayload, context: Li
   const sections = ListingCreationPayloadSchema.parse(payload);
   const details = sections.propertySpecifics;
   const spacings = sections.spacings;
+  const spacingCount = (key: string) => typeof spacings[key] === 'number' ? spacings[key] as number : undefined;
   const landDetails = isRecord(details.landDetails) ? details.landDetails : {};
   const apartmentDetails = isRecord(details.apartmentDetails) ? details.apartmentDetails : {};
   const roadAccessDetails = {
@@ -47,9 +48,20 @@ export async function createListing(payload: ListingCreationPayload, context: Li
     ...details,
     ...(typeof details.subType === 'string' ? { subType: details.subType } : {}),
     ...spacings,
+    bedrooms: spacingCount('bedroom') ?? 0,
+    bathrooms: spacingCount('bathroom') ?? 0,
+    kitchens: spacingCount('kitchen'),
+    diningRooms: spacingCount('dining'),
+    livingRooms: spacingCount('livingRoom'),
+    attachedBathrooms: spacingCount('bedroom.attachedBathroom'),
+    poojaRooms: spacingCount('poojaRoom'),
+    studyRooms: spacingCount('studyRoom'),
+    storeRooms: spacingCount('storeRoom'),
+    distancing: spacings,
     title: sections.listingCopy.title,
     description: sections.listingCopy.description,
     purpose: sections.basics.purpose,
+    soldOn: sections.soldOn,
     category: sections.basics.type === 'Space' ? 'Commercial Space' : sections.basics.type,
     types: sections.basics.nature,
     images: sections.media.map(({ resource }) => resource),

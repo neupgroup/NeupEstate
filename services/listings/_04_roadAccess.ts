@@ -16,9 +16,9 @@ export async function updateRoadFacing(slug: string, direction: string) {
   if (!['North', 'South', 'East', 'West', 'North-East', 'North-West', 'South-East', 'South-West'].includes(normalized)) throw new Error('Choose a valid road direction.');
   const listing = await findRoad(slug);
   if (!listing) throw new Error('Listing was not found.');
-  const current = await prisma.listingRoadDetail.findFirst({ where: { listingsId: listing.id }, select: { id: true } });
-  if (current) await prisma.listingRoadDetail.update({ where: { id: current.id }, data: { directionFromProperty: normalized } });
-  else await prisma.listingRoadDetail.create({ data: { listingsId: listing.id, directionFromProperty: normalized } });
+  const current = await prisma.listingRoad.findFirst({ where: { listingId: listing.id }, select: { id: true } });
+  if (current) await prisma.listingRoad.update({ where: { id: current.id }, data: { directionFromProperty: normalized } });
+  else await prisma.listingRoad.create({ data: { listingId: listing.id, directionFromProperty: normalized } });
   return { slug };
 }
 
@@ -27,8 +27,8 @@ export async function updateRoadSize(slug: string, widthMeters: number) {
   if (!Number.isFinite(widthMeters) || widthMeters < 0) throw new Error('Road width must be a non-negative finite number.');
   const listing = await findRoad(slug);
   if (!listing) throw new Error('Listing was not found.');
-  const current = await prisma.listingRoadDetail.findFirst({ where: { listingsId: listing.id }, select: { id: true } });
-  if (current) await prisma.listingRoadDetail.update({ where: { id: current.id }, data: { width: widthMeters } });
-  else await prisma.listingRoadDetail.create({ data: { listingsId: listing.id, width: widthMeters } });
+  const current = await prisma.listingRoad.findFirst({ where: { listingId: listing.id }, select: { id: true } });
+  if (current) await prisma.listingRoad.update({ where: { id: current.id }, data: { width: widthMeters } });
+  else await prisma.listingRoad.create({ data: { listingId: listing.id, width: widthMeters } });
   return { slug };
 }

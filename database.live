@@ -265,6 +265,7 @@ Fields:
 > slug: text, INDEX listings_slug_idx(slug), not unique;
 > title: varchar(255);
 > description: text;
+> remarks: text;
 > media: jsonb, default: '[]'::jsonb; array of {type, url, alt};
 > type: PropertyType;
 > purpose: PropertyPurpose;
@@ -273,20 +274,53 @@ Fields:
 > priceCurrency: varchar(3), currency code;
 > priceListed: numeric(22,10);
 > priceNegotiable: numeric(22,10), null means non-negotiable;
+> sold_on: timestamp(3), date the listing was sold;
 > geoLocation: varchar(63);
 > location: uuid, references locations.id, ON DELETE RESTRICT, ON UPDATE CASCADE;
 > subType: jsonb, stores the property subtype as a JSON string;
 > distancing: jsonb;
 > earnings: jsonb;
 > metaTags: text[] default ARRAY[]::text[];
-> amenities: text[] default ARRAY[]::text[];
 > createdAt: timestamp(3) NOT NULL, default: CURRENT_TIMESTAMP;
 > updatedAt: timestamp(3);
 > isFeatured: boolean NOT NULL, default: false;
 > isApproved: boolean NOT NULL, default: false;
-> isDeleted: boolean NOT NULL, default: false;
 > customId: text;
 > details: jsonb, stores values that have no dedicated listing or subtype-table column;
+
+Table: marketing_content, Model: MarketingContent
+Fields:
+> id: uuid PK, NOT NULL, default: gen_random_uuid();
+> listing_id: uuid NOT NULL, references listings.id, ON DELETE CASCADE, ON UPDATE CASCADE;
+> platform: text NOT NULL;
+> url: text NOT NULL;
+> content: text;
+> added_on: timestamp(3) NOT NULL, default: CURRENT_TIMESTAMP;
+> INDEX marketing_content_listing_id_idx(listing_id);
+
+Table: listings_features, Model: ListingFeature
+Fields:
+> id: uuid PK, NOT NULL, default: gen_random_uuid();
+> listing_id: uuid NOT NULL, references listings.id, ON DELETE CASCADE, ON UPDATE CASCADE;
+> feature: varchar(100) NOT NULL, references masterdata_features.code, ON DELETE RESTRICT, ON UPDATE CASCADE;
+> added_on: timestamp(3) NOT NULL, default: CURRENT_TIMESTAMP;
+> UNIQUE listings_features_listing_id_feature_key(listing_id, feature);
+> INDEX listings_features_listing_id_idx(listing_id);
+
+Table: masterdata_features, Model: MasterdataFeature
+Fields:
+> code: varchar(100) PK, NOT NULL;
+
+Table: masterdata_ammenities, Model: MasterdataAmmenity
+Fields:
+> code: varchar(100) PK, NOT NULL;
+
+Table: listings_ammenities, Model: ListingAmmenity
+Fields:
+> listing_id: uuid NOT NULL, references listings.id, ON DELETE CASCADE, ON UPDATE CASCADE;
+> ammenity_code: varchar(100) NOT NULL, references masterdata_ammenities.code, ON DELETE RESTRICT, ON UPDATE CASCADE;
+> PRIMARY KEY(listing_id, ammenity_code);
+> INDEX listings_ammenities_ammenity_code_idx(ammenity_code);
 
 Table: listings_details__apartment, Model: ListingApartment
 Fields:
@@ -345,17 +379,22 @@ Fields:
 > carParkingSpots: integer NOT NULL;
 > bikeParkingSpots: integer NOT NULL;
 > furnished: boolean NOT NULL;
-> buildYear: integer NOT NULL;
 > area: numeric(18,8) NOT NULL;
 > facing: varchar(50) NOT NULL;
-> roadAccess: numeric(18,8) NOT NULL;
+
+Table: listings_constructions, Model: ListingConstructions
+Fields:
+> listing_id: uuid PK, NOT NULL, references listings.id ON DELETE CASCADE ON UPDATE CASCADE;
+> startedOn: timestamp(3), nullable;
+> started_on_type: enum(YYYYMMDD, YYYYMM, YYYY), nullable;
+> endedOn: timestamp(3), nullable;
+> ended_on_type: enum(YYYYMMDD, YYYYMM, YYYY), nullable;
 
 Table: listings_details__land, Model: PropertyLandDetail
 Fields:
 > listings_id: uuid PK, NOT NULL, UNIQUE listings_details__land_listings_id_key(listings_id), references listings.id;
 > area: numeric(18,8) NOT NULL;
 > facing: varchar(50) NOT NULL;
-> roadAccess: numeric(18,8) NOT NULL;
 > plotShape: varchar(100) NOT NULL;
 > cornerPlot: boolean NOT NULL;
 > waterAvailable: boolean NOT NULL;
@@ -368,11 +407,11 @@ Fields:
 > topography: varchar(50);
 > plots: jsonb;
 
-Table: listing_details_road, Model: ListingRoadDetail
+Table: listings_road, Model: ListingRoad
 Fields:
 > id: uuid PK, NOT NULL, default: gen_random_uuid();
+> listing_id: uuid NOT NULL, references listings.id ON DELETE CASCADE ON UPDATE CASCADE;
 > direction_from_property: varchar(50);
-> listings_id: uuid NOT NULL, references listings.id ON DELETE CASCADE ON UPDATE CASCADE;
 > type: varchar(50);
 > width: numeric(18,8);
 
@@ -396,6 +435,9 @@ Fields:
 > created_for_id: text, references accounts.id;
 > working_profile_id: text, references accounts.id;
 > modified_on: timestamp(3) NOT NULL, default: CURRENT_TIMESTAMP;
+> deleted_on: timestamp(3);
+> is_deleted: boolean NOT NULL, default: false;
+> INDEX listings_logs_listing_id_is_deleted_idx(listing_id, is_deleted);
 
 Table: property_owner, Model: PropertyOwner
 Fields:

@@ -89,6 +89,7 @@ export const PROPERTY_STATUS = {
 export const PROPERTY_INCLUDE = {
   locationRecord: { include: { parent: true } },
   houseDetail:     true,
+  construction:    true,
   apartmentDetail: true,
   landDetail:      true,
   roadDetails:     true,
@@ -109,6 +110,9 @@ export const PROPERTY_INCLUDE = {
     orderBy: [{ isPrimaryOwner: 'desc' as const }, { id: 'asc' as const }],
   },
   documents:       true,
+  marketingContent: { orderBy: { addedOn: 'asc' as const } },
+  features:         { orderBy: { feature: 'asc' as const } },
+  amenities:        { orderBy: { ammenityCode: 'asc' as const } },
   representatives: {
     include: {
       representative: {
@@ -124,16 +128,20 @@ export const BRIDGE_PROPERTY_FIELDS = [
   'description',
   'price',
   'location',
+  'locationId',
+  'owner',
+  'owners',
+  'marketingContent',
   'bedrooms',
   'bathrooms',
   'area',
   'facing',
-  'buildStart',
-  'buildCompleted',
+  'construction',
   'purpose',
   'category',
   'type',
   'images',
+  'features',
   'amenities',
   'agency',
   'listingAgent',
@@ -141,6 +149,7 @@ export const BRIDGE_PROPERTY_FIELDS = [
   'isFeatured',
   'isApproved',
   'status',
+  'soldOn',
   'createdAt',
   'updatedAt',
   'floors',
@@ -496,7 +505,6 @@ export function mapRecord(record: any): Listing {
     livingRooms = house.livingRooms; diningRooms = house.diningRooms;
     carParkingSpots = house.carParkingSpots; bikeParkingSpots = house.bikeParkingSpots;
     area = Number(house.area); facing = house.facing || undefined;
-    roadAccess = Number(house.roadAccess) || undefined;
   } else if (record.type === PROPERTY_TYPE.APARTMENT && apartment) {
     bedrooms = apartment.bedrooms; bathrooms = apartment.bathrooms;
     onFloor = apartment.onFloor; floors = apartment.totalFloors;
@@ -504,10 +512,10 @@ export function mapRecord(record: any): Listing {
     area = Number(apartment.superArea);
   } else if (record.type === PROPERTY_TYPE.LAND && land) {
     area = Number(land.area); facing = land.facing || undefined;
-    roadAccess = Number(land.roadAccess) || undefined;
   } else if (record.type === PROPERTY_TYPE.COMMERCIAL && commercial) {
     floors = commercial.floor; area = Number(commercial.usableArea);
   }
+  roadAccess = record.roadDetails?.[0]?.width == null ? undefined : Number(record.roadDetails[0].width);
 
   const owners = record.owners?.length
     ? record.owners.map((o: any) => ({
@@ -536,12 +544,15 @@ export function mapRecord(record: any): Listing {
     bathrooms,
     area,
     facing,
+    buildStart: record.construction?.startedOn ? Number(record.construction.startedOn.toISOString().slice(0, record.construction.startedOnType === 'YYYY' ? 4 : record.construction.startedOnType === 'YYYYMM' ? 7 : 10).replaceAll('-', '')) : undefined,
+    buildCompleted: record.construction?.endedOn ? record.construction.endedOn.toISOString().slice(0, record.construction.endedOnType === 'YYYY' ? 4 : record.construction.endedOnType === 'YYYYMM' ? 7 : 10).replaceAll('-', '') : undefined,
     purpose,
     category,
     ...(typeof record.subType === 'string' ? { subType: record.subType } : {}),
     type:             record.type === PROPERTY_TYPE.COMMERCIAL ? 'Commercial' : 'Residential',
     images,
-    amenities:        normalizeStringArray(record.amenities),
+    amenities:        normalizeStringArray(record.amenities?.map((entry: any) => entry.ammenityCode)),
+    features:         normalizeStringArray(record.features?.map((entry: any) => entry.feature)),
     agency:           agencyRepresentative ? { id: agencyRepresentative.id, name: agencyRepresentative.displayName || agencyRepresentative.id, logoUrl: agencyRepresentative.displayImage || '' } : { id: 'unknown', name: 'Owner', logoUrl: '' },
     listingAgent:     listingAgentRepresentative?.id,
     listingAgentId:   listingAgentRepresentative?.id,
@@ -549,6 +560,7 @@ export function mapRecord(record: any): Listing {
     isFeatured:       Boolean(record.isFeatured),
     isApproved:       Boolean(record.isApproved),
     status:           record.status as Listing['status'],
+    soldOn:           record.soldOn?.toISOString?.() ?? null,
     createdAt:        record.createdAt?.toISOString?.() || String(record.createdAt),
     updatedAt:        record.updatedAt?.toISOString?.() || String(record.updatedAt),
     floors, onFloor, roadAccess, latitude, longitude,
@@ -591,6 +603,13 @@ export function mapRecord(record: any): Listing {
     earnings:         record.earnings || undefined,
     owner:            owners?.[0],
     owners,
+    marketingContent: (record.marketingContent ?? []).map((item: any) => ({
+      id: item.id,
+      platform: item.platform,
+      url: item.url,
+      content: item.content ?? null,
+      addedOn: item.addedOn?.toISOString?.() ?? item.addedOn,
+    })),
     documents,
   } as Listing;
 }

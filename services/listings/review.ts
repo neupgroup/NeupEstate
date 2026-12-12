@@ -176,7 +176,7 @@ export async function rejectListing(propertyId: string): Promise<void> {
   await prisma.listing.update({ where: { id: propertyId }, data: { status: 'PENDING', isApproved: false } });
 }
 
-// Permanently delete a listing and its dependent ownership and change records.
+// Record a listing deletion in its change log while retaining the listing history.
 export async function deleteListing(input: DeleteListingInput, context: DeleteListingContext): Promise<void> {
   if (!context.actorAccountId.trim()) throw new Error('Authenticated account is required.');
   await requirePermission(PERMISSIONS.estate.listing.drop);
@@ -185,10 +185,34 @@ export async function deleteListing(input: DeleteListingInput, context: DeleteLi
     ? await prisma.listing.findFirst({ where: { id: parsedSlug.id, slug: parsedSlug.slug }, select: { id: true } })
     : null;
   if (!listing) throw new Error('Property not found.');
-  await prisma.$transaction(async (transaction) => {
-    await transaction.propertyOwner.deleteMany({ where: { propertyId: listing.id } });
-    await transaction.listingChange.deleteMany({ where: { propertyId: listing.id } });
-    await transaction.listing.delete({ where: { id: listing.id } });
+  const deletedOn = new Date();
+  const pendingDeletion = await prisma.listingChange.findFirst({
+    where: { propertyId: listing.id, status: 'deleting', isDeleted: false },
+    orderBy: { modifiedOn: 'desc' },
+  });
+
+  if (pendingDeletion) {
+    await prisma.listingChange.update({
+      where: { id: pendingDeletion.id },
+      data: { isDeleted: true, deletedOn, isApproved: true, approvedBy: context.actorAccountId, approvedOn: deletedOn, modifiedOn: deletedOn },
+    });
+    return;
+  }
+
+  await prisma.listingChange.create({
+    data: {
+      propertyId: listing.id,
+      accountId: context.actorAccountId,
+      status: 'approved',
+      isApproved: true,
+      approvedBy: context.actorAccountId,
+      approvedOn: deletedOn,
+      deletedOn,
+      isDeleted: true,
+      createdOn: deletedOn,
+      modifiedOn: deletedOn,
+      data: [{ field: 'isDeleted', value: true, deletedOn: deletedOn.toISOString() }],
+    },
   });
 }
 

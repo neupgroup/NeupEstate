@@ -285,6 +285,14 @@ export const OwnerSchema = z.object({
 });
 export type Owner = z.infer<typeof OwnerSchema>;
 
+export type ListingMarketingContent = {
+    id: string;
+    platform: string;
+    url: string;
+    content: string | null;
+    addedOn: string;
+};
+
 // Main Property Interface and Schemas
 export interface Listing {
     id: string;
@@ -308,6 +316,7 @@ export interface Listing {
     subType?: string;
     type: z.infer<typeof ListingUsageTypeSchema>;
     images: string[];
+    features?: string[];
     amenities: string[];
     agency: Agency;
     listingAgent?: string;
@@ -317,6 +326,7 @@ export interface Listing {
     isFeatured?: boolean;
     isApproved?: boolean;
     status?: 'AWAITING_CREATION' | 'AWAITING_DELETION' | 'PENDING' | 'ACTIVE' | 'SOLD';
+    soldOn?: string | null;
     createdAt?: string; // ISO 8601 date string
     updatedAt?: string; // ISO 8601 date string
     embedding?: number[];
@@ -352,6 +362,7 @@ export interface Listing {
     earnings?: Earnings;
     owner?: Owner; // For backward compatibility
     owners?: Owner[];
+    marketingContent?: ListingMarketingContent[];
     documents?: ListingDocument[];
 }
 
@@ -407,6 +418,7 @@ export const CreateListingSchema = z.object({
     onFloor: emptyStringToUndefinedInt,
     roadAccess: emptyStringToUndefinedNumber,
     amenities: z.string().optional(), // Raw string from textarea
+    features: z.array(z.string().min(1)).optional().default([]),
 
     // SEO Fields — removed
     // metaTitle, metaDescription, metaTags, slug are no longer part of the form
@@ -452,6 +464,7 @@ export type CreateListingFormValues = z.infer<typeof CreateListingSchema>;
 export type UpdateListingFormValues = CreateListingFormValues;
 
 export const ListingCreationPayloadSchema = z.object({
+    soldOn: z.string().datetime().nullable().optional(),
     basics: z.object({
         type: ListingBaseTypeSchema,
         nature: z.array(ListingUsageTypeSchema).min(1),
@@ -466,6 +479,7 @@ export const ListingCreationPayloadSchema = z.object({
     propertySpecifics: z.record(z.unknown()).default({}),
     spacings: z.record(z.unknown()).default({}),
     roadAccess: z.record(z.unknown()).default({}),
+    features: z.array(z.string().min(1)).optional().default([]),
     location: z.object({
         id: z.string().uuid(),
         geo: z.object({ latitude: z.number().min(-90).max(90), longitude: z.number().min(-180).max(180) }).optional(),
@@ -491,6 +505,7 @@ export type CreateListingInput =
     /** @deprecated Use listingOwner for persisted property ownership. */
     agent?: string | null;
     amenities: string[];
+    features?: string[];
     images: string[];
     metaTags?: string[];
     landDetails?: LandDetails;

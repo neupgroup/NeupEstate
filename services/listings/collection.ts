@@ -3,6 +3,7 @@ import { listListings } from '@/services/listings/list';
 import { searchListings } from '@/services/listings/search';
 import { ListingFiltersSchema } from '@/types';
 import { getListingSlugId } from '@/services/listings/slug';
+import { getListingLocationsById } from '@/services/listings/location-response';
 
 type CollectionResult = { status: number; body: Record<string, unknown> };
 
@@ -65,7 +66,7 @@ export async function getListingCollection(input: { query: Record<string, string
         status: 200,
         body: {
           success: true,
-          listings: listings.map((listing) => toPublicListing(listing)),
+          listings: await toPublicListings(listings),
           totalCount: result.data.totalCount,
           limit,
           offset,
@@ -79,7 +80,7 @@ export async function getListingCollection(input: { query: Record<string, string
       status: 200,
       body: {
         success: true,
-        listings: result.listings.map((listing) => toPublicListing(listing)),
+        listings: await toPublicListings(result.listings),
         totalCount: result.totalCount,
         limit,
         offset,
@@ -147,10 +148,29 @@ function readListingFields(params: URLSearchParams): string[] | undefined {
 }
 
 // Replace internal database IDs with canonical public slug identifiers.
-function toPublicListing(listing: Record<string, unknown>): Record<string, unknown> {
+async function toPublicListings(listings: Array<Record<string, unknown>>): Promise<Array<Record<string, unknown>>> {
+  const locations = await getListingLocationsById(listings.map((listing) => typeof listing.locationId === 'string' ? listing.locationId : null));
+  return listings.map((listing) => toPublicListing(listing, locations));
+}
+
+// Replace internal location fields and listing IDs with their public response forms.
+function toPublicListing(listing: Record<string, unknown>, locations: Awaited<ReturnType<typeof getListingLocationsById>>): Record<string, unknown> {
   const id = typeof listing.id === 'string' ? listing.id : '';
   const slug = typeof listing.slug === 'string' ? listing.slug : null;
-  const { id: _id, ...publicListing } = listing;
+  const locationId = typeof listing.locationId === 'string' ? listing.locationId : null;
+  const owners = Array.isArray(listing.owners) ? listing.owners as Array<Record<string, unknown>> : [];
+  const { id: _id, locationId: _locationId, location: _location, owner: _owner, owners: _owners, ...publicListing } = listing;
+  const location = locationId ? locations.get(locationId) : undefined;
+  if (location) publicListing.location = location;
+  publicListing.owner = owners.map((owner) => ({
+    id: owner.ownerClientId ?? null,
+    name: owner.clientName ?? null,
+    contact: [
+      ...(typeof owner.clientPhone === 'string' && owner.clientPhone ? [{ type: 'phone', value: owner.clientPhone }] : []),
+      ...(typeof owner.clientEmail === 'string' && owner.clientEmail ? [{ type: 'email', value: owner.clientEmail }] : []),
+    ],
+    isPrimary: Boolean(owner.isPrimaryOwner),
+  }));
   return { ...publicListing, slug: id ? getListingSlugId({ id, slug }) : slug };
 }
 

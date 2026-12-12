@@ -22,12 +22,14 @@ decimal digits). Fields may also include a `section`, `unit`, `format`, and enum
 listing's `priceCurrency` column.
 
 POST with `mode=createListing` accepts the complete section-based listing
-payload (`basics`, `media`, `propertySpecifics`, `spacings`, `roadAccess`, `location`,
+payload (`basics`, `media`, `propertySpecifics`, flat `spacings`, `roadAccess`, `location`,
 `pricing`, and `listingCopy`) and submits it directly for review. At least one
 media item is required; its resource must be an uploaded approved-host URL.
 `basics.type` is one of `House`, `Land`, `Apartment`, or `Space`; subtype values
 such as `Bungalow`, `Duplex`, `Penthouse`, or `Shop Space` belong in
 `propertySpecifics.subType` and are persisted in the listing's `subType` JSONB field.
+Spacing keys are flat, such as `bedroom`, `bedroom.attachedBathroom`, and `kitchen`;
+undefined values are omitted and numeric zero means none.
 
 POST with `purpose`, `type`, and `category` creates an authenticated staged
 listing and returns its canonical `--id` identifier. Save its sections with

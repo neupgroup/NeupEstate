@@ -158,6 +158,7 @@ exports.Prisma.ListingScalarFieldEnum = {
   slug: 'slug',
   title: 'title',
   description: 'description',
+  remarks: 'remarks',
   media: 'media',
   type: 'type',
   purpose: 'purpose',
@@ -166,6 +167,7 @@ exports.Prisma.ListingScalarFieldEnum = {
   priceCurrency: 'priceCurrency',
   priceListed: 'priceListed',
   priceNegotiable: 'priceNegotiable',
+  soldOn: 'soldOn',
   geoLocation: 'geoLocation',
   location: 'location',
   details: 'details',
@@ -173,13 +175,40 @@ exports.Prisma.ListingScalarFieldEnum = {
   distancing: 'distancing',
   earnings: 'earnings',
   metaTags: 'metaTags',
-  amenities: 'amenities',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
   isFeatured: 'isFeatured',
   isApproved: 'isApproved',
-  isDeleted: 'isDeleted',
   customId: 'customId'
+};
+
+exports.Prisma.MarketingContentScalarFieldEnum = {
+  id: 'id',
+  listingId: 'listingId',
+  platform: 'platform',
+  url: 'url',
+  content: 'content',
+  addedOn: 'addedOn'
+};
+
+exports.Prisma.ListingFeatureScalarFieldEnum = {
+  id: 'id',
+  listingId: 'listingId',
+  feature: 'feature',
+  addedOn: 'addedOn'
+};
+
+exports.Prisma.MasterdataFeatureScalarFieldEnum = {
+  code: 'code'
+};
+
+exports.Prisma.MasterdataAmmenityScalarFieldEnum = {
+  code: 'code'
+};
+
+exports.Prisma.ListingAmmenityScalarFieldEnum = {
+  listingId: 'listingId',
+  ammenityCode: 'ammenityCode'
 };
 
 exports.Prisma.ListingCollectionScalarFieldEnum = {
@@ -220,10 +249,16 @@ exports.Prisma.ListingHouseScalarFieldEnum = {
   carParkingSpots: 'carParkingSpots',
   bikeParkingSpots: 'bikeParkingSpots',
   furnished: 'furnished',
-  buildYear: 'buildYear',
   area: 'area',
-  facing: 'facing',
-  roadAccess: 'roadAccess'
+  facing: 'facing'
+};
+
+exports.Prisma.ListingConstructionsScalarFieldEnum = {
+  listingId: 'listingId',
+  startedOn: 'startedOn',
+  startedOnType: 'startedOnType',
+  endedOn: 'endedOn',
+  endedOnType: 'endedOnType'
 };
 
 exports.Prisma.ListingApartmentScalarFieldEnum = {
@@ -248,7 +283,6 @@ exports.Prisma.PropertyLandDetailScalarFieldEnum = {
   listingsId: 'listingsId',
   area: 'area',
   facing: 'facing',
-  roadAccess: 'roadAccess',
   plotShape: 'plotShape',
   cornerPlot: 'cornerPlot',
   waterAvailable: 'waterAvailable',
@@ -262,10 +296,10 @@ exports.Prisma.PropertyLandDetailScalarFieldEnum = {
   plots: 'plots'
 };
 
-exports.Prisma.ListingRoadDetailScalarFieldEnum = {
+exports.Prisma.ListingRoadScalarFieldEnum = {
   id: 'id',
   directionFromProperty: 'directionFromProperty',
-  listingsId: 'listingsId',
+  listingId: 'listingId',
   type: 'type',
   width: 'width'
 };
@@ -316,7 +350,9 @@ exports.Prisma.ListingChangeScalarFieldEnum = {
   createdOn: 'createdOn',
   modifiedOn: 'modifiedOn',
   approvedBy: 'approvedBy',
-  approvedOn: 'approvedOn'
+  approvedOn: 'approvedOn',
+  deletedOn: 'deletedOn',
+  isDeleted: 'isDeleted'
 };
 
 exports.Prisma.AgencyScalarFieldEnum = {
@@ -750,6 +786,12 @@ exports.ListingCollectionRole = exports.$Enums.ListingCollectionRole = {
   modifier: 'modifier'
 };
 
+exports.ConstructionDateType = exports.$Enums.ConstructionDateType = {
+  YYYYMMDD: 'YYYYMMDD',
+  YYYYMM: 'YYYYMM',
+  YYYY: 'YYYY'
+};
+
 exports.PropertyRepresentativeRole = exports.$Enums.PropertyRepresentativeRole = {
   propertyOwner: 'propertyOwner',
   listingOwner: 'listingOwner',
@@ -793,14 +835,20 @@ exports.Prisma.ModelName = {
   Account: 'Account',
   Activity: 'Activity',
   Listing: 'Listing',
+  MarketingContent: 'MarketingContent',
+  ListingFeature: 'ListingFeature',
+  MasterdataFeature: 'MasterdataFeature',
+  MasterdataAmmenity: 'MasterdataAmmenity',
+  ListingAmmenity: 'ListingAmmenity',
   ListingCollection: 'ListingCollection',
   AccessCollection: 'AccessCollection',
   ListingCollectionProperty: 'ListingCollectionProperty',
   PropertyLink: 'PropertyLink',
   ListingHouse: 'ListingHouse',
+  ListingConstructions: 'ListingConstructions',
   ListingApartment: 'ListingApartment',
   PropertyLandDetail: 'PropertyLandDetail',
-  ListingRoadDetail: 'ListingRoadDetail',
+  ListingRoad: 'ListingRoad',
   ListingCommercial: 'ListingCommercial',
   PropertyOwner: 'PropertyOwner',
   ListingsRepresentatives: 'ListingsRepresentatives',

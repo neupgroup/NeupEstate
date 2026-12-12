@@ -7,8 +7,12 @@
 GET returns the detailed public payload for one approved property. An authenticated listing owner
 can also read their own pending or draft property. The `slug` path parameter must be the canonical
 `slug--id` identifier. Property area and facing fields are returned under
-`propertySpecifics.builtUp`, grouped as `house`, `apartment`, `land`, and `space`.
+`propertySpecifics.builtUp` as a flat object; `basics.type` identifies the property type.
+`location` is returned as the selected active location's `id`, `type`, `title`, and direct parent;
+it is omitted when the listing has no active location record.
 Documents, representatives, and change logs are omitted from this endpoint response.
+Owners are returned as `owner` entries with id, name, contact methods, and primary status;
+marketing links are returned in `marketingContent` from the `marketing_content` table.
 
 PATCH submits an edit request for the property identified by `slug`. DELETE removes the property identified by the canonical slug--id value. The body
 may include `accountId`, posting context fields, and a `property` or `data`
@@ -33,6 +37,7 @@ import { requireIdentity } from '@/services/listings/action-helpers';
 import { requestListingChange as updateListing } from '@/services/listings/review';
 import { deleteListing } from '@/services/listings/review';
 import { parseListingSlugId } from '@/services/listings/slug';
+import { getListingLocationsById } from '@/services/listings/location-response';
 
 export const dynamic = 'force-dynamic';
 type Context = { params: Promise<{ slug: string }> };
@@ -82,7 +87,7 @@ function parseListingIncludes(value?: string | null): string[] | undefined {
   return propertyFields.length ? propertyFields : undefined;
 }
 
-// Group area and facing values into the stable property-type-specific API response shape.
+// Return area and facing values in one builtUp object for the listing's property type.
 function buildPropertySpecifics(property: Record<string, any>) {
   const category = String(property.category ?? '').toLowerCase();
   const type = category === 'land' ? 'land'
@@ -92,29 +97,49 @@ function buildPropertySpecifics(property: Record<string, any>) {
   const area = property.area ?? null;
   const facing = property.facing ?? null;
   const landDetails = property.landDetails && typeof property.landDetails === 'object' ? property.landDetails : {};
+  const builtUp = type === 'land'
+    ? {
+        landArea: landDetails.area ?? area,
+        landFacing: landDetails.facing ?? facing,
+      }
+    : {
+        propertyArea: area,
+        propertyFacing: facing,
+        ...(type === 'house' ? {
+          landArea: landDetails.area ?? null,
+          landFacing: landDetails.facing ?? null,
+        } : {}),
+      };
   return {
     ...(typeof property.subType === 'string' ? { subType: property.subType } : {}),
-    builtUp: {
-      house: {
-        propertyArea: type === 'house' ? area : null,
-        propertyFacing: type === 'house' ? facing : null,
-        landArea: type === 'house' ? landDetails.area ?? null : null,
-        landFacing: type === 'house' ? landDetails.facing ?? null : null,
-      },
-      apartment: {
-        propertyArea: type === 'apartment' ? area : null,
-        propertyFacing: type === 'apartment' ? facing : null,
-      },
-      land: {
-        landArea: type === 'land' ? landDetails.area ?? area : null,
-        landFacing: type === 'land' ? landDetails.facing ?? facing : null,
-      },
-      space: {
-        propertyArea: type === 'space' ? area : null,
-        propertyFacing: type === 'space' ? facing : null,
-      },
-    },
+    builtUp,
   };
+}
+
+// Return only defined spacing values using the flat dot-key payload convention.
+function buildListingSpacings(property: Record<string, any>): Record<string, number> {
+  const stored = property.distancing && typeof property.distancing === 'object' && !Array.isArray(property.distancing)
+    ? property.distancing as Record<string, unknown>
+    : {};
+  const spacings: Record<string, number> = {};
+  for (const [key, value] of Object.entries(stored)) {
+    if (typeof value === 'number' && Number.isFinite(value)) spacings[key] = value;
+  }
+  const mappedValues: Record<string, unknown> = {
+    bedroom: property.bedrooms,
+    bathroom: property.bathrooms,
+    kitchen: property.kitchens,
+    dining: property.diningRooms,
+    livingRoom: property.livingRooms,
+    'bedroom.attachedBathroom': property.attachedBathrooms,
+    poojaRoom: property.poojaRooms,
+    studyRoom: property.studyRooms,
+    storeRoom: property.storeRooms,
+  };
+  for (const [key, value] of Object.entries(mappedValues)) {
+    if (!(key in spacings) && typeof value === 'number' && Number.isFinite(value)) spacings[key] = value;
+  }
+  return spacings;
 }
 
 // Resolve a property code from supported query and header aliases.
@@ -144,7 +169,7 @@ const getHandler = async (req: NextRequest, context: Context) => {
     } catch (error) {
       return Response.json({ success: false, error: error instanceof Error ? error.message : 'Invalid include expression.' }, { status: 400 });
     }
-    const fields = [...new Set([...(includes ?? []), 'category', 'area', 'facing', 'landDetails', 'subType'])];
+    const fields = [...new Set([...(includes ?? []), 'category', 'area', 'facing', 'landDetails', 'subType', 'locationId', 'owners', 'marketingContent'])];
     let property = await getListing({ slug: parsedSlug ? slug : undefined, propertyCode, fields });
     if (!property && parsedSlug) {
       try {
@@ -166,7 +191,16 @@ const getHandler = async (req: NextRequest, context: Context) => {
     delete propertyFields.listingAgentImage;
     delete propertyFields.supportingAgents;
     delete propertyFields.agency;
-    delete propertyFields.owner;
+    const listingOwners = Array.isArray(property.owners) ? property.owners as Array<Record<string, unknown>> : [];
+    propertyFields.owner = listingOwners.map((owner) => ({
+      id: owner.ownerClientId ?? null,
+      name: owner.clientName ?? null,
+      contact: [
+        ...(typeof owner.clientPhone === 'string' && owner.clientPhone ? [{ type: 'phone', value: owner.clientPhone }] : []),
+        ...(typeof owner.clientEmail === 'string' && owner.clientEmail ? [{ type: 'email', value: owner.clientEmail }] : []),
+      ],
+      isPrimary: Boolean(owner.isPrimaryOwner),
+    }));
     delete propertyFields.owners;
     delete propertyFields.documents;
     delete propertyFields.representatives;
@@ -176,8 +210,24 @@ const getHandler = async (req: NextRequest, context: Context) => {
     delete propertyFields.facing;
     delete propertyFields.landDetails;
     delete propertyFields.subType;
+    delete propertyFields.bedrooms;
+    delete propertyFields.bathrooms;
+    delete propertyFields.kitchens;
+    delete propertyFields.diningRooms;
+    delete propertyFields.livingRooms;
+    delete propertyFields.attachedBathrooms;
+    delete propertyFields.poojaRooms;
+    delete propertyFields.studyRooms;
+    delete propertyFields.storeRooms;
+    const locationId = typeof property.locationId === 'string' ? property.locationId : null;
+    const locations = await getListingLocationsById([locationId]);
+    delete propertyFields.locationId;
+    delete propertyFields.location;
+    const location = locationId ? locations.get(locationId) : undefined;
     const responseListing = {
       ...propertyFields,
+      spacings: buildListingSpacings(property),
+      ...(location ? { location } : {}),
       propertySpecifics: buildPropertySpecifics(property),
     };
     return Response.json({ success: true, listing: responseListing });

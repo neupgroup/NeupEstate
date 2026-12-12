@@ -102,7 +102,7 @@ async function getAgencyReportData(agencyAccountId: string) {
 
   const listings = await prisma.listing.findMany({
     where: {
-      isDeleted: false,
+      changes: { none: { isDeleted: true } },
       OR: [
         { representatives: { some: { role: 'listingOwner', representativeId: agencyAccountId } } },
         { representatives: { some: { role: 'listingOwner', representativeId: { in: memberIds } } } },

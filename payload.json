@@ -2,14 +2,20 @@
   "slug": "listing-slug--uuid",
   "title": "Listing title",
   "description": "Listing description",
+  "remarks": null,
   "status": "ACTIVE",
+  "soldOn": null,
   "basics": {
     "purpose": "SALE",
     "type": "HOUSE",
     "nature": "RESIDENTIAL"
   },
   "media": [
-    { "type": "image", "url": "https://example.com/image.jpg", "alt": "Front view" }
+    {
+      "type": "image",
+      "url": "https://example.com/image.jpg",
+      "alt": "Front view"
+    }
   ],
   "propertySpecifics": {
     "subType": "Bungalow",
@@ -27,7 +33,11 @@
     }
   },
   "roadAccess": [
-    { "size": null, "type": null, "direction": null }
+    {
+      "size": null,
+      "type": null,
+      "direction": null
+    }
   ],
   "location": {
     "id": null,
@@ -37,15 +47,49 @@
     "showCoordinates": false
   },
   "spacings": {
-    "bedroom": null,
-    "attachedBedroom": null,
-    "kingBedroom": null,
-    "attachedKingBedroom": null,
-    "kitchen": null,
-    "dining": null
+    "bedroom": 6.0,
+    "bathroom": 6.0,
+    "kitchen": 2.0,
+    "livingRoom": 2.0
   },
-  "features": [],
-  "amenities": [],
+  "features": [
+    "EARTHQUAKE_RESISTANCE",
+    "ELECTRICITY",
+    "WATER_SUPPLY",
+    "TELEPHONE"
+  ],
+  "amenities": [
+    "GARBAGE_DISPOSAL"
+  ],
+  "owner": [
+    {
+      "id": null,
+      "name": null,
+      "contact": [
+        {
+          "type": "phone",
+          "value": null
+        },
+        {
+          "type": "email",
+          "value": null
+        }
+      ],
+      "isPrimary": true
+    }
+  ],
+  "marketingContent": [
+    {
+      "platform": "tiktok",
+      "url": null,
+      "content": null
+    },
+    {
+      "platform": "youtube",
+      "url": null,
+      "content": null
+    }
+  ],
   "pricing": {
     "currency": "NPR",
     "basis": null,
@@ -62,7 +106,11 @@
     }
   ],
   "representatives": [
-    { "id": null, "name": null, "role": null }
+    {
+      "id": null,
+      "name": null,
+      "role": null
+    }
   ],
   "changeLog": [
     {

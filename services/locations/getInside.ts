@@ -54,7 +54,12 @@ export async function getLocationsInside(center: LocationSuggestionCenter, limit
         WHERE listing.location IS NOT NULL
           AND listing.status = 'ACTIVE'
           AND listing."isApproved" = true
-          AND listing."isDeleted" = false
+          AND NOT EXISTS (
+            SELECT 1
+            FROM "listings_logs" AS deletion_log
+            WHERE deletion_log."listing_id" = listing."id"
+              AND deletion_log."is_deleted" = true
+          )
       )
       SELECT location.id,
              location.title,

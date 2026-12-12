@@ -50,7 +50,7 @@ export async function getListingAnalytics(
   const parsedSlug = parseListingSlugId(slug);
   if (!parsedSlug) throw new ListingAnalyticsError('A canonical slug--id listing identifier is required.', 400, 'invalid_listing_slug');
   const listing = await prisma.listing.findFirst({
-    where: { id: parsedSlug.id, slug: parsedSlug.slug, isDeleted: false },
+    where: { id: parsedSlug.id, slug: parsedSlug.slug, changes: { none: { isDeleted: true } } },
     select: {
       id: true,
       title: true,

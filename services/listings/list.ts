@@ -77,9 +77,9 @@ export async function getPaginatedListings(opts: {
     if (!opts.includeInactive) {
       where.status = PROPERTY_STATUS.ACTIVE;
       where.isApproved = true;
-      where.isDeleted = false;
+      where.changes = { none: { isDeleted: true } };
     }
-    if (opts.excludeArchived && !filters.status) where.isDeleted = false;
+    if (opts.excludeArchived && !filters.status) where.changes = { none: { isDeleted: true } };
     if (filters.id) where.id = filters.id;
     if (filters.ids?.length) where.id = { in: filters.ids };
     if (filters.status) where.status = mapStatusToEnum(filters.status);
@@ -295,7 +295,7 @@ export async function getListingDrafts(accountId: string): Promise<ListingDraftS
  */
 export async function getFeaturedListings(limit = 4): Promise<Listing[]> {
   try {
-    const publicListingWhere = { status: PROPERTY_STATUS.ACTIVE, isApproved: true, isDeleted: false };
+    const publicListingWhere = { status: PROPERTY_STATUS.ACTIVE, isApproved: true, changes: { none: { isDeleted: true } } };
     const records = await prisma.listing.findMany({ where: { ...publicListingWhere, isFeatured: true }, orderBy: { updatedAt: 'desc' }, take: limit, include: PROPERTY_INCLUDE });
     if (records.length > 0) return hydrateListingAccountLabels(records.map(mapRecord));
     const fallback = await prisma.listing.findMany({ where: publicListingWhere, orderBy: { updatedAt: 'desc' }, take: limit, include: PROPERTY_INCLUDE });
@@ -316,7 +316,7 @@ export async function getRecentListings(limit = 4): Promise<Listing[]> {
       where: {
         status: PROPERTY_STATUS.ACTIVE,
         isApproved: true,
-        isDeleted: false,
+        changes: { none: { isDeleted: true } },
       },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: Math.max(0, limit),
@@ -554,7 +554,7 @@ async function listAccountListings(
   try {
     if (collection === 'saved') {
       const saved = await prisma.listingsSaved.findMany({
-        where: { accountId, property: { isApproved: true, isDeleted: false } },
+        where: { accountId, property: { isApproved: true, changes: { none: { isDeleted: true } } } },
         orderBy: { savedAt: 'desc' },
         distinct: ['propertyId'],
         skip: page.offset,
@@ -576,7 +576,7 @@ async function listAccountListings(
       ? { representatives: { some: { representativeId: accountId, role: { in: representativeRoles } } } }
       : { representatives: { some: { representativeId: accountId } } };
     const where: any = { ...relation };
-    if (collection !== 'listed') where.isDeleted = false;
+    if (collection !== 'listed') where.changes = { none: { isDeleted: true } };
     if (collection === 'owned') {
       where.OR = [
         relation,

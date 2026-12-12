@@ -16,6 +16,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { ListingFiltersSchema } from '@/types';
 import { searchListings } from '@/services/listings/search';
 import { getListingSlugId } from '@/services/listings/slug';
+import { getListingLocationsById } from '@/services/listings/location-response';
 
 export const dynamic = 'force-dynamic';
 
@@ -129,9 +130,22 @@ async function runSearch(input: SearchInput) {
     return NextResponse.json({ success: false, error: result.error || 'Property search failed.' }, { status: 500 });
   }
 
+  const locations = await getListingLocationsById(result.data.listings.map((listing) => typeof listing.locationId === 'string' ? listing.locationId : null));
   return NextResponse.json({
     success: true,
-    listings: result.data.listings.map(({ id, slug, ...listing }) => ({ ...listing, slug: getListingSlugId({ id, slug }) })),
+    listings: result.data.listings.map(({ id, slug, locationId, location: _location, owner: _owner, owners, ...listing }) => {
+      const location = typeof locationId === 'string' ? locations.get(locationId) : undefined;
+      const owner = (Array.isArray(owners) ? owners : []).map((entry) => ({
+        id: entry.ownerClientId ?? null,
+        name: entry.clientName ?? null,
+        contact: [
+          ...(entry.clientPhone ? [{ type: 'phone', value: entry.clientPhone }] : []),
+          ...(entry.clientEmail ? [{ type: 'email', value: entry.clientEmail }] : []),
+        ],
+        isPrimary: Boolean(entry.isPrimaryOwner),
+      }));
+      return { ...listing, ...(location ? { location } : {}), owner, slug: getListingSlugId({ id, slug }) };
+    }),
     totalCount: result.data.totalCount,
     offset,
     limit,

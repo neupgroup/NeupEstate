@@ -38,25 +38,31 @@ export async function updateLandFacing(slug: string, value: string) {
   return { slug };
 }
 // Update the construction start year.
-export async function updateConstructionStartDate(slug: string, value: number) { return updateHouseText(slug, 'buildYear', value); }
-// Update the construction completion date as a year value.
-export async function updateConstructionEndDate(slug: string, value: string) { return updateHouseText(slug, 'buildCompleted', value); }
+export async function updateConstructionStartDate(slug: string, value: number) { return updateConstructionDate(slug, 'startedOn', value); }
+// Update the construction completion year.
+export async function updateConstructionEndDate(slug: string, value: number) { return updateConstructionDate(slug, 'endedOn', value); }
 // Update the number of floors.
 export async function updateFloorCount(slug: string, value: number) { return updateHouseNumber(slug, 'floors', value); }
 
 // Update a persisted house field not exposed as a dedicated area operation.
-async function updateHouseText(slug: string, field: 'facing' | 'buildYear' | 'buildCompleted', value: string | number) {
+async function updateHouseText(slug: string, field: 'facing', value: string | number) {
   const listing = await findHouseListing(slug);
   if (!listing) throw new Error('House listing was not found.');
   if (field === 'facing') await prisma.listingHouse.update({ where: { listingsId: listing.id }, data: { facing: requireFacing(String(value)) } });
-  else if (field === 'buildYear') {
-    if (!Number.isInteger(value) || Number(value) < 0) throw new Error('Construction year must be a non-negative integer.');
-    await prisma.listingHouse.update({ where: { listingsId: listing.id }, data: { buildYear: Number(value) } });
-  } else {
-    if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value) || Number.isNaN(Date.parse(`${value}T00:00:00Z`))) throw new Error('Construction end date must use YYYY-MM-DD format.');
-    const details = listing.details && typeof listing.details === 'object' && !Array.isArray(listing.details) ? listing.details as Record<string, unknown> : {};
-    await prisma.listing.update({ where: { id: listing.id }, data: { details: { ...details, buildCompleted: value } } });
-  }
+  return { slug };
+}
+
+// Store a year as the first day of that year and preserve its declared precision.
+async function updateConstructionDate(slug: string, field: 'startedOn' | 'endedOn', value: number) {
+  if (!Number.isInteger(value) || value < 1 || value > 9999) throw new Error('Construction year must be a valid four-digit year.');
+  const listing = await findHouseListing(slug);
+  if (!listing) throw new Error('House listing was not found.');
+  const date = new Date(Date.UTC(value, 0, 1));
+  await prisma.listingConstructions.upsert({
+    where: { listingId: listing.id },
+    create: { listingId: listing.id, [field]: date, [field === 'startedOn' ? 'startedOnType' : 'endedOnType']: 'YYYY' },
+    update: { [field]: date, [field === 'startedOn' ? 'startedOnType' : 'endedOnType']: 'YYYY' },
+  });
   return { slug };
 }
 

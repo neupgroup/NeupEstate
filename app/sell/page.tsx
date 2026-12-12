@@ -5,7 +5,7 @@ import { SafeImage } from '@/components/safe-image';
 import { prisma } from '@neup/core/database/prisma';
 import { getAgentCount } from '@/services/agents/agent/service';
 
-const ACTIVE_PROPERTY_FILTER = { isDeleted: false, status: 'ACTIVE' as const };
+const ACTIVE_PROPERTY_FILTER = { changes: { none: { isDeleted: true } }, status: 'ACTIVE' as const };
 
 /** Format a conservative count using a trailing zero, with zero kept exact. */
 function formatApproximateCount(count: number): string {

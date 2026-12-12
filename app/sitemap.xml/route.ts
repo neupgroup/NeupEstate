@@ -10,7 +10,7 @@ function xmlEscape(value: string): string {
 
 // Handle the GET request and return the requested resource.
 export async function GET(request: Request) {
-  const listingCount = await prisma.listing.count({ where: { isApproved: true, isDeleted: false } });
+  const listingCount = await prisma.listing.count({ where: { isApproved: true, changes: { none: { isDeleted: true } } } });
 
   // Divide the listing count into sitemap-sized groups and keep one group for empty sites.
   const listingSitemaps = Array.from({ length: Math.max(1, Math.ceil(listingCount / PAGE_SIZE)) }, (_, i) => `/sitemap/listings-${i + 1}.xml`);

@@ -79,8 +79,8 @@ export async function saveStagedListingSection(input: { slug: string; accountId:
       const width = typeof data.width === 'number' ? data.width : null;
       const type = typeof data.type === 'string' ? data.type : null;
       const directionFromProperty = typeof data.directionFromProperty === 'string' ? data.directionFromProperty : null;
-      await prisma.listingRoadDetail.deleteMany({ where: { listingsId: listing.id } });
-      if (width !== null || type || directionFromProperty) await prisma.listingRoadDetail.create({ data: { listingsId: listing.id, width, type, directionFromProperty } });
+      await prisma.listingRoad.deleteMany({ where: { listingId: listing.id } });
+      if (width !== null || type || directionFromProperty) await prisma.listingRoad.create({ data: { listingId: listing.id, width, type, directionFromProperty } });
       break;
     }
     case 'location': {

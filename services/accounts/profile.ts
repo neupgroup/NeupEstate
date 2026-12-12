@@ -74,7 +74,7 @@ export async function getAccountProfile(id: string) {
   const [propertyCount, associatedAgencies, agentContact, agencyContact] = await Promise.all([
     prisma.listing.count({
       where: {
-        isDeleted: false,
+        changes: { none: { isDeleted: true } },
         status: 'ACTIVE',
         representatives: { some: { representativeId: id } },
       },
