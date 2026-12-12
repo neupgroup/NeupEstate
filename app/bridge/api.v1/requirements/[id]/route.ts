@@ -62,9 +62,10 @@ function isUnauthorized(error: unknown): boolean {
 export async function GET(_request: NextRequest, { params }: Context) {
   try {
     const { id } = await params;
-    const data = await prisma.requirement.findUnique({ where: { id } });
-    if (!data) return NextResponse.json({ success: false, error: 'Requirement not found.' }, { status: 404 });
-    return NextResponse.json({ data });
+    const record = await prisma.requirement.findUnique({ where: { id }, include: { accounts: { select: { accountId: true } } } });
+    if (!record) return NextResponse.json({ success: false, error: 'Requirement not found.' }, { status: 404 });
+    const { accounts, ...requirement } = record;
+    return NextResponse.json({ data: { ...requirement, userId: accounts[0]?.accountId ?? '' } });
   } catch (error) {
     return NextResponse.json({ success: false, error: 'Internal server error.' }, { status: 500 });
   }
@@ -86,10 +87,12 @@ export async function PATCH(request: NextRequest, { params }: Context) {
       return NextResponse.json({ success: false, error: 'Invalid requirement.', details: parsed.error.flatten().fieldErrors }, { status: 400 });
     }
     const { userId: _ignoredUserId, ...data } = parsed.data;
-    const result = await prisma.requirement.updateMany({ where: { id, userId }, data });
+    const result = await prisma.requirement.updateMany({ where: { id, accounts: { some: { accountId: userId } } }, data });
     if (result.count === 0) return NextResponse.json({ success: false, error: 'Requirement not found.' }, { status: 404 });
-    const updated = await prisma.requirement.findUnique({ where: { id } });
-    return NextResponse.json({ success: true, data: updated });
+    const updated = await prisma.requirement.findUnique({ where: { id }, include: { accounts: { select: { accountId: true } } } });
+    if (!updated) return NextResponse.json({ success: false, error: 'Requirement not found.' }, { status: 404 });
+    const { accounts, ...requirement } = updated;
+    return NextResponse.json({ success: true, data: { ...requirement, userId: accounts[0]?.accountId ?? '' } });
   } catch (error) {
     const status = isUnauthorized(error) ? 401 : 500;
     return NextResponse.json({ success: false, error: status === 401 ? 'Authentication required.' : 'Internal server error.' }, { status });
@@ -101,8 +104,12 @@ export async function DELETE(_request: NextRequest, { params }: Context) {
   try {
     const userId = await requireIdentity();
     const { id } = await params;
-    const result = await prisma.requirement.deleteMany({ where: { id, userId } });
-    if (result.count === 0) return NextResponse.json({ success: false, error: 'Requirement not found.' }, { status: 404 });
+    const requirement = await prisma.requirement.findFirst({ where: { id, accounts: { some: { accountId: userId } } }, select: { id: true } });
+    if (!requirement) return NextResponse.json({ success: false, error: 'Requirement not found.' }, { status: 404 });
+    await prisma.$transaction([
+      prisma.accountRequirement.deleteMany({ where: { requirementId: id } }),
+      prisma.requirement.delete({ where: { id } }),
+    ]);
     return NextResponse.json({ success: true, id });
   } catch (error) {
     const status = isUnauthorized(error) ? 401 : 500;

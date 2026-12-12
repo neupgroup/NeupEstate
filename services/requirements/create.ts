@@ -5,18 +5,11 @@ import type { CreateRequirementFormValues } from '@/types';
 
 export async function createRequirement(data: CreateRequirementFormValues): Promise<string> {
   try {
+    const { userId, ...requirementData } = data;
     const requirement = await prisma.requirement.create({
       data: {
-        userId: data.userId || '',
-        minBudget: data.minBudget,
-        maxBudget: data.maxBudget,
-        location: data.location,
-        propertyType: data.propertyType || [],
-        purpose: data.purpose,
-        urgency: data.urgency,
-        requiredTime: data.requiredTime,
-        paymentMethod: data.paymentMethod || [],
-        loan: data.loan || false,
+        ...requirementData,
+        accounts: userId ? { create: { account: { connect: { id: userId } } } } : undefined,
       },
       select: { id: true },
     });

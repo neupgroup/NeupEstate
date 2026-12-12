@@ -91,11 +91,12 @@ export async function GET(request: NextRequest) {
     }
     const userId = postedBy === 'me' ? await requireIdentity() : undefined;
     const { limit, offset } = getPagination(request);
-    const where = userId ? { userId } : {};
-    const [data, total] = await Promise.all([
-      prisma.requirement.findMany({ where, orderBy: { createdAt: 'desc' }, skip: offset, take: limit }),
+    const where = userId ? { accounts: { some: { accountId: userId } } } : {};
+    const [requirements, total] = await Promise.all([
+      prisma.requirement.findMany({ where, include: { accounts: { select: { accountId: true } } }, orderBy: { createdAt: 'desc' }, skip: offset, take: limit }),
       prisma.requirement.count({ where }),
     ]);
+    const data = requirements.map(({ accounts, ...requirement }) => ({ ...requirement, userId: accounts[0]?.accountId ?? '' }));
     return NextResponse.json({ data, pagination: { limit, offset, total, hasMore: offset + data.length < total } });
   } catch (error) {
     const status = isUnauthorized(error) ? 401 : 500;
@@ -118,7 +119,13 @@ export async function POST(request: NextRequest) {
     if (!parsed.success) {
       return NextResponse.json({ success: false, error: 'Invalid requirement.', details: parsed.error.flatten().fieldErrors }, { status: 400 });
     }
-    const data = await prisma.requirement.create({ data: { ...parsed.data, userId } });
+    const { userId: _ignoredUserId, ...requirementData } = parsed.data;
+    const created = await prisma.requirement.create({
+      data: { ...requirementData, accounts: { create: { account: { connect: { id: userId } } } } },
+      include: { accounts: { select: { accountId: true } } },
+    });
+    const { accounts, ...requirement } = created;
+    const data = { ...requirement, userId: accounts[0]?.accountId ?? '' };
     return NextResponse.json({ success: true, data }, { status: 201 });
   } catch (error) {
     const unauthorized = isUnauthorized(error);

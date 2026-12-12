@@ -55,7 +55,7 @@ export async function upsertRequirementAction(
     if (requirementId) {
       stage = 'verify ownership';
       const ownedRequirement = await prisma.requirement.findFirst({
-        where: { id: requirementId, userId: actorId },
+        where: { id: requirementId, accounts: { some: { accountId: actorId } } },
         select: { id: true },
       });
       if (!ownedRequirement) return { success: false, error: 'Requirement not found.' };

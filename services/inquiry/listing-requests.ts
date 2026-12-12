@@ -9,9 +9,10 @@ import type { ListingRequest, CreateListingRequestFormValues } from '@/types';
 export async function createListingRequest(data: CreateListingRequestFormValues): Promise<string> {
 
     try {
+        const { submittedBy, ...requestData } = data;
         const request = await prisma.requirement.create({
             data: {
-                userId: data.submittedBy ?? '',
+                ...requestData,
                 requestName: data.name,
                 requestEmail: data.email,
                 requestPhone: data.phone,
@@ -22,6 +23,7 @@ export async function createListingRequest(data: CreateListingRequestFormValues)
                 minBathrooms: data.bathrooms,
                 requestRemarks: data.remarks,
                 requestStatus: 'new',
+                accounts: submittedBy ? { create: { account: { connect: { id: submittedBy } } } } : undefined,
             },
         });
         return request.id;
@@ -35,6 +37,7 @@ export async function getListingRequests({ limit = 20, offset = 0 }: { limit?: n
     try {
         const requests = await prisma.requirement.findMany({
             where: { requestStatus: { not: null } },
+            include: { accounts: { select: { accountId: true } } },
             orderBy: { createdAt: 'desc' },
             take: limit,
             skip: offset,
@@ -50,7 +53,7 @@ export async function getListingRequests({ limit = 20, offset = 0 }: { limit?: n
             bathrooms: r.minBathrooms ?? undefined,
             budget: r.maxBudget ?? undefined,
             remarks: r.requestRemarks ?? undefined,
-            submittedBy: r.userId,
+            submittedBy: r.accounts[0]?.accountId,
             status: r.requestStatus as ListingRequest['status'],
             createdAt: r.createdAt.toISOString(),
         }));
