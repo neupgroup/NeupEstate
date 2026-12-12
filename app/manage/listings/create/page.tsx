@@ -366,7 +366,7 @@ export default function CreateListingPage() {
                 const currentStep = stepKeys[fromIndex];
                 const section = currentStep === 'spacings' ? 'details_spacings'
                     : currentStep === 'construction' ? 'details_construction'
-                    : currentStep === 'features' ? 'details'
+                    : currentStep === 'features' ? 'propertySpecifics'
                     : currentStep;
                 const sectionData: Record<string, unknown> = currentStep === 'details'
                     ? { details: { area: values.area, facing: values.facing, floors: values.floors, landDetails: values.landDetails, apartmentDetails: values.apartmentDetails } }
@@ -382,7 +382,7 @@ export default function CreateListingPage() {
                     : currentStep === 'listing-profile' ? { listingAgentAccountId: values.listingAgentAccountId }
                     : currentStep === 'titile_description' ? { title: values.title, description: values.description }
                     : {};
-                if (['details', 'details_construction', 'road_access', 'location', 'details_spacings', 'pricing', 'media', 'owners', 'documents', 'listing-profile', 'titile_description'].includes(section)) {
+                if (['propertySpecifics', 'details_construction', 'road_access', 'location', 'details_spacings', 'pricing', 'media', 'owners', 'documents', 'listing-profile', 'titile_description'].includes(section)) {
                     const response = await fetch(`${process.env.NEXT_PUBLIC_APP_BASEPATH ?? ''}/bridge/api.v1/listings/${encodeURIComponent(stagedListingSlug)}/${section}`, {
                         method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ data: sectionData }),
                     });

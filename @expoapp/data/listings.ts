@@ -31,7 +31,7 @@ export type ListingLocationSuggestions = { center: { lat: number; lng: number };
 export type ListingCreationPayload = {
   basics: { type: string; nature: string[]; purpose: string };
   media: { type: string; meta: Record<string, unknown> | string; resource: string; alt?: string }[];
-  details: Record<string, unknown>;
+  propertySpecifics: { subType?: string; [key: string]: unknown };
   spacings: Record<string, unknown>;
   roadAccess: Record<string, unknown>;
   location: { id: string; geo?: { latitude: number; longitude: number }; structured?: Record<string, unknown> };

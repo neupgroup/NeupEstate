@@ -22,13 +22,16 @@ decimal digits). Fields may also include a `section`, `unit`, `format`, and enum
 listing's `priceCurrency` column.
 
 POST with `mode=createListing` accepts the complete section-based listing
-payload (`basics`, `media`, `details`, `spacings`, `roadAccess`, `location`,
+payload (`basics`, `media`, `propertySpecifics`, `spacings`, `roadAccess`, `location`,
 `pricing`, and `listingCopy`) and submits it directly for review. At least one
 media item is required; its resource must be an uploaded approved-host URL.
+`basics.type` is one of `House`, `Land`, `Apartment`, or `Space`; subtype values
+such as `Bungalow`, `Duplex`, `Penthouse`, or `Shop Space` belong in
+`propertySpecifics.subType` and are persisted in the listing's `subType` JSONB field.
 
 POST with `purpose`, `type`, and `category` creates an authenticated staged
 listing and returns its canonical `--id` identifier. Save its sections with
-PATCH `/bridge/api.v1/listings/[slug]/[section]`, using `media`, `details`,
+PATCH `/bridge/api.v1/listings/[slug]/[section]`, using `media`, `propertySpecifics`,
 `details_construction`, `details_spacings`, `road_access`, `location`,
 `pricing`, or `titile_description`. Each PATCH accepts `{ "data": { ... } }`.
 

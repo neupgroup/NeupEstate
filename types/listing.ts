@@ -35,6 +35,7 @@ export const ListingPurposeSchema = z.preprocess(
 );
 export const ListingPurposesSchema = z.array(z.enum(ListingPurposeOptions)).min(1, "Please select at least one purpose.");
 export const ListingCategorySchema = z.enum(['House', 'Bungalow', 'Villa', 'Multiplex', 'Land', 'Apartment', 'Penthouse', 'Commercial Space', 'Shop Space', 'Flat']);
+export const ListingBaseTypeSchema = z.enum(['House', 'Land', 'Apartment', 'Space']);
 export const ListingUsageTypeSchema = z.enum(['Residential', 'Semi-Commercial', 'Commercial', 'Industrial', 'Agricultural']);
 export const LandFacingSchema = z.enum(['North', 'South', 'East', 'West', 'North-East', 'North-West', 'South-East', 'South-West']);
 
@@ -304,6 +305,7 @@ export interface Listing {
     buildCompleted?: string;
     purpose: z.infer<typeof ListingPurposeSchema>;
     category: z.infer<typeof ListingCategorySchema>;
+    subType?: string;
     type: z.infer<typeof ListingUsageTypeSchema>;
     images: string[];
     amenities: string[];
@@ -361,6 +363,7 @@ export const CreateListingSchema = z.object({
     ),
     purpose: ListingPurposeSchema,
     category: ListingCategorySchema,
+    subType: z.string().trim().min(1).optional(),
     types: z.array(ListingUsageTypeSchema).min(1, "Please select at least one property nature."),
 
     // Property Details
@@ -450,7 +453,7 @@ export type UpdateListingFormValues = CreateListingFormValues;
 
 export const ListingCreationPayloadSchema = z.object({
     basics: z.object({
-        type: ListingCategorySchema,
+        type: ListingBaseTypeSchema,
         nature: z.array(ListingUsageTypeSchema).min(1),
         purpose: ListingPurposeSchema,
     }),
@@ -460,7 +463,7 @@ export const ListingCreationPayloadSchema = z.object({
         resource: z.string().url(),
         alt: z.string().optional(),
     })).min(1, 'Select or capture at least one photo.'),
-    details: z.record(z.unknown()).default({}),
+    propertySpecifics: z.record(z.unknown()).default({}),
     spacings: z.record(z.unknown()).default({}),
     roadAccess: z.record(z.unknown()).default({}),
     location: z.object({

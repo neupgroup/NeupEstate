@@ -6,20 +6,9 @@
 
 GET returns the detailed public payload for one approved property. An authenticated listing owner
 can also read their own pending or draft property. The `slug` path parameter must be the canonical
-`slug--id` identifier. Use `representatives.*` to return the
-listing owner, agents, agency, and property owners. Select a subset with
-`representatives.listingOwner`, `representatives.agents`,
-`representatives.agent`, `representatives.agency`, or
-`representatives.owners`. `representatives.agents` includes supporting agents
-and includes the listing owner when that account is an agent;
-`representatives.agent` includes only the listing owner when that account is an
-agent. Representative entries include `id`, a `type`, and available names and
-images. Owner entries also include `accountId`, the account associated with the
-owner record. Agent entries also include a `role` identifying the listing owner
-or a supporting agent. Example request:
-`GET /bridge/api.v1/listings/modern-home--550e8400-e29b-41d4-a716-446655440000?include=representatives.*`.
-Example response:
-`{"success":true,"property":{"slug":"modern-home--550e8400-e29b-41d4-a716-446655440000","representatives":[{"id":"account-id","type":"agent","role":"listingOwner","name":"Agent Name","image":"https://example.com/agent.jpg"},{"id":"supporting-account-id","type":"agent","role":"supportingAgent","name":"Supporting Agent","image":"https://example.com/supporting-agent.jpg"},{"id":"agency-id","type":"agency","name":"Agency Name","image":"https://example.com/logo.jpg"},{"id":"owner-id","type":"owner","name":"Property Owner","isPrimaryOwner":true}]}}`.
+`slug--id` identifier. Property area and facing fields are returned under
+`propertySpecifics.builtUp`, grouped as `house`, `apartment`, `land`, and `space`.
+Documents, representatives, and change logs are omitted from this endpoint response.
 
 PATCH submits an edit request for the property identified by `slug`. DELETE removes the property identified by the canonical slug--id value. The body
 may include `accountId`, posting context fields, and a `property` or `data`
@@ -43,30 +32,10 @@ import { getListing } from '@/services/listings/single/get';
 import { requireIdentity } from '@/services/listings/action-helpers';
 import { requestListingChange as updateListing } from '@/services/listings/review';
 import { deleteListing } from '@/services/listings/review';
-import { getListingAgentRepresentatives } from '@/services/listings/representatives/agents';
-import { getListingAgencyRepresentative } from '@/services/listings/representatives/agencies';
-import { getListingOwnerRepresentatives } from '@/services/listings/representatives/owners';
 import { parseListingSlugId } from '@/services/listings/slug';
 
 export const dynamic = 'force-dynamic';
 type Context = { params: Promise<{ slug: string }> };
-
-type ListingRepresentativeSelection = {
-  all: boolean;
-  listingOwner: boolean;
-  agents: boolean;
-  agent: boolean;
-  agency: boolean;
-  owners: boolean;
-};
-const EMPTY_REPRESENTATIVE_SELECTION: ListingRepresentativeSelection = {
-  all: false,
-  listingOwner: false,
-  agents: false,
-  agent: false,
-  agency: false,
-  owners: false,
-};
 
 // Split the include expression into its top-level selections.
 function splitInclude(value: string): string[] {
@@ -94,25 +63,15 @@ function splitInclude(value: string): string[] {
 }
 
 // Validate property include selections and derive the requested fields.
-function parseListingIncludes(value?: string | null): { fields?: string[]; representatives: ListingRepresentativeSelection } {
-  if (!value) return { representatives: EMPTY_REPRESENTATIVE_SELECTION };
+function parseListingIncludes(value?: string | null): string[] | undefined {
+  if (!value) return undefined;
   const propertyFields: string[] = [];
-  const representatives = { ...EMPTY_REPRESENTATIVE_SELECTION };
   for (const selection of splitInclude(value)) {
-    if (selection === 'representatives.*') {
-      representatives.all = true;
-      continue;
-    }
     if (selection.startsWith('representatives.')) {
-      const representative = selection.slice('representatives.'.length) as Exclude<keyof ListingRepresentativeSelection, 'all'>;
-      if (!['listingOwner', 'agents', 'agent', 'agency', 'owners'].includes(representative)) {
-        throw new Error(`Unsupported representative selection: ${representative}`);
-      }
-      representatives[representative] = true;
-      continue;
+      throw new Error('Representatives are not returned by this endpoint.');
     }
     if (/^(agent|agents|listingAgent|supportingAgents|agency)(?:\.|\(|$)/.test(selection)) {
-      throw new Error(`Legacy include '${selection.split(/[.(]/, 1)[0]}' is no longer supported. Use representatives.*.`);
+      throw new Error(`Include '${selection.split(/[.(]/, 1)[0]}' is not supported by this endpoint.`);
     }
     const match = /^([A-Za-z][A-Za-z0-9_.]*)(?:\((.*)\))?$/.exec(selection);
     if (!match) throw new Error(`Invalid include selection: ${selection}`);
@@ -120,7 +79,42 @@ function parseListingIncludes(value?: string | null): { fields?: string[]; repre
     if (nested !== undefined) throw new Error(`Nested includes are not supported for ${field}.`);
     propertyFields.push(field);
   }
-  return { fields: propertyFields.length ? propertyFields : undefined, representatives };
+  return propertyFields.length ? propertyFields : undefined;
+}
+
+// Group area and facing values into the stable property-type-specific API response shape.
+function buildPropertySpecifics(property: Record<string, any>) {
+  const category = String(property.category ?? '').toLowerCase();
+  const type = category === 'land' ? 'land'
+    : ['apartment', 'penthouse', 'flat'].includes(category) ? 'apartment'
+      : ['commercial', 'commercial space', 'shop space', 'space'].includes(category) ? 'space'
+        : 'house';
+  const area = property.area ?? null;
+  const facing = property.facing ?? null;
+  const landDetails = property.landDetails && typeof property.landDetails === 'object' ? property.landDetails : {};
+  return {
+    ...(typeof property.subType === 'string' ? { subType: property.subType } : {}),
+    builtUp: {
+      house: {
+        propertyArea: type === 'house' ? area : null,
+        propertyFacing: type === 'house' ? facing : null,
+        landArea: type === 'house' ? landDetails.area ?? null : null,
+        landFacing: type === 'house' ? landDetails.facing ?? null : null,
+      },
+      apartment: {
+        propertyArea: type === 'apartment' ? area : null,
+        propertyFacing: type === 'apartment' ? facing : null,
+      },
+      land: {
+        landArea: type === 'land' ? landDetails.area ?? area : null,
+        landFacing: type === 'land' ? landDetails.facing ?? facing : null,
+      },
+      space: {
+        propertyArea: type === 'space' ? area : null,
+        propertyFacing: type === 'space' ? facing : null,
+      },
+    },
+  };
 }
 
 // Resolve a property code from supported query and header aliases.
@@ -150,10 +144,7 @@ const getHandler = async (req: NextRequest, context: Context) => {
     } catch (error) {
       return Response.json({ success: false, error: error instanceof Error ? error.message : 'Invalid include expression.' }, { status: 400 });
     }
-    const fields = [...new Set([
-      ...(includes.fields ?? []),
-      ...(includes.representatives.all || includes.representatives.owners ? ['owners'] : []),
-    ])];
+    const fields = [...new Set([...(includes ?? []), 'category', 'area', 'facing', 'landDetails', 'subType'])];
     let property = await getListing({ slug: parsedSlug ? slug : undefined, propertyCode, fields });
     if (!property && parsedSlug) {
       try {
@@ -164,7 +155,6 @@ const getHandler = async (req: NextRequest, context: Context) => {
       }
     }
     if (!property) return Response.json({ success: false, error: 'Property not found.' }, { status: 404 });
-    const supportingAgentIds = (property.details as any)?.supportingAgents ?? [];
     const canonicalSlug = typeof property.slug === 'string' ? property.slug : null;
     if (!canonicalSlug || !parseListingSlugId(canonicalSlug)) return Response.json({ success: false, error: 'A canonical slug--id listing identifier is required.' }, { status: 400 });
     const propertyFields = { ...property };
@@ -178,26 +168,17 @@ const getHandler = async (req: NextRequest, context: Context) => {
     delete propertyFields.agency;
     delete propertyFields.owner;
     delete propertyFields.owners;
-    const { representatives: representativeSelection } = includes;
-    const [agentRepresentatives, agencyRepresentatives, ownerRepresentatives] = await Promise.all([
-      getListingAgentRepresentatives({
-        slug: canonicalSlug,
-        listingOwnerId: typeof property.listingAgentId === 'string' ? property.listingAgentId : null,
-        supportingAgentIds: Array.isArray(supportingAgentIds) ? supportingAgentIds : [],
-        includeListingOwner: representativeSelection.all || representativeSelection.listingOwner,
-        includeAgents: representativeSelection.all || representativeSelection.agents || representativeSelection.agent,
-        includeSupportingAgents: representativeSelection.all || representativeSelection.agents,
-      }),
-      representativeSelection.all || representativeSelection.agency
-        ? getListingAgencyRepresentative(canonicalSlug)
-        : Promise.resolve([]),
-      representativeSelection.all || representativeSelection.owners
-        ? Promise.resolve(getListingOwnerRepresentatives(Array.isArray(property.owners) ? property.owners : []))
-        : Promise.resolve([]),
-    ]);
+    delete propertyFields.documents;
+    delete propertyFields.representatives;
+    delete propertyFields.changeLog;
+    delete propertyFields.details;
+    delete propertyFields.area;
+    delete propertyFields.facing;
+    delete propertyFields.landDetails;
+    delete propertyFields.subType;
     const responseListing = {
       ...propertyFields,
-      representatives: [...agentRepresentatives, ...agencyRepresentatives, ...ownerRepresentatives],
+      propertySpecifics: buildPropertySpecifics(property),
     };
     return Response.json({ success: true, listing: responseListing });
   }

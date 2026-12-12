@@ -78,6 +78,7 @@ export function mapTypeToEnum(value?: string | null): PropertyType {
     case 'land':
       return PROPERTY_TYPE.LAND;
     case 'commercial':
+    case 'space':
     case 'commercial space':
     case 'shop space':
       return PROPERTY_TYPE.COMMERCIAL;

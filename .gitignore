@@ -56,3 +56,5 @@ certificates
 # Neup standard sdk system.
 @neup
 @neup/*
+
+tempdata

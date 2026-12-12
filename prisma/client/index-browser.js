@@ -169,6 +169,7 @@ exports.Prisma.ListingScalarFieldEnum = {
   geoLocation: 'geoLocation',
   location: 'location',
   details: 'details',
+  subType: 'subType',
   distancing: 'distancing',
   earnings: 'earnings',
   metaTags: 'metaTags',
@@ -370,7 +371,6 @@ exports.Prisma.ReviewScalarFieldEnum = {
 
 exports.Prisma.RequirementScalarFieldEnum = {
   id: 'id',
-  userId: 'userId',
   minBudget: 'minBudget',
   maxBudget: 'maxBudget',
   location: 'location',
@@ -389,6 +389,18 @@ exports.Prisma.RequirementScalarFieldEnum = {
   requestStatus: 'requestStatus',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
+};
+
+exports.Prisma.LeadRequirementScalarFieldEnum = {
+  id: 'id',
+  leadId: 'leadId',
+  requirementId: 'requirementId'
+};
+
+exports.Prisma.AccountRequirementScalarFieldEnum = {
+  id: 'id',
+  accountId: 'accountId',
+  requirementId: 'requirementId'
 };
 
 exports.Prisma.NaturalSearchScalarFieldEnum = {
@@ -800,6 +812,8 @@ exports.Prisma.ModelName = {
   AgencyCustomization: 'AgencyCustomization',
   Review: 'Review',
   Requirement: 'Requirement',
+  LeadRequirement: 'LeadRequirement',
+  AccountRequirement: 'AccountRequirement',
   NaturalSearch: 'NaturalSearch',
   ListingsSaved: 'ListingsSaved',
   ListingsView: 'ListingsView',

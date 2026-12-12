@@ -1,15 +1,15 @@
 import { prisma } from '@neup/core/database/prisma';
-import { ListingCategorySchema, ListingPurposeSchema, ListingUsageTypeSchema } from '@/types/listing';
+import { ListingBaseTypeSchema, ListingPurposeSchema, ListingUsageTypeSchema } from '@/types/listing';
 import { mapPurposeToEnum, mapTypeToEnum } from '@/inapp/database/adapters';
 import { listingSlugWhere } from '@/services/listings/slug';
 
-const sectionNames = ['media', 'details', 'details_construction', 'details_spacings', 'road_access', 'location', 'pricing', 'owners', 'documents', 'listing-profile', 'titile_description'] as const;
+const sectionNames = ['media', 'propertySpecifics', 'details_construction', 'details_spacings', 'road_access', 'location', 'pricing', 'owners', 'documents', 'listing-profile', 'titile_description'] as const;
 export type ListingDraftSection = typeof sectionNames[number];
 
 // Create an owned, incomplete listing row and return its public slug--id identifier.
 export async function createStagedListing(input: { accountId: string; purpose: unknown; type: unknown; category: unknown }) {
   const purpose = ListingPurposeSchema.parse(input.purpose);
-  const category = ListingCategorySchema.parse(input.category);
+  const category = ListingBaseTypeSchema.parse(input.category);
   const type = ListingUsageTypeSchema.parse(input.type);
   const slug = '';
   const listing = await prisma.$transaction(async (transaction) => {
@@ -60,9 +60,12 @@ export async function saveStagedListingSection(input: { slug: string; accountId:
       await prisma.listing.update({ where: { id: listing.id }, data: { media: normalizedMedia as never } });
       break;
     }
-    case 'details':
+    case 'propertySpecifics':
     case 'details_construction':
-      await prisma.listing.update({ where: { id: listing.id }, data: { details: { ...details, ...(data.details && typeof data.details === 'object' ? data.details as object : data) } as never } });
+      await prisma.listing.update({ where: { id: listing.id }, data: {
+        ...(typeof data.subType === 'string' ? { subType: data.subType } : {}),
+        details: { ...details, ...(data.details && typeof data.details === 'object' ? data.details as object : Object.fromEntries(Object.entries(data).filter(([key]) => key !== 'subType'))) } as never,
+      } });
       break;
     case 'owners':
     case 'documents':

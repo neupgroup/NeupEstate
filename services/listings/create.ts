@@ -35,7 +35,7 @@ export {
 // Convert the shared section-based mobile/web payload into the validated listing form and submit it to the existing review workflow.
 export async function createListing(payload: ListingCreationPayload, context: ListingCreationContext) {
   const sections = ListingCreationPayloadSchema.parse(payload);
-  const details = sections.details;
+  const details = sections.propertySpecifics;
   const spacings = sections.spacings;
   const landDetails = isRecord(details.landDetails) ? details.landDetails : {};
   const apartmentDetails = isRecord(details.apartmentDetails) ? details.apartmentDetails : {};
@@ -45,11 +45,12 @@ export async function createListing(payload: ListingCreationPayload, context: Li
   };
   const formCandidate = {
     ...details,
+    ...(typeof details.subType === 'string' ? { subType: details.subType } : {}),
     ...spacings,
     title: sections.listingCopy.title,
     description: sections.listingCopy.description,
     purpose: sections.basics.purpose,
-    category: sections.basics.type,
+    category: sections.basics.type === 'Space' ? 'Commercial Space' : sections.basics.type,
     types: sections.basics.nature,
     images: sections.media.map(({ resource }) => resource),
     locationId: sections.location.id,

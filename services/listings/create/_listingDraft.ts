@@ -43,7 +43,7 @@ async function replaceDraftListingRepresentatives(listingId: string, formData: R
 export async function saveListingCreationDraft(listingId: string, formData: Record<string, unknown>, ownerId: string) {
   const data = { ...formData };
   const knownFields = new Set([
-    'title', 'description', 'category', 'type', 'purpose', 'status', 'images', 'media', 'pricing', 'location', 'locationId',
+    'title', 'description', 'category', 'type', 'purpose', 'status', 'images', 'media', 'pricing', 'location', 'locationId', 'subType',
     'latitude', 'longitude', 'amenities', 'metaTags', 'details', 'roadAccessDetails', 'distancing', 'earnings',
     'landDetails', 'plots', 'apartmentDetails', 'area', 'bedrooms', 'bathrooms', 'floors', 'kitchens',
     'livingRooms', 'diningRooms', 'carParkingSpots', 'bikeParkingSpots', 'furnished', 'buildYear', 'facing', 'roadAccess',
@@ -69,6 +69,7 @@ export async function saveListingCreationDraft(listingId: string, formData: Reco
     ...(typeof data.description === 'string' ? { description: data.description } : {}),
     ...(category ? { type: mapTypeToEnum(category) } : {}),
     ...(typeof data.purpose === 'string' ? { purpose: mapPurposeToEnum(data.purpose) } : {}),
+    ...(typeof data.subType === 'string' ? { subType: data.subType as Prisma.InputJsonValue } : {}),
     ...(Array.isArray(data.images) ? { media: data.images.map((url) => ({ type: 'image', url, alt: '' })) as Prisma.InputJsonValue } : {}),
     ...(typeof data.locationId === 'string' ? { location: data.locationId } : {}),
     ...(typeof data.latitude === 'number' && typeof data.longitude === 'number' ? { geoLocation: `${data.latitude},${data.longitude}`.slice(0, 63) } : {}),

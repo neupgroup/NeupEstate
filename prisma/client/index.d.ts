@@ -129,6 +129,16 @@ export type Review = $Result.DefaultSelection<Prisma.$ReviewPayload>
  */
 export type Requirement = $Result.DefaultSelection<Prisma.$RequirementPayload>
 /**
+ * Model LeadRequirement
+ * 
+ */
+export type LeadRequirement = $Result.DefaultSelection<Prisma.$LeadRequirementPayload>
+/**
+ * Model AccountRequirement
+ * 
+ */
+export type AccountRequirement = $Result.DefaultSelection<Prisma.$AccountRequirementPayload>
+/**
  * Model NaturalSearch
  * 
  */
@@ -771,6 +781,26 @@ export class PrismaClient<
     * ```
     */
   get requirement(): Prisma.RequirementDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.leadRequirement`: Exposes CRUD operations for the **LeadRequirement** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more LeadRequirements
+    * const leadRequirements = await prisma.leadRequirement.findMany()
+    * ```
+    */
+  get leadRequirement(): Prisma.LeadRequirementDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.accountRequirement`: Exposes CRUD operations for the **AccountRequirement** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more AccountRequirements
+    * const accountRequirements = await prisma.accountRequirement.findMany()
+    * ```
+    */
+  get accountRequirement(): Prisma.AccountRequirementDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.naturalSearch`: Exposes CRUD operations for the **NaturalSearch** model.
@@ -1488,6 +1518,8 @@ export namespace Prisma {
     AgencyCustomization: 'AgencyCustomization',
     Review: 'Review',
     Requirement: 'Requirement',
+    LeadRequirement: 'LeadRequirement',
+    AccountRequirement: 'AccountRequirement',
     NaturalSearch: 'NaturalSearch',
     ListingsSaved: 'ListingsSaved',
     ListingsView: 'ListingsView',
@@ -1529,7 +1561,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "location" | "account" | "activity" | "listing" | "listingCollection" | "accessCollection" | "listingCollectionProperty" | "propertyLink" | "listingHouse" | "listingApartment" | "propertyLandDetail" | "listingRoadDetail" | "listingCommercial" | "propertyOwner" | "listingsRepresentatives" | "listingsDocuments" | "listingChange" | "agency" | "agencyMap" | "agencyAgentMap" | "agencyCustomization" | "review" | "requirement" | "naturalSearch" | "listingsSaved" | "listingsView" | "lead" | "leadsContacts" | "leadsAssignments" | "leadsAssigned" | "leadsActivity" | "userPreference" | "mortgageRequest" | "salesRequest" | "visitRequest" | "sitemapEntry" | "inquiry" | "authzRole" | "roleCapability" | "authzAccountAccessGrant" | "authzAssetsAccessGrant" | "competitor" | "competitorSource" | "competitorPage" | "competitorListing" | "propertyCompetitionMap" | "competitorTracking" | "intelligenceMapping" | "intelligenceAlert"
+      modelProps: "location" | "account" | "activity" | "listing" | "listingCollection" | "accessCollection" | "listingCollectionProperty" | "propertyLink" | "listingHouse" | "listingApartment" | "propertyLandDetail" | "listingRoadDetail" | "listingCommercial" | "propertyOwner" | "listingsRepresentatives" | "listingsDocuments" | "listingChange" | "agency" | "agencyMap" | "agencyAgentMap" | "agencyCustomization" | "review" | "requirement" | "leadRequirement" | "accountRequirement" | "naturalSearch" | "listingsSaved" | "listingsView" | "lead" | "leadsContacts" | "leadsAssignments" | "leadsAssigned" | "leadsActivity" | "userPreference" | "mortgageRequest" | "salesRequest" | "visitRequest" | "sitemapEntry" | "inquiry" | "authzRole" | "roleCapability" | "authzAccountAccessGrant" | "authzAssetsAccessGrant" | "competitor" | "competitorSource" | "competitorPage" | "competitorListing" | "propertyCompetitionMap" | "competitorTracking" | "intelligenceMapping" | "intelligenceAlert"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -3232,6 +3264,154 @@ export namespace Prisma {
           count: {
             args: Prisma.RequirementCountArgs<ExtArgs>
             result: $Utils.Optional<RequirementCountAggregateOutputType> | number
+          }
+        }
+      }
+      LeadRequirement: {
+        payload: Prisma.$LeadRequirementPayload<ExtArgs>
+        fields: Prisma.LeadRequirementFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.LeadRequirementFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$LeadRequirementPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.LeadRequirementFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$LeadRequirementPayload>
+          }
+          findFirst: {
+            args: Prisma.LeadRequirementFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$LeadRequirementPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.LeadRequirementFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$LeadRequirementPayload>
+          }
+          findMany: {
+            args: Prisma.LeadRequirementFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$LeadRequirementPayload>[]
+          }
+          create: {
+            args: Prisma.LeadRequirementCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$LeadRequirementPayload>
+          }
+          createMany: {
+            args: Prisma.LeadRequirementCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.LeadRequirementCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$LeadRequirementPayload>[]
+          }
+          delete: {
+            args: Prisma.LeadRequirementDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$LeadRequirementPayload>
+          }
+          update: {
+            args: Prisma.LeadRequirementUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$LeadRequirementPayload>
+          }
+          deleteMany: {
+            args: Prisma.LeadRequirementDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.LeadRequirementUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.LeadRequirementUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$LeadRequirementPayload>[]
+          }
+          upsert: {
+            args: Prisma.LeadRequirementUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$LeadRequirementPayload>
+          }
+          aggregate: {
+            args: Prisma.LeadRequirementAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateLeadRequirement>
+          }
+          groupBy: {
+            args: Prisma.LeadRequirementGroupByArgs<ExtArgs>
+            result: $Utils.Optional<LeadRequirementGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.LeadRequirementCountArgs<ExtArgs>
+            result: $Utils.Optional<LeadRequirementCountAggregateOutputType> | number
+          }
+        }
+      }
+      AccountRequirement: {
+        payload: Prisma.$AccountRequirementPayload<ExtArgs>
+        fields: Prisma.AccountRequirementFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.AccountRequirementFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AccountRequirementPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.AccountRequirementFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AccountRequirementPayload>
+          }
+          findFirst: {
+            args: Prisma.AccountRequirementFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AccountRequirementPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.AccountRequirementFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AccountRequirementPayload>
+          }
+          findMany: {
+            args: Prisma.AccountRequirementFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AccountRequirementPayload>[]
+          }
+          create: {
+            args: Prisma.AccountRequirementCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AccountRequirementPayload>
+          }
+          createMany: {
+            args: Prisma.AccountRequirementCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.AccountRequirementCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AccountRequirementPayload>[]
+          }
+          delete: {
+            args: Prisma.AccountRequirementDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AccountRequirementPayload>
+          }
+          update: {
+            args: Prisma.AccountRequirementUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AccountRequirementPayload>
+          }
+          deleteMany: {
+            args: Prisma.AccountRequirementDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.AccountRequirementUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.AccountRequirementUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AccountRequirementPayload>[]
+          }
+          upsert: {
+            args: Prisma.AccountRequirementUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$AccountRequirementPayload>
+          }
+          aggregate: {
+            args: Prisma.AccountRequirementAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateAccountRequirement>
+          }
+          groupBy: {
+            args: Prisma.AccountRequirementGroupByArgs<ExtArgs>
+            result: $Utils.Optional<AccountRequirementGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.AccountRequirementCountArgs<ExtArgs>
+            result: $Utils.Optional<AccountRequirementCountAggregateOutputType> | number
           }
         }
       }
@@ -5290,6 +5470,8 @@ export namespace Prisma {
     agencyCustomization?: AgencyCustomizationOmit
     review?: ReviewOmit
     requirement?: RequirementOmit
+    leadRequirement?: LeadRequirementOmit
+    accountRequirement?: AccountRequirementOmit
     naturalSearch?: NaturalSearchOmit
     listingsSaved?: ListingsSavedOmit
     listingsView?: ListingsViewOmit
@@ -5449,6 +5631,7 @@ export namespace Prisma {
     propertyChangesByWorkingProfile: number
     listingRepresentatives: number
     collectionAccessRecords: number
+    requirements: number
   }
 
   export type AccountCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -5465,6 +5648,7 @@ export namespace Prisma {
     propertyChangesByWorkingProfile?: boolean | AccountCountOutputTypeCountPropertyChangesByWorkingProfileArgs
     listingRepresentatives?: boolean | AccountCountOutputTypeCountListingRepresentativesArgs
     collectionAccessRecords?: boolean | AccountCountOutputTypeCountCollectionAccessRecordsArgs
+    requirements?: boolean | AccountCountOutputTypeCountRequirementsArgs
   }
 
   // Custom InputTypes
@@ -5567,6 +5751,13 @@ export namespace Prisma {
    */
   export type AccountCountOutputTypeCountCollectionAccessRecordsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: AccessCollectionWhereInput
+  }
+
+  /**
+   * AccountCountOutputType without action
+   */
+  export type AccountCountOutputTypeCountRequirementsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AccountRequirementWhereInput
   }
 
 
@@ -5772,6 +5963,46 @@ export namespace Prisma {
 
 
   /**
+   * Count Type RequirementCountOutputType
+   */
+
+  export type RequirementCountOutputType = {
+    leads: number
+    accounts: number
+  }
+
+  export type RequirementCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    leads?: boolean | RequirementCountOutputTypeCountLeadsArgs
+    accounts?: boolean | RequirementCountOutputTypeCountAccountsArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * RequirementCountOutputType without action
+   */
+  export type RequirementCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RequirementCountOutputType
+     */
+    select?: RequirementCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * RequirementCountOutputType without action
+   */
+  export type RequirementCountOutputTypeCountLeadsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: LeadRequirementWhereInput
+  }
+
+  /**
+   * RequirementCountOutputType without action
+   */
+  export type RequirementCountOutputTypeCountAccountsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AccountRequirementWhereInput
+  }
+
+
+  /**
    * Count Type LeadCountOutputType
    */
 
@@ -5780,6 +6011,7 @@ export namespace Prisma {
     sharedLeads: number
     contacts: number
     propertyOwners: number
+    requirements: number
   }
 
   export type LeadCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -5787,6 +6019,7 @@ export namespace Prisma {
     sharedLeads?: boolean | LeadCountOutputTypeCountSharedLeadsArgs
     contacts?: boolean | LeadCountOutputTypeCountContactsArgs
     propertyOwners?: boolean | LeadCountOutputTypeCountPropertyOwnersArgs
+    requirements?: boolean | LeadCountOutputTypeCountRequirementsArgs
   }
 
   // Custom InputTypes
@@ -5826,6 +6059,13 @@ export namespace Prisma {
    */
   export type LeadCountOutputTypeCountPropertyOwnersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: PropertyOwnerWhereInput
+  }
+
+  /**
+   * LeadCountOutputType without action
+   */
+  export type LeadCountOutputTypeCountRequirementsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: LeadRequirementWhereInput
   }
 
 
@@ -7412,6 +7652,7 @@ export namespace Prisma {
     propertyChangesByWorkingProfile?: boolean | Account$propertyChangesByWorkingProfileArgs<ExtArgs>
     listingRepresentatives?: boolean | Account$listingRepresentativesArgs<ExtArgs>
     collectionAccessRecords?: boolean | Account$collectionAccessRecordsArgs<ExtArgs>
+    requirements?: boolean | Account$requirementsArgs<ExtArgs>
     _count?: boolean | AccountCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["account"]>
 
@@ -7475,6 +7716,7 @@ export namespace Prisma {
     propertyChangesByWorkingProfile?: boolean | Account$propertyChangesByWorkingProfileArgs<ExtArgs>
     listingRepresentatives?: boolean | Account$listingRepresentativesArgs<ExtArgs>
     collectionAccessRecords?: boolean | Account$collectionAccessRecordsArgs<ExtArgs>
+    requirements?: boolean | Account$requirementsArgs<ExtArgs>
     _count?: boolean | AccountCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type AccountIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -7501,6 +7743,7 @@ export namespace Prisma {
       propertyChangesByWorkingProfile: Prisma.$ListingChangePayload<ExtArgs>[]
       listingRepresentatives: Prisma.$ListingsRepresentativesPayload<ExtArgs>[]
       collectionAccessRecords: Prisma.$AccessCollectionPayload<ExtArgs>[]
+      requirements: Prisma.$AccountRequirementPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -7922,6 +8165,7 @@ export namespace Prisma {
     propertyChangesByWorkingProfile<T extends Account$propertyChangesByWorkingProfileArgs<ExtArgs> = {}>(args?: Subset<T, Account$propertyChangesByWorkingProfileArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ListingChangePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     listingRepresentatives<T extends Account$listingRepresentativesArgs<ExtArgs> = {}>(args?: Subset<T, Account$listingRepresentativesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ListingsRepresentativesPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     collectionAccessRecords<T extends Account$collectionAccessRecordsArgs<ExtArgs> = {}>(args?: Subset<T, Account$collectionAccessRecordsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AccessCollectionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    requirements<T extends Account$requirementsArgs<ExtArgs> = {}>(args?: Subset<T, Account$requirementsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AccountRequirementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -8691,6 +8935,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: AccessCollectionScalarFieldEnum | AccessCollectionScalarFieldEnum[]
+  }
+
+  /**
+   * Account.requirements
+   */
+  export type Account$requirementsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AccountRequirement
+     */
+    select?: AccountRequirementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AccountRequirement
+     */
+    omit?: AccountRequirementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AccountRequirementInclude<ExtArgs> | null
+    where?: AccountRequirementWhereInput
+    orderBy?: AccountRequirementOrderByWithRelationInput | AccountRequirementOrderByWithRelationInput[]
+    cursor?: AccountRequirementWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: AccountRequirementScalarFieldEnum | AccountRequirementScalarFieldEnum[]
   }
 
   /**
@@ -9803,6 +10071,7 @@ export namespace Prisma {
     geoLocation: number
     location: number
     details: number
+    subType: number
     distancing: number
     earnings: number
     metaTags: number
@@ -9887,6 +10156,7 @@ export namespace Prisma {
     geoLocation?: true
     location?: true
     details?: true
+    subType?: true
     distancing?: true
     earnings?: true
     metaTags?: true
@@ -10002,6 +10272,7 @@ export namespace Prisma {
     geoLocation: string | null
     location: string | null
     details: JsonValue | null
+    subType: JsonValue | null
     distancing: JsonValue | null
     earnings: JsonValue | null
     metaTags: string[]
@@ -10049,6 +10320,7 @@ export namespace Prisma {
     geoLocation?: boolean
     location?: boolean
     details?: boolean
+    subType?: boolean
     distancing?: boolean
     earnings?: boolean
     metaTags?: boolean
@@ -10094,6 +10366,7 @@ export namespace Prisma {
     geoLocation?: boolean
     location?: boolean
     details?: boolean
+    subType?: boolean
     distancing?: boolean
     earnings?: boolean
     metaTags?: boolean
@@ -10123,6 +10396,7 @@ export namespace Prisma {
     geoLocation?: boolean
     location?: boolean
     details?: boolean
+    subType?: boolean
     distancing?: boolean
     earnings?: boolean
     metaTags?: boolean
@@ -10152,6 +10426,7 @@ export namespace Prisma {
     geoLocation?: boolean
     location?: boolean
     details?: boolean
+    subType?: boolean
     distancing?: boolean
     earnings?: boolean
     metaTags?: boolean
@@ -10164,7 +10439,7 @@ export namespace Prisma {
     customId?: boolean
   }
 
-  export type ListingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "slug" | "title" | "description" | "media" | "type" | "purpose" | "status" | "priceBasis" | "priceCurrency" | "priceListed" | "priceNegotiable" | "geoLocation" | "location" | "details" | "distancing" | "earnings" | "metaTags" | "amenities" | "createdAt" | "updatedAt" | "isFeatured" | "isApproved" | "isDeleted" | "customId", ExtArgs["result"]["listing"]>
+  export type ListingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "slug" | "title" | "description" | "media" | "type" | "purpose" | "status" | "priceBasis" | "priceCurrency" | "priceListed" | "priceNegotiable" | "geoLocation" | "location" | "details" | "subType" | "distancing" | "earnings" | "metaTags" | "amenities" | "createdAt" | "updatedAt" | "isFeatured" | "isApproved" | "isDeleted" | "customId", ExtArgs["result"]["listing"]>
   export type ListingInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     locationRecord?: boolean | Listing$locationRecordArgs<ExtArgs>
     houseDetail?: boolean | Listing$houseDetailArgs<ExtArgs>
@@ -10227,6 +10502,7 @@ export namespace Prisma {
       geoLocation: string | null
       location: string | null
       details: Prisma.JsonValue | null
+      subType: Prisma.JsonValue | null
       distancing: Prisma.JsonValue | null
       earnings: Prisma.JsonValue | null
       metaTags: string[]
@@ -10691,6 +10967,7 @@ export namespace Prisma {
     readonly geoLocation: FieldRef<"Listing", 'String'>
     readonly location: FieldRef<"Listing", 'String'>
     readonly details: FieldRef<"Listing", 'Json'>
+    readonly subType: FieldRef<"Listing", 'Json'>
     readonly distancing: FieldRef<"Listing", 'Json'>
     readonly earnings: FieldRef<"Listing", 'Json'>
     readonly metaTags: FieldRef<"Listing", 'String[]'>
@@ -31699,7 +31976,6 @@ export namespace Prisma {
 
   export type RequirementMinAggregateOutputType = {
     id: string | null
-    userId: string | null
     minBudget: number | null
     maxBudget: number | null
     location: string | null
@@ -31720,7 +31996,6 @@ export namespace Prisma {
 
   export type RequirementMaxAggregateOutputType = {
     id: string | null
-    userId: string | null
     minBudget: number | null
     maxBudget: number | null
     location: string | null
@@ -31741,7 +32016,6 @@ export namespace Prisma {
 
   export type RequirementCountAggregateOutputType = {
     id: number
-    userId: number
     minBudget: number
     maxBudget: number
     location: number
@@ -31780,7 +32054,6 @@ export namespace Prisma {
 
   export type RequirementMinAggregateInputType = {
     id?: true
-    userId?: true
     minBudget?: true
     maxBudget?: true
     location?: true
@@ -31801,7 +32074,6 @@ export namespace Prisma {
 
   export type RequirementMaxAggregateInputType = {
     id?: true
-    userId?: true
     minBudget?: true
     maxBudget?: true
     location?: true
@@ -31822,7 +32094,6 @@ export namespace Prisma {
 
   export type RequirementCountAggregateInputType = {
     id?: true
-    userId?: true
     minBudget?: true
     maxBudget?: true
     location?: true
@@ -31932,7 +32203,6 @@ export namespace Prisma {
 
   export type RequirementGroupByOutputType = {
     id: string
-    userId: string
     minBudget: number | null
     maxBudget: number | null
     location: string | null
@@ -31974,7 +32244,6 @@ export namespace Prisma {
 
   export type RequirementSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
-    userId?: boolean
     minBudget?: boolean
     maxBudget?: boolean
     location?: boolean
@@ -31993,11 +32262,13 @@ export namespace Prisma {
     requestStatus?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    leads?: boolean | Requirement$leadsArgs<ExtArgs>
+    accounts?: boolean | Requirement$accountsArgs<ExtArgs>
+    _count?: boolean | RequirementCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["requirement"]>
 
   export type RequirementSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
-    userId?: boolean
     minBudget?: boolean
     maxBudget?: boolean
     location?: boolean
@@ -32020,7 +32291,6 @@ export namespace Prisma {
 
   export type RequirementSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
-    userId?: boolean
     minBudget?: boolean
     maxBudget?: boolean
     location?: boolean
@@ -32043,7 +32313,6 @@ export namespace Prisma {
 
   export type RequirementSelectScalar = {
     id?: boolean
-    userId?: boolean
     minBudget?: boolean
     maxBudget?: boolean
     location?: boolean
@@ -32064,14 +32333,23 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type RequirementOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "minBudget" | "maxBudget" | "location" | "propertyType" | "purpose" | "urgency" | "requiredTime" | "paymentMethod" | "loan" | "requestName" | "requestEmail" | "requestPhone" | "minBedrooms" | "minBathrooms" | "requestRemarks" | "requestStatus" | "createdAt" | "updatedAt", ExtArgs["result"]["requirement"]>
+  export type RequirementOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "minBudget" | "maxBudget" | "location" | "propertyType" | "purpose" | "urgency" | "requiredTime" | "paymentMethod" | "loan" | "requestName" | "requestEmail" | "requestPhone" | "minBedrooms" | "minBathrooms" | "requestRemarks" | "requestStatus" | "createdAt" | "updatedAt", ExtArgs["result"]["requirement"]>
+  export type RequirementInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    leads?: boolean | Requirement$leadsArgs<ExtArgs>
+    accounts?: boolean | Requirement$accountsArgs<ExtArgs>
+    _count?: boolean | RequirementCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type RequirementIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+  export type RequirementIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
 
   export type $RequirementPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "Requirement"
-    objects: {}
+    objects: {
+      leads: Prisma.$LeadRequirementPayload<ExtArgs>[]
+      accounts: Prisma.$AccountRequirementPayload<ExtArgs>[]
+    }
     scalars: $Extensions.GetPayloadResult<{
       id: string
-      userId: string
       minBudget: number | null
       maxBudget: number | null
       location: string | null
@@ -32484,6 +32762,8 @@ export namespace Prisma {
    */
   export interface Prisma__RequirementClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
+    leads<T extends Requirement$leadsArgs<ExtArgs> = {}>(args?: Subset<T, Requirement$leadsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$LeadRequirementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    accounts<T extends Requirement$accountsArgs<ExtArgs> = {}>(args?: Subset<T, Requirement$accountsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AccountRequirementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -32514,7 +32794,6 @@ export namespace Prisma {
    */
   interface RequirementFieldRefs {
     readonly id: FieldRef<"Requirement", 'String'>
-    readonly userId: FieldRef<"Requirement", 'String'>
     readonly minBudget: FieldRef<"Requirement", 'Int'>
     readonly maxBudget: FieldRef<"Requirement", 'Int'>
     readonly location: FieldRef<"Requirement", 'String'>
@@ -32550,6 +32829,10 @@ export namespace Prisma {
      */
     omit?: RequirementOmit<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RequirementInclude<ExtArgs> | null
+    /**
      * Filter, which Requirement to fetch.
      */
     where: RequirementWhereUniqueInput
@@ -32568,6 +32851,10 @@ export namespace Prisma {
      */
     omit?: RequirementOmit<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RequirementInclude<ExtArgs> | null
+    /**
      * Filter, which Requirement to fetch.
      */
     where: RequirementWhereUniqueInput
@@ -32585,6 +32872,10 @@ export namespace Prisma {
      * Omit specific fields from the Requirement
      */
     omit?: RequirementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RequirementInclude<ExtArgs> | null
     /**
      * Filter, which Requirement to fetch.
      */
@@ -32634,6 +32925,10 @@ export namespace Prisma {
      */
     omit?: RequirementOmit<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RequirementInclude<ExtArgs> | null
+    /**
      * Filter, which Requirement to fetch.
      */
     where?: RequirementWhereInput
@@ -32681,6 +32976,10 @@ export namespace Prisma {
      * Omit specific fields from the Requirement
      */
     omit?: RequirementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RequirementInclude<ExtArgs> | null
     /**
      * Filter, which Requirements to fetch.
      */
@@ -32730,6 +33029,10 @@ export namespace Prisma {
      */
     omit?: RequirementOmit<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RequirementInclude<ExtArgs> | null
+    /**
      * The data needed to create a Requirement.
      */
     data: XOR<RequirementCreateInput, RequirementUncheckedCreateInput>
@@ -32777,6 +33080,10 @@ export namespace Prisma {
      * Omit specific fields from the Requirement
      */
     omit?: RequirementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RequirementInclude<ExtArgs> | null
     /**
      * The data needed to update a Requirement.
      */
@@ -32844,6 +33151,10 @@ export namespace Prisma {
      */
     omit?: RequirementOmit<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RequirementInclude<ExtArgs> | null
+    /**
      * The filter to search for the Requirement to update in case it exists.
      */
     where: RequirementWhereUniqueInput
@@ -32870,6 +33181,10 @@ export namespace Prisma {
      */
     omit?: RequirementOmit<ExtArgs> | null
     /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RequirementInclude<ExtArgs> | null
+    /**
      * Filter which Requirement to delete.
      */
     where: RequirementWhereUniqueInput
@@ -32890,6 +33205,54 @@ export namespace Prisma {
   }
 
   /**
+   * Requirement.leads
+   */
+  export type Requirement$leadsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LeadRequirement
+     */
+    select?: LeadRequirementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the LeadRequirement
+     */
+    omit?: LeadRequirementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LeadRequirementInclude<ExtArgs> | null
+    where?: LeadRequirementWhereInput
+    orderBy?: LeadRequirementOrderByWithRelationInput | LeadRequirementOrderByWithRelationInput[]
+    cursor?: LeadRequirementWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: LeadRequirementScalarFieldEnum | LeadRequirementScalarFieldEnum[]
+  }
+
+  /**
+   * Requirement.accounts
+   */
+  export type Requirement$accountsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AccountRequirement
+     */
+    select?: AccountRequirementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AccountRequirement
+     */
+    omit?: AccountRequirementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AccountRequirementInclude<ExtArgs> | null
+    where?: AccountRequirementWhereInput
+    orderBy?: AccountRequirementOrderByWithRelationInput | AccountRequirementOrderByWithRelationInput[]
+    cursor?: AccountRequirementWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: AccountRequirementScalarFieldEnum | AccountRequirementScalarFieldEnum[]
+  }
+
+  /**
    * Requirement without action
    */
   export type RequirementDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -32901,6 +33264,2100 @@ export namespace Prisma {
      * Omit specific fields from the Requirement
      */
     omit?: RequirementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: RequirementInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model LeadRequirement
+   */
+
+  export type AggregateLeadRequirement = {
+    _count: LeadRequirementCountAggregateOutputType | null
+    _min: LeadRequirementMinAggregateOutputType | null
+    _max: LeadRequirementMaxAggregateOutputType | null
+  }
+
+  export type LeadRequirementMinAggregateOutputType = {
+    id: string | null
+    leadId: string | null
+    requirementId: string | null
+  }
+
+  export type LeadRequirementMaxAggregateOutputType = {
+    id: string | null
+    leadId: string | null
+    requirementId: string | null
+  }
+
+  export type LeadRequirementCountAggregateOutputType = {
+    id: number
+    leadId: number
+    requirementId: number
+    _all: number
+  }
+
+
+  export type LeadRequirementMinAggregateInputType = {
+    id?: true
+    leadId?: true
+    requirementId?: true
+  }
+
+  export type LeadRequirementMaxAggregateInputType = {
+    id?: true
+    leadId?: true
+    requirementId?: true
+  }
+
+  export type LeadRequirementCountAggregateInputType = {
+    id?: true
+    leadId?: true
+    requirementId?: true
+    _all?: true
+  }
+
+  export type LeadRequirementAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which LeadRequirement to aggregate.
+     */
+    where?: LeadRequirementWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of LeadRequirements to fetch.
+     */
+    orderBy?: LeadRequirementOrderByWithRelationInput | LeadRequirementOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: LeadRequirementWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` LeadRequirements from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` LeadRequirements.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned LeadRequirements
+    **/
+    _count?: true | LeadRequirementCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: LeadRequirementMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: LeadRequirementMaxAggregateInputType
+  }
+
+  export type GetLeadRequirementAggregateType<T extends LeadRequirementAggregateArgs> = {
+        [P in keyof T & keyof AggregateLeadRequirement]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateLeadRequirement[P]>
+      : GetScalarType<T[P], AggregateLeadRequirement[P]>
+  }
+
+
+
+
+  export type LeadRequirementGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: LeadRequirementWhereInput
+    orderBy?: LeadRequirementOrderByWithAggregationInput | LeadRequirementOrderByWithAggregationInput[]
+    by: LeadRequirementScalarFieldEnum[] | LeadRequirementScalarFieldEnum
+    having?: LeadRequirementScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: LeadRequirementCountAggregateInputType | true
+    _min?: LeadRequirementMinAggregateInputType
+    _max?: LeadRequirementMaxAggregateInputType
+  }
+
+  export type LeadRequirementGroupByOutputType = {
+    id: string
+    leadId: string
+    requirementId: string
+    _count: LeadRequirementCountAggregateOutputType | null
+    _min: LeadRequirementMinAggregateOutputType | null
+    _max: LeadRequirementMaxAggregateOutputType | null
+  }
+
+  type GetLeadRequirementGroupByPayload<T extends LeadRequirementGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<LeadRequirementGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof LeadRequirementGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], LeadRequirementGroupByOutputType[P]>
+            : GetScalarType<T[P], LeadRequirementGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type LeadRequirementSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    leadId?: boolean
+    requirementId?: boolean
+    lead?: boolean | LeadDefaultArgs<ExtArgs>
+    requirement?: boolean | RequirementDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["leadRequirement"]>
+
+  export type LeadRequirementSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    leadId?: boolean
+    requirementId?: boolean
+    lead?: boolean | LeadDefaultArgs<ExtArgs>
+    requirement?: boolean | RequirementDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["leadRequirement"]>
+
+  export type LeadRequirementSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    leadId?: boolean
+    requirementId?: boolean
+    lead?: boolean | LeadDefaultArgs<ExtArgs>
+    requirement?: boolean | RequirementDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["leadRequirement"]>
+
+  export type LeadRequirementSelectScalar = {
+    id?: boolean
+    leadId?: boolean
+    requirementId?: boolean
+  }
+
+  export type LeadRequirementOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "leadId" | "requirementId", ExtArgs["result"]["leadRequirement"]>
+  export type LeadRequirementInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    lead?: boolean | LeadDefaultArgs<ExtArgs>
+    requirement?: boolean | RequirementDefaultArgs<ExtArgs>
+  }
+  export type LeadRequirementIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    lead?: boolean | LeadDefaultArgs<ExtArgs>
+    requirement?: boolean | RequirementDefaultArgs<ExtArgs>
+  }
+  export type LeadRequirementIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    lead?: boolean | LeadDefaultArgs<ExtArgs>
+    requirement?: boolean | RequirementDefaultArgs<ExtArgs>
+  }
+
+  export type $LeadRequirementPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "LeadRequirement"
+    objects: {
+      lead: Prisma.$LeadPayload<ExtArgs>
+      requirement: Prisma.$RequirementPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      leadId: string
+      requirementId: string
+    }, ExtArgs["result"]["leadRequirement"]>
+    composites: {}
+  }
+
+  type LeadRequirementGetPayload<S extends boolean | null | undefined | LeadRequirementDefaultArgs> = $Result.GetResult<Prisma.$LeadRequirementPayload, S>
+
+  type LeadRequirementCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<LeadRequirementFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: LeadRequirementCountAggregateInputType | true
+    }
+
+  export interface LeadRequirementDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['LeadRequirement'], meta: { name: 'LeadRequirement' } }
+    /**
+     * Find zero or one LeadRequirement that matches the filter.
+     * @param {LeadRequirementFindUniqueArgs} args - Arguments to find a LeadRequirement
+     * @example
+     * // Get one LeadRequirement
+     * const leadRequirement = await prisma.leadRequirement.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends LeadRequirementFindUniqueArgs>(args: SelectSubset<T, LeadRequirementFindUniqueArgs<ExtArgs>>): Prisma__LeadRequirementClient<$Result.GetResult<Prisma.$LeadRequirementPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one LeadRequirement that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {LeadRequirementFindUniqueOrThrowArgs} args - Arguments to find a LeadRequirement
+     * @example
+     * // Get one LeadRequirement
+     * const leadRequirement = await prisma.leadRequirement.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends LeadRequirementFindUniqueOrThrowArgs>(args: SelectSubset<T, LeadRequirementFindUniqueOrThrowArgs<ExtArgs>>): Prisma__LeadRequirementClient<$Result.GetResult<Prisma.$LeadRequirementPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first LeadRequirement that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {LeadRequirementFindFirstArgs} args - Arguments to find a LeadRequirement
+     * @example
+     * // Get one LeadRequirement
+     * const leadRequirement = await prisma.leadRequirement.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends LeadRequirementFindFirstArgs>(args?: SelectSubset<T, LeadRequirementFindFirstArgs<ExtArgs>>): Prisma__LeadRequirementClient<$Result.GetResult<Prisma.$LeadRequirementPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first LeadRequirement that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {LeadRequirementFindFirstOrThrowArgs} args - Arguments to find a LeadRequirement
+     * @example
+     * // Get one LeadRequirement
+     * const leadRequirement = await prisma.leadRequirement.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends LeadRequirementFindFirstOrThrowArgs>(args?: SelectSubset<T, LeadRequirementFindFirstOrThrowArgs<ExtArgs>>): Prisma__LeadRequirementClient<$Result.GetResult<Prisma.$LeadRequirementPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more LeadRequirements that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {LeadRequirementFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all LeadRequirements
+     * const leadRequirements = await prisma.leadRequirement.findMany()
+     * 
+     * // Get first 10 LeadRequirements
+     * const leadRequirements = await prisma.leadRequirement.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const leadRequirementWithIdOnly = await prisma.leadRequirement.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends LeadRequirementFindManyArgs>(args?: SelectSubset<T, LeadRequirementFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$LeadRequirementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a LeadRequirement.
+     * @param {LeadRequirementCreateArgs} args - Arguments to create a LeadRequirement.
+     * @example
+     * // Create one LeadRequirement
+     * const LeadRequirement = await prisma.leadRequirement.create({
+     *   data: {
+     *     // ... data to create a LeadRequirement
+     *   }
+     * })
+     * 
+     */
+    create<T extends LeadRequirementCreateArgs>(args: SelectSubset<T, LeadRequirementCreateArgs<ExtArgs>>): Prisma__LeadRequirementClient<$Result.GetResult<Prisma.$LeadRequirementPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many LeadRequirements.
+     * @param {LeadRequirementCreateManyArgs} args - Arguments to create many LeadRequirements.
+     * @example
+     * // Create many LeadRequirements
+     * const leadRequirement = await prisma.leadRequirement.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends LeadRequirementCreateManyArgs>(args?: SelectSubset<T, LeadRequirementCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many LeadRequirements and returns the data saved in the database.
+     * @param {LeadRequirementCreateManyAndReturnArgs} args - Arguments to create many LeadRequirements.
+     * @example
+     * // Create many LeadRequirements
+     * const leadRequirement = await prisma.leadRequirement.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many LeadRequirements and only return the `id`
+     * const leadRequirementWithIdOnly = await prisma.leadRequirement.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends LeadRequirementCreateManyAndReturnArgs>(args?: SelectSubset<T, LeadRequirementCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$LeadRequirementPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a LeadRequirement.
+     * @param {LeadRequirementDeleteArgs} args - Arguments to delete one LeadRequirement.
+     * @example
+     * // Delete one LeadRequirement
+     * const LeadRequirement = await prisma.leadRequirement.delete({
+     *   where: {
+     *     // ... filter to delete one LeadRequirement
+     *   }
+     * })
+     * 
+     */
+    delete<T extends LeadRequirementDeleteArgs>(args: SelectSubset<T, LeadRequirementDeleteArgs<ExtArgs>>): Prisma__LeadRequirementClient<$Result.GetResult<Prisma.$LeadRequirementPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one LeadRequirement.
+     * @param {LeadRequirementUpdateArgs} args - Arguments to update one LeadRequirement.
+     * @example
+     * // Update one LeadRequirement
+     * const leadRequirement = await prisma.leadRequirement.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends LeadRequirementUpdateArgs>(args: SelectSubset<T, LeadRequirementUpdateArgs<ExtArgs>>): Prisma__LeadRequirementClient<$Result.GetResult<Prisma.$LeadRequirementPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more LeadRequirements.
+     * @param {LeadRequirementDeleteManyArgs} args - Arguments to filter LeadRequirements to delete.
+     * @example
+     * // Delete a few LeadRequirements
+     * const { count } = await prisma.leadRequirement.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends LeadRequirementDeleteManyArgs>(args?: SelectSubset<T, LeadRequirementDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more LeadRequirements.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {LeadRequirementUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many LeadRequirements
+     * const leadRequirement = await prisma.leadRequirement.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends LeadRequirementUpdateManyArgs>(args: SelectSubset<T, LeadRequirementUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more LeadRequirements and returns the data updated in the database.
+     * @param {LeadRequirementUpdateManyAndReturnArgs} args - Arguments to update many LeadRequirements.
+     * @example
+     * // Update many LeadRequirements
+     * const leadRequirement = await prisma.leadRequirement.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more LeadRequirements and only return the `id`
+     * const leadRequirementWithIdOnly = await prisma.leadRequirement.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends LeadRequirementUpdateManyAndReturnArgs>(args: SelectSubset<T, LeadRequirementUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$LeadRequirementPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one LeadRequirement.
+     * @param {LeadRequirementUpsertArgs} args - Arguments to update or create a LeadRequirement.
+     * @example
+     * // Update or create a LeadRequirement
+     * const leadRequirement = await prisma.leadRequirement.upsert({
+     *   create: {
+     *     // ... data to create a LeadRequirement
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the LeadRequirement we want to update
+     *   }
+     * })
+     */
+    upsert<T extends LeadRequirementUpsertArgs>(args: SelectSubset<T, LeadRequirementUpsertArgs<ExtArgs>>): Prisma__LeadRequirementClient<$Result.GetResult<Prisma.$LeadRequirementPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of LeadRequirements.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {LeadRequirementCountArgs} args - Arguments to filter LeadRequirements to count.
+     * @example
+     * // Count the number of LeadRequirements
+     * const count = await prisma.leadRequirement.count({
+     *   where: {
+     *     // ... the filter for the LeadRequirements we want to count
+     *   }
+     * })
+    **/
+    count<T extends LeadRequirementCountArgs>(
+      args?: Subset<T, LeadRequirementCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], LeadRequirementCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a LeadRequirement.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {LeadRequirementAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends LeadRequirementAggregateArgs>(args: Subset<T, LeadRequirementAggregateArgs>): Prisma.PrismaPromise<GetLeadRequirementAggregateType<T>>
+
+    /**
+     * Group by LeadRequirement.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {LeadRequirementGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends LeadRequirementGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: LeadRequirementGroupByArgs['orderBy'] }
+        : { orderBy?: LeadRequirementGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, LeadRequirementGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetLeadRequirementGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the LeadRequirement model
+   */
+  readonly fields: LeadRequirementFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for LeadRequirement.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__LeadRequirementClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    lead<T extends LeadDefaultArgs<ExtArgs> = {}>(args?: Subset<T, LeadDefaultArgs<ExtArgs>>): Prisma__LeadClient<$Result.GetResult<Prisma.$LeadPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    requirement<T extends RequirementDefaultArgs<ExtArgs> = {}>(args?: Subset<T, RequirementDefaultArgs<ExtArgs>>): Prisma__RequirementClient<$Result.GetResult<Prisma.$RequirementPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the LeadRequirement model
+   */
+  interface LeadRequirementFieldRefs {
+    readonly id: FieldRef<"LeadRequirement", 'String'>
+    readonly leadId: FieldRef<"LeadRequirement", 'String'>
+    readonly requirementId: FieldRef<"LeadRequirement", 'String'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * LeadRequirement findUnique
+   */
+  export type LeadRequirementFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LeadRequirement
+     */
+    select?: LeadRequirementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the LeadRequirement
+     */
+    omit?: LeadRequirementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LeadRequirementInclude<ExtArgs> | null
+    /**
+     * Filter, which LeadRequirement to fetch.
+     */
+    where: LeadRequirementWhereUniqueInput
+  }
+
+  /**
+   * LeadRequirement findUniqueOrThrow
+   */
+  export type LeadRequirementFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LeadRequirement
+     */
+    select?: LeadRequirementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the LeadRequirement
+     */
+    omit?: LeadRequirementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LeadRequirementInclude<ExtArgs> | null
+    /**
+     * Filter, which LeadRequirement to fetch.
+     */
+    where: LeadRequirementWhereUniqueInput
+  }
+
+  /**
+   * LeadRequirement findFirst
+   */
+  export type LeadRequirementFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LeadRequirement
+     */
+    select?: LeadRequirementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the LeadRequirement
+     */
+    omit?: LeadRequirementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LeadRequirementInclude<ExtArgs> | null
+    /**
+     * Filter, which LeadRequirement to fetch.
+     */
+    where?: LeadRequirementWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of LeadRequirements to fetch.
+     */
+    orderBy?: LeadRequirementOrderByWithRelationInput | LeadRequirementOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for LeadRequirements.
+     */
+    cursor?: LeadRequirementWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` LeadRequirements from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` LeadRequirements.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of LeadRequirements.
+     */
+    distinct?: LeadRequirementScalarFieldEnum | LeadRequirementScalarFieldEnum[]
+  }
+
+  /**
+   * LeadRequirement findFirstOrThrow
+   */
+  export type LeadRequirementFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LeadRequirement
+     */
+    select?: LeadRequirementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the LeadRequirement
+     */
+    omit?: LeadRequirementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LeadRequirementInclude<ExtArgs> | null
+    /**
+     * Filter, which LeadRequirement to fetch.
+     */
+    where?: LeadRequirementWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of LeadRequirements to fetch.
+     */
+    orderBy?: LeadRequirementOrderByWithRelationInput | LeadRequirementOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for LeadRequirements.
+     */
+    cursor?: LeadRequirementWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` LeadRequirements from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` LeadRequirements.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of LeadRequirements.
+     */
+    distinct?: LeadRequirementScalarFieldEnum | LeadRequirementScalarFieldEnum[]
+  }
+
+  /**
+   * LeadRequirement findMany
+   */
+  export type LeadRequirementFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LeadRequirement
+     */
+    select?: LeadRequirementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the LeadRequirement
+     */
+    omit?: LeadRequirementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LeadRequirementInclude<ExtArgs> | null
+    /**
+     * Filter, which LeadRequirements to fetch.
+     */
+    where?: LeadRequirementWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of LeadRequirements to fetch.
+     */
+    orderBy?: LeadRequirementOrderByWithRelationInput | LeadRequirementOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing LeadRequirements.
+     */
+    cursor?: LeadRequirementWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` LeadRequirements from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` LeadRequirements.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of LeadRequirements.
+     */
+    distinct?: LeadRequirementScalarFieldEnum | LeadRequirementScalarFieldEnum[]
+  }
+
+  /**
+   * LeadRequirement create
+   */
+  export type LeadRequirementCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LeadRequirement
+     */
+    select?: LeadRequirementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the LeadRequirement
+     */
+    omit?: LeadRequirementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LeadRequirementInclude<ExtArgs> | null
+    /**
+     * The data needed to create a LeadRequirement.
+     */
+    data: XOR<LeadRequirementCreateInput, LeadRequirementUncheckedCreateInput>
+  }
+
+  /**
+   * LeadRequirement createMany
+   */
+  export type LeadRequirementCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many LeadRequirements.
+     */
+    data: LeadRequirementCreateManyInput | LeadRequirementCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * LeadRequirement createManyAndReturn
+   */
+  export type LeadRequirementCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LeadRequirement
+     */
+    select?: LeadRequirementSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the LeadRequirement
+     */
+    omit?: LeadRequirementOmit<ExtArgs> | null
+    /**
+     * The data used to create many LeadRequirements.
+     */
+    data: LeadRequirementCreateManyInput | LeadRequirementCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LeadRequirementIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * LeadRequirement update
+   */
+  export type LeadRequirementUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LeadRequirement
+     */
+    select?: LeadRequirementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the LeadRequirement
+     */
+    omit?: LeadRequirementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LeadRequirementInclude<ExtArgs> | null
+    /**
+     * The data needed to update a LeadRequirement.
+     */
+    data: XOR<LeadRequirementUpdateInput, LeadRequirementUncheckedUpdateInput>
+    /**
+     * Choose, which LeadRequirement to update.
+     */
+    where: LeadRequirementWhereUniqueInput
+  }
+
+  /**
+   * LeadRequirement updateMany
+   */
+  export type LeadRequirementUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update LeadRequirements.
+     */
+    data: XOR<LeadRequirementUpdateManyMutationInput, LeadRequirementUncheckedUpdateManyInput>
+    /**
+     * Filter which LeadRequirements to update
+     */
+    where?: LeadRequirementWhereInput
+    /**
+     * Limit how many LeadRequirements to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * LeadRequirement updateManyAndReturn
+   */
+  export type LeadRequirementUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LeadRequirement
+     */
+    select?: LeadRequirementSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the LeadRequirement
+     */
+    omit?: LeadRequirementOmit<ExtArgs> | null
+    /**
+     * The data used to update LeadRequirements.
+     */
+    data: XOR<LeadRequirementUpdateManyMutationInput, LeadRequirementUncheckedUpdateManyInput>
+    /**
+     * Filter which LeadRequirements to update
+     */
+    where?: LeadRequirementWhereInput
+    /**
+     * Limit how many LeadRequirements to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LeadRequirementIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * LeadRequirement upsert
+   */
+  export type LeadRequirementUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LeadRequirement
+     */
+    select?: LeadRequirementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the LeadRequirement
+     */
+    omit?: LeadRequirementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LeadRequirementInclude<ExtArgs> | null
+    /**
+     * The filter to search for the LeadRequirement to update in case it exists.
+     */
+    where: LeadRequirementWhereUniqueInput
+    /**
+     * In case the LeadRequirement found by the `where` argument doesn't exist, create a new LeadRequirement with this data.
+     */
+    create: XOR<LeadRequirementCreateInput, LeadRequirementUncheckedCreateInput>
+    /**
+     * In case the LeadRequirement was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<LeadRequirementUpdateInput, LeadRequirementUncheckedUpdateInput>
+  }
+
+  /**
+   * LeadRequirement delete
+   */
+  export type LeadRequirementDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LeadRequirement
+     */
+    select?: LeadRequirementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the LeadRequirement
+     */
+    omit?: LeadRequirementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LeadRequirementInclude<ExtArgs> | null
+    /**
+     * Filter which LeadRequirement to delete.
+     */
+    where: LeadRequirementWhereUniqueInput
+  }
+
+  /**
+   * LeadRequirement deleteMany
+   */
+  export type LeadRequirementDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which LeadRequirements to delete
+     */
+    where?: LeadRequirementWhereInput
+    /**
+     * Limit how many LeadRequirements to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * LeadRequirement without action
+   */
+  export type LeadRequirementDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LeadRequirement
+     */
+    select?: LeadRequirementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the LeadRequirement
+     */
+    omit?: LeadRequirementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LeadRequirementInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model AccountRequirement
+   */
+
+  export type AggregateAccountRequirement = {
+    _count: AccountRequirementCountAggregateOutputType | null
+    _min: AccountRequirementMinAggregateOutputType | null
+    _max: AccountRequirementMaxAggregateOutputType | null
+  }
+
+  export type AccountRequirementMinAggregateOutputType = {
+    id: string | null
+    accountId: string | null
+    requirementId: string | null
+  }
+
+  export type AccountRequirementMaxAggregateOutputType = {
+    id: string | null
+    accountId: string | null
+    requirementId: string | null
+  }
+
+  export type AccountRequirementCountAggregateOutputType = {
+    id: number
+    accountId: number
+    requirementId: number
+    _all: number
+  }
+
+
+  export type AccountRequirementMinAggregateInputType = {
+    id?: true
+    accountId?: true
+    requirementId?: true
+  }
+
+  export type AccountRequirementMaxAggregateInputType = {
+    id?: true
+    accountId?: true
+    requirementId?: true
+  }
+
+  export type AccountRequirementCountAggregateInputType = {
+    id?: true
+    accountId?: true
+    requirementId?: true
+    _all?: true
+  }
+
+  export type AccountRequirementAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AccountRequirement to aggregate.
+     */
+    where?: AccountRequirementWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AccountRequirements to fetch.
+     */
+    orderBy?: AccountRequirementOrderByWithRelationInput | AccountRequirementOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: AccountRequirementWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AccountRequirements from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AccountRequirements.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned AccountRequirements
+    **/
+    _count?: true | AccountRequirementCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: AccountRequirementMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: AccountRequirementMaxAggregateInputType
+  }
+
+  export type GetAccountRequirementAggregateType<T extends AccountRequirementAggregateArgs> = {
+        [P in keyof T & keyof AggregateAccountRequirement]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateAccountRequirement[P]>
+      : GetScalarType<T[P], AggregateAccountRequirement[P]>
+  }
+
+
+
+
+  export type AccountRequirementGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AccountRequirementWhereInput
+    orderBy?: AccountRequirementOrderByWithAggregationInput | AccountRequirementOrderByWithAggregationInput[]
+    by: AccountRequirementScalarFieldEnum[] | AccountRequirementScalarFieldEnum
+    having?: AccountRequirementScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: AccountRequirementCountAggregateInputType | true
+    _min?: AccountRequirementMinAggregateInputType
+    _max?: AccountRequirementMaxAggregateInputType
+  }
+
+  export type AccountRequirementGroupByOutputType = {
+    id: string
+    accountId: string
+    requirementId: string
+    _count: AccountRequirementCountAggregateOutputType | null
+    _min: AccountRequirementMinAggregateOutputType | null
+    _max: AccountRequirementMaxAggregateOutputType | null
+  }
+
+  type GetAccountRequirementGroupByPayload<T extends AccountRequirementGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<AccountRequirementGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof AccountRequirementGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], AccountRequirementGroupByOutputType[P]>
+            : GetScalarType<T[P], AccountRequirementGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type AccountRequirementSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    accountId?: boolean
+    requirementId?: boolean
+    account?: boolean | AccountDefaultArgs<ExtArgs>
+    requirement?: boolean | RequirementDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["accountRequirement"]>
+
+  export type AccountRequirementSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    accountId?: boolean
+    requirementId?: boolean
+    account?: boolean | AccountDefaultArgs<ExtArgs>
+    requirement?: boolean | RequirementDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["accountRequirement"]>
+
+  export type AccountRequirementSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    accountId?: boolean
+    requirementId?: boolean
+    account?: boolean | AccountDefaultArgs<ExtArgs>
+    requirement?: boolean | RequirementDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["accountRequirement"]>
+
+  export type AccountRequirementSelectScalar = {
+    id?: boolean
+    accountId?: boolean
+    requirementId?: boolean
+  }
+
+  export type AccountRequirementOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "accountId" | "requirementId", ExtArgs["result"]["accountRequirement"]>
+  export type AccountRequirementInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    account?: boolean | AccountDefaultArgs<ExtArgs>
+    requirement?: boolean | RequirementDefaultArgs<ExtArgs>
+  }
+  export type AccountRequirementIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    account?: boolean | AccountDefaultArgs<ExtArgs>
+    requirement?: boolean | RequirementDefaultArgs<ExtArgs>
+  }
+  export type AccountRequirementIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    account?: boolean | AccountDefaultArgs<ExtArgs>
+    requirement?: boolean | RequirementDefaultArgs<ExtArgs>
+  }
+
+  export type $AccountRequirementPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "AccountRequirement"
+    objects: {
+      account: Prisma.$AccountPayload<ExtArgs>
+      requirement: Prisma.$RequirementPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      accountId: string
+      requirementId: string
+    }, ExtArgs["result"]["accountRequirement"]>
+    composites: {}
+  }
+
+  type AccountRequirementGetPayload<S extends boolean | null | undefined | AccountRequirementDefaultArgs> = $Result.GetResult<Prisma.$AccountRequirementPayload, S>
+
+  type AccountRequirementCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<AccountRequirementFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: AccountRequirementCountAggregateInputType | true
+    }
+
+  export interface AccountRequirementDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['AccountRequirement'], meta: { name: 'AccountRequirement' } }
+    /**
+     * Find zero or one AccountRequirement that matches the filter.
+     * @param {AccountRequirementFindUniqueArgs} args - Arguments to find a AccountRequirement
+     * @example
+     * // Get one AccountRequirement
+     * const accountRequirement = await prisma.accountRequirement.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends AccountRequirementFindUniqueArgs>(args: SelectSubset<T, AccountRequirementFindUniqueArgs<ExtArgs>>): Prisma__AccountRequirementClient<$Result.GetResult<Prisma.$AccountRequirementPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one AccountRequirement that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {AccountRequirementFindUniqueOrThrowArgs} args - Arguments to find a AccountRequirement
+     * @example
+     * // Get one AccountRequirement
+     * const accountRequirement = await prisma.accountRequirement.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends AccountRequirementFindUniqueOrThrowArgs>(args: SelectSubset<T, AccountRequirementFindUniqueOrThrowArgs<ExtArgs>>): Prisma__AccountRequirementClient<$Result.GetResult<Prisma.$AccountRequirementPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AccountRequirement that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AccountRequirementFindFirstArgs} args - Arguments to find a AccountRequirement
+     * @example
+     * // Get one AccountRequirement
+     * const accountRequirement = await prisma.accountRequirement.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends AccountRequirementFindFirstArgs>(args?: SelectSubset<T, AccountRequirementFindFirstArgs<ExtArgs>>): Prisma__AccountRequirementClient<$Result.GetResult<Prisma.$AccountRequirementPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first AccountRequirement that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AccountRequirementFindFirstOrThrowArgs} args - Arguments to find a AccountRequirement
+     * @example
+     * // Get one AccountRequirement
+     * const accountRequirement = await prisma.accountRequirement.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends AccountRequirementFindFirstOrThrowArgs>(args?: SelectSubset<T, AccountRequirementFindFirstOrThrowArgs<ExtArgs>>): Prisma__AccountRequirementClient<$Result.GetResult<Prisma.$AccountRequirementPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more AccountRequirements that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AccountRequirementFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all AccountRequirements
+     * const accountRequirements = await prisma.accountRequirement.findMany()
+     * 
+     * // Get first 10 AccountRequirements
+     * const accountRequirements = await prisma.accountRequirement.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const accountRequirementWithIdOnly = await prisma.accountRequirement.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends AccountRequirementFindManyArgs>(args?: SelectSubset<T, AccountRequirementFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AccountRequirementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a AccountRequirement.
+     * @param {AccountRequirementCreateArgs} args - Arguments to create a AccountRequirement.
+     * @example
+     * // Create one AccountRequirement
+     * const AccountRequirement = await prisma.accountRequirement.create({
+     *   data: {
+     *     // ... data to create a AccountRequirement
+     *   }
+     * })
+     * 
+     */
+    create<T extends AccountRequirementCreateArgs>(args: SelectSubset<T, AccountRequirementCreateArgs<ExtArgs>>): Prisma__AccountRequirementClient<$Result.GetResult<Prisma.$AccountRequirementPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many AccountRequirements.
+     * @param {AccountRequirementCreateManyArgs} args - Arguments to create many AccountRequirements.
+     * @example
+     * // Create many AccountRequirements
+     * const accountRequirement = await prisma.accountRequirement.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends AccountRequirementCreateManyArgs>(args?: SelectSubset<T, AccountRequirementCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many AccountRequirements and returns the data saved in the database.
+     * @param {AccountRequirementCreateManyAndReturnArgs} args - Arguments to create many AccountRequirements.
+     * @example
+     * // Create many AccountRequirements
+     * const accountRequirement = await prisma.accountRequirement.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many AccountRequirements and only return the `id`
+     * const accountRequirementWithIdOnly = await prisma.accountRequirement.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends AccountRequirementCreateManyAndReturnArgs>(args?: SelectSubset<T, AccountRequirementCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AccountRequirementPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a AccountRequirement.
+     * @param {AccountRequirementDeleteArgs} args - Arguments to delete one AccountRequirement.
+     * @example
+     * // Delete one AccountRequirement
+     * const AccountRequirement = await prisma.accountRequirement.delete({
+     *   where: {
+     *     // ... filter to delete one AccountRequirement
+     *   }
+     * })
+     * 
+     */
+    delete<T extends AccountRequirementDeleteArgs>(args: SelectSubset<T, AccountRequirementDeleteArgs<ExtArgs>>): Prisma__AccountRequirementClient<$Result.GetResult<Prisma.$AccountRequirementPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one AccountRequirement.
+     * @param {AccountRequirementUpdateArgs} args - Arguments to update one AccountRequirement.
+     * @example
+     * // Update one AccountRequirement
+     * const accountRequirement = await prisma.accountRequirement.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends AccountRequirementUpdateArgs>(args: SelectSubset<T, AccountRequirementUpdateArgs<ExtArgs>>): Prisma__AccountRequirementClient<$Result.GetResult<Prisma.$AccountRequirementPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more AccountRequirements.
+     * @param {AccountRequirementDeleteManyArgs} args - Arguments to filter AccountRequirements to delete.
+     * @example
+     * // Delete a few AccountRequirements
+     * const { count } = await prisma.accountRequirement.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends AccountRequirementDeleteManyArgs>(args?: SelectSubset<T, AccountRequirementDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AccountRequirements.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AccountRequirementUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many AccountRequirements
+     * const accountRequirement = await prisma.accountRequirement.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends AccountRequirementUpdateManyArgs>(args: SelectSubset<T, AccountRequirementUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more AccountRequirements and returns the data updated in the database.
+     * @param {AccountRequirementUpdateManyAndReturnArgs} args - Arguments to update many AccountRequirements.
+     * @example
+     * // Update many AccountRequirements
+     * const accountRequirement = await prisma.accountRequirement.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more AccountRequirements and only return the `id`
+     * const accountRequirementWithIdOnly = await prisma.accountRequirement.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends AccountRequirementUpdateManyAndReturnArgs>(args: SelectSubset<T, AccountRequirementUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AccountRequirementPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one AccountRequirement.
+     * @param {AccountRequirementUpsertArgs} args - Arguments to update or create a AccountRequirement.
+     * @example
+     * // Update or create a AccountRequirement
+     * const accountRequirement = await prisma.accountRequirement.upsert({
+     *   create: {
+     *     // ... data to create a AccountRequirement
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the AccountRequirement we want to update
+     *   }
+     * })
+     */
+    upsert<T extends AccountRequirementUpsertArgs>(args: SelectSubset<T, AccountRequirementUpsertArgs<ExtArgs>>): Prisma__AccountRequirementClient<$Result.GetResult<Prisma.$AccountRequirementPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of AccountRequirements.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AccountRequirementCountArgs} args - Arguments to filter AccountRequirements to count.
+     * @example
+     * // Count the number of AccountRequirements
+     * const count = await prisma.accountRequirement.count({
+     *   where: {
+     *     // ... the filter for the AccountRequirements we want to count
+     *   }
+     * })
+    **/
+    count<T extends AccountRequirementCountArgs>(
+      args?: Subset<T, AccountRequirementCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], AccountRequirementCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a AccountRequirement.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AccountRequirementAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends AccountRequirementAggregateArgs>(args: Subset<T, AccountRequirementAggregateArgs>): Prisma.PrismaPromise<GetAccountRequirementAggregateType<T>>
+
+    /**
+     * Group by AccountRequirement.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {AccountRequirementGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends AccountRequirementGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: AccountRequirementGroupByArgs['orderBy'] }
+        : { orderBy?: AccountRequirementGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, AccountRequirementGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetAccountRequirementGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the AccountRequirement model
+   */
+  readonly fields: AccountRequirementFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for AccountRequirement.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__AccountRequirementClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    account<T extends AccountDefaultArgs<ExtArgs> = {}>(args?: Subset<T, AccountDefaultArgs<ExtArgs>>): Prisma__AccountClient<$Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    requirement<T extends RequirementDefaultArgs<ExtArgs> = {}>(args?: Subset<T, RequirementDefaultArgs<ExtArgs>>): Prisma__RequirementClient<$Result.GetResult<Prisma.$RequirementPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the AccountRequirement model
+   */
+  interface AccountRequirementFieldRefs {
+    readonly id: FieldRef<"AccountRequirement", 'String'>
+    readonly accountId: FieldRef<"AccountRequirement", 'String'>
+    readonly requirementId: FieldRef<"AccountRequirement", 'String'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * AccountRequirement findUnique
+   */
+  export type AccountRequirementFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AccountRequirement
+     */
+    select?: AccountRequirementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AccountRequirement
+     */
+    omit?: AccountRequirementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AccountRequirementInclude<ExtArgs> | null
+    /**
+     * Filter, which AccountRequirement to fetch.
+     */
+    where: AccountRequirementWhereUniqueInput
+  }
+
+  /**
+   * AccountRequirement findUniqueOrThrow
+   */
+  export type AccountRequirementFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AccountRequirement
+     */
+    select?: AccountRequirementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AccountRequirement
+     */
+    omit?: AccountRequirementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AccountRequirementInclude<ExtArgs> | null
+    /**
+     * Filter, which AccountRequirement to fetch.
+     */
+    where: AccountRequirementWhereUniqueInput
+  }
+
+  /**
+   * AccountRequirement findFirst
+   */
+  export type AccountRequirementFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AccountRequirement
+     */
+    select?: AccountRequirementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AccountRequirement
+     */
+    omit?: AccountRequirementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AccountRequirementInclude<ExtArgs> | null
+    /**
+     * Filter, which AccountRequirement to fetch.
+     */
+    where?: AccountRequirementWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AccountRequirements to fetch.
+     */
+    orderBy?: AccountRequirementOrderByWithRelationInput | AccountRequirementOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AccountRequirements.
+     */
+    cursor?: AccountRequirementWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AccountRequirements from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AccountRequirements.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AccountRequirements.
+     */
+    distinct?: AccountRequirementScalarFieldEnum | AccountRequirementScalarFieldEnum[]
+  }
+
+  /**
+   * AccountRequirement findFirstOrThrow
+   */
+  export type AccountRequirementFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AccountRequirement
+     */
+    select?: AccountRequirementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AccountRequirement
+     */
+    omit?: AccountRequirementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AccountRequirementInclude<ExtArgs> | null
+    /**
+     * Filter, which AccountRequirement to fetch.
+     */
+    where?: AccountRequirementWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AccountRequirements to fetch.
+     */
+    orderBy?: AccountRequirementOrderByWithRelationInput | AccountRequirementOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for AccountRequirements.
+     */
+    cursor?: AccountRequirementWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AccountRequirements from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AccountRequirements.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AccountRequirements.
+     */
+    distinct?: AccountRequirementScalarFieldEnum | AccountRequirementScalarFieldEnum[]
+  }
+
+  /**
+   * AccountRequirement findMany
+   */
+  export type AccountRequirementFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AccountRequirement
+     */
+    select?: AccountRequirementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AccountRequirement
+     */
+    omit?: AccountRequirementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AccountRequirementInclude<ExtArgs> | null
+    /**
+     * Filter, which AccountRequirements to fetch.
+     */
+    where?: AccountRequirementWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of AccountRequirements to fetch.
+     */
+    orderBy?: AccountRequirementOrderByWithRelationInput | AccountRequirementOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing AccountRequirements.
+     */
+    cursor?: AccountRequirementWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` AccountRequirements from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` AccountRequirements.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of AccountRequirements.
+     */
+    distinct?: AccountRequirementScalarFieldEnum | AccountRequirementScalarFieldEnum[]
+  }
+
+  /**
+   * AccountRequirement create
+   */
+  export type AccountRequirementCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AccountRequirement
+     */
+    select?: AccountRequirementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AccountRequirement
+     */
+    omit?: AccountRequirementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AccountRequirementInclude<ExtArgs> | null
+    /**
+     * The data needed to create a AccountRequirement.
+     */
+    data: XOR<AccountRequirementCreateInput, AccountRequirementUncheckedCreateInput>
+  }
+
+  /**
+   * AccountRequirement createMany
+   */
+  export type AccountRequirementCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many AccountRequirements.
+     */
+    data: AccountRequirementCreateManyInput | AccountRequirementCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * AccountRequirement createManyAndReturn
+   */
+  export type AccountRequirementCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AccountRequirement
+     */
+    select?: AccountRequirementSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AccountRequirement
+     */
+    omit?: AccountRequirementOmit<ExtArgs> | null
+    /**
+     * The data used to create many AccountRequirements.
+     */
+    data: AccountRequirementCreateManyInput | AccountRequirementCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AccountRequirementIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * AccountRequirement update
+   */
+  export type AccountRequirementUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AccountRequirement
+     */
+    select?: AccountRequirementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AccountRequirement
+     */
+    omit?: AccountRequirementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AccountRequirementInclude<ExtArgs> | null
+    /**
+     * The data needed to update a AccountRequirement.
+     */
+    data: XOR<AccountRequirementUpdateInput, AccountRequirementUncheckedUpdateInput>
+    /**
+     * Choose, which AccountRequirement to update.
+     */
+    where: AccountRequirementWhereUniqueInput
+  }
+
+  /**
+   * AccountRequirement updateMany
+   */
+  export type AccountRequirementUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update AccountRequirements.
+     */
+    data: XOR<AccountRequirementUpdateManyMutationInput, AccountRequirementUncheckedUpdateManyInput>
+    /**
+     * Filter which AccountRequirements to update
+     */
+    where?: AccountRequirementWhereInput
+    /**
+     * Limit how many AccountRequirements to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * AccountRequirement updateManyAndReturn
+   */
+  export type AccountRequirementUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AccountRequirement
+     */
+    select?: AccountRequirementSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the AccountRequirement
+     */
+    omit?: AccountRequirementOmit<ExtArgs> | null
+    /**
+     * The data used to update AccountRequirements.
+     */
+    data: XOR<AccountRequirementUpdateManyMutationInput, AccountRequirementUncheckedUpdateManyInput>
+    /**
+     * Filter which AccountRequirements to update
+     */
+    where?: AccountRequirementWhereInput
+    /**
+     * Limit how many AccountRequirements to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AccountRequirementIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * AccountRequirement upsert
+   */
+  export type AccountRequirementUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AccountRequirement
+     */
+    select?: AccountRequirementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AccountRequirement
+     */
+    omit?: AccountRequirementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AccountRequirementInclude<ExtArgs> | null
+    /**
+     * The filter to search for the AccountRequirement to update in case it exists.
+     */
+    where: AccountRequirementWhereUniqueInput
+    /**
+     * In case the AccountRequirement found by the `where` argument doesn't exist, create a new AccountRequirement with this data.
+     */
+    create: XOR<AccountRequirementCreateInput, AccountRequirementUncheckedCreateInput>
+    /**
+     * In case the AccountRequirement was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<AccountRequirementUpdateInput, AccountRequirementUncheckedUpdateInput>
+  }
+
+  /**
+   * AccountRequirement delete
+   */
+  export type AccountRequirementDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AccountRequirement
+     */
+    select?: AccountRequirementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AccountRequirement
+     */
+    omit?: AccountRequirementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AccountRequirementInclude<ExtArgs> | null
+    /**
+     * Filter which AccountRequirement to delete.
+     */
+    where: AccountRequirementWhereUniqueInput
+  }
+
+  /**
+   * AccountRequirement deleteMany
+   */
+  export type AccountRequirementDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which AccountRequirements to delete
+     */
+    where?: AccountRequirementWhereInput
+    /**
+     * Limit how many AccountRequirements to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * AccountRequirement without action
+   */
+  export type AccountRequirementDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AccountRequirement
+     */
+    select?: AccountRequirementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AccountRequirement
+     */
+    omit?: AccountRequirementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AccountRequirementInclude<ExtArgs> | null
   }
 
 
@@ -36248,6 +38705,7 @@ export namespace Prisma {
     sharedLeads?: boolean | Lead$sharedLeadsArgs<ExtArgs>
     contacts?: boolean | Lead$contactsArgs<ExtArgs>
     propertyOwners?: boolean | Lead$propertyOwnersArgs<ExtArgs>
+    requirements?: boolean | Lead$requirementsArgs<ExtArgs>
     belongsToAccount?: boolean | AccountDefaultArgs<ExtArgs>
     _count?: boolean | LeadCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["lead"]>
@@ -36293,6 +38751,7 @@ export namespace Prisma {
     sharedLeads?: boolean | Lead$sharedLeadsArgs<ExtArgs>
     contacts?: boolean | Lead$contactsArgs<ExtArgs>
     propertyOwners?: boolean | Lead$propertyOwnersArgs<ExtArgs>
+    requirements?: boolean | Lead$requirementsArgs<ExtArgs>
     belongsToAccount?: boolean | AccountDefaultArgs<ExtArgs>
     _count?: boolean | LeadCountOutputTypeDefaultArgs<ExtArgs>
   }
@@ -36310,6 +38769,7 @@ export namespace Prisma {
       sharedLeads: Prisma.$LeadsAssignedPayload<ExtArgs>[]
       contacts: Prisma.$LeadsContactsPayload<ExtArgs>[]
       propertyOwners: Prisma.$PropertyOwnerPayload<ExtArgs>[]
+      requirements: Prisma.$LeadRequirementPayload<ExtArgs>[]
       belongsToAccount: Prisma.$AccountPayload<ExtArgs>
     }
     scalars: $Extensions.GetPayloadResult<{
@@ -36719,6 +39179,7 @@ export namespace Prisma {
     sharedLeads<T extends Lead$sharedLeadsArgs<ExtArgs> = {}>(args?: Subset<T, Lead$sharedLeadsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$LeadsAssignedPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     contacts<T extends Lead$contactsArgs<ExtArgs> = {}>(args?: Subset<T, Lead$contactsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$LeadsContactsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     propertyOwners<T extends Lead$propertyOwnersArgs<ExtArgs> = {}>(args?: Subset<T, Lead$propertyOwnersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PropertyOwnerPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    requirements<T extends Lead$requirementsArgs<ExtArgs> = {}>(args?: Subset<T, Lead$requirementsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$LeadRequirementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     belongsToAccount<T extends AccountDefaultArgs<ExtArgs> = {}>(args?: Subset<T, AccountDefaultArgs<ExtArgs>>): Prisma__AccountClient<$Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -37251,6 +39712,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: PropertyOwnerScalarFieldEnum | PropertyOwnerScalarFieldEnum[]
+  }
+
+  /**
+   * Lead.requirements
+   */
+  export type Lead$requirementsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LeadRequirement
+     */
+    select?: LeadRequirementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the LeadRequirement
+     */
+    omit?: LeadRequirementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LeadRequirementInclude<ExtArgs> | null
+    where?: LeadRequirementWhereInput
+    orderBy?: LeadRequirementOrderByWithRelationInput | LeadRequirementOrderByWithRelationInput[]
+    cursor?: LeadRequirementWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: LeadRequirementScalarFieldEnum | LeadRequirementScalarFieldEnum[]
   }
 
   /**
@@ -61407,6 +63892,7 @@ export namespace Prisma {
     geoLocation: 'geoLocation',
     location: 'location',
     details: 'details',
+    subType: 'subType',
     distancing: 'distancing',
     earnings: 'earnings',
     metaTags: 'metaTags',
@@ -61665,7 +64151,6 @@ export namespace Prisma {
 
   export const RequirementScalarFieldEnum: {
     id: 'id',
-    userId: 'userId',
     minBudget: 'minBudget',
     maxBudget: 'maxBudget',
     location: 'location',
@@ -61687,6 +64172,24 @@ export namespace Prisma {
   };
 
   export type RequirementScalarFieldEnum = (typeof RequirementScalarFieldEnum)[keyof typeof RequirementScalarFieldEnum]
+
+
+  export const LeadRequirementScalarFieldEnum: {
+    id: 'id',
+    leadId: 'leadId',
+    requirementId: 'requirementId'
+  };
+
+  export type LeadRequirementScalarFieldEnum = (typeof LeadRequirementScalarFieldEnum)[keyof typeof LeadRequirementScalarFieldEnum]
+
+
+  export const AccountRequirementScalarFieldEnum: {
+    id: 'id',
+    accountId: 'accountId',
+    requirementId: 'requirementId'
+  };
+
+  export type AccountRequirementScalarFieldEnum = (typeof AccountRequirementScalarFieldEnum)[keyof typeof AccountRequirementScalarFieldEnum]
 
 
   export const NaturalSearchScalarFieldEnum: {
@@ -62444,6 +64947,7 @@ export namespace Prisma {
     propertyChangesByWorkingProfile?: ListingChangeListRelationFilter
     listingRepresentatives?: ListingsRepresentativesListRelationFilter
     collectionAccessRecords?: AccessCollectionListRelationFilter
+    requirements?: AccountRequirementListRelationFilter
   }
 
   export type AccountOrderByWithRelationInput = {
@@ -62472,6 +64976,7 @@ export namespace Prisma {
     propertyChangesByWorkingProfile?: ListingChangeOrderByRelationAggregateInput
     listingRepresentatives?: ListingsRepresentativesOrderByRelationAggregateInput
     collectionAccessRecords?: AccessCollectionOrderByRelationAggregateInput
+    requirements?: AccountRequirementOrderByRelationAggregateInput
   }
 
   export type AccountWhereUniqueInput = Prisma.AtLeast<{
@@ -62503,6 +65008,7 @@ export namespace Prisma {
     propertyChangesByWorkingProfile?: ListingChangeListRelationFilter
     listingRepresentatives?: ListingsRepresentativesListRelationFilter
     collectionAccessRecords?: AccessCollectionListRelationFilter
+    requirements?: AccountRequirementListRelationFilter
   }, "id" | "neupId">
 
   export type AccountOrderByWithAggregationInput = {
@@ -62615,6 +65121,7 @@ export namespace Prisma {
     geoLocation?: StringNullableFilter<"Listing"> | string | null
     location?: UuidNullableFilter<"Listing"> | string | null
     details?: JsonNullableFilter<"Listing">
+    subType?: JsonNullableFilter<"Listing">
     distancing?: JsonNullableFilter<"Listing">
     earnings?: JsonNullableFilter<"Listing">
     metaTags?: StringNullableListFilter<"Listing">
@@ -62659,6 +65166,7 @@ export namespace Prisma {
     geoLocation?: SortOrderInput | SortOrder
     location?: SortOrderInput | SortOrder
     details?: SortOrderInput | SortOrder
+    subType?: SortOrderInput | SortOrder
     distancing?: SortOrderInput | SortOrder
     earnings?: SortOrderInput | SortOrder
     metaTags?: SortOrder
@@ -62706,6 +65214,7 @@ export namespace Prisma {
     geoLocation?: StringNullableFilter<"Listing"> | string | null
     location?: UuidNullableFilter<"Listing"> | string | null
     details?: JsonNullableFilter<"Listing">
+    subType?: JsonNullableFilter<"Listing">
     distancing?: JsonNullableFilter<"Listing">
     earnings?: JsonNullableFilter<"Listing">
     metaTags?: StringNullableListFilter<"Listing">
@@ -62750,6 +65259,7 @@ export namespace Prisma {
     geoLocation?: SortOrderInput | SortOrder
     location?: SortOrderInput | SortOrder
     details?: SortOrderInput | SortOrder
+    subType?: SortOrderInput | SortOrder
     distancing?: SortOrderInput | SortOrder
     earnings?: SortOrderInput | SortOrder
     metaTags?: SortOrder
@@ -62786,6 +65296,7 @@ export namespace Prisma {
     geoLocation?: StringNullableWithAggregatesFilter<"Listing"> | string | null
     location?: UuidNullableWithAggregatesFilter<"Listing"> | string | null
     details?: JsonNullableWithAggregatesFilter<"Listing">
+    subType?: JsonNullableWithAggregatesFilter<"Listing">
     distancing?: JsonNullableWithAggregatesFilter<"Listing">
     earnings?: JsonNullableWithAggregatesFilter<"Listing">
     metaTags?: StringNullableListFilter<"Listing">
@@ -64060,7 +66571,6 @@ export namespace Prisma {
     OR?: RequirementWhereInput[]
     NOT?: RequirementWhereInput | RequirementWhereInput[]
     id?: UuidFilter<"Requirement"> | string
-    userId?: StringFilter<"Requirement"> | string
     minBudget?: IntNullableFilter<"Requirement"> | number | null
     maxBudget?: IntNullableFilter<"Requirement"> | number | null
     location?: StringNullableFilter<"Requirement"> | string | null
@@ -64079,11 +66589,12 @@ export namespace Prisma {
     requestStatus?: StringNullableFilter<"Requirement"> | string | null
     createdAt?: DateTimeFilter<"Requirement"> | Date | string
     updatedAt?: DateTimeFilter<"Requirement"> | Date | string
+    leads?: LeadRequirementListRelationFilter
+    accounts?: AccountRequirementListRelationFilter
   }
 
   export type RequirementOrderByWithRelationInput = {
     id?: SortOrder
-    userId?: SortOrder
     minBudget?: SortOrderInput | SortOrder
     maxBudget?: SortOrderInput | SortOrder
     location?: SortOrderInput | SortOrder
@@ -64102,6 +66613,8 @@ export namespace Prisma {
     requestStatus?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    leads?: LeadRequirementOrderByRelationAggregateInput
+    accounts?: AccountRequirementOrderByRelationAggregateInput
   }
 
   export type RequirementWhereUniqueInput = Prisma.AtLeast<{
@@ -64109,7 +66622,6 @@ export namespace Prisma {
     AND?: RequirementWhereInput | RequirementWhereInput[]
     OR?: RequirementWhereInput[]
     NOT?: RequirementWhereInput | RequirementWhereInput[]
-    userId?: StringFilter<"Requirement"> | string
     minBudget?: IntNullableFilter<"Requirement"> | number | null
     maxBudget?: IntNullableFilter<"Requirement"> | number | null
     location?: StringNullableFilter<"Requirement"> | string | null
@@ -64128,11 +66640,12 @@ export namespace Prisma {
     requestStatus?: StringNullableFilter<"Requirement"> | string | null
     createdAt?: DateTimeFilter<"Requirement"> | Date | string
     updatedAt?: DateTimeFilter<"Requirement"> | Date | string
+    leads?: LeadRequirementListRelationFilter
+    accounts?: AccountRequirementListRelationFilter
   }, "id">
 
   export type RequirementOrderByWithAggregationInput = {
     id?: SortOrder
-    userId?: SortOrder
     minBudget?: SortOrderInput | SortOrder
     maxBudget?: SortOrderInput | SortOrder
     location?: SortOrderInput | SortOrder
@@ -64163,7 +66676,6 @@ export namespace Prisma {
     OR?: RequirementScalarWhereWithAggregatesInput[]
     NOT?: RequirementScalarWhereWithAggregatesInput | RequirementScalarWhereWithAggregatesInput[]
     id?: UuidWithAggregatesFilter<"Requirement"> | string
-    userId?: StringWithAggregatesFilter<"Requirement"> | string
     minBudget?: IntNullableWithAggregatesFilter<"Requirement"> | number | null
     maxBudget?: IntNullableWithAggregatesFilter<"Requirement"> | number | null
     location?: StringNullableWithAggregatesFilter<"Requirement"> | string | null
@@ -64182,6 +66694,104 @@ export namespace Prisma {
     requestStatus?: StringNullableWithAggregatesFilter<"Requirement"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"Requirement"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Requirement"> | Date | string
+  }
+
+  export type LeadRequirementWhereInput = {
+    AND?: LeadRequirementWhereInput | LeadRequirementWhereInput[]
+    OR?: LeadRequirementWhereInput[]
+    NOT?: LeadRequirementWhereInput | LeadRequirementWhereInput[]
+    id?: UuidFilter<"LeadRequirement"> | string
+    leadId?: UuidFilter<"LeadRequirement"> | string
+    requirementId?: UuidFilter<"LeadRequirement"> | string
+    lead?: XOR<LeadScalarRelationFilter, LeadWhereInput>
+    requirement?: XOR<RequirementScalarRelationFilter, RequirementWhereInput>
+  }
+
+  export type LeadRequirementOrderByWithRelationInput = {
+    id?: SortOrder
+    leadId?: SortOrder
+    requirementId?: SortOrder
+    lead?: LeadOrderByWithRelationInput
+    requirement?: RequirementOrderByWithRelationInput
+  }
+
+  export type LeadRequirementWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    leadId_requirementId?: LeadRequirementLeadIdRequirementIdCompoundUniqueInput
+    AND?: LeadRequirementWhereInput | LeadRequirementWhereInput[]
+    OR?: LeadRequirementWhereInput[]
+    NOT?: LeadRequirementWhereInput | LeadRequirementWhereInput[]
+    leadId?: UuidFilter<"LeadRequirement"> | string
+    requirementId?: UuidFilter<"LeadRequirement"> | string
+    lead?: XOR<LeadScalarRelationFilter, LeadWhereInput>
+    requirement?: XOR<RequirementScalarRelationFilter, RequirementWhereInput>
+  }, "id" | "leadId_requirementId">
+
+  export type LeadRequirementOrderByWithAggregationInput = {
+    id?: SortOrder
+    leadId?: SortOrder
+    requirementId?: SortOrder
+    _count?: LeadRequirementCountOrderByAggregateInput
+    _max?: LeadRequirementMaxOrderByAggregateInput
+    _min?: LeadRequirementMinOrderByAggregateInput
+  }
+
+  export type LeadRequirementScalarWhereWithAggregatesInput = {
+    AND?: LeadRequirementScalarWhereWithAggregatesInput | LeadRequirementScalarWhereWithAggregatesInput[]
+    OR?: LeadRequirementScalarWhereWithAggregatesInput[]
+    NOT?: LeadRequirementScalarWhereWithAggregatesInput | LeadRequirementScalarWhereWithAggregatesInput[]
+    id?: UuidWithAggregatesFilter<"LeadRequirement"> | string
+    leadId?: UuidWithAggregatesFilter<"LeadRequirement"> | string
+    requirementId?: UuidWithAggregatesFilter<"LeadRequirement"> | string
+  }
+
+  export type AccountRequirementWhereInput = {
+    AND?: AccountRequirementWhereInput | AccountRequirementWhereInput[]
+    OR?: AccountRequirementWhereInput[]
+    NOT?: AccountRequirementWhereInput | AccountRequirementWhereInput[]
+    id?: UuidFilter<"AccountRequirement"> | string
+    accountId?: StringFilter<"AccountRequirement"> | string
+    requirementId?: UuidFilter<"AccountRequirement"> | string
+    account?: XOR<AccountScalarRelationFilter, AccountWhereInput>
+    requirement?: XOR<RequirementScalarRelationFilter, RequirementWhereInput>
+  }
+
+  export type AccountRequirementOrderByWithRelationInput = {
+    id?: SortOrder
+    accountId?: SortOrder
+    requirementId?: SortOrder
+    account?: AccountOrderByWithRelationInput
+    requirement?: RequirementOrderByWithRelationInput
+  }
+
+  export type AccountRequirementWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    accountId_requirementId?: AccountRequirementAccountIdRequirementIdCompoundUniqueInput
+    AND?: AccountRequirementWhereInput | AccountRequirementWhereInput[]
+    OR?: AccountRequirementWhereInput[]
+    NOT?: AccountRequirementWhereInput | AccountRequirementWhereInput[]
+    accountId?: StringFilter<"AccountRequirement"> | string
+    requirementId?: UuidFilter<"AccountRequirement"> | string
+    account?: XOR<AccountScalarRelationFilter, AccountWhereInput>
+    requirement?: XOR<RequirementScalarRelationFilter, RequirementWhereInput>
+  }, "id" | "accountId_requirementId">
+
+  export type AccountRequirementOrderByWithAggregationInput = {
+    id?: SortOrder
+    accountId?: SortOrder
+    requirementId?: SortOrder
+    _count?: AccountRequirementCountOrderByAggregateInput
+    _max?: AccountRequirementMaxOrderByAggregateInput
+    _min?: AccountRequirementMinOrderByAggregateInput
+  }
+
+  export type AccountRequirementScalarWhereWithAggregatesInput = {
+    AND?: AccountRequirementScalarWhereWithAggregatesInput | AccountRequirementScalarWhereWithAggregatesInput[]
+    OR?: AccountRequirementScalarWhereWithAggregatesInput[]
+    NOT?: AccountRequirementScalarWhereWithAggregatesInput | AccountRequirementScalarWhereWithAggregatesInput[]
+    id?: UuidWithAggregatesFilter<"AccountRequirement"> | string
+    accountId?: StringWithAggregatesFilter<"AccountRequirement"> | string
+    requirementId?: UuidWithAggregatesFilter<"AccountRequirement"> | string
   }
 
   export type NaturalSearchWhereInput = {
@@ -64364,6 +66974,7 @@ export namespace Prisma {
     sharedLeads?: LeadsAssignedListRelationFilter
     contacts?: LeadsContactsListRelationFilter
     propertyOwners?: PropertyOwnerListRelationFilter
+    requirements?: LeadRequirementListRelationFilter
     belongsToAccount?: XOR<AccountScalarRelationFilter, AccountWhereInput>
   }
 
@@ -64380,6 +66991,7 @@ export namespace Prisma {
     sharedLeads?: LeadsAssignedOrderByRelationAggregateInput
     contacts?: LeadsContactsOrderByRelationAggregateInput
     propertyOwners?: PropertyOwnerOrderByRelationAggregateInput
+    requirements?: LeadRequirementOrderByRelationAggregateInput
     belongsToAccount?: AccountOrderByWithRelationInput
   }
 
@@ -64399,6 +67011,7 @@ export namespace Prisma {
     sharedLeads?: LeadsAssignedListRelationFilter
     contacts?: LeadsContactsListRelationFilter
     propertyOwners?: PropertyOwnerListRelationFilter
+    requirements?: LeadRequirementListRelationFilter
     belongsToAccount?: XOR<AccountScalarRelationFilter, AccountWhereInput>
   }, "id">
 
@@ -66090,6 +68703,7 @@ export namespace Prisma {
     propertyChangesByWorkingProfile?: ListingChangeCreateNestedManyWithoutWorkingProfileInput
     listingRepresentatives?: ListingsRepresentativesCreateNestedManyWithoutRepresentativeInput
     collectionAccessRecords?: AccessCollectionCreateNestedManyWithoutTargetInput
+    requirements?: AccountRequirementCreateNestedManyWithoutAccountInput
   }
 
   export type AccountUncheckedCreateInput = {
@@ -66117,6 +68731,7 @@ export namespace Prisma {
     propertyChangesByWorkingProfile?: ListingChangeUncheckedCreateNestedManyWithoutWorkingProfileInput
     listingRepresentatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutRepresentativeInput
     collectionAccessRecords?: AccessCollectionUncheckedCreateNestedManyWithoutTargetInput
+    requirements?: AccountRequirementUncheckedCreateNestedManyWithoutAccountInput
   }
 
   export type AccountUpdateInput = {
@@ -66144,6 +68759,7 @@ export namespace Prisma {
     propertyChangesByWorkingProfile?: ListingChangeUpdateManyWithoutWorkingProfileNestedInput
     listingRepresentatives?: ListingsRepresentativesUpdateManyWithoutRepresentativeNestedInput
     collectionAccessRecords?: AccessCollectionUpdateManyWithoutTargetNestedInput
+    requirements?: AccountRequirementUpdateManyWithoutAccountNestedInput
   }
 
   export type AccountUncheckedUpdateInput = {
@@ -66171,6 +68787,7 @@ export namespace Prisma {
     propertyChangesByWorkingProfile?: ListingChangeUncheckedUpdateManyWithoutWorkingProfileNestedInput
     listingRepresentatives?: ListingsRepresentativesUncheckedUpdateManyWithoutRepresentativeNestedInput
     collectionAccessRecords?: AccessCollectionUncheckedUpdateManyWithoutTargetNestedInput
+    requirements?: AccountRequirementUncheckedUpdateManyWithoutAccountNestedInput
   }
 
   export type AccountCreateManyInput = {
@@ -66292,6 +68909,7 @@ export namespace Prisma {
     priceNegotiable?: Decimal | DecimalJsLike | number | string | null
     geoLocation?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingCreatemetaTagsInput | string[]
@@ -66336,6 +68954,7 @@ export namespace Prisma {
     geoLocation?: string | null
     location?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingCreatemetaTagsInput | string[]
@@ -66378,6 +68997,7 @@ export namespace Prisma {
     priceNegotiable?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingUpdatemetaTagsInput | string[]
@@ -66422,6 +69042,7 @@ export namespace Prisma {
     geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
     location?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingUpdatemetaTagsInput | string[]
@@ -66465,6 +69086,7 @@ export namespace Prisma {
     geoLocation?: string | null
     location?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingCreatemetaTagsInput | string[]
@@ -66492,6 +69114,7 @@ export namespace Prisma {
     priceNegotiable?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingUpdatemetaTagsInput | string[]
@@ -66520,6 +69143,7 @@ export namespace Prisma {
     geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
     location?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingUpdatemetaTagsInput | string[]
@@ -67834,7 +70458,6 @@ export namespace Prisma {
 
   export type RequirementCreateInput = {
     id?: string
-    userId: string
     minBudget?: number | null
     maxBudget?: number | null
     location?: string | null
@@ -67853,11 +70476,12 @@ export namespace Prisma {
     requestStatus?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    leads?: LeadRequirementCreateNestedManyWithoutRequirementInput
+    accounts?: AccountRequirementCreateNestedManyWithoutRequirementInput
   }
 
   export type RequirementUncheckedCreateInput = {
     id?: string
-    userId: string
     minBudget?: number | null
     maxBudget?: number | null
     location?: string | null
@@ -67876,11 +70500,12 @@ export namespace Prisma {
     requestStatus?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    leads?: LeadRequirementUncheckedCreateNestedManyWithoutRequirementInput
+    accounts?: AccountRequirementUncheckedCreateNestedManyWithoutRequirementInput
   }
 
   export type RequirementUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
-    userId?: StringFieldUpdateOperationsInput | string
     minBudget?: NullableIntFieldUpdateOperationsInput | number | null
     maxBudget?: NullableIntFieldUpdateOperationsInput | number | null
     location?: NullableStringFieldUpdateOperationsInput | string | null
@@ -67899,11 +70524,12 @@ export namespace Prisma {
     requestStatus?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    leads?: LeadRequirementUpdateManyWithoutRequirementNestedInput
+    accounts?: AccountRequirementUpdateManyWithoutRequirementNestedInput
   }
 
   export type RequirementUncheckedUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
-    userId?: StringFieldUpdateOperationsInput | string
     minBudget?: NullableIntFieldUpdateOperationsInput | number | null
     maxBudget?: NullableIntFieldUpdateOperationsInput | number | null
     location?: NullableStringFieldUpdateOperationsInput | string | null
@@ -67922,11 +70548,12 @@ export namespace Prisma {
     requestStatus?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    leads?: LeadRequirementUncheckedUpdateManyWithoutRequirementNestedInput
+    accounts?: AccountRequirementUncheckedUpdateManyWithoutRequirementNestedInput
   }
 
   export type RequirementCreateManyInput = {
     id?: string
-    userId: string
     minBudget?: number | null
     maxBudget?: number | null
     location?: string | null
@@ -67949,7 +70576,6 @@ export namespace Prisma {
 
   export type RequirementUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
-    userId?: StringFieldUpdateOperationsInput | string
     minBudget?: NullableIntFieldUpdateOperationsInput | number | null
     maxBudget?: NullableIntFieldUpdateOperationsInput | number | null
     location?: NullableStringFieldUpdateOperationsInput | string | null
@@ -67972,7 +70598,6 @@ export namespace Prisma {
 
   export type RequirementUncheckedUpdateManyInput = {
     id?: StringFieldUpdateOperationsInput | string
-    userId?: StringFieldUpdateOperationsInput | string
     minBudget?: NullableIntFieldUpdateOperationsInput | number | null
     maxBudget?: NullableIntFieldUpdateOperationsInput | number | null
     location?: NullableStringFieldUpdateOperationsInput | string | null
@@ -67991,6 +70616,86 @@ export namespace Prisma {
     requestStatus?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type LeadRequirementCreateInput = {
+    id?: string
+    lead: LeadCreateNestedOneWithoutRequirementsInput
+    requirement: RequirementCreateNestedOneWithoutLeadsInput
+  }
+
+  export type LeadRequirementUncheckedCreateInput = {
+    id?: string
+    leadId: string
+    requirementId: string
+  }
+
+  export type LeadRequirementUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    lead?: LeadUpdateOneRequiredWithoutRequirementsNestedInput
+    requirement?: RequirementUpdateOneRequiredWithoutLeadsNestedInput
+  }
+
+  export type LeadRequirementUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    leadId?: StringFieldUpdateOperationsInput | string
+    requirementId?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type LeadRequirementCreateManyInput = {
+    id?: string
+    leadId: string
+    requirementId: string
+  }
+
+  export type LeadRequirementUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type LeadRequirementUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    leadId?: StringFieldUpdateOperationsInput | string
+    requirementId?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type AccountRequirementCreateInput = {
+    id?: string
+    account: AccountCreateNestedOneWithoutRequirementsInput
+    requirement: RequirementCreateNestedOneWithoutAccountsInput
+  }
+
+  export type AccountRequirementUncheckedCreateInput = {
+    id?: string
+    accountId: string
+    requirementId: string
+  }
+
+  export type AccountRequirementUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    account?: AccountUpdateOneRequiredWithoutRequirementsNestedInput
+    requirement?: RequirementUpdateOneRequiredWithoutAccountsNestedInput
+  }
+
+  export type AccountRequirementUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    accountId?: StringFieldUpdateOperationsInput | string
+    requirementId?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type AccountRequirementCreateManyInput = {
+    id?: string
+    accountId: string
+    requirementId: string
+  }
+
+  export type AccountRequirementUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type AccountRequirementUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    accountId?: StringFieldUpdateOperationsInput | string
+    requirementId?: StringFieldUpdateOperationsInput | string
   }
 
   export type NaturalSearchCreateInput = {
@@ -68171,6 +70876,7 @@ export namespace Prisma {
     sharedLeads?: LeadsAssignedCreateNestedManyWithoutBaseLeadInput
     contacts?: LeadsContactsCreateNestedManyWithoutClientInput
     propertyOwners?: PropertyOwnerCreateNestedManyWithoutOwnerClientInput
+    requirements?: LeadRequirementCreateNestedManyWithoutLeadInput
     belongsToAccount: AccountCreateNestedOneWithoutBaseLeadsBelongingToInput
   }
 
@@ -68187,6 +70893,7 @@ export namespace Prisma {
     sharedLeads?: LeadsAssignedUncheckedCreateNestedManyWithoutBaseLeadInput
     contacts?: LeadsContactsUncheckedCreateNestedManyWithoutClientInput
     propertyOwners?: PropertyOwnerUncheckedCreateNestedManyWithoutOwnerClientInput
+    requirements?: LeadRequirementUncheckedCreateNestedManyWithoutLeadInput
   }
 
   export type LeadUpdateInput = {
@@ -68201,6 +70908,7 @@ export namespace Prisma {
     sharedLeads?: LeadsAssignedUpdateManyWithoutBaseLeadNestedInput
     contacts?: LeadsContactsUpdateManyWithoutClientNestedInput
     propertyOwners?: PropertyOwnerUpdateManyWithoutOwnerClientNestedInput
+    requirements?: LeadRequirementUpdateManyWithoutLeadNestedInput
     belongsToAccount?: AccountUpdateOneRequiredWithoutBaseLeadsBelongingToNestedInput
   }
 
@@ -68217,6 +70925,7 @@ export namespace Prisma {
     sharedLeads?: LeadsAssignedUncheckedUpdateManyWithoutBaseLeadNestedInput
     contacts?: LeadsContactsUncheckedUpdateManyWithoutClientNestedInput
     propertyOwners?: PropertyOwnerUncheckedUpdateManyWithoutOwnerClientNestedInput
+    requirements?: LeadRequirementUncheckedUpdateManyWithoutLeadNestedInput
   }
 
   export type LeadCreateManyInput = {
@@ -70234,6 +72943,12 @@ export namespace Prisma {
     none?: AccessCollectionWhereInput
   }
 
+  export type AccountRequirementListRelationFilter = {
+    every?: AccountRequirementWhereInput
+    some?: AccountRequirementWhereInput
+    none?: AccountRequirementWhereInput
+  }
+
   export type AccountOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
@@ -70267,6 +72982,10 @@ export namespace Prisma {
   }
 
   export type AccessCollectionOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type AccountRequirementOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -70603,6 +73322,7 @@ export namespace Prisma {
     geoLocation?: SortOrder
     location?: SortOrder
     details?: SortOrder
+    subType?: SortOrder
     distancing?: SortOrder
     earnings?: SortOrder
     metaTags?: SortOrder
@@ -71624,9 +74344,18 @@ export namespace Prisma {
     not?: NestedIntNullableFilter<$PrismaModel> | number | null
   }
 
+  export type LeadRequirementListRelationFilter = {
+    every?: LeadRequirementWhereInput
+    some?: LeadRequirementWhereInput
+    none?: LeadRequirementWhereInput
+  }
+
+  export type LeadRequirementOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
   export type RequirementCountOrderByAggregateInput = {
     id?: SortOrder
-    userId?: SortOrder
     minBudget?: SortOrder
     maxBudget?: SortOrder
     location?: SortOrder
@@ -71656,7 +74385,6 @@ export namespace Prisma {
 
   export type RequirementMaxOrderByAggregateInput = {
     id?: SortOrder
-    userId?: SortOrder
     minBudget?: SortOrder
     maxBudget?: SortOrder
     location?: SortOrder
@@ -71677,7 +74405,6 @@ export namespace Prisma {
 
   export type RequirementMinOrderByAggregateInput = {
     id?: SortOrder
-    userId?: SortOrder
     minBudget?: SortOrder
     maxBudget?: SortOrder
     location?: SortOrder
@@ -71717,6 +74444,57 @@ export namespace Prisma {
     _sum?: NestedIntNullableFilter<$PrismaModel>
     _min?: NestedIntNullableFilter<$PrismaModel>
     _max?: NestedIntNullableFilter<$PrismaModel>
+  }
+
+  export type RequirementScalarRelationFilter = {
+    is?: RequirementWhereInput
+    isNot?: RequirementWhereInput
+  }
+
+  export type LeadRequirementLeadIdRequirementIdCompoundUniqueInput = {
+    leadId: string
+    requirementId: string
+  }
+
+  export type LeadRequirementCountOrderByAggregateInput = {
+    id?: SortOrder
+    leadId?: SortOrder
+    requirementId?: SortOrder
+  }
+
+  export type LeadRequirementMaxOrderByAggregateInput = {
+    id?: SortOrder
+    leadId?: SortOrder
+    requirementId?: SortOrder
+  }
+
+  export type LeadRequirementMinOrderByAggregateInput = {
+    id?: SortOrder
+    leadId?: SortOrder
+    requirementId?: SortOrder
+  }
+
+  export type AccountRequirementAccountIdRequirementIdCompoundUniqueInput = {
+    accountId: string
+    requirementId: string
+  }
+
+  export type AccountRequirementCountOrderByAggregateInput = {
+    id?: SortOrder
+    accountId?: SortOrder
+    requirementId?: SortOrder
+  }
+
+  export type AccountRequirementMaxOrderByAggregateInput = {
+    id?: SortOrder
+    accountId?: SortOrder
+    requirementId?: SortOrder
+  }
+
+  export type AccountRequirementMinOrderByAggregateInput = {
+    id?: SortOrder
+    accountId?: SortOrder
+    requirementId?: SortOrder
   }
 
   export type NaturalSearchCountOrderByAggregateInput = {
@@ -72967,6 +75745,13 @@ export namespace Prisma {
     connect?: AccessCollectionWhereUniqueInput | AccessCollectionWhereUniqueInput[]
   }
 
+  export type AccountRequirementCreateNestedManyWithoutAccountInput = {
+    create?: XOR<AccountRequirementCreateWithoutAccountInput, AccountRequirementUncheckedCreateWithoutAccountInput> | AccountRequirementCreateWithoutAccountInput[] | AccountRequirementUncheckedCreateWithoutAccountInput[]
+    connectOrCreate?: AccountRequirementCreateOrConnectWithoutAccountInput | AccountRequirementCreateOrConnectWithoutAccountInput[]
+    createMany?: AccountRequirementCreateManyAccountInputEnvelope
+    connect?: AccountRequirementWhereUniqueInput | AccountRequirementWhereUniqueInput[]
+  }
+
   export type AccountUncheckedCreateNestedManyWithoutWorkingProfileAccountInput = {
     create?: XOR<AccountCreateWithoutWorkingProfileAccountInput, AccountUncheckedCreateWithoutWorkingProfileAccountInput> | AccountCreateWithoutWorkingProfileAccountInput[] | AccountUncheckedCreateWithoutWorkingProfileAccountInput[]
     connectOrCreate?: AccountCreateOrConnectWithoutWorkingProfileAccountInput | AccountCreateOrConnectWithoutWorkingProfileAccountInput[]
@@ -73056,6 +75841,13 @@ export namespace Prisma {
     connectOrCreate?: AccessCollectionCreateOrConnectWithoutTargetInput | AccessCollectionCreateOrConnectWithoutTargetInput[]
     createMany?: AccessCollectionCreateManyTargetInputEnvelope
     connect?: AccessCollectionWhereUniqueInput | AccessCollectionWhereUniqueInput[]
+  }
+
+  export type AccountRequirementUncheckedCreateNestedManyWithoutAccountInput = {
+    create?: XOR<AccountRequirementCreateWithoutAccountInput, AccountRequirementUncheckedCreateWithoutAccountInput> | AccountRequirementCreateWithoutAccountInput[] | AccountRequirementUncheckedCreateWithoutAccountInput[]
+    connectOrCreate?: AccountRequirementCreateOrConnectWithoutAccountInput | AccountRequirementCreateOrConnectWithoutAccountInput[]
+    createMany?: AccountRequirementCreateManyAccountInputEnvelope
+    connect?: AccountRequirementWhereUniqueInput | AccountRequirementWhereUniqueInput[]
   }
 
   export type DateTimeFieldUpdateOperationsInput = {
@@ -73254,6 +76046,20 @@ export namespace Prisma {
     deleteMany?: AccessCollectionScalarWhereInput | AccessCollectionScalarWhereInput[]
   }
 
+  export type AccountRequirementUpdateManyWithoutAccountNestedInput = {
+    create?: XOR<AccountRequirementCreateWithoutAccountInput, AccountRequirementUncheckedCreateWithoutAccountInput> | AccountRequirementCreateWithoutAccountInput[] | AccountRequirementUncheckedCreateWithoutAccountInput[]
+    connectOrCreate?: AccountRequirementCreateOrConnectWithoutAccountInput | AccountRequirementCreateOrConnectWithoutAccountInput[]
+    upsert?: AccountRequirementUpsertWithWhereUniqueWithoutAccountInput | AccountRequirementUpsertWithWhereUniqueWithoutAccountInput[]
+    createMany?: AccountRequirementCreateManyAccountInputEnvelope
+    set?: AccountRequirementWhereUniqueInput | AccountRequirementWhereUniqueInput[]
+    disconnect?: AccountRequirementWhereUniqueInput | AccountRequirementWhereUniqueInput[]
+    delete?: AccountRequirementWhereUniqueInput | AccountRequirementWhereUniqueInput[]
+    connect?: AccountRequirementWhereUniqueInput | AccountRequirementWhereUniqueInput[]
+    update?: AccountRequirementUpdateWithWhereUniqueWithoutAccountInput | AccountRequirementUpdateWithWhereUniqueWithoutAccountInput[]
+    updateMany?: AccountRequirementUpdateManyWithWhereWithoutAccountInput | AccountRequirementUpdateManyWithWhereWithoutAccountInput[]
+    deleteMany?: AccountRequirementScalarWhereInput | AccountRequirementScalarWhereInput[]
+  }
+
   export type AccountUncheckedUpdateManyWithoutWorkingProfileAccountNestedInput = {
     create?: XOR<AccountCreateWithoutWorkingProfileAccountInput, AccountUncheckedCreateWithoutWorkingProfileAccountInput> | AccountCreateWithoutWorkingProfileAccountInput[] | AccountUncheckedCreateWithoutWorkingProfileAccountInput[]
     connectOrCreate?: AccountCreateOrConnectWithoutWorkingProfileAccountInput | AccountCreateOrConnectWithoutWorkingProfileAccountInput[]
@@ -73434,6 +76240,20 @@ export namespace Prisma {
     update?: AccessCollectionUpdateWithWhereUniqueWithoutTargetInput | AccessCollectionUpdateWithWhereUniqueWithoutTargetInput[]
     updateMany?: AccessCollectionUpdateManyWithWhereWithoutTargetInput | AccessCollectionUpdateManyWithWhereWithoutTargetInput[]
     deleteMany?: AccessCollectionScalarWhereInput | AccessCollectionScalarWhereInput[]
+  }
+
+  export type AccountRequirementUncheckedUpdateManyWithoutAccountNestedInput = {
+    create?: XOR<AccountRequirementCreateWithoutAccountInput, AccountRequirementUncheckedCreateWithoutAccountInput> | AccountRequirementCreateWithoutAccountInput[] | AccountRequirementUncheckedCreateWithoutAccountInput[]
+    connectOrCreate?: AccountRequirementCreateOrConnectWithoutAccountInput | AccountRequirementCreateOrConnectWithoutAccountInput[]
+    upsert?: AccountRequirementUpsertWithWhereUniqueWithoutAccountInput | AccountRequirementUpsertWithWhereUniqueWithoutAccountInput[]
+    createMany?: AccountRequirementCreateManyAccountInputEnvelope
+    set?: AccountRequirementWhereUniqueInput | AccountRequirementWhereUniqueInput[]
+    disconnect?: AccountRequirementWhereUniqueInput | AccountRequirementWhereUniqueInput[]
+    delete?: AccountRequirementWhereUniqueInput | AccountRequirementWhereUniqueInput[]
+    connect?: AccountRequirementWhereUniqueInput | AccountRequirementWhereUniqueInput[]
+    update?: AccountRequirementUpdateWithWhereUniqueWithoutAccountInput | AccountRequirementUpdateWithWhereUniqueWithoutAccountInput[]
+    updateMany?: AccountRequirementUpdateManyWithWhereWithoutAccountInput | AccountRequirementUpdateManyWithWhereWithoutAccountInput[]
+    deleteMany?: AccountRequirementScalarWhereInput | AccountRequirementScalarWhereInput[]
   }
 
   export type ListingCreatemetaTagsInput = {
@@ -74671,6 +77491,34 @@ export namespace Prisma {
     set: string[]
   }
 
+  export type LeadRequirementCreateNestedManyWithoutRequirementInput = {
+    create?: XOR<LeadRequirementCreateWithoutRequirementInput, LeadRequirementUncheckedCreateWithoutRequirementInput> | LeadRequirementCreateWithoutRequirementInput[] | LeadRequirementUncheckedCreateWithoutRequirementInput[]
+    connectOrCreate?: LeadRequirementCreateOrConnectWithoutRequirementInput | LeadRequirementCreateOrConnectWithoutRequirementInput[]
+    createMany?: LeadRequirementCreateManyRequirementInputEnvelope
+    connect?: LeadRequirementWhereUniqueInput | LeadRequirementWhereUniqueInput[]
+  }
+
+  export type AccountRequirementCreateNestedManyWithoutRequirementInput = {
+    create?: XOR<AccountRequirementCreateWithoutRequirementInput, AccountRequirementUncheckedCreateWithoutRequirementInput> | AccountRequirementCreateWithoutRequirementInput[] | AccountRequirementUncheckedCreateWithoutRequirementInput[]
+    connectOrCreate?: AccountRequirementCreateOrConnectWithoutRequirementInput | AccountRequirementCreateOrConnectWithoutRequirementInput[]
+    createMany?: AccountRequirementCreateManyRequirementInputEnvelope
+    connect?: AccountRequirementWhereUniqueInput | AccountRequirementWhereUniqueInput[]
+  }
+
+  export type LeadRequirementUncheckedCreateNestedManyWithoutRequirementInput = {
+    create?: XOR<LeadRequirementCreateWithoutRequirementInput, LeadRequirementUncheckedCreateWithoutRequirementInput> | LeadRequirementCreateWithoutRequirementInput[] | LeadRequirementUncheckedCreateWithoutRequirementInput[]
+    connectOrCreate?: LeadRequirementCreateOrConnectWithoutRequirementInput | LeadRequirementCreateOrConnectWithoutRequirementInput[]
+    createMany?: LeadRequirementCreateManyRequirementInputEnvelope
+    connect?: LeadRequirementWhereUniqueInput | LeadRequirementWhereUniqueInput[]
+  }
+
+  export type AccountRequirementUncheckedCreateNestedManyWithoutRequirementInput = {
+    create?: XOR<AccountRequirementCreateWithoutRequirementInput, AccountRequirementUncheckedCreateWithoutRequirementInput> | AccountRequirementCreateWithoutRequirementInput[] | AccountRequirementUncheckedCreateWithoutRequirementInput[]
+    connectOrCreate?: AccountRequirementCreateOrConnectWithoutRequirementInput | AccountRequirementCreateOrConnectWithoutRequirementInput[]
+    createMany?: AccountRequirementCreateManyRequirementInputEnvelope
+    connect?: AccountRequirementWhereUniqueInput | AccountRequirementWhereUniqueInput[]
+  }
+
   export type NullableIntFieldUpdateOperationsInput = {
     set?: number | null
     increment?: number
@@ -74687,6 +77535,118 @@ export namespace Prisma {
   export type RequirementUpdatepaymentMethodInput = {
     set?: string[]
     push?: string | string[]
+  }
+
+  export type LeadRequirementUpdateManyWithoutRequirementNestedInput = {
+    create?: XOR<LeadRequirementCreateWithoutRequirementInput, LeadRequirementUncheckedCreateWithoutRequirementInput> | LeadRequirementCreateWithoutRequirementInput[] | LeadRequirementUncheckedCreateWithoutRequirementInput[]
+    connectOrCreate?: LeadRequirementCreateOrConnectWithoutRequirementInput | LeadRequirementCreateOrConnectWithoutRequirementInput[]
+    upsert?: LeadRequirementUpsertWithWhereUniqueWithoutRequirementInput | LeadRequirementUpsertWithWhereUniqueWithoutRequirementInput[]
+    createMany?: LeadRequirementCreateManyRequirementInputEnvelope
+    set?: LeadRequirementWhereUniqueInput | LeadRequirementWhereUniqueInput[]
+    disconnect?: LeadRequirementWhereUniqueInput | LeadRequirementWhereUniqueInput[]
+    delete?: LeadRequirementWhereUniqueInput | LeadRequirementWhereUniqueInput[]
+    connect?: LeadRequirementWhereUniqueInput | LeadRequirementWhereUniqueInput[]
+    update?: LeadRequirementUpdateWithWhereUniqueWithoutRequirementInput | LeadRequirementUpdateWithWhereUniqueWithoutRequirementInput[]
+    updateMany?: LeadRequirementUpdateManyWithWhereWithoutRequirementInput | LeadRequirementUpdateManyWithWhereWithoutRequirementInput[]
+    deleteMany?: LeadRequirementScalarWhereInput | LeadRequirementScalarWhereInput[]
+  }
+
+  export type AccountRequirementUpdateManyWithoutRequirementNestedInput = {
+    create?: XOR<AccountRequirementCreateWithoutRequirementInput, AccountRequirementUncheckedCreateWithoutRequirementInput> | AccountRequirementCreateWithoutRequirementInput[] | AccountRequirementUncheckedCreateWithoutRequirementInput[]
+    connectOrCreate?: AccountRequirementCreateOrConnectWithoutRequirementInput | AccountRequirementCreateOrConnectWithoutRequirementInput[]
+    upsert?: AccountRequirementUpsertWithWhereUniqueWithoutRequirementInput | AccountRequirementUpsertWithWhereUniqueWithoutRequirementInput[]
+    createMany?: AccountRequirementCreateManyRequirementInputEnvelope
+    set?: AccountRequirementWhereUniqueInput | AccountRequirementWhereUniqueInput[]
+    disconnect?: AccountRequirementWhereUniqueInput | AccountRequirementWhereUniqueInput[]
+    delete?: AccountRequirementWhereUniqueInput | AccountRequirementWhereUniqueInput[]
+    connect?: AccountRequirementWhereUniqueInput | AccountRequirementWhereUniqueInput[]
+    update?: AccountRequirementUpdateWithWhereUniqueWithoutRequirementInput | AccountRequirementUpdateWithWhereUniqueWithoutRequirementInput[]
+    updateMany?: AccountRequirementUpdateManyWithWhereWithoutRequirementInput | AccountRequirementUpdateManyWithWhereWithoutRequirementInput[]
+    deleteMany?: AccountRequirementScalarWhereInput | AccountRequirementScalarWhereInput[]
+  }
+
+  export type LeadRequirementUncheckedUpdateManyWithoutRequirementNestedInput = {
+    create?: XOR<LeadRequirementCreateWithoutRequirementInput, LeadRequirementUncheckedCreateWithoutRequirementInput> | LeadRequirementCreateWithoutRequirementInput[] | LeadRequirementUncheckedCreateWithoutRequirementInput[]
+    connectOrCreate?: LeadRequirementCreateOrConnectWithoutRequirementInput | LeadRequirementCreateOrConnectWithoutRequirementInput[]
+    upsert?: LeadRequirementUpsertWithWhereUniqueWithoutRequirementInput | LeadRequirementUpsertWithWhereUniqueWithoutRequirementInput[]
+    createMany?: LeadRequirementCreateManyRequirementInputEnvelope
+    set?: LeadRequirementWhereUniqueInput | LeadRequirementWhereUniqueInput[]
+    disconnect?: LeadRequirementWhereUniqueInput | LeadRequirementWhereUniqueInput[]
+    delete?: LeadRequirementWhereUniqueInput | LeadRequirementWhereUniqueInput[]
+    connect?: LeadRequirementWhereUniqueInput | LeadRequirementWhereUniqueInput[]
+    update?: LeadRequirementUpdateWithWhereUniqueWithoutRequirementInput | LeadRequirementUpdateWithWhereUniqueWithoutRequirementInput[]
+    updateMany?: LeadRequirementUpdateManyWithWhereWithoutRequirementInput | LeadRequirementUpdateManyWithWhereWithoutRequirementInput[]
+    deleteMany?: LeadRequirementScalarWhereInput | LeadRequirementScalarWhereInput[]
+  }
+
+  export type AccountRequirementUncheckedUpdateManyWithoutRequirementNestedInput = {
+    create?: XOR<AccountRequirementCreateWithoutRequirementInput, AccountRequirementUncheckedCreateWithoutRequirementInput> | AccountRequirementCreateWithoutRequirementInput[] | AccountRequirementUncheckedCreateWithoutRequirementInput[]
+    connectOrCreate?: AccountRequirementCreateOrConnectWithoutRequirementInput | AccountRequirementCreateOrConnectWithoutRequirementInput[]
+    upsert?: AccountRequirementUpsertWithWhereUniqueWithoutRequirementInput | AccountRequirementUpsertWithWhereUniqueWithoutRequirementInput[]
+    createMany?: AccountRequirementCreateManyRequirementInputEnvelope
+    set?: AccountRequirementWhereUniqueInput | AccountRequirementWhereUniqueInput[]
+    disconnect?: AccountRequirementWhereUniqueInput | AccountRequirementWhereUniqueInput[]
+    delete?: AccountRequirementWhereUniqueInput | AccountRequirementWhereUniqueInput[]
+    connect?: AccountRequirementWhereUniqueInput | AccountRequirementWhereUniqueInput[]
+    update?: AccountRequirementUpdateWithWhereUniqueWithoutRequirementInput | AccountRequirementUpdateWithWhereUniqueWithoutRequirementInput[]
+    updateMany?: AccountRequirementUpdateManyWithWhereWithoutRequirementInput | AccountRequirementUpdateManyWithWhereWithoutRequirementInput[]
+    deleteMany?: AccountRequirementScalarWhereInput | AccountRequirementScalarWhereInput[]
+  }
+
+  export type LeadCreateNestedOneWithoutRequirementsInput = {
+    create?: XOR<LeadCreateWithoutRequirementsInput, LeadUncheckedCreateWithoutRequirementsInput>
+    connectOrCreate?: LeadCreateOrConnectWithoutRequirementsInput
+    connect?: LeadWhereUniqueInput
+  }
+
+  export type RequirementCreateNestedOneWithoutLeadsInput = {
+    create?: XOR<RequirementCreateWithoutLeadsInput, RequirementUncheckedCreateWithoutLeadsInput>
+    connectOrCreate?: RequirementCreateOrConnectWithoutLeadsInput
+    connect?: RequirementWhereUniqueInput
+  }
+
+  export type LeadUpdateOneRequiredWithoutRequirementsNestedInput = {
+    create?: XOR<LeadCreateWithoutRequirementsInput, LeadUncheckedCreateWithoutRequirementsInput>
+    connectOrCreate?: LeadCreateOrConnectWithoutRequirementsInput
+    upsert?: LeadUpsertWithoutRequirementsInput
+    connect?: LeadWhereUniqueInput
+    update?: XOR<XOR<LeadUpdateToOneWithWhereWithoutRequirementsInput, LeadUpdateWithoutRequirementsInput>, LeadUncheckedUpdateWithoutRequirementsInput>
+  }
+
+  export type RequirementUpdateOneRequiredWithoutLeadsNestedInput = {
+    create?: XOR<RequirementCreateWithoutLeadsInput, RequirementUncheckedCreateWithoutLeadsInput>
+    connectOrCreate?: RequirementCreateOrConnectWithoutLeadsInput
+    upsert?: RequirementUpsertWithoutLeadsInput
+    connect?: RequirementWhereUniqueInput
+    update?: XOR<XOR<RequirementUpdateToOneWithWhereWithoutLeadsInput, RequirementUpdateWithoutLeadsInput>, RequirementUncheckedUpdateWithoutLeadsInput>
+  }
+
+  export type AccountCreateNestedOneWithoutRequirementsInput = {
+    create?: XOR<AccountCreateWithoutRequirementsInput, AccountUncheckedCreateWithoutRequirementsInput>
+    connectOrCreate?: AccountCreateOrConnectWithoutRequirementsInput
+    connect?: AccountWhereUniqueInput
+  }
+
+  export type RequirementCreateNestedOneWithoutAccountsInput = {
+    create?: XOR<RequirementCreateWithoutAccountsInput, RequirementUncheckedCreateWithoutAccountsInput>
+    connectOrCreate?: RequirementCreateOrConnectWithoutAccountsInput
+    connect?: RequirementWhereUniqueInput
+  }
+
+  export type AccountUpdateOneRequiredWithoutRequirementsNestedInput = {
+    create?: XOR<AccountCreateWithoutRequirementsInput, AccountUncheckedCreateWithoutRequirementsInput>
+    connectOrCreate?: AccountCreateOrConnectWithoutRequirementsInput
+    upsert?: AccountUpsertWithoutRequirementsInput
+    connect?: AccountWhereUniqueInput
+    update?: XOR<XOR<AccountUpdateToOneWithWhereWithoutRequirementsInput, AccountUpdateWithoutRequirementsInput>, AccountUncheckedUpdateWithoutRequirementsInput>
+  }
+
+  export type RequirementUpdateOneRequiredWithoutAccountsNestedInput = {
+    create?: XOR<RequirementCreateWithoutAccountsInput, RequirementUncheckedCreateWithoutAccountsInput>
+    connectOrCreate?: RequirementCreateOrConnectWithoutAccountsInput
+    upsert?: RequirementUpsertWithoutAccountsInput
+    connect?: RequirementWhereUniqueInput
+    update?: XOR<XOR<RequirementUpdateToOneWithWhereWithoutAccountsInput, RequirementUpdateWithoutAccountsInput>, RequirementUncheckedUpdateWithoutAccountsInput>
   }
 
   export type ListingCreateNestedOneWithoutSavedByInput = {
@@ -74745,6 +77705,13 @@ export namespace Prisma {
     connect?: PropertyOwnerWhereUniqueInput | PropertyOwnerWhereUniqueInput[]
   }
 
+  export type LeadRequirementCreateNestedManyWithoutLeadInput = {
+    create?: XOR<LeadRequirementCreateWithoutLeadInput, LeadRequirementUncheckedCreateWithoutLeadInput> | LeadRequirementCreateWithoutLeadInput[] | LeadRequirementUncheckedCreateWithoutLeadInput[]
+    connectOrCreate?: LeadRequirementCreateOrConnectWithoutLeadInput | LeadRequirementCreateOrConnectWithoutLeadInput[]
+    createMany?: LeadRequirementCreateManyLeadInputEnvelope
+    connect?: LeadRequirementWhereUniqueInput | LeadRequirementWhereUniqueInput[]
+  }
+
   export type AccountCreateNestedOneWithoutBaseLeadsBelongingToInput = {
     create?: XOR<AccountCreateWithoutBaseLeadsBelongingToInput, AccountUncheckedCreateWithoutBaseLeadsBelongingToInput>
     connectOrCreate?: AccountCreateOrConnectWithoutBaseLeadsBelongingToInput
@@ -74777,6 +77744,13 @@ export namespace Prisma {
     connectOrCreate?: PropertyOwnerCreateOrConnectWithoutOwnerClientInput | PropertyOwnerCreateOrConnectWithoutOwnerClientInput[]
     createMany?: PropertyOwnerCreateManyOwnerClientInputEnvelope
     connect?: PropertyOwnerWhereUniqueInput | PropertyOwnerWhereUniqueInput[]
+  }
+
+  export type LeadRequirementUncheckedCreateNestedManyWithoutLeadInput = {
+    create?: XOR<LeadRequirementCreateWithoutLeadInput, LeadRequirementUncheckedCreateWithoutLeadInput> | LeadRequirementCreateWithoutLeadInput[] | LeadRequirementUncheckedCreateWithoutLeadInput[]
+    connectOrCreate?: LeadRequirementCreateOrConnectWithoutLeadInput | LeadRequirementCreateOrConnectWithoutLeadInput[]
+    createMany?: LeadRequirementCreateManyLeadInputEnvelope
+    connect?: LeadRequirementWhereUniqueInput | LeadRequirementWhereUniqueInput[]
   }
 
   export type LeadsAssignmentsUpdateManyWithoutClientNestedInput = {
@@ -74833,6 +77807,20 @@ export namespace Prisma {
     update?: PropertyOwnerUpdateWithWhereUniqueWithoutOwnerClientInput | PropertyOwnerUpdateWithWhereUniqueWithoutOwnerClientInput[]
     updateMany?: PropertyOwnerUpdateManyWithWhereWithoutOwnerClientInput | PropertyOwnerUpdateManyWithWhereWithoutOwnerClientInput[]
     deleteMany?: PropertyOwnerScalarWhereInput | PropertyOwnerScalarWhereInput[]
+  }
+
+  export type LeadRequirementUpdateManyWithoutLeadNestedInput = {
+    create?: XOR<LeadRequirementCreateWithoutLeadInput, LeadRequirementUncheckedCreateWithoutLeadInput> | LeadRequirementCreateWithoutLeadInput[] | LeadRequirementUncheckedCreateWithoutLeadInput[]
+    connectOrCreate?: LeadRequirementCreateOrConnectWithoutLeadInput | LeadRequirementCreateOrConnectWithoutLeadInput[]
+    upsert?: LeadRequirementUpsertWithWhereUniqueWithoutLeadInput | LeadRequirementUpsertWithWhereUniqueWithoutLeadInput[]
+    createMany?: LeadRequirementCreateManyLeadInputEnvelope
+    set?: LeadRequirementWhereUniqueInput | LeadRequirementWhereUniqueInput[]
+    disconnect?: LeadRequirementWhereUniqueInput | LeadRequirementWhereUniqueInput[]
+    delete?: LeadRequirementWhereUniqueInput | LeadRequirementWhereUniqueInput[]
+    connect?: LeadRequirementWhereUniqueInput | LeadRequirementWhereUniqueInput[]
+    update?: LeadRequirementUpdateWithWhereUniqueWithoutLeadInput | LeadRequirementUpdateWithWhereUniqueWithoutLeadInput[]
+    updateMany?: LeadRequirementUpdateManyWithWhereWithoutLeadInput | LeadRequirementUpdateManyWithWhereWithoutLeadInput[]
+    deleteMany?: LeadRequirementScalarWhereInput | LeadRequirementScalarWhereInput[]
   }
 
   export type AccountUpdateOneRequiredWithoutBaseLeadsBelongingToNestedInput = {
@@ -74897,6 +77885,20 @@ export namespace Prisma {
     update?: PropertyOwnerUpdateWithWhereUniqueWithoutOwnerClientInput | PropertyOwnerUpdateWithWhereUniqueWithoutOwnerClientInput[]
     updateMany?: PropertyOwnerUpdateManyWithWhereWithoutOwnerClientInput | PropertyOwnerUpdateManyWithWhereWithoutOwnerClientInput[]
     deleteMany?: PropertyOwnerScalarWhereInput | PropertyOwnerScalarWhereInput[]
+  }
+
+  export type LeadRequirementUncheckedUpdateManyWithoutLeadNestedInput = {
+    create?: XOR<LeadRequirementCreateWithoutLeadInput, LeadRequirementUncheckedCreateWithoutLeadInput> | LeadRequirementCreateWithoutLeadInput[] | LeadRequirementUncheckedCreateWithoutLeadInput[]
+    connectOrCreate?: LeadRequirementCreateOrConnectWithoutLeadInput | LeadRequirementCreateOrConnectWithoutLeadInput[]
+    upsert?: LeadRequirementUpsertWithWhereUniqueWithoutLeadInput | LeadRequirementUpsertWithWhereUniqueWithoutLeadInput[]
+    createMany?: LeadRequirementCreateManyLeadInputEnvelope
+    set?: LeadRequirementWhereUniqueInput | LeadRequirementWhereUniqueInput[]
+    disconnect?: LeadRequirementWhereUniqueInput | LeadRequirementWhereUniqueInput[]
+    delete?: LeadRequirementWhereUniqueInput | LeadRequirementWhereUniqueInput[]
+    connect?: LeadRequirementWhereUniqueInput | LeadRequirementWhereUniqueInput[]
+    update?: LeadRequirementUpdateWithWhereUniqueWithoutLeadInput | LeadRequirementUpdateWithWhereUniqueWithoutLeadInput[]
+    updateMany?: LeadRequirementUpdateManyWithWhereWithoutLeadInput | LeadRequirementUpdateManyWithWhereWithoutLeadInput[]
+    deleteMany?: LeadRequirementScalarWhereInput | LeadRequirementScalarWhereInput[]
   }
 
   export type LeadCreateNestedOneWithoutContactsInput = {
@@ -76219,6 +79221,7 @@ export namespace Prisma {
     priceNegotiable?: Decimal | DecimalJsLike | number | string | null
     geoLocation?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingCreatemetaTagsInput | string[]
@@ -76261,6 +79264,7 @@ export namespace Prisma {
     priceNegotiable?: Decimal | DecimalJsLike | number | string | null
     geoLocation?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingCreatemetaTagsInput | string[]
@@ -76395,6 +79399,7 @@ export namespace Prisma {
     geoLocation?: StringNullableFilter<"Listing"> | string | null
     location?: UuidNullableFilter<"Listing"> | string | null
     details?: JsonNullableFilter<"Listing">
+    subType?: JsonNullableFilter<"Listing">
     distancing?: JsonNullableFilter<"Listing">
     earnings?: JsonNullableFilter<"Listing">
     metaTags?: StringNullableListFilter<"Listing">
@@ -76431,6 +79436,7 @@ export namespace Prisma {
     propertyChangesByWorkingProfile?: ListingChangeCreateNestedManyWithoutWorkingProfileInput
     listingRepresentatives?: ListingsRepresentativesCreateNestedManyWithoutRepresentativeInput
     collectionAccessRecords?: AccessCollectionCreateNestedManyWithoutTargetInput
+    requirements?: AccountRequirementCreateNestedManyWithoutAccountInput
   }
 
   export type AccountUncheckedCreateWithoutWorkingProfileOfInput = {
@@ -76457,6 +79463,7 @@ export namespace Prisma {
     propertyChangesByWorkingProfile?: ListingChangeUncheckedCreateNestedManyWithoutWorkingProfileInput
     listingRepresentatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutRepresentativeInput
     collectionAccessRecords?: AccessCollectionUncheckedCreateNestedManyWithoutTargetInput
+    requirements?: AccountRequirementUncheckedCreateNestedManyWithoutAccountInput
   }
 
   export type AccountCreateOrConnectWithoutWorkingProfileOfInput = {
@@ -76488,6 +79495,7 @@ export namespace Prisma {
     propertyChangesByWorkingProfile?: ListingChangeCreateNestedManyWithoutWorkingProfileInput
     listingRepresentatives?: ListingsRepresentativesCreateNestedManyWithoutRepresentativeInput
     collectionAccessRecords?: AccessCollectionCreateNestedManyWithoutTargetInput
+    requirements?: AccountRequirementCreateNestedManyWithoutAccountInput
   }
 
   export type AccountUncheckedCreateWithoutWorkingProfileAccountInput = {
@@ -76514,6 +79522,7 @@ export namespace Prisma {
     propertyChangesByWorkingProfile?: ListingChangeUncheckedCreateNestedManyWithoutWorkingProfileInput
     listingRepresentatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutRepresentativeInput
     collectionAccessRecords?: AccessCollectionUncheckedCreateNestedManyWithoutTargetInput
+    requirements?: AccountRequirementUncheckedCreateNestedManyWithoutAccountInput
   }
 
   export type AccountCreateOrConnectWithoutWorkingProfileAccountInput = {
@@ -76586,6 +79595,7 @@ export namespace Prisma {
     sharedLeads?: LeadsAssignedCreateNestedManyWithoutBaseLeadInput
     contacts?: LeadsContactsCreateNestedManyWithoutClientInput
     propertyOwners?: PropertyOwnerCreateNestedManyWithoutOwnerClientInput
+    requirements?: LeadRequirementCreateNestedManyWithoutLeadInput
   }
 
   export type LeadUncheckedCreateWithoutBelongsToAccountInput = {
@@ -76600,6 +79610,7 @@ export namespace Prisma {
     sharedLeads?: LeadsAssignedUncheckedCreateNestedManyWithoutBaseLeadInput
     contacts?: LeadsContactsUncheckedCreateNestedManyWithoutClientInput
     propertyOwners?: PropertyOwnerUncheckedCreateNestedManyWithoutOwnerClientInput
+    requirements?: LeadRequirementUncheckedCreateNestedManyWithoutLeadInput
   }
 
   export type LeadCreateOrConnectWithoutBelongsToAccountInput = {
@@ -76914,6 +79925,26 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type AccountRequirementCreateWithoutAccountInput = {
+    id?: string
+    requirement: RequirementCreateNestedOneWithoutAccountsInput
+  }
+
+  export type AccountRequirementUncheckedCreateWithoutAccountInput = {
+    id?: string
+    requirementId: string
+  }
+
+  export type AccountRequirementCreateOrConnectWithoutAccountInput = {
+    where: AccountRequirementWhereUniqueInput
+    create: XOR<AccountRequirementCreateWithoutAccountInput, AccountRequirementUncheckedCreateWithoutAccountInput>
+  }
+
+  export type AccountRequirementCreateManyAccountInputEnvelope = {
+    data: AccountRequirementCreateManyAccountInput | AccountRequirementCreateManyAccountInput[]
+    skipDuplicates?: boolean
+  }
+
   export type AccountUpsertWithoutWorkingProfileOfInput = {
     update: XOR<AccountUpdateWithoutWorkingProfileOfInput, AccountUncheckedUpdateWithoutWorkingProfileOfInput>
     create: XOR<AccountCreateWithoutWorkingProfileOfInput, AccountUncheckedCreateWithoutWorkingProfileOfInput>
@@ -76949,6 +79980,7 @@ export namespace Prisma {
     propertyChangesByWorkingProfile?: ListingChangeUpdateManyWithoutWorkingProfileNestedInput
     listingRepresentatives?: ListingsRepresentativesUpdateManyWithoutRepresentativeNestedInput
     collectionAccessRecords?: AccessCollectionUpdateManyWithoutTargetNestedInput
+    requirements?: AccountRequirementUpdateManyWithoutAccountNestedInput
   }
 
   export type AccountUncheckedUpdateWithoutWorkingProfileOfInput = {
@@ -76975,6 +80007,7 @@ export namespace Prisma {
     propertyChangesByWorkingProfile?: ListingChangeUncheckedUpdateManyWithoutWorkingProfileNestedInput
     listingRepresentatives?: ListingsRepresentativesUncheckedUpdateManyWithoutRepresentativeNestedInput
     collectionAccessRecords?: AccessCollectionUncheckedUpdateManyWithoutTargetNestedInput
+    requirements?: AccountRequirementUncheckedUpdateManyWithoutAccountNestedInput
   }
 
   export type AccountUpsertWithWhereUniqueWithoutWorkingProfileAccountInput = {
@@ -77308,6 +80341,31 @@ export namespace Prisma {
     collectionId?: UuidFilter<"AccessCollection"> | string
     targetId?: StringFilter<"AccessCollection"> | string
     role?: EnumListingCollectionRoleFilter<"AccessCollection"> | $Enums.ListingCollectionRole
+  }
+
+  export type AccountRequirementUpsertWithWhereUniqueWithoutAccountInput = {
+    where: AccountRequirementWhereUniqueInput
+    update: XOR<AccountRequirementUpdateWithoutAccountInput, AccountRequirementUncheckedUpdateWithoutAccountInput>
+    create: XOR<AccountRequirementCreateWithoutAccountInput, AccountRequirementUncheckedCreateWithoutAccountInput>
+  }
+
+  export type AccountRequirementUpdateWithWhereUniqueWithoutAccountInput = {
+    where: AccountRequirementWhereUniqueInput
+    data: XOR<AccountRequirementUpdateWithoutAccountInput, AccountRequirementUncheckedUpdateWithoutAccountInput>
+  }
+
+  export type AccountRequirementUpdateManyWithWhereWithoutAccountInput = {
+    where: AccountRequirementScalarWhereInput
+    data: XOR<AccountRequirementUpdateManyMutationInput, AccountRequirementUncheckedUpdateManyWithoutAccountInput>
+  }
+
+  export type AccountRequirementScalarWhereInput = {
+    AND?: AccountRequirementScalarWhereInput | AccountRequirementScalarWhereInput[]
+    OR?: AccountRequirementScalarWhereInput[]
+    NOT?: AccountRequirementScalarWhereInput | AccountRequirementScalarWhereInput[]
+    id?: UuidFilter<"AccountRequirement"> | string
+    accountId?: StringFilter<"AccountRequirement"> | string
+    requirementId?: UuidFilter<"AccountRequirement"> | string
   }
 
   export type LocationCreateWithoutListingsInput = {
@@ -78322,6 +81380,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeCreateNestedManyWithoutCreatedForInput
     propertyChangesByWorkingProfile?: ListingChangeCreateNestedManyWithoutWorkingProfileInput
     listingRepresentatives?: ListingsRepresentativesCreateNestedManyWithoutRepresentativeInput
+    requirements?: AccountRequirementCreateNestedManyWithoutAccountInput
   }
 
   export type AccountUncheckedCreateWithoutCollectionAccessRecordsInput = {
@@ -78348,6 +81407,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeUncheckedCreateNestedManyWithoutCreatedForInput
     propertyChangesByWorkingProfile?: ListingChangeUncheckedCreateNestedManyWithoutWorkingProfileInput
     listingRepresentatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutRepresentativeInput
+    requirements?: AccountRequirementUncheckedCreateNestedManyWithoutAccountInput
   }
 
   export type AccountCreateOrConnectWithoutCollectionAccessRecordsInput = {
@@ -78419,6 +81479,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeUpdateManyWithoutCreatedForNestedInput
     propertyChangesByWorkingProfile?: ListingChangeUpdateManyWithoutWorkingProfileNestedInput
     listingRepresentatives?: ListingsRepresentativesUpdateManyWithoutRepresentativeNestedInput
+    requirements?: AccountRequirementUpdateManyWithoutAccountNestedInput
   }
 
   export type AccountUncheckedUpdateWithoutCollectionAccessRecordsInput = {
@@ -78445,6 +81506,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeUncheckedUpdateManyWithoutCreatedForNestedInput
     propertyChangesByWorkingProfile?: ListingChangeUncheckedUpdateManyWithoutWorkingProfileNestedInput
     listingRepresentatives?: ListingsRepresentativesUncheckedUpdateManyWithoutRepresentativeNestedInput
+    requirements?: AccountRequirementUncheckedUpdateManyWithoutAccountNestedInput
   }
 
   export type ListingCollectionCreateWithoutListingsInput = {
@@ -78485,6 +81547,7 @@ export namespace Prisma {
     priceNegotiable?: Decimal | DecimalJsLike | number | string | null
     geoLocation?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingCreatemetaTagsInput | string[]
@@ -78528,6 +81591,7 @@ export namespace Prisma {
     geoLocation?: string | null
     location?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingCreatemetaTagsInput | string[]
@@ -78614,6 +81678,7 @@ export namespace Prisma {
     priceNegotiable?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingUpdatemetaTagsInput | string[]
@@ -78657,6 +81722,7 @@ export namespace Prisma {
     geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
     location?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingUpdatemetaTagsInput | string[]
@@ -78698,6 +81764,7 @@ export namespace Prisma {
     priceNegotiable?: Decimal | DecimalJsLike | number | string | null
     geoLocation?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingCreatemetaTagsInput | string[]
@@ -78741,6 +81808,7 @@ export namespace Prisma {
     geoLocation?: string | null
     location?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingCreatemetaTagsInput | string[]
@@ -78787,6 +81855,7 @@ export namespace Prisma {
     priceNegotiable?: Decimal | DecimalJsLike | number | string | null
     geoLocation?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingCreatemetaTagsInput | string[]
@@ -78830,6 +81899,7 @@ export namespace Prisma {
     geoLocation?: string | null
     location?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingCreatemetaTagsInput | string[]
@@ -78887,6 +81957,7 @@ export namespace Prisma {
     priceNegotiable?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingUpdatemetaTagsInput | string[]
@@ -78930,6 +82001,7 @@ export namespace Prisma {
     geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
     location?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingUpdatemetaTagsInput | string[]
@@ -78982,6 +82054,7 @@ export namespace Prisma {
     priceNegotiable?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingUpdatemetaTagsInput | string[]
@@ -79025,6 +82098,7 @@ export namespace Prisma {
     geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
     location?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingUpdatemetaTagsInput | string[]
@@ -79066,6 +82140,7 @@ export namespace Prisma {
     priceNegotiable?: Decimal | DecimalJsLike | number | string | null
     geoLocation?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingCreatemetaTagsInput | string[]
@@ -79109,6 +82184,7 @@ export namespace Prisma {
     geoLocation?: string | null
     location?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingCreatemetaTagsInput | string[]
@@ -79166,6 +82242,7 @@ export namespace Prisma {
     priceNegotiable?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingUpdatemetaTagsInput | string[]
@@ -79209,6 +82286,7 @@ export namespace Prisma {
     geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
     location?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingUpdatemetaTagsInput | string[]
@@ -79250,6 +82328,7 @@ export namespace Prisma {
     priceNegotiable?: Decimal | DecimalJsLike | number | string | null
     geoLocation?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingCreatemetaTagsInput | string[]
@@ -79293,6 +82372,7 @@ export namespace Prisma {
     geoLocation?: string | null
     location?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingCreatemetaTagsInput | string[]
@@ -79350,6 +82430,7 @@ export namespace Prisma {
     priceNegotiable?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingUpdatemetaTagsInput | string[]
@@ -79393,6 +82474,7 @@ export namespace Prisma {
     geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
     location?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingUpdatemetaTagsInput | string[]
@@ -79434,6 +82516,7 @@ export namespace Prisma {
     priceNegotiable?: Decimal | DecimalJsLike | number | string | null
     geoLocation?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingCreatemetaTagsInput | string[]
@@ -79477,6 +82560,7 @@ export namespace Prisma {
     geoLocation?: string | null
     location?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingCreatemetaTagsInput | string[]
@@ -79534,6 +82618,7 @@ export namespace Prisma {
     priceNegotiable?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingUpdatemetaTagsInput | string[]
@@ -79577,6 +82662,7 @@ export namespace Prisma {
     geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
     location?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingUpdatemetaTagsInput | string[]
@@ -79618,6 +82704,7 @@ export namespace Prisma {
     priceNegotiable?: Decimal | DecimalJsLike | number | string | null
     geoLocation?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingCreatemetaTagsInput | string[]
@@ -79661,6 +82748,7 @@ export namespace Prisma {
     geoLocation?: string | null
     location?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingCreatemetaTagsInput | string[]
@@ -79718,6 +82806,7 @@ export namespace Prisma {
     priceNegotiable?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingUpdatemetaTagsInput | string[]
@@ -79761,6 +82850,7 @@ export namespace Prisma {
     geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
     location?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingUpdatemetaTagsInput | string[]
@@ -79802,6 +82892,7 @@ export namespace Prisma {
     priceNegotiable?: Decimal | DecimalJsLike | number | string | null
     geoLocation?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingCreatemetaTagsInput | string[]
@@ -79845,6 +82936,7 @@ export namespace Prisma {
     geoLocation?: string | null
     location?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingCreatemetaTagsInput | string[]
@@ -79902,6 +82994,7 @@ export namespace Prisma {
     priceNegotiable?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingUpdatemetaTagsInput | string[]
@@ -79945,6 +83038,7 @@ export namespace Prisma {
     geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
     location?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingUpdatemetaTagsInput | string[]
@@ -79986,6 +83080,7 @@ export namespace Prisma {
     priceNegotiable?: Decimal | DecimalJsLike | number | string | null
     geoLocation?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingCreatemetaTagsInput | string[]
@@ -80029,6 +83124,7 @@ export namespace Prisma {
     geoLocation?: string | null
     location?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingCreatemetaTagsInput | string[]
@@ -80071,6 +83167,7 @@ export namespace Prisma {
     links?: LeadsAssignmentsCreateNestedManyWithoutClientInput
     sharedLeads?: LeadsAssignedCreateNestedManyWithoutBaseLeadInput
     contacts?: LeadsContactsCreateNestedManyWithoutClientInput
+    requirements?: LeadRequirementCreateNestedManyWithoutLeadInput
     belongsToAccount: AccountCreateNestedOneWithoutBaseLeadsBelongingToInput
   }
 
@@ -80086,6 +83183,7 @@ export namespace Prisma {
     links?: LeadsAssignmentsUncheckedCreateNestedManyWithoutClientInput
     sharedLeads?: LeadsAssignedUncheckedCreateNestedManyWithoutBaseLeadInput
     contacts?: LeadsContactsUncheckedCreateNestedManyWithoutClientInput
+    requirements?: LeadRequirementUncheckedCreateNestedManyWithoutLeadInput
   }
 
   export type LeadCreateOrConnectWithoutPropertyOwnersInput = {
@@ -80119,6 +83217,7 @@ export namespace Prisma {
     priceNegotiable?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingUpdatemetaTagsInput | string[]
@@ -80162,6 +83261,7 @@ export namespace Prisma {
     geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
     location?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingUpdatemetaTagsInput | string[]
@@ -80210,6 +83310,7 @@ export namespace Prisma {
     links?: LeadsAssignmentsUpdateManyWithoutClientNestedInput
     sharedLeads?: LeadsAssignedUpdateManyWithoutBaseLeadNestedInput
     contacts?: LeadsContactsUpdateManyWithoutClientNestedInput
+    requirements?: LeadRequirementUpdateManyWithoutLeadNestedInput
     belongsToAccount?: AccountUpdateOneRequiredWithoutBaseLeadsBelongingToNestedInput
   }
 
@@ -80225,6 +83326,7 @@ export namespace Prisma {
     links?: LeadsAssignmentsUncheckedUpdateManyWithoutClientNestedInput
     sharedLeads?: LeadsAssignedUncheckedUpdateManyWithoutBaseLeadNestedInput
     contacts?: LeadsContactsUncheckedUpdateManyWithoutClientNestedInput
+    requirements?: LeadRequirementUncheckedUpdateManyWithoutLeadNestedInput
   }
 
   export type ListingCreateWithoutRepresentativesInput = {
@@ -80242,6 +83344,7 @@ export namespace Prisma {
     priceNegotiable?: Decimal | DecimalJsLike | number | string | null
     geoLocation?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingCreatemetaTagsInput | string[]
@@ -80285,6 +83388,7 @@ export namespace Prisma {
     geoLocation?: string | null
     location?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingCreatemetaTagsInput | string[]
@@ -80340,6 +83444,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeCreateNestedManyWithoutCreatedForInput
     propertyChangesByWorkingProfile?: ListingChangeCreateNestedManyWithoutWorkingProfileInput
     collectionAccessRecords?: AccessCollectionCreateNestedManyWithoutTargetInput
+    requirements?: AccountRequirementCreateNestedManyWithoutAccountInput
   }
 
   export type AccountUncheckedCreateWithoutListingRepresentativesInput = {
@@ -80366,6 +83471,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeUncheckedCreateNestedManyWithoutCreatedForInput
     propertyChangesByWorkingProfile?: ListingChangeUncheckedCreateNestedManyWithoutWorkingProfileInput
     collectionAccessRecords?: AccessCollectionUncheckedCreateNestedManyWithoutTargetInput
+    requirements?: AccountRequirementUncheckedCreateNestedManyWithoutAccountInput
   }
 
   export type AccountCreateOrConnectWithoutListingRepresentativesInput = {
@@ -80399,6 +83505,7 @@ export namespace Prisma {
     priceNegotiable?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingUpdatemetaTagsInput | string[]
@@ -80442,6 +83549,7 @@ export namespace Prisma {
     geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
     location?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingUpdatemetaTagsInput | string[]
@@ -80503,6 +83611,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeUpdateManyWithoutCreatedForNestedInput
     propertyChangesByWorkingProfile?: ListingChangeUpdateManyWithoutWorkingProfileNestedInput
     collectionAccessRecords?: AccessCollectionUpdateManyWithoutTargetNestedInput
+    requirements?: AccountRequirementUpdateManyWithoutAccountNestedInput
   }
 
   export type AccountUncheckedUpdateWithoutListingRepresentativesInput = {
@@ -80529,6 +83638,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeUncheckedUpdateManyWithoutCreatedForNestedInput
     propertyChangesByWorkingProfile?: ListingChangeUncheckedUpdateManyWithoutWorkingProfileNestedInput
     collectionAccessRecords?: AccessCollectionUncheckedUpdateManyWithoutTargetNestedInput
+    requirements?: AccountRequirementUncheckedUpdateManyWithoutAccountNestedInput
   }
 
   export type ListingCreateWithoutDocumentsInput = {
@@ -80546,6 +83656,7 @@ export namespace Prisma {
     priceNegotiable?: Decimal | DecimalJsLike | number | string | null
     geoLocation?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingCreatemetaTagsInput | string[]
@@ -80589,6 +83700,7 @@ export namespace Prisma {
     geoLocation?: string | null
     location?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingCreatemetaTagsInput | string[]
@@ -80646,6 +83758,7 @@ export namespace Prisma {
     priceNegotiable?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingUpdatemetaTagsInput | string[]
@@ -80689,6 +83802,7 @@ export namespace Prisma {
     geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
     location?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingUpdatemetaTagsInput | string[]
@@ -80730,6 +83844,7 @@ export namespace Prisma {
     priceNegotiable?: Decimal | DecimalJsLike | number | string | null
     geoLocation?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingCreatemetaTagsInput | string[]
@@ -80773,6 +83888,7 @@ export namespace Prisma {
     geoLocation?: string | null
     location?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingCreatemetaTagsInput | string[]
@@ -80828,6 +83944,7 @@ export namespace Prisma {
     propertyChangesByWorkingProfile?: ListingChangeCreateNestedManyWithoutWorkingProfileInput
     listingRepresentatives?: ListingsRepresentativesCreateNestedManyWithoutRepresentativeInput
     collectionAccessRecords?: AccessCollectionCreateNestedManyWithoutTargetInput
+    requirements?: AccountRequirementCreateNestedManyWithoutAccountInput
   }
 
   export type AccountUncheckedCreateWithoutPropertyChangesInput = {
@@ -80854,6 +83971,7 @@ export namespace Prisma {
     propertyChangesByWorkingProfile?: ListingChangeUncheckedCreateNestedManyWithoutWorkingProfileInput
     listingRepresentatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutRepresentativeInput
     collectionAccessRecords?: AccessCollectionUncheckedCreateNestedManyWithoutTargetInput
+    requirements?: AccountRequirementUncheckedCreateNestedManyWithoutAccountInput
   }
 
   export type AccountCreateOrConnectWithoutPropertyChangesInput = {
@@ -80885,6 +84003,7 @@ export namespace Prisma {
     propertyChangesByWorkingProfile?: ListingChangeCreateNestedManyWithoutWorkingProfileInput
     listingRepresentatives?: ListingsRepresentativesCreateNestedManyWithoutRepresentativeInput
     collectionAccessRecords?: AccessCollectionCreateNestedManyWithoutTargetInput
+    requirements?: AccountRequirementCreateNestedManyWithoutAccountInput
   }
 
   export type AccountUncheckedCreateWithoutCreatedListingChangesInput = {
@@ -80911,6 +84030,7 @@ export namespace Prisma {
     propertyChangesByWorkingProfile?: ListingChangeUncheckedCreateNestedManyWithoutWorkingProfileInput
     listingRepresentatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutRepresentativeInput
     collectionAccessRecords?: AccessCollectionUncheckedCreateNestedManyWithoutTargetInput
+    requirements?: AccountRequirementUncheckedCreateNestedManyWithoutAccountInput
   }
 
   export type AccountCreateOrConnectWithoutCreatedListingChangesInput = {
@@ -80942,6 +84062,7 @@ export namespace Prisma {
     propertyChangesByWorkingProfile?: ListingChangeCreateNestedManyWithoutWorkingProfileInput
     listingRepresentatives?: ListingsRepresentativesCreateNestedManyWithoutRepresentativeInput
     collectionAccessRecords?: AccessCollectionCreateNestedManyWithoutTargetInput
+    requirements?: AccountRequirementCreateNestedManyWithoutAccountInput
   }
 
   export type AccountUncheckedCreateWithoutPropertyChangesForProfileInput = {
@@ -80968,6 +84089,7 @@ export namespace Prisma {
     propertyChangesByWorkingProfile?: ListingChangeUncheckedCreateNestedManyWithoutWorkingProfileInput
     listingRepresentatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutRepresentativeInput
     collectionAccessRecords?: AccessCollectionUncheckedCreateNestedManyWithoutTargetInput
+    requirements?: AccountRequirementUncheckedCreateNestedManyWithoutAccountInput
   }
 
   export type AccountCreateOrConnectWithoutPropertyChangesForProfileInput = {
@@ -80999,6 +84121,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeCreateNestedManyWithoutCreatedForInput
     listingRepresentatives?: ListingsRepresentativesCreateNestedManyWithoutRepresentativeInput
     collectionAccessRecords?: AccessCollectionCreateNestedManyWithoutTargetInput
+    requirements?: AccountRequirementCreateNestedManyWithoutAccountInput
   }
 
   export type AccountUncheckedCreateWithoutPropertyChangesByWorkingProfileInput = {
@@ -81025,6 +84148,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeUncheckedCreateNestedManyWithoutCreatedForInput
     listingRepresentatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutRepresentativeInput
     collectionAccessRecords?: AccessCollectionUncheckedCreateNestedManyWithoutTargetInput
+    requirements?: AccountRequirementUncheckedCreateNestedManyWithoutAccountInput
   }
 
   export type AccountCreateOrConnectWithoutPropertyChangesByWorkingProfileInput = {
@@ -81058,6 +84182,7 @@ export namespace Prisma {
     priceNegotiable?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingUpdatemetaTagsInput | string[]
@@ -81101,6 +84226,7 @@ export namespace Prisma {
     geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
     location?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingUpdatemetaTagsInput | string[]
@@ -81162,6 +84288,7 @@ export namespace Prisma {
     propertyChangesByWorkingProfile?: ListingChangeUpdateManyWithoutWorkingProfileNestedInput
     listingRepresentatives?: ListingsRepresentativesUpdateManyWithoutRepresentativeNestedInput
     collectionAccessRecords?: AccessCollectionUpdateManyWithoutTargetNestedInput
+    requirements?: AccountRequirementUpdateManyWithoutAccountNestedInput
   }
 
   export type AccountUncheckedUpdateWithoutPropertyChangesInput = {
@@ -81188,6 +84315,7 @@ export namespace Prisma {
     propertyChangesByWorkingProfile?: ListingChangeUncheckedUpdateManyWithoutWorkingProfileNestedInput
     listingRepresentatives?: ListingsRepresentativesUncheckedUpdateManyWithoutRepresentativeNestedInput
     collectionAccessRecords?: AccessCollectionUncheckedUpdateManyWithoutTargetNestedInput
+    requirements?: AccountRequirementUncheckedUpdateManyWithoutAccountNestedInput
   }
 
   export type AccountUpsertWithoutCreatedListingChangesInput = {
@@ -81225,6 +84353,7 @@ export namespace Prisma {
     propertyChangesByWorkingProfile?: ListingChangeUpdateManyWithoutWorkingProfileNestedInput
     listingRepresentatives?: ListingsRepresentativesUpdateManyWithoutRepresentativeNestedInput
     collectionAccessRecords?: AccessCollectionUpdateManyWithoutTargetNestedInput
+    requirements?: AccountRequirementUpdateManyWithoutAccountNestedInput
   }
 
   export type AccountUncheckedUpdateWithoutCreatedListingChangesInput = {
@@ -81251,6 +84380,7 @@ export namespace Prisma {
     propertyChangesByWorkingProfile?: ListingChangeUncheckedUpdateManyWithoutWorkingProfileNestedInput
     listingRepresentatives?: ListingsRepresentativesUncheckedUpdateManyWithoutRepresentativeNestedInput
     collectionAccessRecords?: AccessCollectionUncheckedUpdateManyWithoutTargetNestedInput
+    requirements?: AccountRequirementUncheckedUpdateManyWithoutAccountNestedInput
   }
 
   export type AccountUpsertWithoutPropertyChangesForProfileInput = {
@@ -81288,6 +84418,7 @@ export namespace Prisma {
     propertyChangesByWorkingProfile?: ListingChangeUpdateManyWithoutWorkingProfileNestedInput
     listingRepresentatives?: ListingsRepresentativesUpdateManyWithoutRepresentativeNestedInput
     collectionAccessRecords?: AccessCollectionUpdateManyWithoutTargetNestedInput
+    requirements?: AccountRequirementUpdateManyWithoutAccountNestedInput
   }
 
   export type AccountUncheckedUpdateWithoutPropertyChangesForProfileInput = {
@@ -81314,6 +84445,7 @@ export namespace Prisma {
     propertyChangesByWorkingProfile?: ListingChangeUncheckedUpdateManyWithoutWorkingProfileNestedInput
     listingRepresentatives?: ListingsRepresentativesUncheckedUpdateManyWithoutRepresentativeNestedInput
     collectionAccessRecords?: AccessCollectionUncheckedUpdateManyWithoutTargetNestedInput
+    requirements?: AccountRequirementUncheckedUpdateManyWithoutAccountNestedInput
   }
 
   export type AccountUpsertWithoutPropertyChangesByWorkingProfileInput = {
@@ -81351,6 +84483,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeUpdateManyWithoutCreatedForNestedInput
     listingRepresentatives?: ListingsRepresentativesUpdateManyWithoutRepresentativeNestedInput
     collectionAccessRecords?: AccessCollectionUpdateManyWithoutTargetNestedInput
+    requirements?: AccountRequirementUpdateManyWithoutAccountNestedInput
   }
 
   export type AccountUncheckedUpdateWithoutPropertyChangesByWorkingProfileInput = {
@@ -81377,6 +84510,7 @@ export namespace Prisma {
     propertyChangesForProfile?: ListingChangeUncheckedUpdateManyWithoutCreatedForNestedInput
     listingRepresentatives?: ListingsRepresentativesUncheckedUpdateManyWithoutRepresentativeNestedInput
     collectionAccessRecords?: AccessCollectionUncheckedUpdateManyWithoutTargetNestedInput
+    requirements?: AccountRequirementUncheckedUpdateManyWithoutAccountNestedInput
   }
 
   export type AgencyMapCreateWithoutAgencyInput = {
@@ -81584,6 +84718,7 @@ export namespace Prisma {
     propertyChangesByWorkingProfile?: ListingChangeCreateNestedManyWithoutWorkingProfileInput
     listingRepresentatives?: ListingsRepresentativesCreateNestedManyWithoutRepresentativeInput
     collectionAccessRecords?: AccessCollectionCreateNestedManyWithoutTargetInput
+    requirements?: AccountRequirementCreateNestedManyWithoutAccountInput
   }
 
   export type AccountUncheckedCreateWithoutAgencyAgentMapAsAgencyInput = {
@@ -81610,6 +84745,7 @@ export namespace Prisma {
     propertyChangesByWorkingProfile?: ListingChangeUncheckedCreateNestedManyWithoutWorkingProfileInput
     listingRepresentatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutRepresentativeInput
     collectionAccessRecords?: AccessCollectionUncheckedCreateNestedManyWithoutTargetInput
+    requirements?: AccountRequirementUncheckedCreateNestedManyWithoutAccountInput
   }
 
   export type AccountCreateOrConnectWithoutAgencyAgentMapAsAgencyInput = {
@@ -81641,6 +84777,7 @@ export namespace Prisma {
     propertyChangesByWorkingProfile?: ListingChangeCreateNestedManyWithoutWorkingProfileInput
     listingRepresentatives?: ListingsRepresentativesCreateNestedManyWithoutRepresentativeInput
     collectionAccessRecords?: AccessCollectionCreateNestedManyWithoutTargetInput
+    requirements?: AccountRequirementCreateNestedManyWithoutAccountInput
   }
 
   export type AccountUncheckedCreateWithoutAgencyAgentMapAsAgentInput = {
@@ -81667,6 +84804,7 @@ export namespace Prisma {
     propertyChangesByWorkingProfile?: ListingChangeUncheckedCreateNestedManyWithoutWorkingProfileInput
     listingRepresentatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutRepresentativeInput
     collectionAccessRecords?: AccessCollectionUncheckedCreateNestedManyWithoutTargetInput
+    requirements?: AccountRequirementUncheckedCreateNestedManyWithoutAccountInput
   }
 
   export type AccountCreateOrConnectWithoutAgencyAgentMapAsAgentInput = {
@@ -81709,6 +84847,7 @@ export namespace Prisma {
     propertyChangesByWorkingProfile?: ListingChangeUpdateManyWithoutWorkingProfileNestedInput
     listingRepresentatives?: ListingsRepresentativesUpdateManyWithoutRepresentativeNestedInput
     collectionAccessRecords?: AccessCollectionUpdateManyWithoutTargetNestedInput
+    requirements?: AccountRequirementUpdateManyWithoutAccountNestedInput
   }
 
   export type AccountUncheckedUpdateWithoutAgencyAgentMapAsAgencyInput = {
@@ -81735,6 +84874,7 @@ export namespace Prisma {
     propertyChangesByWorkingProfile?: ListingChangeUncheckedUpdateManyWithoutWorkingProfileNestedInput
     listingRepresentatives?: ListingsRepresentativesUncheckedUpdateManyWithoutRepresentativeNestedInput
     collectionAccessRecords?: AccessCollectionUncheckedUpdateManyWithoutTargetNestedInput
+    requirements?: AccountRequirementUncheckedUpdateManyWithoutAccountNestedInput
   }
 
   export type AccountUpsertWithoutAgencyAgentMapAsAgentInput = {
@@ -81772,6 +84912,7 @@ export namespace Prisma {
     propertyChangesByWorkingProfile?: ListingChangeUpdateManyWithoutWorkingProfileNestedInput
     listingRepresentatives?: ListingsRepresentativesUpdateManyWithoutRepresentativeNestedInput
     collectionAccessRecords?: AccessCollectionUpdateManyWithoutTargetNestedInput
+    requirements?: AccountRequirementUpdateManyWithoutAccountNestedInput
   }
 
   export type AccountUncheckedUpdateWithoutAgencyAgentMapAsAgentInput = {
@@ -81798,6 +84939,7 @@ export namespace Prisma {
     propertyChangesByWorkingProfile?: ListingChangeUncheckedUpdateManyWithoutWorkingProfileNestedInput
     listingRepresentatives?: ListingsRepresentativesUncheckedUpdateManyWithoutRepresentativeNestedInput
     collectionAccessRecords?: AccessCollectionUncheckedUpdateManyWithoutTargetNestedInput
+    requirements?: AccountRequirementUncheckedUpdateManyWithoutAccountNestedInput
   }
 
   export type AgencyCreateWithoutCustomizationsInput = {
@@ -81876,6 +85018,503 @@ export namespace Prisma {
     maps?: AgencyMapUncheckedUpdateManyWithoutAgencyNestedInput
   }
 
+  export type LeadRequirementCreateWithoutRequirementInput = {
+    id?: string
+    lead: LeadCreateNestedOneWithoutRequirementsInput
+  }
+
+  export type LeadRequirementUncheckedCreateWithoutRequirementInput = {
+    id?: string
+    leadId: string
+  }
+
+  export type LeadRequirementCreateOrConnectWithoutRequirementInput = {
+    where: LeadRequirementWhereUniqueInput
+    create: XOR<LeadRequirementCreateWithoutRequirementInput, LeadRequirementUncheckedCreateWithoutRequirementInput>
+  }
+
+  export type LeadRequirementCreateManyRequirementInputEnvelope = {
+    data: LeadRequirementCreateManyRequirementInput | LeadRequirementCreateManyRequirementInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type AccountRequirementCreateWithoutRequirementInput = {
+    id?: string
+    account: AccountCreateNestedOneWithoutRequirementsInput
+  }
+
+  export type AccountRequirementUncheckedCreateWithoutRequirementInput = {
+    id?: string
+    accountId: string
+  }
+
+  export type AccountRequirementCreateOrConnectWithoutRequirementInput = {
+    where: AccountRequirementWhereUniqueInput
+    create: XOR<AccountRequirementCreateWithoutRequirementInput, AccountRequirementUncheckedCreateWithoutRequirementInput>
+  }
+
+  export type AccountRequirementCreateManyRequirementInputEnvelope = {
+    data: AccountRequirementCreateManyRequirementInput | AccountRequirementCreateManyRequirementInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type LeadRequirementUpsertWithWhereUniqueWithoutRequirementInput = {
+    where: LeadRequirementWhereUniqueInput
+    update: XOR<LeadRequirementUpdateWithoutRequirementInput, LeadRequirementUncheckedUpdateWithoutRequirementInput>
+    create: XOR<LeadRequirementCreateWithoutRequirementInput, LeadRequirementUncheckedCreateWithoutRequirementInput>
+  }
+
+  export type LeadRequirementUpdateWithWhereUniqueWithoutRequirementInput = {
+    where: LeadRequirementWhereUniqueInput
+    data: XOR<LeadRequirementUpdateWithoutRequirementInput, LeadRequirementUncheckedUpdateWithoutRequirementInput>
+  }
+
+  export type LeadRequirementUpdateManyWithWhereWithoutRequirementInput = {
+    where: LeadRequirementScalarWhereInput
+    data: XOR<LeadRequirementUpdateManyMutationInput, LeadRequirementUncheckedUpdateManyWithoutRequirementInput>
+  }
+
+  export type LeadRequirementScalarWhereInput = {
+    AND?: LeadRequirementScalarWhereInput | LeadRequirementScalarWhereInput[]
+    OR?: LeadRequirementScalarWhereInput[]
+    NOT?: LeadRequirementScalarWhereInput | LeadRequirementScalarWhereInput[]
+    id?: UuidFilter<"LeadRequirement"> | string
+    leadId?: UuidFilter<"LeadRequirement"> | string
+    requirementId?: UuidFilter<"LeadRequirement"> | string
+  }
+
+  export type AccountRequirementUpsertWithWhereUniqueWithoutRequirementInput = {
+    where: AccountRequirementWhereUniqueInput
+    update: XOR<AccountRequirementUpdateWithoutRequirementInput, AccountRequirementUncheckedUpdateWithoutRequirementInput>
+    create: XOR<AccountRequirementCreateWithoutRequirementInput, AccountRequirementUncheckedCreateWithoutRequirementInput>
+  }
+
+  export type AccountRequirementUpdateWithWhereUniqueWithoutRequirementInput = {
+    where: AccountRequirementWhereUniqueInput
+    data: XOR<AccountRequirementUpdateWithoutRequirementInput, AccountRequirementUncheckedUpdateWithoutRequirementInput>
+  }
+
+  export type AccountRequirementUpdateManyWithWhereWithoutRequirementInput = {
+    where: AccountRequirementScalarWhereInput
+    data: XOR<AccountRequirementUpdateManyMutationInput, AccountRequirementUncheckedUpdateManyWithoutRequirementInput>
+  }
+
+  export type LeadCreateWithoutRequirementsInput = {
+    id?: string
+    firstName: string
+    lastName: string
+    contact: JsonNullValueInput | InputJsonValue
+    source?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    links?: LeadsAssignmentsCreateNestedManyWithoutClientInput
+    sharedLeads?: LeadsAssignedCreateNestedManyWithoutBaseLeadInput
+    contacts?: LeadsContactsCreateNestedManyWithoutClientInput
+    propertyOwners?: PropertyOwnerCreateNestedManyWithoutOwnerClientInput
+    belongsToAccount: AccountCreateNestedOneWithoutBaseLeadsBelongingToInput
+  }
+
+  export type LeadUncheckedCreateWithoutRequirementsInput = {
+    id?: string
+    belongsTo: string
+    firstName: string
+    lastName: string
+    contact: JsonNullValueInput | InputJsonValue
+    source?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    links?: LeadsAssignmentsUncheckedCreateNestedManyWithoutClientInput
+    sharedLeads?: LeadsAssignedUncheckedCreateNestedManyWithoutBaseLeadInput
+    contacts?: LeadsContactsUncheckedCreateNestedManyWithoutClientInput
+    propertyOwners?: PropertyOwnerUncheckedCreateNestedManyWithoutOwnerClientInput
+  }
+
+  export type LeadCreateOrConnectWithoutRequirementsInput = {
+    where: LeadWhereUniqueInput
+    create: XOR<LeadCreateWithoutRequirementsInput, LeadUncheckedCreateWithoutRequirementsInput>
+  }
+
+  export type RequirementCreateWithoutLeadsInput = {
+    id?: string
+    minBudget?: number | null
+    maxBudget?: number | null
+    location?: string | null
+    propertyType?: RequirementCreatepropertyTypeInput | string[]
+    purpose?: string | null
+    urgency?: string | null
+    requiredTime?: string | null
+    paymentMethod?: RequirementCreatepaymentMethodInput | string[]
+    loan?: boolean
+    requestName?: string | null
+    requestEmail?: string | null
+    requestPhone?: string | null
+    minBedrooms?: number | null
+    minBathrooms?: number | null
+    requestRemarks?: string | null
+    requestStatus?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    accounts?: AccountRequirementCreateNestedManyWithoutRequirementInput
+  }
+
+  export type RequirementUncheckedCreateWithoutLeadsInput = {
+    id?: string
+    minBudget?: number | null
+    maxBudget?: number | null
+    location?: string | null
+    propertyType?: RequirementCreatepropertyTypeInput | string[]
+    purpose?: string | null
+    urgency?: string | null
+    requiredTime?: string | null
+    paymentMethod?: RequirementCreatepaymentMethodInput | string[]
+    loan?: boolean
+    requestName?: string | null
+    requestEmail?: string | null
+    requestPhone?: string | null
+    minBedrooms?: number | null
+    minBathrooms?: number | null
+    requestRemarks?: string | null
+    requestStatus?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    accounts?: AccountRequirementUncheckedCreateNestedManyWithoutRequirementInput
+  }
+
+  export type RequirementCreateOrConnectWithoutLeadsInput = {
+    where: RequirementWhereUniqueInput
+    create: XOR<RequirementCreateWithoutLeadsInput, RequirementUncheckedCreateWithoutLeadsInput>
+  }
+
+  export type LeadUpsertWithoutRequirementsInput = {
+    update: XOR<LeadUpdateWithoutRequirementsInput, LeadUncheckedUpdateWithoutRequirementsInput>
+    create: XOR<LeadCreateWithoutRequirementsInput, LeadUncheckedCreateWithoutRequirementsInput>
+    where?: LeadWhereInput
+  }
+
+  export type LeadUpdateToOneWithWhereWithoutRequirementsInput = {
+    where?: LeadWhereInput
+    data: XOR<LeadUpdateWithoutRequirementsInput, LeadUncheckedUpdateWithoutRequirementsInput>
+  }
+
+  export type LeadUpdateWithoutRequirementsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    firstName?: StringFieldUpdateOperationsInput | string
+    lastName?: StringFieldUpdateOperationsInput | string
+    contact?: JsonNullValueInput | InputJsonValue
+    source?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    links?: LeadsAssignmentsUpdateManyWithoutClientNestedInput
+    sharedLeads?: LeadsAssignedUpdateManyWithoutBaseLeadNestedInput
+    contacts?: LeadsContactsUpdateManyWithoutClientNestedInput
+    propertyOwners?: PropertyOwnerUpdateManyWithoutOwnerClientNestedInput
+    belongsToAccount?: AccountUpdateOneRequiredWithoutBaseLeadsBelongingToNestedInput
+  }
+
+  export type LeadUncheckedUpdateWithoutRequirementsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    belongsTo?: StringFieldUpdateOperationsInput | string
+    firstName?: StringFieldUpdateOperationsInput | string
+    lastName?: StringFieldUpdateOperationsInput | string
+    contact?: JsonNullValueInput | InputJsonValue
+    source?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    links?: LeadsAssignmentsUncheckedUpdateManyWithoutClientNestedInput
+    sharedLeads?: LeadsAssignedUncheckedUpdateManyWithoutBaseLeadNestedInput
+    contacts?: LeadsContactsUncheckedUpdateManyWithoutClientNestedInput
+    propertyOwners?: PropertyOwnerUncheckedUpdateManyWithoutOwnerClientNestedInput
+  }
+
+  export type RequirementUpsertWithoutLeadsInput = {
+    update: XOR<RequirementUpdateWithoutLeadsInput, RequirementUncheckedUpdateWithoutLeadsInput>
+    create: XOR<RequirementCreateWithoutLeadsInput, RequirementUncheckedCreateWithoutLeadsInput>
+    where?: RequirementWhereInput
+  }
+
+  export type RequirementUpdateToOneWithWhereWithoutLeadsInput = {
+    where?: RequirementWhereInput
+    data: XOR<RequirementUpdateWithoutLeadsInput, RequirementUncheckedUpdateWithoutLeadsInput>
+  }
+
+  export type RequirementUpdateWithoutLeadsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    minBudget?: NullableIntFieldUpdateOperationsInput | number | null
+    maxBudget?: NullableIntFieldUpdateOperationsInput | number | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
+    propertyType?: RequirementUpdatepropertyTypeInput | string[]
+    purpose?: NullableStringFieldUpdateOperationsInput | string | null
+    urgency?: NullableStringFieldUpdateOperationsInput | string | null
+    requiredTime?: NullableStringFieldUpdateOperationsInput | string | null
+    paymentMethod?: RequirementUpdatepaymentMethodInput | string[]
+    loan?: BoolFieldUpdateOperationsInput | boolean
+    requestName?: NullableStringFieldUpdateOperationsInput | string | null
+    requestEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    requestPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    minBedrooms?: NullableIntFieldUpdateOperationsInput | number | null
+    minBathrooms?: NullableIntFieldUpdateOperationsInput | number | null
+    requestRemarks?: NullableStringFieldUpdateOperationsInput | string | null
+    requestStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    accounts?: AccountRequirementUpdateManyWithoutRequirementNestedInput
+  }
+
+  export type RequirementUncheckedUpdateWithoutLeadsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    minBudget?: NullableIntFieldUpdateOperationsInput | number | null
+    maxBudget?: NullableIntFieldUpdateOperationsInput | number | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
+    propertyType?: RequirementUpdatepropertyTypeInput | string[]
+    purpose?: NullableStringFieldUpdateOperationsInput | string | null
+    urgency?: NullableStringFieldUpdateOperationsInput | string | null
+    requiredTime?: NullableStringFieldUpdateOperationsInput | string | null
+    paymentMethod?: RequirementUpdatepaymentMethodInput | string[]
+    loan?: BoolFieldUpdateOperationsInput | boolean
+    requestName?: NullableStringFieldUpdateOperationsInput | string | null
+    requestEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    requestPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    minBedrooms?: NullableIntFieldUpdateOperationsInput | number | null
+    minBathrooms?: NullableIntFieldUpdateOperationsInput | number | null
+    requestRemarks?: NullableStringFieldUpdateOperationsInput | string | null
+    requestStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    accounts?: AccountRequirementUncheckedUpdateManyWithoutRequirementNestedInput
+  }
+
+  export type AccountCreateWithoutRequirementsInput = {
+    id: string
+    neupId?: string | null
+    accountType: string
+    createdOn?: Date | string
+    accessedOn?: Date | string
+    displayName?: string | null
+    displayImage?: string | null
+    coverImage?: string | null
+    bio?: string | null
+    moreDetails?: NullableJsonNullValueInput | InputJsonValue
+    workingProfileAccount?: AccountCreateNestedOneWithoutWorkingProfileOfInput
+    workingProfileOf?: AccountCreateNestedManyWithoutWorkingProfileAccountInput
+    agencyAgentMapAsAgency?: AgencyAgentMapCreateNestedManyWithoutAgencyInput
+    agencyAgentMapAsAgent?: AgencyAgentMapCreateNestedManyWithoutAgentInput
+    baseLeadsBelongingTo?: LeadCreateNestedManyWithoutBelongsToAccountInput
+    ownedSharedLeads?: LeadsAssignedCreateNestedManyWithoutOwnerAccountInput
+    intelligenceMappings?: IntelligenceMappingCreateNestedManyWithoutAccountInput
+    intelligenceAlerts?: IntelligenceAlertCreateNestedManyWithoutAccountInput
+    propertyChanges?: ListingChangeCreateNestedManyWithoutAccountInput
+    createdListingChanges?: ListingChangeCreateNestedManyWithoutCreatedByInput
+    propertyChangesForProfile?: ListingChangeCreateNestedManyWithoutCreatedForInput
+    propertyChangesByWorkingProfile?: ListingChangeCreateNestedManyWithoutWorkingProfileInput
+    listingRepresentatives?: ListingsRepresentativesCreateNestedManyWithoutRepresentativeInput
+    collectionAccessRecords?: AccessCollectionCreateNestedManyWithoutTargetInput
+  }
+
+  export type AccountUncheckedCreateWithoutRequirementsInput = {
+    id: string
+    neupId?: string | null
+    accountType: string
+    createdOn?: Date | string
+    accessedOn?: Date | string
+    displayName?: string | null
+    displayImage?: string | null
+    coverImage?: string | null
+    bio?: string | null
+    workingProfile?: string | null
+    moreDetails?: NullableJsonNullValueInput | InputJsonValue
+    workingProfileOf?: AccountUncheckedCreateNestedManyWithoutWorkingProfileAccountInput
+    agencyAgentMapAsAgency?: AgencyAgentMapUncheckedCreateNestedManyWithoutAgencyInput
+    agencyAgentMapAsAgent?: AgencyAgentMapUncheckedCreateNestedManyWithoutAgentInput
+    baseLeadsBelongingTo?: LeadUncheckedCreateNestedManyWithoutBelongsToAccountInput
+    ownedSharedLeads?: LeadsAssignedUncheckedCreateNestedManyWithoutOwnerAccountInput
+    intelligenceMappings?: IntelligenceMappingUncheckedCreateNestedManyWithoutAccountInput
+    intelligenceAlerts?: IntelligenceAlertUncheckedCreateNestedManyWithoutAccountInput
+    propertyChanges?: ListingChangeUncheckedCreateNestedManyWithoutAccountInput
+    createdListingChanges?: ListingChangeUncheckedCreateNestedManyWithoutCreatedByInput
+    propertyChangesForProfile?: ListingChangeUncheckedCreateNestedManyWithoutCreatedForInput
+    propertyChangesByWorkingProfile?: ListingChangeUncheckedCreateNestedManyWithoutWorkingProfileInput
+    listingRepresentatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutRepresentativeInput
+    collectionAccessRecords?: AccessCollectionUncheckedCreateNestedManyWithoutTargetInput
+  }
+
+  export type AccountCreateOrConnectWithoutRequirementsInput = {
+    where: AccountWhereUniqueInput
+    create: XOR<AccountCreateWithoutRequirementsInput, AccountUncheckedCreateWithoutRequirementsInput>
+  }
+
+  export type RequirementCreateWithoutAccountsInput = {
+    id?: string
+    minBudget?: number | null
+    maxBudget?: number | null
+    location?: string | null
+    propertyType?: RequirementCreatepropertyTypeInput | string[]
+    purpose?: string | null
+    urgency?: string | null
+    requiredTime?: string | null
+    paymentMethod?: RequirementCreatepaymentMethodInput | string[]
+    loan?: boolean
+    requestName?: string | null
+    requestEmail?: string | null
+    requestPhone?: string | null
+    minBedrooms?: number | null
+    minBathrooms?: number | null
+    requestRemarks?: string | null
+    requestStatus?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    leads?: LeadRequirementCreateNestedManyWithoutRequirementInput
+  }
+
+  export type RequirementUncheckedCreateWithoutAccountsInput = {
+    id?: string
+    minBudget?: number | null
+    maxBudget?: number | null
+    location?: string | null
+    propertyType?: RequirementCreatepropertyTypeInput | string[]
+    purpose?: string | null
+    urgency?: string | null
+    requiredTime?: string | null
+    paymentMethod?: RequirementCreatepaymentMethodInput | string[]
+    loan?: boolean
+    requestName?: string | null
+    requestEmail?: string | null
+    requestPhone?: string | null
+    minBedrooms?: number | null
+    minBathrooms?: number | null
+    requestRemarks?: string | null
+    requestStatus?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    leads?: LeadRequirementUncheckedCreateNestedManyWithoutRequirementInput
+  }
+
+  export type RequirementCreateOrConnectWithoutAccountsInput = {
+    where: RequirementWhereUniqueInput
+    create: XOR<RequirementCreateWithoutAccountsInput, RequirementUncheckedCreateWithoutAccountsInput>
+  }
+
+  export type AccountUpsertWithoutRequirementsInput = {
+    update: XOR<AccountUpdateWithoutRequirementsInput, AccountUncheckedUpdateWithoutRequirementsInput>
+    create: XOR<AccountCreateWithoutRequirementsInput, AccountUncheckedCreateWithoutRequirementsInput>
+    where?: AccountWhereInput
+  }
+
+  export type AccountUpdateToOneWithWhereWithoutRequirementsInput = {
+    where?: AccountWhereInput
+    data: XOR<AccountUpdateWithoutRequirementsInput, AccountUncheckedUpdateWithoutRequirementsInput>
+  }
+
+  export type AccountUpdateWithoutRequirementsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    neupId?: NullableStringFieldUpdateOperationsInput | string | null
+    accountType?: StringFieldUpdateOperationsInput | string
+    createdOn?: DateTimeFieldUpdateOperationsInput | Date | string
+    accessedOn?: DateTimeFieldUpdateOperationsInput | Date | string
+    displayName?: NullableStringFieldUpdateOperationsInput | string | null
+    displayImage?: NullableStringFieldUpdateOperationsInput | string | null
+    coverImage?: NullableStringFieldUpdateOperationsInput | string | null
+    bio?: NullableStringFieldUpdateOperationsInput | string | null
+    moreDetails?: NullableJsonNullValueInput | InputJsonValue
+    workingProfileAccount?: AccountUpdateOneWithoutWorkingProfileOfNestedInput
+    workingProfileOf?: AccountUpdateManyWithoutWorkingProfileAccountNestedInput
+    agencyAgentMapAsAgency?: AgencyAgentMapUpdateManyWithoutAgencyNestedInput
+    agencyAgentMapAsAgent?: AgencyAgentMapUpdateManyWithoutAgentNestedInput
+    baseLeadsBelongingTo?: LeadUpdateManyWithoutBelongsToAccountNestedInput
+    ownedSharedLeads?: LeadsAssignedUpdateManyWithoutOwnerAccountNestedInput
+    intelligenceMappings?: IntelligenceMappingUpdateManyWithoutAccountNestedInput
+    intelligenceAlerts?: IntelligenceAlertUpdateManyWithoutAccountNestedInput
+    propertyChanges?: ListingChangeUpdateManyWithoutAccountNestedInput
+    createdListingChanges?: ListingChangeUpdateManyWithoutCreatedByNestedInput
+    propertyChangesForProfile?: ListingChangeUpdateManyWithoutCreatedForNestedInput
+    propertyChangesByWorkingProfile?: ListingChangeUpdateManyWithoutWorkingProfileNestedInput
+    listingRepresentatives?: ListingsRepresentativesUpdateManyWithoutRepresentativeNestedInput
+    collectionAccessRecords?: AccessCollectionUpdateManyWithoutTargetNestedInput
+  }
+
+  export type AccountUncheckedUpdateWithoutRequirementsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    neupId?: NullableStringFieldUpdateOperationsInput | string | null
+    accountType?: StringFieldUpdateOperationsInput | string
+    createdOn?: DateTimeFieldUpdateOperationsInput | Date | string
+    accessedOn?: DateTimeFieldUpdateOperationsInput | Date | string
+    displayName?: NullableStringFieldUpdateOperationsInput | string | null
+    displayImage?: NullableStringFieldUpdateOperationsInput | string | null
+    coverImage?: NullableStringFieldUpdateOperationsInput | string | null
+    bio?: NullableStringFieldUpdateOperationsInput | string | null
+    workingProfile?: NullableStringFieldUpdateOperationsInput | string | null
+    moreDetails?: NullableJsonNullValueInput | InputJsonValue
+    workingProfileOf?: AccountUncheckedUpdateManyWithoutWorkingProfileAccountNestedInput
+    agencyAgentMapAsAgency?: AgencyAgentMapUncheckedUpdateManyWithoutAgencyNestedInput
+    agencyAgentMapAsAgent?: AgencyAgentMapUncheckedUpdateManyWithoutAgentNestedInput
+    baseLeadsBelongingTo?: LeadUncheckedUpdateManyWithoutBelongsToAccountNestedInput
+    ownedSharedLeads?: LeadsAssignedUncheckedUpdateManyWithoutOwnerAccountNestedInput
+    intelligenceMappings?: IntelligenceMappingUncheckedUpdateManyWithoutAccountNestedInput
+    intelligenceAlerts?: IntelligenceAlertUncheckedUpdateManyWithoutAccountNestedInput
+    propertyChanges?: ListingChangeUncheckedUpdateManyWithoutAccountNestedInput
+    createdListingChanges?: ListingChangeUncheckedUpdateManyWithoutCreatedByNestedInput
+    propertyChangesForProfile?: ListingChangeUncheckedUpdateManyWithoutCreatedForNestedInput
+    propertyChangesByWorkingProfile?: ListingChangeUncheckedUpdateManyWithoutWorkingProfileNestedInput
+    listingRepresentatives?: ListingsRepresentativesUncheckedUpdateManyWithoutRepresentativeNestedInput
+    collectionAccessRecords?: AccessCollectionUncheckedUpdateManyWithoutTargetNestedInput
+  }
+
+  export type RequirementUpsertWithoutAccountsInput = {
+    update: XOR<RequirementUpdateWithoutAccountsInput, RequirementUncheckedUpdateWithoutAccountsInput>
+    create: XOR<RequirementCreateWithoutAccountsInput, RequirementUncheckedCreateWithoutAccountsInput>
+    where?: RequirementWhereInput
+  }
+
+  export type RequirementUpdateToOneWithWhereWithoutAccountsInput = {
+    where?: RequirementWhereInput
+    data: XOR<RequirementUpdateWithoutAccountsInput, RequirementUncheckedUpdateWithoutAccountsInput>
+  }
+
+  export type RequirementUpdateWithoutAccountsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    minBudget?: NullableIntFieldUpdateOperationsInput | number | null
+    maxBudget?: NullableIntFieldUpdateOperationsInput | number | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
+    propertyType?: RequirementUpdatepropertyTypeInput | string[]
+    purpose?: NullableStringFieldUpdateOperationsInput | string | null
+    urgency?: NullableStringFieldUpdateOperationsInput | string | null
+    requiredTime?: NullableStringFieldUpdateOperationsInput | string | null
+    paymentMethod?: RequirementUpdatepaymentMethodInput | string[]
+    loan?: BoolFieldUpdateOperationsInput | boolean
+    requestName?: NullableStringFieldUpdateOperationsInput | string | null
+    requestEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    requestPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    minBedrooms?: NullableIntFieldUpdateOperationsInput | number | null
+    minBathrooms?: NullableIntFieldUpdateOperationsInput | number | null
+    requestRemarks?: NullableStringFieldUpdateOperationsInput | string | null
+    requestStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    leads?: LeadRequirementUpdateManyWithoutRequirementNestedInput
+  }
+
+  export type RequirementUncheckedUpdateWithoutAccountsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    minBudget?: NullableIntFieldUpdateOperationsInput | number | null
+    maxBudget?: NullableIntFieldUpdateOperationsInput | number | null
+    location?: NullableStringFieldUpdateOperationsInput | string | null
+    propertyType?: RequirementUpdatepropertyTypeInput | string[]
+    purpose?: NullableStringFieldUpdateOperationsInput | string | null
+    urgency?: NullableStringFieldUpdateOperationsInput | string | null
+    requiredTime?: NullableStringFieldUpdateOperationsInput | string | null
+    paymentMethod?: RequirementUpdatepaymentMethodInput | string[]
+    loan?: BoolFieldUpdateOperationsInput | boolean
+    requestName?: NullableStringFieldUpdateOperationsInput | string | null
+    requestEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    requestPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    minBedrooms?: NullableIntFieldUpdateOperationsInput | number | null
+    minBathrooms?: NullableIntFieldUpdateOperationsInput | number | null
+    requestRemarks?: NullableStringFieldUpdateOperationsInput | string | null
+    requestStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    leads?: LeadRequirementUncheckedUpdateManyWithoutRequirementNestedInput
+  }
+
   export type ListingCreateWithoutSavedByInput = {
     id?: string
     slug?: string | null
@@ -81891,6 +85530,7 @@ export namespace Prisma {
     priceNegotiable?: Decimal | DecimalJsLike | number | string | null
     geoLocation?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingCreatemetaTagsInput | string[]
@@ -81934,6 +85574,7 @@ export namespace Prisma {
     geoLocation?: string | null
     location?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingCreatemetaTagsInput | string[]
@@ -81991,6 +85632,7 @@ export namespace Prisma {
     priceNegotiable?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingUpdatemetaTagsInput | string[]
@@ -82034,6 +85676,7 @@ export namespace Prisma {
     geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
     location?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingUpdatemetaTagsInput | string[]
@@ -82075,6 +85718,7 @@ export namespace Prisma {
     priceNegotiable?: Decimal | DecimalJsLike | number | string | null
     geoLocation?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingCreatemetaTagsInput | string[]
@@ -82118,6 +85762,7 @@ export namespace Prisma {
     geoLocation?: string | null
     location?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingCreatemetaTagsInput | string[]
@@ -82175,6 +85820,7 @@ export namespace Prisma {
     priceNegotiable?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingUpdatemetaTagsInput | string[]
@@ -82218,6 +85864,7 @@ export namespace Prisma {
     geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
     location?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingUpdatemetaTagsInput | string[]
@@ -82340,6 +85987,26 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type LeadRequirementCreateWithoutLeadInput = {
+    id?: string
+    requirement: RequirementCreateNestedOneWithoutLeadsInput
+  }
+
+  export type LeadRequirementUncheckedCreateWithoutLeadInput = {
+    id?: string
+    requirementId: string
+  }
+
+  export type LeadRequirementCreateOrConnectWithoutLeadInput = {
+    where: LeadRequirementWhereUniqueInput
+    create: XOR<LeadRequirementCreateWithoutLeadInput, LeadRequirementUncheckedCreateWithoutLeadInput>
+  }
+
+  export type LeadRequirementCreateManyLeadInputEnvelope = {
+    data: LeadRequirementCreateManyLeadInput | LeadRequirementCreateManyLeadInput[]
+    skipDuplicates?: boolean
+  }
+
   export type AccountCreateWithoutBaseLeadsBelongingToInput = {
     id: string
     neupId?: string | null
@@ -82364,6 +86031,7 @@ export namespace Prisma {
     propertyChangesByWorkingProfile?: ListingChangeCreateNestedManyWithoutWorkingProfileInput
     listingRepresentatives?: ListingsRepresentativesCreateNestedManyWithoutRepresentativeInput
     collectionAccessRecords?: AccessCollectionCreateNestedManyWithoutTargetInput
+    requirements?: AccountRequirementCreateNestedManyWithoutAccountInput
   }
 
   export type AccountUncheckedCreateWithoutBaseLeadsBelongingToInput = {
@@ -82390,6 +86058,7 @@ export namespace Prisma {
     propertyChangesByWorkingProfile?: ListingChangeUncheckedCreateNestedManyWithoutWorkingProfileInput
     listingRepresentatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutRepresentativeInput
     collectionAccessRecords?: AccessCollectionUncheckedCreateNestedManyWithoutTargetInput
+    requirements?: AccountRequirementUncheckedCreateNestedManyWithoutAccountInput
   }
 
   export type AccountCreateOrConnectWithoutBaseLeadsBelongingToInput = {
@@ -82480,6 +86149,22 @@ export namespace Prisma {
     data: XOR<PropertyOwnerUpdateManyMutationInput, PropertyOwnerUncheckedUpdateManyWithoutOwnerClientInput>
   }
 
+  export type LeadRequirementUpsertWithWhereUniqueWithoutLeadInput = {
+    where: LeadRequirementWhereUniqueInput
+    update: XOR<LeadRequirementUpdateWithoutLeadInput, LeadRequirementUncheckedUpdateWithoutLeadInput>
+    create: XOR<LeadRequirementCreateWithoutLeadInput, LeadRequirementUncheckedCreateWithoutLeadInput>
+  }
+
+  export type LeadRequirementUpdateWithWhereUniqueWithoutLeadInput = {
+    where: LeadRequirementWhereUniqueInput
+    data: XOR<LeadRequirementUpdateWithoutLeadInput, LeadRequirementUncheckedUpdateWithoutLeadInput>
+  }
+
+  export type LeadRequirementUpdateManyWithWhereWithoutLeadInput = {
+    where: LeadRequirementScalarWhereInput
+    data: XOR<LeadRequirementUpdateManyMutationInput, LeadRequirementUncheckedUpdateManyWithoutLeadInput>
+  }
+
   export type AccountUpsertWithoutBaseLeadsBelongingToInput = {
     update: XOR<AccountUpdateWithoutBaseLeadsBelongingToInput, AccountUncheckedUpdateWithoutBaseLeadsBelongingToInput>
     create: XOR<AccountCreateWithoutBaseLeadsBelongingToInput, AccountUncheckedCreateWithoutBaseLeadsBelongingToInput>
@@ -82515,6 +86200,7 @@ export namespace Prisma {
     propertyChangesByWorkingProfile?: ListingChangeUpdateManyWithoutWorkingProfileNestedInput
     listingRepresentatives?: ListingsRepresentativesUpdateManyWithoutRepresentativeNestedInput
     collectionAccessRecords?: AccessCollectionUpdateManyWithoutTargetNestedInput
+    requirements?: AccountRequirementUpdateManyWithoutAccountNestedInput
   }
 
   export type AccountUncheckedUpdateWithoutBaseLeadsBelongingToInput = {
@@ -82541,6 +86227,7 @@ export namespace Prisma {
     propertyChangesByWorkingProfile?: ListingChangeUncheckedUpdateManyWithoutWorkingProfileNestedInput
     listingRepresentatives?: ListingsRepresentativesUncheckedUpdateManyWithoutRepresentativeNestedInput
     collectionAccessRecords?: AccessCollectionUncheckedUpdateManyWithoutTargetNestedInput
+    requirements?: AccountRequirementUncheckedUpdateManyWithoutAccountNestedInput
   }
 
   export type LeadCreateWithoutContactsInput = {
@@ -82554,6 +86241,7 @@ export namespace Prisma {
     links?: LeadsAssignmentsCreateNestedManyWithoutClientInput
     sharedLeads?: LeadsAssignedCreateNestedManyWithoutBaseLeadInput
     propertyOwners?: PropertyOwnerCreateNestedManyWithoutOwnerClientInput
+    requirements?: LeadRequirementCreateNestedManyWithoutLeadInput
     belongsToAccount: AccountCreateNestedOneWithoutBaseLeadsBelongingToInput
   }
 
@@ -82569,6 +86257,7 @@ export namespace Prisma {
     links?: LeadsAssignmentsUncheckedCreateNestedManyWithoutClientInput
     sharedLeads?: LeadsAssignedUncheckedCreateNestedManyWithoutBaseLeadInput
     propertyOwners?: PropertyOwnerUncheckedCreateNestedManyWithoutOwnerClientInput
+    requirements?: LeadRequirementUncheckedCreateNestedManyWithoutLeadInput
   }
 
   export type LeadCreateOrConnectWithoutContactsInput = {
@@ -82598,6 +86287,7 @@ export namespace Prisma {
     links?: LeadsAssignmentsUpdateManyWithoutClientNestedInput
     sharedLeads?: LeadsAssignedUpdateManyWithoutBaseLeadNestedInput
     propertyOwners?: PropertyOwnerUpdateManyWithoutOwnerClientNestedInput
+    requirements?: LeadRequirementUpdateManyWithoutLeadNestedInput
     belongsToAccount?: AccountUpdateOneRequiredWithoutBaseLeadsBelongingToNestedInput
   }
 
@@ -82613,6 +86303,7 @@ export namespace Prisma {
     links?: LeadsAssignmentsUncheckedUpdateManyWithoutClientNestedInput
     sharedLeads?: LeadsAssignedUncheckedUpdateManyWithoutBaseLeadNestedInput
     propertyOwners?: PropertyOwnerUncheckedUpdateManyWithoutOwnerClientNestedInput
+    requirements?: LeadRequirementUncheckedUpdateManyWithoutLeadNestedInput
   }
 
   export type LeadCreateWithoutLinksInput = {
@@ -82626,6 +86317,7 @@ export namespace Prisma {
     sharedLeads?: LeadsAssignedCreateNestedManyWithoutBaseLeadInput
     contacts?: LeadsContactsCreateNestedManyWithoutClientInput
     propertyOwners?: PropertyOwnerCreateNestedManyWithoutOwnerClientInput
+    requirements?: LeadRequirementCreateNestedManyWithoutLeadInput
     belongsToAccount: AccountCreateNestedOneWithoutBaseLeadsBelongingToInput
   }
 
@@ -82641,6 +86333,7 @@ export namespace Prisma {
     sharedLeads?: LeadsAssignedUncheckedCreateNestedManyWithoutBaseLeadInput
     contacts?: LeadsContactsUncheckedCreateNestedManyWithoutClientInput
     propertyOwners?: PropertyOwnerUncheckedCreateNestedManyWithoutOwnerClientInput
+    requirements?: LeadRequirementUncheckedCreateNestedManyWithoutLeadInput
   }
 
   export type LeadCreateOrConnectWithoutLinksInput = {
@@ -82670,6 +86363,7 @@ export namespace Prisma {
     sharedLeads?: LeadsAssignedUpdateManyWithoutBaseLeadNestedInput
     contacts?: LeadsContactsUpdateManyWithoutClientNestedInput
     propertyOwners?: PropertyOwnerUpdateManyWithoutOwnerClientNestedInput
+    requirements?: LeadRequirementUpdateManyWithoutLeadNestedInput
     belongsToAccount?: AccountUpdateOneRequiredWithoutBaseLeadsBelongingToNestedInput
   }
 
@@ -82685,6 +86379,7 @@ export namespace Prisma {
     sharedLeads?: LeadsAssignedUncheckedUpdateManyWithoutBaseLeadNestedInput
     contacts?: LeadsContactsUncheckedUpdateManyWithoutClientNestedInput
     propertyOwners?: PropertyOwnerUncheckedUpdateManyWithoutOwnerClientNestedInput
+    requirements?: LeadRequirementUncheckedUpdateManyWithoutLeadNestedInput
   }
 
   export type LeadCreateWithoutSharedLeadsInput = {
@@ -82698,6 +86393,7 @@ export namespace Prisma {
     links?: LeadsAssignmentsCreateNestedManyWithoutClientInput
     contacts?: LeadsContactsCreateNestedManyWithoutClientInput
     propertyOwners?: PropertyOwnerCreateNestedManyWithoutOwnerClientInput
+    requirements?: LeadRequirementCreateNestedManyWithoutLeadInput
     belongsToAccount: AccountCreateNestedOneWithoutBaseLeadsBelongingToInput
   }
 
@@ -82713,6 +86409,7 @@ export namespace Prisma {
     links?: LeadsAssignmentsUncheckedCreateNestedManyWithoutClientInput
     contacts?: LeadsContactsUncheckedCreateNestedManyWithoutClientInput
     propertyOwners?: PropertyOwnerUncheckedCreateNestedManyWithoutOwnerClientInput
+    requirements?: LeadRequirementUncheckedCreateNestedManyWithoutLeadInput
   }
 
   export type LeadCreateOrConnectWithoutSharedLeadsInput = {
@@ -82744,6 +86441,7 @@ export namespace Prisma {
     propertyChangesByWorkingProfile?: ListingChangeCreateNestedManyWithoutWorkingProfileInput
     listingRepresentatives?: ListingsRepresentativesCreateNestedManyWithoutRepresentativeInput
     collectionAccessRecords?: AccessCollectionCreateNestedManyWithoutTargetInput
+    requirements?: AccountRequirementCreateNestedManyWithoutAccountInput
   }
 
   export type AccountUncheckedCreateWithoutOwnedSharedLeadsInput = {
@@ -82770,6 +86468,7 @@ export namespace Prisma {
     propertyChangesByWorkingProfile?: ListingChangeUncheckedCreateNestedManyWithoutWorkingProfileInput
     listingRepresentatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutRepresentativeInput
     collectionAccessRecords?: AccessCollectionUncheckedCreateNestedManyWithoutTargetInput
+    requirements?: AccountRequirementUncheckedCreateNestedManyWithoutAccountInput
   }
 
   export type AccountCreateOrConnectWithoutOwnedSharedLeadsInput = {
@@ -82823,6 +86522,7 @@ export namespace Prisma {
     links?: LeadsAssignmentsUpdateManyWithoutClientNestedInput
     contacts?: LeadsContactsUpdateManyWithoutClientNestedInput
     propertyOwners?: PropertyOwnerUpdateManyWithoutOwnerClientNestedInput
+    requirements?: LeadRequirementUpdateManyWithoutLeadNestedInput
     belongsToAccount?: AccountUpdateOneRequiredWithoutBaseLeadsBelongingToNestedInput
   }
 
@@ -82838,6 +86538,7 @@ export namespace Prisma {
     links?: LeadsAssignmentsUncheckedUpdateManyWithoutClientNestedInput
     contacts?: LeadsContactsUncheckedUpdateManyWithoutClientNestedInput
     propertyOwners?: PropertyOwnerUncheckedUpdateManyWithoutOwnerClientNestedInput
+    requirements?: LeadRequirementUncheckedUpdateManyWithoutLeadNestedInput
   }
 
   export type AccountUpsertWithoutOwnedSharedLeadsInput = {
@@ -82875,6 +86576,7 @@ export namespace Prisma {
     propertyChangesByWorkingProfile?: ListingChangeUpdateManyWithoutWorkingProfileNestedInput
     listingRepresentatives?: ListingsRepresentativesUpdateManyWithoutRepresentativeNestedInput
     collectionAccessRecords?: AccessCollectionUpdateManyWithoutTargetNestedInput
+    requirements?: AccountRequirementUpdateManyWithoutAccountNestedInput
   }
 
   export type AccountUncheckedUpdateWithoutOwnedSharedLeadsInput = {
@@ -82901,6 +86603,7 @@ export namespace Prisma {
     propertyChangesByWorkingProfile?: ListingChangeUncheckedUpdateManyWithoutWorkingProfileNestedInput
     listingRepresentatives?: ListingsRepresentativesUncheckedUpdateManyWithoutRepresentativeNestedInput
     collectionAccessRecords?: AccessCollectionUncheckedUpdateManyWithoutTargetNestedInput
+    requirements?: AccountRequirementUncheckedUpdateManyWithoutAccountNestedInput
   }
 
   export type LeadsActivityUpsertWithWhereUniqueWithoutLeadInput = {
@@ -83766,6 +87469,7 @@ export namespace Prisma {
     priceNegotiable?: Decimal | DecimalJsLike | number | string | null
     geoLocation?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingCreatemetaTagsInput | string[]
@@ -83809,6 +87513,7 @@ export namespace Prisma {
     geoLocation?: string | null
     location?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingCreatemetaTagsInput | string[]
@@ -83905,6 +87610,7 @@ export namespace Prisma {
     priceNegotiable?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingUpdatemetaTagsInput | string[]
@@ -83948,6 +87654,7 @@ export namespace Prisma {
     geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
     location?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingUpdatemetaTagsInput | string[]
@@ -84123,6 +87830,7 @@ export namespace Prisma {
     propertyChangesByWorkingProfile?: ListingChangeCreateNestedManyWithoutWorkingProfileInput
     listingRepresentatives?: ListingsRepresentativesCreateNestedManyWithoutRepresentativeInput
     collectionAccessRecords?: AccessCollectionCreateNestedManyWithoutTargetInput
+    requirements?: AccountRequirementCreateNestedManyWithoutAccountInput
   }
 
   export type AccountUncheckedCreateWithoutIntelligenceMappingsInput = {
@@ -84149,6 +87857,7 @@ export namespace Prisma {
     propertyChangesByWorkingProfile?: ListingChangeUncheckedCreateNestedManyWithoutWorkingProfileInput
     listingRepresentatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutRepresentativeInput
     collectionAccessRecords?: AccessCollectionUncheckedCreateNestedManyWithoutTargetInput
+    requirements?: AccountRequirementUncheckedCreateNestedManyWithoutAccountInput
   }
 
   export type AccountCreateOrConnectWithoutIntelligenceMappingsInput = {
@@ -84250,6 +87959,7 @@ export namespace Prisma {
     propertyChangesByWorkingProfile?: ListingChangeUpdateManyWithoutWorkingProfileNestedInput
     listingRepresentatives?: ListingsRepresentativesUpdateManyWithoutRepresentativeNestedInput
     collectionAccessRecords?: AccessCollectionUpdateManyWithoutTargetNestedInput
+    requirements?: AccountRequirementUpdateManyWithoutAccountNestedInput
   }
 
   export type AccountUncheckedUpdateWithoutIntelligenceMappingsInput = {
@@ -84276,6 +87986,7 @@ export namespace Prisma {
     propertyChangesByWorkingProfile?: ListingChangeUncheckedUpdateManyWithoutWorkingProfileNestedInput
     listingRepresentatives?: ListingsRepresentativesUncheckedUpdateManyWithoutRepresentativeNestedInput
     collectionAccessRecords?: AccessCollectionUncheckedUpdateManyWithoutTargetNestedInput
+    requirements?: AccountRequirementUncheckedUpdateManyWithoutAccountNestedInput
   }
 
   export type CompetitorUpsertWithoutIntelligenceMappingsInput = {
@@ -84386,6 +88097,7 @@ export namespace Prisma {
     propertyChangesByWorkingProfile?: ListingChangeCreateNestedManyWithoutWorkingProfileInput
     listingRepresentatives?: ListingsRepresentativesCreateNestedManyWithoutRepresentativeInput
     collectionAccessRecords?: AccessCollectionCreateNestedManyWithoutTargetInput
+    requirements?: AccountRequirementCreateNestedManyWithoutAccountInput
   }
 
   export type AccountUncheckedCreateWithoutIntelligenceAlertsInput = {
@@ -84412,6 +88124,7 @@ export namespace Prisma {
     propertyChangesByWorkingProfile?: ListingChangeUncheckedCreateNestedManyWithoutWorkingProfileInput
     listingRepresentatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutRepresentativeInput
     collectionAccessRecords?: AccessCollectionUncheckedCreateNestedManyWithoutTargetInput
+    requirements?: AccountRequirementUncheckedCreateNestedManyWithoutAccountInput
   }
 
   export type AccountCreateOrConnectWithoutIntelligenceAlertsInput = {
@@ -84522,6 +88235,7 @@ export namespace Prisma {
     propertyChangesByWorkingProfile?: ListingChangeUpdateManyWithoutWorkingProfileNestedInput
     listingRepresentatives?: ListingsRepresentativesUpdateManyWithoutRepresentativeNestedInput
     collectionAccessRecords?: AccessCollectionUpdateManyWithoutTargetNestedInput
+    requirements?: AccountRequirementUpdateManyWithoutAccountNestedInput
   }
 
   export type AccountUncheckedUpdateWithoutIntelligenceAlertsInput = {
@@ -84548,6 +88262,7 @@ export namespace Prisma {
     propertyChangesByWorkingProfile?: ListingChangeUncheckedUpdateManyWithoutWorkingProfileNestedInput
     listingRepresentatives?: ListingsRepresentativesUncheckedUpdateManyWithoutRepresentativeNestedInput
     collectionAccessRecords?: AccessCollectionUncheckedUpdateManyWithoutTargetNestedInput
+    requirements?: AccountRequirementUncheckedUpdateManyWithoutAccountNestedInput
   }
 
   export type CompetitorUpsertWithoutIntelligenceAlertsInput = {
@@ -84611,6 +88326,7 @@ export namespace Prisma {
     priceNegotiable?: Decimal | DecimalJsLike | number | string | null
     geoLocation?: string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingCreatemetaTagsInput | string[]
@@ -84669,6 +88385,7 @@ export namespace Prisma {
     priceNegotiable?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingUpdatemetaTagsInput | string[]
@@ -84711,6 +88428,7 @@ export namespace Prisma {
     priceNegotiable?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingUpdatemetaTagsInput | string[]
@@ -84753,6 +88471,7 @@ export namespace Prisma {
     priceNegotiable?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
     geoLocation?: NullableStringFieldUpdateOperationsInput | string | null
     details?: NullableJsonNullValueInput | InputJsonValue
+    subType?: NullableJsonNullValueInput | InputJsonValue
     distancing?: NullableJsonNullValueInput | InputJsonValue
     earnings?: NullableJsonNullValueInput | InputJsonValue
     metaTags?: ListingUpdatemetaTagsInput | string[]
@@ -84906,6 +88625,11 @@ export namespace Prisma {
     role: $Enums.ListingCollectionRole
   }
 
+  export type AccountRequirementCreateManyAccountInput = {
+    id?: string
+    requirementId: string
+  }
+
   export type AccountUpdateWithoutWorkingProfileAccountInput = {
     id?: StringFieldUpdateOperationsInput | string
     neupId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -84930,6 +88654,7 @@ export namespace Prisma {
     propertyChangesByWorkingProfile?: ListingChangeUpdateManyWithoutWorkingProfileNestedInput
     listingRepresentatives?: ListingsRepresentativesUpdateManyWithoutRepresentativeNestedInput
     collectionAccessRecords?: AccessCollectionUpdateManyWithoutTargetNestedInput
+    requirements?: AccountRequirementUpdateManyWithoutAccountNestedInput
   }
 
   export type AccountUncheckedUpdateWithoutWorkingProfileAccountInput = {
@@ -84956,6 +88681,7 @@ export namespace Prisma {
     propertyChangesByWorkingProfile?: ListingChangeUncheckedUpdateManyWithoutWorkingProfileNestedInput
     listingRepresentatives?: ListingsRepresentativesUncheckedUpdateManyWithoutRepresentativeNestedInput
     collectionAccessRecords?: AccessCollectionUncheckedUpdateManyWithoutTargetNestedInput
+    requirements?: AccountRequirementUncheckedUpdateManyWithoutAccountNestedInput
   }
 
   export type AccountUncheckedUpdateManyWithoutWorkingProfileAccountInput = {
@@ -85025,6 +88751,7 @@ export namespace Prisma {
     sharedLeads?: LeadsAssignedUpdateManyWithoutBaseLeadNestedInput
     contacts?: LeadsContactsUpdateManyWithoutClientNestedInput
     propertyOwners?: PropertyOwnerUpdateManyWithoutOwnerClientNestedInput
+    requirements?: LeadRequirementUpdateManyWithoutLeadNestedInput
   }
 
   export type LeadUncheckedUpdateWithoutBelongsToAccountInput = {
@@ -85039,6 +88766,7 @@ export namespace Prisma {
     sharedLeads?: LeadsAssignedUncheckedUpdateManyWithoutBaseLeadNestedInput
     contacts?: LeadsContactsUncheckedUpdateManyWithoutClientNestedInput
     propertyOwners?: PropertyOwnerUncheckedUpdateManyWithoutOwnerClientNestedInput
+    requirements?: LeadRequirementUncheckedUpdateManyWithoutLeadNestedInput
   }
 
   export type LeadUncheckedUpdateManyWithoutBelongsToAccountInput = {
@@ -85365,6 +89093,21 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     collectionId?: StringFieldUpdateOperationsInput | string
     role?: EnumListingCollectionRoleFieldUpdateOperationsInput | $Enums.ListingCollectionRole
+  }
+
+  export type AccountRequirementUpdateWithoutAccountInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    requirement?: RequirementUpdateOneRequiredWithoutAccountsNestedInput
+  }
+
+  export type AccountRequirementUncheckedUpdateWithoutAccountInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    requirementId?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type AccountRequirementUncheckedUpdateManyWithoutAccountInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    requirementId?: StringFieldUpdateOperationsInput | string
   }
 
   export type ListingRoadDetailCreateManyPropertyInput = {
@@ -85791,6 +89534,46 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type LeadRequirementCreateManyRequirementInput = {
+    id?: string
+    leadId: string
+  }
+
+  export type AccountRequirementCreateManyRequirementInput = {
+    id?: string
+    accountId: string
+  }
+
+  export type LeadRequirementUpdateWithoutRequirementInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    lead?: LeadUpdateOneRequiredWithoutRequirementsNestedInput
+  }
+
+  export type LeadRequirementUncheckedUpdateWithoutRequirementInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    leadId?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type LeadRequirementUncheckedUpdateManyWithoutRequirementInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    leadId?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type AccountRequirementUpdateWithoutRequirementInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    account?: AccountUpdateOneRequiredWithoutRequirementsNestedInput
+  }
+
+  export type AccountRequirementUncheckedUpdateWithoutRequirementInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    accountId?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type AccountRequirementUncheckedUpdateManyWithoutRequirementInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    accountId?: StringFieldUpdateOperationsInput | string
+  }
+
   export type LeadsAssignmentsCreateManyClientInput = {
     id?: string
     trackerId: string
@@ -85816,6 +89599,11 @@ export namespace Prisma {
     id?: string
     propertyId: string
     isPrimaryOwner?: boolean
+  }
+
+  export type LeadRequirementCreateManyLeadInput = {
+    id?: string
+    requirementId: string
   }
 
   export type LeadsAssignmentsUpdateWithoutClientInput = {
@@ -85899,6 +89687,21 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     propertyId?: StringFieldUpdateOperationsInput | string
     isPrimaryOwner?: BoolFieldUpdateOperationsInput | boolean
+  }
+
+  export type LeadRequirementUpdateWithoutLeadInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    requirement?: RequirementUpdateOneRequiredWithoutLeadsNestedInput
+  }
+
+  export type LeadRequirementUncheckedUpdateWithoutLeadInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    requirementId?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type LeadRequirementUncheckedUpdateManyWithoutLeadInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    requirementId?: StringFieldUpdateOperationsInput | string
   }
 
   export type LeadsActivityCreateManyLeadInput = {

@@ -181,20 +181,21 @@ export default function ListingCreationStepPage() {
     const numeric = (name: string) => draft.fields[name]?.trim() ? Number(draft.fields[name]) : undefined;
     const area = numeric('area');
     const landArea = numeric('landArea');
-    const isLandFamily = ['Land', 'House', 'Bungalow', 'Villa', 'Multiplex'].includes(draft.basics.type);
+    const isLandFamily = ['Land', 'House'].includes(draft.basics.type);
     const landDetails = isLandFamily
       ? { ...(landArea !== undefined ? { area: { sqft: landArea } } : draft.basics.type === 'Land' && area !== undefined ? { area: { sqft: area } } : {}), facing: draft.fields.landFacing && draft.fields.landFacing !== 'None' ? draft.fields.landFacing : null }
       : undefined;
     const payload: ListingCreationPayload = {
       basics: draft.basics,
       media: draft.media,
-      details: {
+      propertySpecifics: {
         ...(area !== undefined ? { area: { sqft: area } } : {}),
         ...(draft.fields.facing ? { facing: draft.fields.facing } : {}),
         ...(numeric('constructionStartDate') !== undefined ? { buildStart: numeric('constructionStartDate') } : {}),
         ...(draft.fields.constructionEndDate.trim() ? { buildCompleted: draft.fields.constructionEndDate.trim() } : {}),
         ...(landDetails ? { landDetails } : {}),
-        ...(draft.basics.type === 'Apartment' || draft.basics.type === 'Penthouse' ? { apartmentDetails: { onFloor: numeric('floors') } } : {}),
+        ...(draft.basics.type === 'Apartment' ? { apartmentDetails: { onFloor: numeric('floors') } } : {}),
+        ...(draft.fields.subtype ? { subType: draft.fields.subtype } : {}),
         ...(draft.fields.floors.trim() ? { floors: numeric('floors') } : {}),
       },
       spacings: {
@@ -261,7 +262,7 @@ export default function ListingCreationStepPage() {
   // Map each creation screen to its section endpoint name.
   function apiSectionFor(currentStep: ListingStep): string {
     const sections: Record<ListingStep, string> = {
-      basics: 'basics', photos: 'media', details: 'details', 'construction-details': 'details_construction',
+      basics: 'basics', photos: 'media', details: 'propertySpecifics', 'construction-details': 'details_construction',
       spacings: 'details_spacings', 'road-access': 'road_access', location: 'location', pricing: 'pricing', 'listing-copy': 'titile_description',
     };
     return sections[currentStep];
@@ -271,10 +272,10 @@ export default function ListingCreationStepPage() {
   function sectionPayload(currentStep: ListingStep): Record<string, unknown> {
     const numeric = (name: string) => draft.fields[name]?.trim() ? Number(draft.fields[name]) : undefined;
     if (currentStep === 'photos') return { media: draft.media };
-    if (currentStep === 'details') return { area: numeric('area'), facing: draft.fields.facing || undefined, floors: numeric('floors') };
+    if (currentStep === 'details') return { subType: draft.fields.subtype || undefined, area: numeric('area'), facing: draft.fields.facing || undefined, floors: numeric('floors') };
     if (currentStep === 'construction-details') return {
       buildStart: numeric('constructionStartDate'), buildCompleted: draft.fields.constructionEndDate.trim() || undefined,
-      landDetails: ['Land', 'House', 'Bungalow', 'Villa', 'Multiplex'].includes(draft.basics.type)
+      landDetails: ['Land', 'House'].includes(draft.basics.type)
         ? { ...(numeric('landArea') !== undefined ? { area: { sqft: numeric('landArea') } } : {}), facing: draft.fields.landFacing && draft.fields.landFacing !== 'None' ? draft.fields.landFacing : null }
         : undefined,
     };
@@ -294,7 +295,7 @@ export default function ListingCreationStepPage() {
 
   // Select the dedicated UI component for the active listing step.
   function renderStepContent() {
-    if (step === 'basics') return <ListingBasicsSection basics={draft.basics} onChange={(basics) => updateDraft({ basics })} />;
+    if (step === 'basics') return <ListingBasicsSection basics={draft.basics} onChange={(basics) => { if (basics.type !== draft.basics.type) setField('subtype', ''); updateDraft({ basics }); }} />;
     if (step === 'photos') return <ListingMediaUploadSection media={draft.media} uploading={uploading} pendingPhotoCount={pendingPhotoCount} onCapture={() => void capturePhoto()} onChoose={() => void choosePhotos()} onMove={movePhoto} onUpdateAlt={updatePhotoAlt} onDragStateChange={setIsPhotoDragging} />;
     if (step === 'details') return <ListingDetailsSection draft={draft} setField={setField} />;
     if (step === 'construction-details') return <ListingConstructionDetailsSection draft={draft} setField={setField} />;

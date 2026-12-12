@@ -275,6 +275,7 @@ Fields:
 > priceNegotiable: numeric(22,10), null means non-negotiable;
 > geoLocation: varchar(63);
 > location: uuid, references locations.id, ON DELETE RESTRICT, ON UPDATE CASCADE;
+> subType: jsonb, stores the property subtype as a JSON string;
 > distancing: jsonb;
 > earnings: jsonb;
 > metaTags: text[] default ARRAY[]::text[];

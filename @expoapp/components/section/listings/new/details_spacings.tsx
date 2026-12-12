@@ -18,7 +18,7 @@ const roomOptions: { key: string; label: string; icon: BaseIconName }[] = [
 
 // Render configured room and parking counters plus chips for adding more features.
 export default function ListingDetailsSpacingsSection({ draft, setField }: { draft: ListingCreationDraft; setField: (name: string, value: string) => void }) {
-  if (draft.basics.type === 'Land') return null;
+  if (draft.basics.type === 'Land' || draft.basics.type === 'Space') return null;
   const activeRooms = roomOptions.filter((room) => Number(draft.fields[room.key] || 0) > 0);
   const inactiveRooms = roomOptions.filter((room) => Number(draft.fields[room.key] || 0) <= 0);
   return <>
