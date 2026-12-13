@@ -17,18 +17,17 @@ import ListingMediaUploadSection from '@/components/section/listings/new/media-u
 import ListingPricingSection from '@/components/section/listings/new/pricing';
 import ListingRoadAccessSection from '@/components/section/listings/new/road-access';
 import ListingTitleDescriptionSection from '@/components/section/listings/new/title-description';
-import { Choices, Field } from '@/components/section/listings/new/_fields';
+import { Field } from '@/components/section/listings/new/_fields';
 import { createListing, createListingDraft, getListing, getStagedListingSlug, saveListingDraftSection, submitListingEdit, uploadListingPhoto, type ListingCreationPayload } from '@/data/listings';
 import { getListingCreationDraft, hydrateListingCreationDraft, resetListingCreationDraft, saveListingCreationDraft, type ListingCreationDraft } from '@/data/listing-creation-draft';
 import theme from '@base/theme.json';
 
-const allSteps = ['basics', 'photos', 'details', 'construction-details', 'road-access', 'location', 'spacings', 'features', 'pricing', 'earnings', 'owner', 'documents', 'representative', 'publishing', 'listing-copy'] as const;
+const allSteps = ['basics', 'photos', 'details', 'construction-details', 'road-access', 'location', 'spacings', 'pricing', 'representative', 'listing-copy'] as const;
 type ListingStep = typeof allSteps[number];
-const listingFeatures = ['Air Conditioning', 'Central Heating', 'Fireplace', 'Modular Kitchen', 'Built-in Wardrobes', 'Study Room', 'Home Office', 'Water Supply', 'Electricity', 'Solar Panels', 'Generator Backup', 'Internet', 'Garbage Disposal', 'Swimming Pool', 'Gym', 'Garden', 'Balcony', '24/7 Security', 'CCTV Surveillance', 'Fire Alarm', 'Car Parking', 'Bike Parking', 'Lift / Elevator', 'Mountain View', 'City View', 'Pet Friendly'];
 
 // Render the listing creation route and pass each step's state into its section component.
 export default function ListingCreationStepPage() {
-  const { step: routeStep, slug: routeSlug } = useLocalSearchParams<{ step?: string; slug?: string | string[] }>();
+  const { step: routeStep, slug: routeSlug, stage, mode } = useLocalSearchParams<{ step?: string; slug?: string | string[]; stage?: string; mode?: string }>();
   const router = useRouter();
   const navigation = useNavigation();
   const scrollY = useRef(new Animated.Value(0)).current;
@@ -41,9 +40,10 @@ export default function ListingCreationStepPage() {
   const [manualLocation, setManualLocation] = useState(false);
   const slug = Array.isArray(routeSlug) ? routeSlug[0] : routeSlug;
   const isEditing = Boolean(slug);
+  const isSubmitStage = isEditing && stage === 'owner' && mode === 'submit';
   const [initializing, setInitializing] = useState(true);
   const steps = allSteps.filter((item) => !(draft.basics.type === 'Land' && ['construction-details', 'spacings'].includes(item)));
-  const step = steps.includes(routeStep as ListingStep) ? routeStep as ListingStep : 'basics';
+  const step = isSubmitStage ? 'listing-copy' : steps.includes(routeStep as ListingStep) ? routeStep as ListingStep : 'basics';
   const stepIndex = steps.indexOf(step);
   const canGoBack = stepIndex > 0;
   const isLastStep = step === 'listing-copy';
@@ -304,18 +304,18 @@ export default function ListingCreationStepPage() {
     <HeaderFloating scrollY={scrollY} headerHeight={headerHeight}>
       <Animated.View style={[styles.fixedHeader, { opacity: scrollY.interpolate({ inputRange: [Math.max(0, headerHeight - 1), Math.max(1, headerHeight)], outputRange: [0, 1], extrapolate: 'clamp' }) }]}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Previous step" onPress={goBack} style={styles.floatingBack}><BaseIcon name="arrow-left" size={18} color="#173d35" /></TouchableOpacity>
-        <Text name="title2">{fixedHeaderTitle(step)}</Text>
+        <Text name="title2">{isSubmitStage ? 'Submit Listing' : fixedHeaderTitle(step)}</Text>
       </Animated.View>
     </HeaderFloating>
     <Animated.ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} onScroll={handleScroll} scrollEventThrottle={16} scrollEnabled={!isPhotoDragging}>
       <HeaderStatic onHeightChange={setHeaderHeight} style={styles.intro}>
         <TouchableOpacity accessibilityRole="button" accessibilityLabel="Previous step" onPress={goBack} style={styles.staticBack}><BaseIcon name="arrow-left" size={18} color="#173d35" /><Text name="regular" style={styles.backLabel}>Previous</Text></TouchableOpacity>
         <Text name="postHeading">Create a listing</Text>
-        <Text name="postSubtitle" style={styles.subtitle}>{stepDescription(step)}</Text>
+        <Text name="postSubtitle" style={styles.subtitle}>{isSubmitStage ? 'Submit your listing changes for review.' : stepDescription(step)}</Text>
       </HeaderStatic>
-      <View style={styles.sectionContent}>{initializing ? <Text name="regular">Loading listing…</Text> : renderStepContent()}</View>
+      <View style={styles.sectionContent}>{initializing ? <Text name="regular">Loading listing…</Text> : isSubmitStage ? <Text name="regular">Your listing is ready to be submitted for review.</Text> : renderStepContent()}</View>
       <View style={styles.navButtons}>
-        <Button variant="solid" style={[styles.navButton, styles.primaryButton]} disabled={saving || uploading} loading={saving} onPress={() => isLastStep ? void submitListing() : void continueToNextStep()}><Text style={styles.primaryText}>{saving ? 'Saving…' : isLastStep ? 'Submit listing' : 'Continue'}</Text></Button>
+        <Button variant="solid" style={[styles.navButton, styles.primaryButton]} disabled={saving || uploading || initializing} loading={saving} onPress={() => isLastStep ? void submitListing() : void continueToNextStep()}><Text style={styles.primaryText}>{saving ? 'Saving…' : isLastStep ? 'Submit listing' : 'Continue'}</Text></Button>
       </View>
       {step === 'location' && <Button variant="outlined" style={styles.locationSearchAction} onPress={() => setManualLocation((isManual) => !isManual)}><Text>{manualLocation ? 'Search for Location' : 'Add manually'}</Text></Button>}
     </Animated.ScrollView>
@@ -324,9 +324,9 @@ export default function ListingCreationStepPage() {
   // Map each creation screen to its section endpoint name.
   function apiSectionFor(currentStep: ListingStep): string {
     const sections: Record<ListingStep, string> = {
-      basics: 'basics', photos: 'media', details: 'specifics', features: 'specifics', 'construction-details': 'construction',
-      spacings: 'spacings', 'road-access': 'roadAccess', location: 'location', pricing: 'pricing', earnings: 'earnings', owner: 'owner',
-      documents: 'documents', representative: 'representative', publishing: 'publishing', 'listing-copy': 'listing-copy',
+      basics: 'basics', photos: 'media', details: 'specifics', 'construction-details': 'construction',
+      spacings: 'spacings', 'road-access': 'roadAccess', location: 'location', pricing: 'pricing',
+      representative: 'representative', 'listing-copy': 'listing-copy',
     };
     return sections[currentStep];
   }
@@ -345,7 +345,6 @@ export default function ListingCreationStepPage() {
         : undefined,
       apartmentDetails: draft.basics.type === 'Apartment' ? { onFloor: numeric('floors') } : undefined,
     };
-    if (currentStep === 'features') return { features: draft.fields.features.split(',').map((feature) => feature.trim()).filter(Boolean) };
     if (currentStep === 'construction-details') return {
       ...(numeric('constructionStartDate') !== undefined ? { startedOn: numeric('constructionStartDate'), startedOnType: draft.fields.constructionStartType } : {}),
       ...(draft.fields.constructionEndDate.trim() ? { endedOn: draft.fields.constructionEndDate.trim(), endedOnType: draft.fields.constructionEndType } : {}),
@@ -365,11 +364,7 @@ export default function ListingCreationStepPage() {
       listed: numeric('price'), negotiable: draft.fields.isNegotiable === 'true' ? numeric('negotiablePrice') ?? null : null,
       priceCurrency: draft.fields.currency, basis: draft.fields.priceBasis, priceDisplayMode: 'show-price',
     };
-    if (currentStep === 'earnings') return { earnings: { type: draft.fields.earningsType || undefined, monthly: numeric('monthlyEarnings'), yearly: numeric('yearlyEarnings'), currency: draft.fields.currency } };
-    if (currentStep === 'owner') return { owners: draft.fields.ownerClientId.trim() ? [{ ownerClientId: draft.fields.ownerClientId.trim(), isPrimaryOwner: true, clientName: draft.fields.ownerName || undefined, clientEmail: draft.fields.ownerEmail || undefined, clientPhone: draft.fields.ownerPhone || undefined }] : [] };
     if (currentStep === 'representative') return { representatives: draft.fields.representativeAccountId.trim() ? [{ accountId: draft.fields.representativeAccountId.trim(), role: 'listingSubParty' }] : [] };
-    if (currentStep === 'publishing') return { isPrivate: draft.fields.isPrivate === 'true', showMap: draft.fields.showMap === 'true', showOwnerInformation: draft.fields.showOwnerInformation === 'true' };
-    if (currentStep === 'documents') return { documents: draft.fields.documentName.trim() && draft.fields.documentUrl.trim() ? [{ name: draft.fields.documentName.trim(), urls: [{ value: draft.fields.documentUrl.trim() }] }] : [] };
     return { title: draft.fields.title.trim(), description: draft.fields.description.trim() };
   }
 
@@ -380,18 +375,10 @@ export default function ListingCreationStepPage() {
     if (step === 'details') return <ListingDetailsSection draft={draft} setField={setField} />;
     if (step === 'construction-details') return <ListingConstructionDetailsSection draft={draft} setField={setField} />;
     if (step === 'spacings') return <ListingDetailsSpacingsSection draft={draft} setField={setField} />;
-    if (step === 'features') {
-      const selectedFeatures = draft.fields.features.split(',').map((feature) => feature.trim()).filter(Boolean);
-      return <Choices label="Property features" values={listingFeatures} selected={selectedFeatures} onSelect={(feature) => setField('features', (selectedFeatures.includes(feature) ? selectedFeatures.filter((item) => item !== feature) : [...selectedFeatures, feature]).join(', '))} />;
-    }
     if (step === 'road-access') return <ListingRoadAccessSection roads={draft.roads} onChange={(roads) => updateDraft({ roads })} />;
     if (step === 'location') return <ListingLocationSection draft={draft} onDraftChange={updateDraft} manualLocation={manualLocation} onManualLocationChange={setManualLocation} />;
     if (step === 'pricing') return <ListingPricingSection fields={draft.fields} setField={setField} />;
-    if (step === 'earnings') return <><Choices label="Income type" values={['rental', 'income']} selected={[draft.fields.earningsType]} onSelect={(value) => setField('earningsType', value)} /><Field label="Monthly earnings" value={draft.fields.monthlyEarnings} onChangeText={(value) => setField('monthlyEarnings', value)} numeric /><Field label="Yearly earnings" value={draft.fields.yearlyEarnings} onChangeText={(value) => setField('yearlyEarnings', value)} numeric /><Choices label="Currency" values={['NPR', 'USD', 'INR']} selected={[draft.fields.currency]} onSelect={(value) => setField('currency', value)} /></>;
-    if (step === 'owner') return <><Field label="Owner client ID (optional)" value={draft.fields.ownerClientId} onChangeText={(value) => setField('ownerClientId', value)} placeholder="Select an existing owner client" /><Field label="Owner name" value={draft.fields.ownerName} onChangeText={(value) => setField('ownerName', value)} /><Field label="Owner email" value={draft.fields.ownerEmail} onChangeText={(value) => setField('ownerEmail', value)} /><Field label="Owner phone" value={draft.fields.ownerPhone} onChangeText={(value) => setField('ownerPhone', value)} /></>;
     if (step === 'representative') return <Field label="Representative account ID (optional)" value={draft.fields.representativeAccountId} onChangeText={(value) => setField('representativeAccountId', value)} placeholder="Add a listing sub-party" />;
-    if (step === 'publishing') return <><Choices label="Visibility" values={['Public', 'Private']} selected={[draft.fields.isPrivate === 'true' ? 'Private' : 'Public']} onSelect={(value) => setField('isPrivate', String(value === 'Private'))} /><Choices label="Show map" values={['Yes', 'No']} selected={[draft.fields.showMap === 'true' ? 'Yes' : 'No']} onSelect={(value) => setField('showMap', String(value === 'Yes'))} /><Choices label="Show owner information" values={['Yes', 'No']} selected={[draft.fields.showOwnerInformation === 'true' ? 'Yes' : 'No']} onSelect={(value) => setField('showOwnerInformation', String(value === 'Yes'))} /></>;
-    if (step === 'documents') return <><Field label="Document name" value={draft.fields.documentName} onChangeText={(value) => setField('documentName', value)} /><Field label="Document URL" value={draft.fields.documentUrl} onChangeText={(value) => setField('documentUrl', value)} placeholder="https://…" /></>;
     return <ListingTitleDescriptionSection draft={draft} setField={setField} />;
   }
 }
@@ -400,7 +387,7 @@ export default function ListingCreationStepPage() {
 function stepDescription(step: ListingStep): string {
   const descriptions: Record<ListingStep, string> = {
     basics: 'What is the purpose, type, and nature of this property?', photos: 'What photos would you like to share for this property?',
-    details: 'What are the area, facing, and building details?', features: 'What features does this property have?', earnings: 'Does this property generate rental or other income?', owner: 'Who owns this property?', representative: 'Who is helping list this property?', publishing: 'Choose how this listing appears publicly.', documents: 'Add supporting property documents.',
+    details: 'What are the area, facing, and building details?', representative: 'Who is helping list this property?',
     'construction-details': 'When did construction start and when was it completed?', spacings: 'How many rooms and parking spaces does it have?',
     'road-access': 'What road access does the property have?', location: 'Where is this property located?',
     pricing: 'What price would you like to ask?', 'listing-copy': 'What title and description should people see?',
@@ -411,7 +398,7 @@ function stepDescription(step: ListingStep): string {
 // Label the active section as a short action in the compact fixed header.
 function fixedHeaderTitle(step: ListingStep): string {
   const labels: Record<ListingStep, string> = {
-    basics: 'Add Basics', photos: 'Add Photos', details: 'Add Details', features: 'Add Features', earnings: 'Add Earnings', owner: 'Add Owner', representative: 'Add Representative', publishing: 'Publishing', documents: 'Add Documents', 'construction-details': 'Construction Details', spacings: 'Add Rooms & Parking',
+    basics: 'Add Basics', photos: 'Add Photos', details: 'Add Details', representative: 'Add Representative', 'construction-details': 'Construction Details', spacings: 'Add Rooms & Parking',
     'road-access': 'Add Road Access', location: 'Add Location', pricing: 'Add Pricing', 'listing-copy': 'Add Listing Copy',
   };
   return labels[step];

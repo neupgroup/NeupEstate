@@ -22,6 +22,7 @@ type ListingResponse = {
 export type ListingAnalyticsMetrics = { views: number; inquiries: number; visitRequests: number; saves: number; shares: number };
 export type ListingAnalyticsInterval = { from?: string; to?: string };
 export type ListingAnalytics = { listing: { slug: string; title: string }; interval: { from: string; to: string }; metrics: ListingAnalyticsMetrics };
+export type ListingChangeLogEntry = { id: string; status: string; isApproved: boolean | null; createdOn: string; modifiedOn: string; approvedOn: string | null; requestedBy: string | null; fields: string[] };
 
 type ListingRequest = { path: string; query?: ApiQuery; method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'; body?: BodyInit | Record<string, unknown> | unknown[] | null };
 
@@ -243,6 +244,17 @@ export async function requestListingAnalytics(slug: string, interval: ListingAna
     throw new Error(description || 'Unable to load listing analytics.');
   }
   return body.result;
+}
+
+// Request listing change history without returning stored field values.
+export async function requestListingChangeLog(slug: string): Promise<ListingChangeLogEntry[]> {
+  const response = await requestListingApi({ path: `/bridge/api.v1/listings/${encodeURIComponent(slug)}/changelog` });
+  const body = response.body as { success?: boolean; result?: { entries?: ListingChangeLogEntry[] }; error?: string | { description?: string } };
+  if (!response.ok || body?.success !== true || !Array.isArray(body.result?.entries)) {
+    const description = typeof body?.error === 'string' ? body.error : body?.error?.description;
+    throw new Error(description || 'Unable to load listing change history.');
+  }
+  return body.result.entries;
 }
 
 // List the signed-in account's saved listing slugs.

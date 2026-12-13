@@ -188,7 +188,6 @@ export default function PropertyDetails() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
-  const [ownersExpanded, setOwnersExpanded] = useState(false);
   const [savingAction, setSavingAction] = useState(false);
   const { similar, recommended, loading: relatedLoading } = useRelatedListings(property, id);
   const [activeImage, setActiveImage] = useState(0);
@@ -319,6 +318,14 @@ export default function PropertyDetails() {
   const showInactiveEditAction = canManageListing && !isActiveListing;
   const showMoreActionsSection = showMoreActions || showInactiveEditAction;
   const owners = representatives.filter((representative) => representative.type === 'owner');
+  const moreActionItems: { title: string; description: string; icon: BaseIconName; onPress?: () => void; rotation?: number; key: string }[] = [
+    ...(showInactiveEditAction || isListingOwner || isPropertyOwner ? [{ key: 'edit', title: 'Edit Listing', description: showInactiveEditAction ? 'Update this inactive listing before submitting it again.' : 'Update this listing’s information and send changes for approval.', icon: 'write-email' as const, onPress: () => void openListingManagement('edit') }] : []),
+    ...(isListingOwner || isPropertyOwner ? [
+      { key: 'analytics', title: 'View analytics', description: 'See views, inquiries, and other activity for this listing.', icon: 'area' as const, onPress: () => void openListingManagement('analytics') },
+      { key: 'change-log', title: 'Change Log', description: 'Review changes and updates made to this listing.', icon: 'comments' as const, onPress: () => router.push({ pathname: '/listings/[slug]/change-log', params: { slug: String(property?.slug ?? slug) } }) },
+      { key: 'leads', title: 'View probable leads', description: 'Find potential leads who may be interested in this listing.', icon: 'search' as const },
+    ] : []),
+  ];
   const openRepresentativeProfile = (representative: Record<string, any>) => {
     const targetAccountId = firstText(representative.accountId, representative.id);
     if (!targetAccountId) return;
@@ -416,12 +423,10 @@ export default function PropertyDetails() {
             <Text name="title2" style={[styles.sectionTitle, { marginTop: betweenSectionsGap }]}>Representatives</Text>
             <Text name="caption" style={styles.relatedDescription}>Connect with the people and assistant supporting this listing.</Text>
           </>}
-          {displayedRepresentatives.map((representative, index) => {
+          <View style={styles.representativeCards}>{displayedRepresentatives.map((representative, index) => {
             const representativeCardStyle = [
               styles.agentCard,
-              styles.representativeCard,
-              index === 0 && styles.firstRepresentativeCard,
-              index === displayedRepresentatives.length - 1 && styles.lastRepresentativeCard,
+              actionCardPositionStyle(index, displayedRepresentatives.length),
             ];
             if (representative.type === 'assistant') {
               return <TouchableOpacity key={representative.id} accessibilityRole="button" accessibilityLabel="Talk with Nia about this property" activeOpacity={0.85} onPress={() => void openPropertyAssist()} style={representativeCardStyle}>
@@ -446,7 +451,7 @@ export default function PropertyDetails() {
               return <View key={`${representative.id || role}-${index}`} style={representativeCardStyle}>{cardContent}</View>;
             }
             return <TouchableOpacity key={`${representative.id || role}-${index}`} accessibilityRole="button" accessibilityLabel={`View ${role.toLowerCase()} ${representativeName}`} onPress={() => openRepresentativeProfile(representative)} style={representativeCardStyle}>{cardContent}</TouchableOpacity>;
-          })}
+          })}</View>
           {isMortgageEligibleListing(property, purpose) && mortgagePrice !== null ? <MortgageCalculator price={mortgagePrice} numberingSystem={numberingSystem} /> : null}
 
           {similar.length > 0 || relatedLoading ? <>
@@ -457,30 +462,23 @@ export default function PropertyDetails() {
               : similar.map((item) => <ProfilePropertyCard key={`similar-${item.id}`} property={item} onPress={() => router.push(listingPath(item))} />)}
           </> : null}
 
-          {showMoreActionsSection ? <View style={styles.moreActions}>
+          {loading && source === 'profile.properties.listed' ? <MoreActionsSkeleton /> : showMoreActionsSection ? <View style={styles.moreActions}>
             <Text name="title2" style={styles.sectionTitle}>More Actions</Text>
-            {showInactiveEditAction || isListingOwner || isPropertyOwner ? <TouchableOpacity accessibilityRole="button" accessibilityLabel="Edit this listing" style={styles.actionCard} onPress={() => void openListingManagement('edit')}>
-              <View style={styles.actionCopy}><Text name="title3" style={styles.actionTitle}>Edit Listing</Text><Text name="caption" style={styles.actionDescription}>{showInactiveEditAction ? 'Edit this listing now.' : 'Update this listing’s information.'}</Text></View>
-              <BaseIcon name="arrow-left" rotation={180} size={16} color="#557d54" />
-            </TouchableOpacity> : null}
-            {isListingOwner || isPropertyOwner ? <TouchableOpacity accessibilityRole="button" style={styles.actionCard} onPress={() => void openListingManagement('analytics')}>
-              <View style={styles.actionCopy}><Text name="title3" style={styles.actionTitle}>View analytics</Text><Text name="caption" style={styles.actionDescription}>See activity for this listing.</Text></View>
-              <BaseIcon name="arrow-left" rotation={180} size={16} color="#557d54" />
-            </TouchableOpacity> : null}
-            {isListingOwner || isPropertyOwner ? <TouchableOpacity accessibilityRole="button" style={styles.actionCard}>
-              <View style={styles.actionCopy}><Text name="title3" style={styles.actionTitle}>View probable leads</Text><Text name="caption" style={styles.actionDescription}>Find potential leads that may match this listing.</Text></View>
-              <BaseIcon name="arrow-left" rotation={180} size={16} color="#557d54" />
-            </TouchableOpacity> : null}
-            {isListingOwner ? <TouchableOpacity accessibilityRole="button" style={styles.actionCard} onPress={() => setOwnersExpanded((expanded) => !expanded)}>
-              <View style={styles.actionCopy}><Text name="title3" style={styles.actionTitle}>{ownersExpanded ? 'Hide Owners' : 'View Owners'}</Text><Text name="caption" style={styles.actionDescription}>Review the owners recorded for this listing.</Text></View>
-              <BaseIcon name="arrow-left" rotation={ownersExpanded ? 270 : 180} size={16} color="#557d54" />
-            </TouchableOpacity> : null}
-            {isListingOwner && ownersExpanded ? <View style={styles.ownersList}>
-              {owners.length ? owners.map((owner, index) => <View key={`${owner.id ?? 'owner'}-${index}`} style={styles.ownerRow}>
-                <Text name="title3" style={styles.actionTitle}>{owner.name || `Owner ${index + 1}`}</Text>
-                {owner.isPrimaryOwner ? <Text name="caption" style={styles.ownerPrimary}>Primary owner</Text> : null}
-              </View>) : <Text name="caption" style={styles.actionDescription}>No owners are recorded for this listing.</Text>}
-            </View> : null}
+            <Text name="caption" style={styles.moreActionsDescription}>Manage this listing, review its activity, and see related account details.</Text>
+            <View style={styles.actionCards}>{moreActionItems.map((item, index) => <TouchableOpacity key={item.key} accessibilityRole="button" accessibilityLabel={item.title} style={[styles.actionCard, actionCardPositionStyle(index, moreActionItems.length)]} onPress={item.onPress}>
+              <View style={styles.actionIcon}><BaseIcon name={item.icon} size={19} color="#557d54" /></View>
+              <View style={styles.actionCopy}><Text name="title3" style={styles.actionTitle}>{item.title}</Text><Text name="caption" style={styles.actionDescription}>{item.description}</Text></View>
+              <BaseIcon name="arrow-left" rotation={item.rotation ?? 180} size={16} color="#87958f" />
+            </TouchableOpacity>)}</View>
+          </View> : null}
+
+          {isListingOwner ? <View style={styles.ownershipSection}>
+            <Text name="title2" style={styles.sectionTitle}>Ownership</Text>
+            <Text name="caption" style={styles.ownershipDescription}>Owners recorded for this listing.</Text>
+            {owners.length ? <View style={styles.ownershipCards}>{owners.map((owner, index) => <View key={`${owner.id ?? 'owner'}-${index}`} style={[styles.ownershipCard, actionCardPositionStyle(index, owners.length)]}>
+              <View style={styles.actionIcon}><BaseIcon name="user" size={19} color="#557d54" /></View>
+              <View style={styles.actionCopy}><Text name="title3" style={styles.actionTitle}>{owner.name || `Owner ${index + 1}`}</Text>{owner.isPrimaryOwner ? <Text name="caption" style={styles.ownerPrimary}>Primary owner</Text> : null}</View>
+            </View>)}</View> : <View style={styles.emptyOwnership}><Text name="caption" style={styles.actionDescription}>No owners are recorded for this listing.</Text></View>}
           </View> : null}
 
           {recommended.length > 0 ? <>
@@ -508,7 +506,7 @@ export default function PropertyDetails() {
   function openListingManagement(action: 'edit' | 'analytics') {
     const listingSlug = String(property?.slug ?? slug);
     if (action === 'edit') {
-      router.push({ pathname: '/listings/canvas', params: { slug: listingSlug } });
+      router.push({ pathname: '/listings/[slug]/edit', params: { slug: listingSlug } });
       return;
     }
     router.push({ pathname: '/listings/[slug]/analytics', params: { slug: listingSlug } });
@@ -575,6 +573,21 @@ function isMortgageEligibleListing(property: Record<string, any> | null, purpose
 }
 
 // Present an editable monthly mortgage estimate for a property's listed price.
+// Show a grouped placeholder matching the More Actions cards while listing roles load.
+function MoreActionsSkeleton() {
+  return <View style={styles.moreActions} accessibilityLabel="Loading listing actions">
+    <View style={styles.skeletonHeading} />
+    <View style={styles.skeletonDescription} />
+    <View style={styles.actionCards}>
+      {[0, 1, 2].map((item) => <View key={item} style={[styles.actionCard, actionCardPositionStyle(item, 3)]}>
+        <View style={styles.skeletonIcon} />
+        <View style={styles.skeletonCopy}><View style={styles.skeletonTitle} /><View style={styles.skeletonText} /></View>
+        <View style={styles.skeletonArrow} />
+      </View>)}
+    </View>
+  </View>;
+}
+
 function MortgageCalculator({ price, numberingSystem }: { price: number; numberingSystem: NumberingSystem }) {
   const [downPaymentPercent, setDownPaymentPercent] = useState(40);
   const [annualInterestRate, setAnnualInterestRate] = useState(60);
@@ -762,12 +775,20 @@ function visibleIndicatorIndices(imageCount: number, activeIndex: number) {
   return Array.from({ length: visibleCount }, (_, index) => start + index);
 }
 
+// Apply segmented group corners to the currently visible action cards.
+function actionCardPositionStyle(index: number, count: number) {
+  if (count === 1) return { borderRadius: 24 };
+  if (index === 0) return { borderTopLeftRadius: 24, borderTopRightRadius: 24, borderBottomLeftRadius: 6, borderBottomRightRadius: 6 };
+  if (index === count - 1) return { borderTopLeftRadius: 6, borderTopRightRadius: 6, borderBottomLeftRadius: 24, borderBottomRightRadius: 24 };
+  return { borderRadius: 6 };
+}
+
 const styles = StyleSheet.create({
   locationHierarchy: { gap: theme.spacing.space8, padding: theme.spacing.space12, borderRadius: 12, backgroundColor: '#f7f9f7', marginTop: theme.spacing.space10 },
   readOnlyLocationField: { gap: theme.spacing.space3 },
   locationFieldLabel: { color: '#71817b' },
   readOnlyLocationValue: { color: '#173d35' },
-  container: { flex: 1, backgroundColor: '#ffffff' }, content: { paddingBottom: theme.spacing.space105 }, hero: { height: 330, position: 'relative' }, heroCarousel: { flex: 1 }, heroImage: { width: 392, height: '100%' }, heroImagePlaceholder: { width: '100%', height: '100%', backgroundColor: '#dfe7e3' }, heroShade: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(15,35,30,0.18)' }, floatingActionsRow: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }, floatingActions: { flexDirection: 'row', gap: theme.spacing.space10 }, circleButton: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#f1f5f1', alignItems: 'center', justifyContent: 'center' }, back: { color: '#173d35', fontSize: 34, lineHeight: 32, marginTop: theme.spacing.spaceNeg3 }, icon: { color: '#173d35', fontSize: 20 }, photoCount: { position: 'absolute', bottom: 20, right: 20, backgroundColor: 'rgba(23,61,53,0.88)', borderRadius: 18, paddingVertical: theme.spacing.space8, paddingHorizontal: theme.spacing.space13 }, photoText: { color: '#fff', fontSize: 12, fontWeight: '700' }, dots: { position: 'absolute', bottom: 25, left: 20, flexDirection: 'row', gap: theme.spacing.space5 }, dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.55)' }, activeDot: { width: 18, backgroundColor: '#fff' }, body: { padding: theme.spacing.space22, backgroundColor: '#ffffff' }, eyebrowRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }, tagRow: { flexDirection: 'row', gap: theme.spacing.space8, alignItems: 'center' }, propertyTag: { backgroundColor: '#eaf2e3', borderRadius: 999, paddingHorizontal: theme.spacing.space11, paddingVertical: theme.spacing.space5 }, eyebrow: { color: '#658b4f', fontSize: 11, letterSpacing: 1.5, fontWeight: '800' }, updated: { color: '#9aa6a2', fontSize: 11 }, title: { color: '#173d35', fontSize: 27, fontWeight: '800', lineHeight: 33, letterSpacing: -0.7, marginTop: theme.spacing.space10 }, location: { color: '#71847d', fontSize: 13, marginTop: headingDescriptionGap, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space5 }, price: { color: '#173d35', fontSize: 25, fontWeight: '800', marginTop: theme.spacing.space5 }, sectionTitle: { color: '#173d35', fontSize: 18, fontWeight: '800', marginTop: theme.spacing.space25 }, description: { color: '#71817b', fontSize: 13, lineHeight: 21, marginTop: theme.spacing.space9 }, sectionDescription: { marginTop: theme.spacing.space4 }, gallerySectionHeader: { gap: theme.spacing.space4 }, galleryHeadingRow: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space5 }, spaceTop: { marginTop: theme.spacing.space27 }, thumbs: { gap: theme.spacing.space10, paddingTop: 0, paddingBottom: theme.spacing.space13 }, thumb: { width: 112, height: 86, borderRadius: 12, backgroundColor: '#e8edeb' }, morePhotos: { width: 88, height: 86, borderRadius: 12, backgroundColor: '#dce6d3', alignItems: 'center', justifyContent: 'center' }, morePhotosText: { color: '#42604b', fontWeight: '800', fontSize: 13, textAlign: 'center', lineHeight: 18 }, agentCard: { backgroundColor: '#eaf2e3', borderWidth: 1, borderColor: '#cbdcc5', borderRadius: 14, padding: theme.spacing.space12, flexDirection: 'row', alignItems: 'center' }, representativeCard: { borderRadius: 0, marginTop: 0 }, firstRepresentativeCard: { borderTopLeftRadius: 14, borderTopRightRadius: 14 }, lastRepresentativeCard: { borderBottomLeftRadius: 14, borderBottomRightRadius: 14 }, niaAvatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: '#173d35', alignItems: 'center', justifyContent: 'center' }, niaAvatarText: { color: '#d8f36a' }, agentAvatarPlaceholder: { width: 48, height: 48, borderRadius: 24, backgroundColor: '#dfe7e3' }, agentDetails: { flex: 1, marginLeft: theme.spacing.space11 }, agentLabel: { color: '#9aa6a2', fontSize: 9, letterSpacing: 1.2, fontWeight: '800' }, agentName: { color: '#173d35', fontWeight: '800', fontSize: 14, marginTop: theme.spacing.space3 }, agentCompany: { color: '#87958f', fontSize: 11, marginTop: theme.spacing.space3 }, agentArrow: { width: 34, height: 34, borderRadius: 17, backgroundColor: '#eef5e7', alignItems: 'center', justifyContent: 'center' }, arrow: { color: '#557d54', fontSize: 18 }, error: { position: 'absolute', top: 52, left: 70, right: 70, backgroundColor: '#fff', padding: theme.spacing.space10, borderRadius: 12 }, errorText: { color: '#b64d43', fontSize: 12 }, bottomBar: { position: 'absolute', bottom: 0, left: 0, right: 0, borderTopWidth: 1, borderTopColor: '#edf0ee', paddingHorizontal: theme.spacing.space20, paddingTop: theme.spacing.space13, flexDirection: 'row', gap: theme.spacing.space10 }, messageButton: { flex: 1, height: 48, borderRadius: 14, backgroundColor: '#173d35', alignItems: 'center', justifyContent: 'center' }, tourText: { color: '#d8f36a', fontWeight: '800', fontSize: 13 }, moreActions: { marginTop: betweenSectionsGap }, actionCard: { backgroundColor: '#f6f8f6', borderWidth: 1, borderColor: '#dfe6e2', borderRadius: 14, padding: theme.spacing.space14, marginTop: theme.spacing.space10, flexDirection: 'row', alignItems: 'center' }, actionCopy: { flex: 1, gap: theme.spacing.space4 }, actionTitle: { color: '#173d35' }, actionDescription: { color: '#71817b' }, ownersList: { paddingHorizontal: theme.spacing.space14, paddingVertical: theme.spacing.space8 }, ownerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: theme.spacing.space10, borderBottomWidth: 1, borderBottomColor: '#edf1ee' }, ownerPrimary: { color: '#658b4f' },
+  container: { flex: 1, backgroundColor: '#f7f9f5' }, content: { paddingBottom: theme.spacing.space105 }, hero: { height: 330, position: 'relative' }, heroCarousel: { flex: 1 }, heroImage: { width: 392, height: '100%' }, heroImagePlaceholder: { width: '100%', height: '100%', backgroundColor: '#dfe7e3' }, heroShade: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(15,35,30,0.18)' }, floatingActionsRow: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }, floatingActions: { flexDirection: 'row', gap: theme.spacing.space10 }, circleButton: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#f1f5f1', alignItems: 'center', justifyContent: 'center' }, back: { color: '#173d35', fontSize: 34, lineHeight: 32, marginTop: theme.spacing.spaceNeg3 }, icon: { color: '#173d35', fontSize: 20 }, photoCount: { position: 'absolute', bottom: 20, right: 20, backgroundColor: 'rgba(23,61,53,0.88)', borderRadius: 18, paddingVertical: theme.spacing.space8, paddingHorizontal: theme.spacing.space13 }, photoText: { color: '#fff', fontSize: 12, fontWeight: '700' }, dots: { position: 'absolute', bottom: 25, left: 20, flexDirection: 'row', gap: theme.spacing.space5 }, dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.55)' }, activeDot: { width: 18, backgroundColor: '#fff' }, body: { padding: theme.spacing.space22, backgroundColor: '#f7f9f5' }, eyebrowRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }, tagRow: { flexDirection: 'row', gap: theme.spacing.space8, alignItems: 'center' }, propertyTag: { backgroundColor: '#eaf2e3', borderRadius: 999, paddingHorizontal: theme.spacing.space11, paddingVertical: theme.spacing.space5 }, eyebrow: { color: '#658b4f', fontSize: 11, letterSpacing: 1.5, fontWeight: '800' }, updated: { color: '#9aa6a2', fontSize: 11 }, title: { color: '#173d35', fontSize: 27, fontWeight: '800', lineHeight: 33, letterSpacing: -0.7, marginTop: theme.spacing.space10 }, location: { color: '#71847d', fontSize: 13, marginTop: headingDescriptionGap, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space5 }, price: { color: '#173d35', fontSize: 25, fontWeight: '800', marginTop: theme.spacing.space5 }, sectionTitle: { color: '#173d35', fontSize: 18, fontWeight: '800', marginTop: theme.spacing.space25 }, description: { color: '#71817b', fontSize: 13, lineHeight: 21, marginTop: theme.spacing.space9 }, sectionDescription: { marginTop: theme.spacing.space4 }, gallerySectionHeader: { gap: theme.spacing.space4 }, galleryHeadingRow: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space5 }, spaceTop: { marginTop: theme.spacing.space27 }, thumbs: { gap: theme.spacing.space10, paddingTop: 0, paddingBottom: theme.spacing.space13 }, thumb: { width: 112, height: 86, borderRadius: 12, backgroundColor: '#e8edeb' }, morePhotos: { width: 88, height: 86, borderRadius: 12, backgroundColor: '#dce6d3', alignItems: 'center', justifyContent: 'center' }, morePhotosText: { color: '#42604b', fontWeight: '800', fontSize: 13, textAlign: 'center', lineHeight: 18 }, representativeCards: { gap: 4 }, agentCard: { backgroundColor: '#ffffff', minHeight: 76, padding: theme.spacing.space14, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space12 }, niaAvatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: '#173d35', alignItems: 'center', justifyContent: 'center' }, niaAvatarText: { color: '#d8f36a' }, agentAvatarPlaceholder: { width: 48, height: 48, borderRadius: 24, backgroundColor: '#dfe7e3' }, agentDetails: { flex: 1, marginLeft: theme.spacing.space11 }, agentLabel: { color: '#9aa6a2', fontSize: 9, letterSpacing: 1.2, fontWeight: '800' }, agentName: { color: '#173d35', fontWeight: '800', fontSize: 14, marginTop: theme.spacing.space3 }, agentCompany: { color: '#87958f', fontSize: 11, marginTop: theme.spacing.space3 }, agentArrow: { width: 34, height: 34, borderRadius: 17, backgroundColor: '#eef5e7', alignItems: 'center', justifyContent: 'center' }, arrow: { color: '#557d54', fontSize: 18 }, error: { position: 'absolute', top: 52, left: 70, right: 70, backgroundColor: '#fff', padding: theme.spacing.space10, borderRadius: 12 }, errorText: { color: '#b64d43', fontSize: 12 }, bottomBar: { position: 'absolute', bottom: 0, left: 0, right: 0, borderTopWidth: 1, borderTopColor: '#edf0ee', paddingHorizontal: theme.spacing.space20, paddingTop: theme.spacing.space13, flexDirection: 'row', gap: theme.spacing.space10 }, messageButton: { flex: 1, height: 48, borderRadius: 14, backgroundColor: '#173d35', alignItems: 'center', justifyContent: 'center' }, tourText: { color: '#d8f36a', fontWeight: '800', fontSize: 13 }, moreActions: { marginTop: betweenSectionsGap }, moreActionsDescription: { color: '#71817b', marginTop: theme.spacing.space4, marginBottom: theme.spacing.space12, lineHeight: 18 }, actionCards: { gap: 4 }, actionCard: { backgroundColor: '#ffffff', padding: theme.spacing.space14, minHeight: 76, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space12 }, actionIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#eff4e9', alignItems: 'center', justifyContent: 'center' }, actionCopy: { flex: 1, gap: theme.spacing.space4 }, actionTitle: { color: '#173d35' }, actionDescription: { color: '#71817b' }, skeletonHeading: { width: 142, height: 22, borderRadius: 8, backgroundColor: '#e5ebe5', marginBottom: theme.spacing.space10 }, skeletonDescription: { width: '82%', height: 14, borderRadius: 7, backgroundColor: '#e5ebe5', marginBottom: theme.spacing.space12 }, skeletonIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#e5ebe5' }, skeletonCopy: { flex: 1, gap: theme.spacing.space8 }, skeletonTitle: { width: '58%', height: 16, borderRadius: 8, backgroundColor: '#e5ebe5' }, skeletonText: { width: '82%', height: 12, borderRadius: 6, backgroundColor: '#e5ebe5' }, skeletonArrow: { width: 16, height: 16, borderRadius: 8, backgroundColor: '#e5ebe5' }, ownershipSection: { marginTop: betweenSectionsGap }, ownershipDescription: { color: '#71817b', marginTop: theme.spacing.space4, marginBottom: theme.spacing.space12 }, ownershipCards: { gap: 4 }, ownershipCard: { backgroundColor: '#ffffff', minHeight: 72, padding: theme.spacing.space14, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space12 }, emptyOwnership: { backgroundColor: '#ffffff', borderRadius: 24, padding: theme.spacing.space16 }, ownerPrimary: { color: '#658b4f' },
   mortgageSection: { marginTop: betweenSectionsGap }, mortgageTitle: { color: '#173d35' }, mortgageDescription: { color: '#71817b', marginTop: theme.spacing.space4, lineHeight: 18 }, mortgageInputs: { gap: theme.spacing.space10, marginTop: theme.spacing.space16 }, mortgageStepper: { gap: theme.spacing.space6 }, mortgageInputLabel: { color: '#71817b' }, mortgageStepperControls: { minHeight: 56, paddingHorizontal: theme.spacing.space10, borderWidth: 1, borderColor: '#dfe6e2', borderRadius: 12, backgroundColor: '#fff', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }, mortgageStepButton: { width: 36, height: 36, borderRadius: 10, backgroundColor: '#eaf2e3', alignItems: 'center', justifyContent: 'center' }, mortgageStepButtonDisabled: { opacity: 0.4 }, mortgageStepSymbol: { color: '#173d35', lineHeight: 24 }, mortgageStepValue: { color: '#173d35' }, mortgageResult: { marginTop: theme.spacing.space16, paddingVertical: theme.spacing.space14, borderTopWidth: 1, borderBottomWidth: 1, borderColor: '#dfe6e2' }, mortgageResultLabel: { color: '#587166' }, mortgageAmount: { color: '#173d35', marginVertical: theme.spacing.space4 }, mortgageDisclaimer: { color: '#87958f', marginTop: theme.spacing.space10, lineHeight: 17 },
   relatedDescription: { color: '#71817b', marginTop: -theme.spacing.space4, marginBottom: theme.spacing.space12 }, relatedEmpty: { color: '#87958f', marginBottom: theme.spacing.space8 }, relatedLoader: { marginVertical: theme.spacing.space12 }, similarGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' }, similarCard: { width: '48.5%', overflow: 'hidden', borderWidth: 1, borderColor: '#dfe6e2', borderRadius: 14, marginBottom: theme.spacing.space12, backgroundColor: '#fff' }, similarImage: { width: '100%', height: 112, backgroundColor: '#e8edeb' }, similarImagePlaceholder: { backgroundColor: '#dfe7e3' }, similarCardDetails: { padding: theme.spacing.space10 }, similarCardTitle: { color: '#27413a', minHeight: 38 }, similarCardLocation: { color: '#71817b', marginTop: theme.spacing.space5 }, similarCardPrice: { color: '#173d35', fontWeight: '700', marginTop: theme.spacing.space5 },
   dotsAnimated: { position: 'absolute', bottom: 25, left: 20, height: 18, flexDirection: 'row', gap: theme.spacing.space1 }, dotsBackdrop: { ...StyleSheet.absoluteFill, top: -5, bottom: -5, left: -8, right: -8, borderRadius: 999, overflow: 'hidden' }, dotSlot: { width: 11, height: 18, alignItems: 'center', justifyContent: 'center' }, savedHeart: { color: '#d94b4b' },

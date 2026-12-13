@@ -1,4 +1,4 @@
-import { getListing, getListingRepresentatives as requestListingRepresentatives, listAccountListings, listSavedListings, normalizeListing, requestListingAnalytics, type ListingAnalytics, type ListingAnalyticsInterval, type ListingRepresentative, type ListingRepresentativeGroups } from '@/data/listings';
+import { getListing, getListingRepresentatives as requestListingRepresentatives, listAccountListings, listSavedListings, normalizeListing, requestListingAnalytics, requestListingChangeLog, type ListingAnalytics, type ListingAnalyticsInterval, type ListingChangeLogEntry, type ListingRepresentative, type ListingRepresentativeGroups } from '@/data/listings';
 import { getStoredProperty } from '@neup/core/database/estate';
 
 export type ListingServiceOptions = { limit?: number; offset?: number };
@@ -9,6 +9,11 @@ export type ListingRepresentativeCardData = ListingRepresentative & { id: string
 // Fetch listing analytics for the requested interval using the listing data service.
 export function getListingAnalytics(slug: string, interval: ListingAnalyticsInterval = {}): Promise<ListingAnalytics> {
   return requestListingAnalytics(slug, interval);
+}
+
+// Load the change history for a listing the viewer is authorized to manage.
+export function getListingChangeLog(slug: string): Promise<ListingChangeLogEntry[]> {
+  return requestListingChangeLog(slug);
 }
 
 // Keep singular representative roles to one entry while preserving all multi-person roles.

@@ -22,14 +22,10 @@ import { AlertCircle, ArrowLeft, CornerDownRight } from "lucide-react";
 import { BasicDetailsSection } from "@/components/manage/property-form-sections/basic-details-section";
 import { ListingConstructionSection, ListingRoadAccessSection, ListingSpecificsSection } from "@/components/manage/property-form-sections/property-specifics-section";
 import { RoomsAndSpaceSection } from "@/components/manage/property-form-sections/rooms-and-space-section";
-import { FeaturesAmenitiesSection } from "@/components/manage/property-form-sections/features-amenities-section";
 import { PricingDetailsSection } from "@/components/manage/property-form-sections/pricing-details-section";
 import { LocationDetailsSection } from "@/components/manage/property-form-sections/location-details-section";
-import { OwnerInfoSection } from "@/components/manage/property-form-sections/owner-info-section";
 import { ListingPhotosSection } from "@/components/manage/property-form-sections/property-photos-section";
-import { ListingDocumentsSection } from "@/components/manage/property-form-sections/property-documents-section";
 import { TitleDescriptionSection } from "@/components/manage/property-form-sections/title-description-section";
-import { EarningsSection } from "@/components/manage/property-form-sections/earnings-section";
 import { cn } from "@neup/core/utils";
 import { evaluateAgencyCustomization } from "@/inapp/agency-customization/evaluate-agency-customization";
 
@@ -168,7 +164,6 @@ interface ProgressiveListingSectionsProps {
 
 export function ProgressiveListingSections({
     form,
-    users,
     isEditForm,
     lockBasics = false,
     isSubmitting,
@@ -179,7 +174,6 @@ export function ProgressiveListingSections({
     canDropCreationDraft = false,
     onDropCreationDraft,
     fieldChangeNotes,
-    previousAmenities,
     previousImages,
     listingContext,
     postingProfile,
@@ -201,7 +195,7 @@ export function ProgressiveListingSections({
         {
             id: "basics",
             section: "basics",
-            title: "Basic Information",
+            title: isEditForm ? "Edit Listing Basics" : "Add Listing Basics",
             description: "Set the listing purpose, property type, and nature.",
             fields: ["purpose", "category", "types"],
             render: () => <BasicDetailsSection control={form.control} fieldChangeNotes={fieldChangeNotes} />,
@@ -209,7 +203,7 @@ export function ProgressiveListingSections({
         {
             id: "photos",
             section: "photos",
-            title: "Property Photos",
+            title: "Edit Listing Media",
             description: "Upload photos that best represent the property.",
             fields: ["images"],
             render: () => <ListingPhotosSection control={form.control} fieldChangeNotes={fieldChangeNotes} previousImages={previousImages} />,
@@ -217,7 +211,7 @@ export function ProgressiveListingSections({
         {
             id: "specifics",
             section: "specifics",
-            title: "Property Specifics",
+            title: "Edit Listing Specifics",
             description: "Enter the property areas, facing directions, floors, and structural details.",
             fields: ["area", "facing", "landDetails.facing", "floors", "onFloor", "landDetails", "plots", "apartmentUnits"],
             render: () => <ListingSpecificsSection control={form.control} category={category} fieldChangeNotes={fieldChangeNotes} />,
@@ -225,7 +219,7 @@ export function ProgressiveListingSections({
         ...(categories.includes("Land") ? [] : [{
             id: "construction",
             section: "construction",
-            title: "Construction Information",
+            title: "Edit Listing Construction Date",
             description: "Add the years construction started and was completed.",
             fields: ["buildStart", "buildCompleted"],
             render: () => <ListingConstructionSection fieldChangeNotes={fieldChangeNotes} />,
@@ -233,7 +227,7 @@ export function ProgressiveListingSections({
         {
             id: "road-access",
             section: "roadAccess",
-            title: "Road and Access",
+            title: "Edit Listing Road Access",
             description: "Specify the road access width, road type, and direction from the property.",
             fields: ["roadAccess", "roadAccessDetails"],
             render: () => <ListingRoadAccessSection fieldChangeNotes={fieldChangeNotes} />,
@@ -241,7 +235,7 @@ export function ProgressiveListingSections({
         {
             id: "location",
             section: "location",
-            title: "Location Details",
+            title: "Edit Listing Location",
             description: "Provide the address, geo-coordinates, and nearby landmarks.",
             fields: ["locationId", "structuredLocation"],
             render: () => <LocationDetailsSection control={form.control} fieldChangeNotes={fieldChangeNotes} />,
@@ -249,55 +243,23 @@ export function ProgressiveListingSections({
         ...(categories.includes("Land") ? [] : [{
             id: "spacings",
             section: "spacings",
-            title: "Spacings",
+            title: "Edit Listing Spacings",
             description: "Specify the number of rooms, parking, and other spaces.",
             fields: ["bedrooms", "bathrooms", "kitchens", "diningRooms", "livingRooms", "attachedBathrooms", "homeOffices", "libraries", "studyRooms", "meetingRooms", "guestRooms", "workersCabins", "poojaRooms", "storeRooms", "carParkingSpots", "bikeParkingSpots"],
             render: () => <RoomsAndSpaceSection control={form.control} category={category} fieldChangeNotes={fieldChangeNotes} />,
         } satisfies ListingFormStep]),
         {
-            id: "specifics",
-            section: "specifics",
-            title: "Features & Amenities",
-            description: "List the key features and amenities available at the property.",
-            fields: ["amenities"],
-            render: () => <FeaturesAmenitiesSection control={form.control} fieldChangeNotes={fieldChangeNotes} previousAmenities={previousAmenities} />,
-        },
-        {
             id: "pricing",
             section: "pricing",
-            title: "Pricing Details",
+            title: "Edit Listing Pricing",
             description: "Set the listed price, payment basis, and negotiability.",
             fields: ["pricing"],
             render: () => <PricingDetailsSection control={form.control} fieldChangeNotes={fieldChangeNotes} />,
         },
         {
-            id: "earnings",
-            section: "earnings",
-            title: "Earnings",
-            description: "Add optional monthly or yearly property income.",
-            fields: ["earnings"],
-            render: () => <EarningsSection control={form.control} />,
-        },
-        ...(canEditOwnership ? [{
-            id: "owner",
-            section: "owner",
-            title: "Owner Information",
-            description: "Search and select one or more client owners for this property.",
-            fields: ["owners"],
-            render: () => <OwnerInfoSection control={form.control} setValue={form.setValue} users={users} formErrors={form.formState.errors} fieldChangeNotes={fieldChangeNotes} />,
-        } satisfies ListingFormStep] : []),
-        {
-            id: "documents",
-            section: "documents",
-            title: "Property Documents",
-            description: "Attach ownership documents, blueprints, or legal papers.",
-            fields: ["documents"],
-            render: () => <ListingDocumentsSection control={form.control} fieldChangeNotes={fieldChangeNotes} />,
-        },
-        {
             id: "representative",
             section: "representative",
-            title: "Representative",
+            title: "Edit Listing Representatives",
             description: "Choose the agent or representative associated with this listing.",
             fields: ["listingAgentAccountId"],
             render: () => (
@@ -314,25 +276,9 @@ export function ProgressiveListingSections({
             ),
         },
         {
-            id: "publishing",
-            section: "publishing",
-            title: "Publishing",
-            description: "Control how this property appears publicly.",
-            fields: ["isPrivate", "showMap", "showOwnerInformation"],
-            render: () => (
-                <TitleDescriptionSection
-                    control={form.control}
-                    fieldChangeNotes={fieldChangeNotes}
-                    showListingProfile={false}
-                    showPublishingCopy={false}
-                    showPublicationSettings
-                />
-            ),
-        },
-        {
             id: "listing-copy",
             section: "listing-copy",
-            title: "Listing Copy",
+            title: "Edit Descriptions",
             description: "Write the title and description shown on your listing.",
             fields: [
                 "title",
@@ -352,7 +298,7 @@ export function ProgressiveListingSections({
                 />
             ),
         },
-    ]), [canEditOwnership, category, fieldChangeNotes, form.control, isEditForm, listingAgentOptions, listingContext, lockBasics, postingProfile, previousAmenities, previousImages, users]);
+    ]), [canEditOwnership, category, fieldChangeNotes, form.control, isEditForm, listingAgentOptions, listingContext, lockBasics, postingProfile, previousImages]);
 
     useEffect(() => {
         if (errorStepIndex === null) return;
