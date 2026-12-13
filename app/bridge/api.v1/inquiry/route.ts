@@ -39,8 +39,24 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { createInquiry, InquiryServiceError } from '@/services/inquiry/create';
+import { listInquiriesForAccount } from '@/services/inquiry/listForAccount';
+import { getAuthenticatedAccount } from '@/services/auth/account';
 
 export const dynamic = 'force-dynamic';
+
+// Return inquiries for listings represented by the authenticated account.
+export async function GET() {
+  const authResult = await getAuthenticatedAccount();
+  if (!authResult.success || !authResult.account.aid.trim()) {
+    return NextResponse.json({ success: false, error: { code: 'unauthenticated', description: 'A valid signed-in account is required.' } }, { status: 401 });
+  }
+  try {
+    const inquiries = await listInquiriesForAccount(authResult.account.aid);
+    return NextResponse.json({ success: true, result: { inquiries } });
+  } catch {
+    return NextResponse.json({ success: false, error: { code: 'inquiry_list_failed', description: 'Unable to load inquiries for this account.' } }, { status: 500 });
+  }
+}
 
 // Read the listing identifier from its documented query-string location only.
 function readListingSlug(request: NextRequest): string {
