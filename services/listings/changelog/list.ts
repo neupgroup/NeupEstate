@@ -15,17 +15,22 @@ export type ListingChangeLogEntry = {
 
 // Read a listing's change history for a user assigned to a listing role.
 export async function listListingChangeLog(slug: string): Promise<ListingChangeLogEntry[] | null> {
-  const parsed = parseListingSlugId(slug);
-  if (!parsed) throw new Error('A canonical slug--id listing identifier is required.');
+  const reference = slug.trim();
+  const hasSlugId = reference.includes('--');
+  const parsed = hasSlugId ? parseListingSlugId(reference) : null;
+  const listingId = parsed?.id ?? reference;
+  if (!/^[0-9a-f-]{36}$/i.test(listingId) || (hasSlugId && !parsed)) {
+    throw new Error('Provide a listing UUID or canonical slug--id identifier.');
+  }
   const accountId = await requireIdentity();
   const listing = await prisma.listing.findFirst({
     where: {
-      ...(listingSlugWhere(slug) ?? {}),
+      ...(hasSlugId ? listingSlugWhere(reference) ?? {} : { id: listingId }),
       representatives: { some: { representativeId: accountId, role: { in: ['listingOwner', 'listingParty', 'propertyOwner'] } } },
     },
     select: { id: true },
   });
-  if (!listing || listing.id !== parsed.id) return null;
+  if (!listing || listing.id !== listingId) return null;
 
   const changes = await prisma.listingChange.findMany({
     where: { propertyId: listing.id, isDeleted: false },

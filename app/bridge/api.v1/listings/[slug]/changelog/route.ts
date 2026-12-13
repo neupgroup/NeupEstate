@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { listListingChangeLog } from '@/services/listings/change-log/list';
+import { listListingChangeLog } from '@/services/listings/changelog/list';
 
 export const dynamic = 'force-dynamic';
 type Context = { params: Promise<{ slug: string }> };
@@ -15,7 +15,7 @@ export async function GET(_request: Request, context: Context) {
     return NextResponse.json({ success: true, result: { entries } });
   } catch (error) {
     const description = error instanceof Error ? error.message : 'Unable to load the listing change log.';
-    const status = /auth|identity|sign in|permission/i.test(description) ? 401 : /canonical slug/i.test(description) ? 400 : 500;
-    return NextResponse.json({ success: false, error: { code: status === 401 ? 'authentication_required' : status === 400 ? 'invalid_listing_slug' : 'change_log_load_failed', description } }, { status });
+    const status = /auth|identity|sign in|permission/i.test(description) ? 401 : /UUID|slug--id/i.test(description) ? 400 : 500;
+    return NextResponse.json({ success: false, error: { code: status === 401 ? 'authentication_required' : status === 400 ? 'invalid_listing_identifier' : 'change_log_load_failed', description } }, { status });
   }
 }
