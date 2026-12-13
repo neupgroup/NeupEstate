@@ -2,8 +2,20 @@ import { Children, createContext, isValidElement, useContext, type ReactNode } f
 import { StyleSheet, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
 import { useAppTheme } from '@/components/theme/AppThemeProvider';
 
-type CardGroupConfig = { outerRadius: number; innerRadius: number; padding: number; surfaceColor: string; isFirst: boolean; isLast: boolean; isDetached: boolean; gap: number; separationGap: number };
+type CardGroupConfig = { outerRadius: number; innerRadius: number; padding: number; surfaceColor: string; isFirst: boolean; isLast: boolean; isDetached: boolean; gap: number; separationGap: number; topRadius: number; bottomRadius: number };
 const CardGroupContext = createContext<CardGroupConfig | null>(null);
+
+// Provide the active card's surface geometry to nested pressable content.
+export function useCardGroupItemStyle() {
+  const group = useContext(CardGroupContext);
+  return {
+    backgroundColor: group?.surfaceColor,
+    borderTopLeftRadius: group?.topRadius,
+    borderTopRightRadius: group?.topRadius,
+    borderBottomLeftRadius: group?.bottomRadius,
+    borderBottomRightRadius: group?.bottomRadius,
+  };
+}
 
 type CardGroupProps = {
   children: ReactNode;
@@ -29,7 +41,7 @@ export function CardGroup({ children, style, outerRadius = 24, innerRadius = 6, 
       const marginBottom = index === items.length - 1 ? 0 : isDetached || nextIsDetached ? separationGap : 0;
       const key = isValidElement(child) && child.key != null ? String(child.key) : `card-group-item-${index}`;
       return <View key={key} style={[styles.itemWrapper, { marginBottom }]}>
-        <CardGroupContext.Provider value={{ outerRadius, innerRadius, padding, surfaceColor: colors['background-card'], isFirst, isLast, isDetached, gap, separationGap }}>{child}</CardGroupContext.Provider>
+        <CardGroupContext.Provider value={{ outerRadius, innerRadius, padding, surfaceColor: colors['background-card'], isFirst, isLast, isDetached, gap, separationGap, topRadius: isDetached || isFirst ? outerRadius : innerRadius, bottomRadius: isDetached || isLast ? outerRadius : innerRadius }}>{child}</CardGroupContext.Provider>
       </View>;
     })}
   </View>;
@@ -43,8 +55,8 @@ export function CardGroupItem({ children, style, ...props }: CardGroupItemProps)
   const { colors } = useAppTheme();
   const outerRadius = group?.outerRadius ?? 24;
   const innerRadius = group?.innerRadius ?? 6;
-  const topRadius = group?.isDetached || group?.isFirst ? outerRadius : innerRadius;
-  const bottomRadius = group?.isDetached || group?.isLast ? outerRadius : innerRadius;
+  const topRadius = group?.topRadius ?? (group?.isDetached || group?.isFirst ? outerRadius : innerRadius);
+  const bottomRadius = group?.bottomRadius ?? (group?.isDetached || group?.isLast ? outerRadius : innerRadius);
   return <View {...props} style={[styles.card, {
     padding: group?.padding ?? 16,
     backgroundColor: group?.surfaceColor ?? colors['background-card'],
@@ -62,7 +74,7 @@ export function CardGroupVirtualItem({ children, index, count, style }: { childr
   const isLast = index === count - 1;
   const gap = 4;
   return <View style={[styles.itemWrapper, { marginBottom: isLast ? 0 : gap }]}>
-    <CardGroupContext.Provider value={{ outerRadius: 24, innerRadius: 6, padding: 16, surfaceColor: colors['background-card'], isFirst, isLast, isDetached: false, gap, separationGap: 12 }}>{children}</CardGroupContext.Provider>
+    <CardGroupContext.Provider value={{ outerRadius: 24, innerRadius: 6, padding: 16, surfaceColor: colors['background-card'], isFirst, isLast, isDetached: false, gap, separationGap: 12, topRadius: isFirst ? 24 : 6, bottomRadius: isLast ? 24 : 6 }}>{children}</CardGroupContext.Provider>
   </View>;
 }
 

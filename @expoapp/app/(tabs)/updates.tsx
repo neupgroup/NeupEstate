@@ -12,12 +12,22 @@ import { useAppTheme } from '@/components/theme/AppThemeProvider';
 import { BaseIcon, type BaseIconName } from '@/components/elements/base-icon';
 import { HeaderFloating, HeaderStatic } from '@neup/components/ui/header';
 import { SignInPromptCard } from '@/components/elements/sign-in-prompt-card';
-import { CardGroup, CardGroupItem } from '@/components/elements/card-group';
+import { CardGroup, CardGroupItem, useCardGroupItemStyle } from '@/components/elements/card-group';
 
 const updatesPath = '/bridge/api.v1/notification/me';
 
 type Update = { id: string; title: string; message: string; type: string; read: boolean; createdAt: string; detail: string | null };
 type UpdatesResponse = { success?: boolean; notifications?: unknown[] };
+
+// Keep each server notification represented by one card.
+function uniqueUpdates(updates: Update[]): Update[] {
+  const seenIds = new Set<string>();
+  return updates.filter((update) => {
+    if (seenIds.has(update.id)) return false;
+    seenIds.add(update.id);
+    return true;
+  });
+}
 
 // Convert API notification values to safe display strings before rendering them.
 function displayText(value: unknown): string | null {
@@ -78,7 +88,7 @@ export default function Updates() {
       if (!result.ok || result.body?.success === false) {
         setError(getErrorMessage((result.body as { error?: string })?.error, `Updates request failed (${result.status}).`));
       } else {
-        setUpdates((result.body?.notifications ?? []).map(normalizeUpdate).filter((item): item is Update => item !== null));
+        setUpdates(uniqueUpdates((result.body?.notifications ?? []).map(normalizeUpdate).filter((item): item is Update => item !== null)));
       }
     }).catch(() => {
       if (active) setError('Unable to load updates.');
@@ -117,8 +127,8 @@ export default function Updates() {
     scrollY.setValue(Math.max(0, event.nativeEvent.contentOffset.y));
   }
 
-  return <SafeAreaView style={[s.safe, { backgroundColor: colors.background }]}>
-    <StatusBar style="dark" />
+  return <SafeAreaView style={[s.safe, { backgroundColor: colors['background--lvl1'] }]}>
+    <StatusBar style={colors.background === '#101815' ? 'light' : 'dark'} />
     <HeaderFloating scrollY={scrollY} headerHeight={headerHeight}><Text name="title2" size={20} lineHeight={27}>Updates</Text></HeaderFloating>
     <Animated.ScrollView contentContainerStyle={s.content} showsVerticalScrollIndicator={false} onScroll={handleScroll} scrollEventThrottle={16}>
       <HeaderStatic onHeightChange={setHeaderHeight} style={s.pageHeader}>
@@ -132,12 +142,8 @@ export default function Updates() {
       {groups.map(([day, items]) => <View key={day} style={s.cardSet}>
         <Text name="caption" style={s.dayLabel}>{day}</Text>
         <CardGroup>
-          {items.map((update) => <CardGroupItem key={update.id} style={!update.read ? s.unreadCard : undefined}>
-            <TouchableOpacity
-              style={s.cardPressable}
-              activeOpacity={0.8}
-              onPress={() => void markAsRead(update)}
-            >
+          {items.map((update) => <CardGroupItem key={update.id} style={s.cardSurface}>
+            <UpdateCardPressable update={update} onPress={() => void markAsRead(update)}>
               <View style={s.cardTopRow}>
                 <View style={[s.typeIcon, !update.read && s.unreadTypeIcon]}>
                   <BaseIcon name={getUpdateIcon(update.type)} size={18} color="#35644d" />
@@ -149,15 +155,20 @@ export default function Updates() {
                   </View>
                   <Text name="medium" style={s.message}>{update.message}</Text>
                   {update.detail && <Text name="requirementsCardSubtitle" style={s.detail}>{update.detail}</Text>}
-                  <Text name="propertyMeta" style={s.date}>{formatUpdateDate(update.createdAt)}</Text>
                 </View>
               </View>
-            </TouchableOpacity>
+            </UpdateCardPressable>
           </CardGroupItem>)}
         </CardGroup>
       </View>)}
     </Animated.ScrollView>
   </SafeAreaView>;
+}
+
+// Apply press feedback within the current card's rounded surface.
+function UpdateCardPressable({ update, onPress, children }: { update: Update; onPress: () => void; children: React.ReactNode }) {
+  const cardStyle = useCardGroupItemStyle();
+  return <TouchableOpacity style={[s.cardPressable, cardStyle]} activeOpacity={0.8} onPress={onPress}>{children}</TouchableOpacity>;
 }
 
 // Choose a familiar symbol for common account update types.
@@ -213,18 +224,18 @@ const s = StyleSheet.create({
   error: { color: '#a23b35', fontSize: 14, marginTop: theme.spacing.space20 },
   cardSet: { marginTop: theme.spacing.space16 },
   dayLabel: { marginBottom: theme.spacing.space8, color: '#71817b' },
-  unreadCard: { backgroundColor: '#f1f6ee' },
-  cardPressable: { padding: theme.spacing.space16 },
-  cardTopRow: { flexDirection: 'row', alignItems: 'flex-start', gap: theme.spacing.space12 },
-  typeIcon: { width: 40, height: 40, borderRadius: 14, backgroundColor: '#f0f4f1', alignItems: 'center', justifyContent: 'center' },
+  cardSurface: { padding: 0 },
+  cardPressable: { width: '100%', alignSelf: 'stretch', padding: theme.spacing.space16, overflow: 'hidden' },
+  cardTopRow: { flexDirection: 'row', alignItems: 'flex-start', gap: theme.spacing.space10 },
+  typeIcon: { width: 34, height: 34, borderRadius: 12, backgroundColor: '#f0f4f1', alignItems: 'center', justifyContent: 'center' },
   unreadTypeIcon: { backgroundColor: '#e4efdf' },
   cardCopy: { flex: 1, alignSelf: 'flex-start' },
   titleRow: { flexDirection: 'row', alignItems: 'flex-start', gap: theme.spacing.space7 },
-  cardTitle: { color: '#173d35', flex: 1 },
+  cardTitle: { flex: 1 },
   unreadDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#557d54' },
-  message: { color: '#52665e', fontSize: 14, lineHeight: 20, marginTop: theme.spacing.space5 },
-  detail: { color: '#788982', fontSize: 13, lineHeight: 18, marginTop: theme.spacing.space5 },
-  date: { color: '#8b9994', fontSize: 11, marginTop: theme.spacing.space2 },
+  message: { fontSize: 14, lineHeight: 19, marginTop: theme.spacing.space3 },
+  detail: { fontSize: 12, lineHeight: 16, marginTop: theme.spacing.space3 },
+  date: { fontSize: 11, marginTop: theme.spacing.space2 },
   skeletonSet: { marginTop: theme.spacing.space24 },
   skeletonCard: { backgroundColor: '#edf2ee', borderRadius: 16, padding: theme.spacing.space12, marginBottom: theme.spacing.space8 },
   skeletonTitle: { width: '48%', height: 16, borderRadius: 6, backgroundColor: '#dce7df' },
