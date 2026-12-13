@@ -207,6 +207,14 @@ export function ProgressiveListingSections({
             render: () => <BasicDetailsSection control={form.control} fieldChangeNotes={fieldChangeNotes} />,
         },
         {
+            id: "photos",
+            section: "photos",
+            title: "Property Photos",
+            description: "Upload photos that best represent the property.",
+            fields: ["images"],
+            render: () => <ListingPhotosSection control={form.control} fieldChangeNotes={fieldChangeNotes} previousImages={previousImages} />,
+        },
+        {
             id: "specifics",
             section: "specifics",
             title: "Property Specifics",
@@ -278,14 +286,6 @@ export function ProgressiveListingSections({
             fields: ["owners"],
             render: () => <OwnerInfoSection control={form.control} setValue={form.setValue} users={users} formErrors={form.formState.errors} fieldChangeNotes={fieldChangeNotes} />,
         } satisfies ListingFormStep] : []),
-        {
-            id: "photos",
-            section: "photos",
-            title: "Property Photos",
-            description: "Upload photos that best represent the property.",
-            fields: ["images"],
-            render: () => <ListingPhotosSection control={form.control} fieldChangeNotes={fieldChangeNotes} previousImages={previousImages} />,
-        },
         {
             id: "documents",
             section: "documents",

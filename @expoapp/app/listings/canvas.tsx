@@ -22,7 +22,7 @@ import { createListing, createListingDraft, getListing, getStagedListingSlug, sa
 import { getListingCreationDraft, hydrateListingCreationDraft, resetListingCreationDraft, saveListingCreationDraft, type ListingCreationDraft } from '@/data/listing-creation-draft';
 import theme from '@base/theme.json';
 
-const allSteps = ['basics', 'details', 'construction-details', 'road-access', 'location', 'spacings', 'features', 'pricing', 'earnings', 'owner', 'photos', 'documents', 'representative', 'publishing', 'listing-copy'] as const;
+const allSteps = ['basics', 'photos', 'details', 'construction-details', 'road-access', 'location', 'spacings', 'features', 'pricing', 'earnings', 'owner', 'documents', 'representative', 'publishing', 'listing-copy'] as const;
 type ListingStep = typeof allSteps[number];
 const listingFeatures = ['Air Conditioning', 'Central Heating', 'Fireplace', 'Modular Kitchen', 'Built-in Wardrobes', 'Study Room', 'Home Office', 'Water Supply', 'Electricity', 'Solar Panels', 'Generator Backup', 'Internet', 'Garbage Disposal', 'Swimming Pool', 'Gym', 'Garden', 'Balcony', '24/7 Security', 'CCTV Surveillance', 'Fire Alarm', 'Car Parking', 'Bike Parking', 'Lift / Elevator', 'Mountain View', 'City View', 'Pet Friendly'];
 
