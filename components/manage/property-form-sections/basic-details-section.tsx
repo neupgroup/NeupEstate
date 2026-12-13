@@ -5,15 +5,17 @@ import { CreateListingFormValues, ListingCategorySchema, ListingPurposeOptions, 
 import { FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { SelectionCards } from "@/components/ui/selection-cards";
 import { deriveSelectionState, getDisabledNaturesByNature } from "@/services/listings/selection-logic";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 interface BasicDetailsSectionProps {
     control: Control<CreateListingFormValues>;
     fieldChangeNotes?: Partial<Record<'purpose' | 'category' | 'types', string>>;
+    locked?: boolean;
 }
 
-export function BasicDetailsSection({ control, fieldChangeNotes }: BasicDetailsSectionProps) {
+export function BasicDetailsSection({ control, fieldChangeNotes, locked = false }: BasicDetailsSectionProps) {
     const { watch, setValue } = useFormContext<CreateListingFormValues>();
+    const [lockedField, setLockedField] = useState<string | null>(null);
     const selectedPurpose = watch("purpose");
     const selectedCategoryValue = watch("category");
     const selectedPurposes = selectedPurpose ? [selectedPurpose] : [];
@@ -28,6 +30,7 @@ export function BasicDetailsSection({ control, fieldChangeNotes }: BasicDetailsS
 
     // Auto-select nature when all categories imply it
     useEffect(() => {
+        if (locked) return;
         if (autoNature && !selectedTypes.includes(autoNature)) {
             setValue("types" as any, [autoNature], { shouldDirty: true });
         }
@@ -35,6 +38,7 @@ export function BasicDetailsSection({ control, fieldChangeNotes }: BasicDetailsS
 
     // Clear disabled purposes when categories change
     useEffect(() => {
+        if (locked) return;
         const cleaned = (selectedPurposes as string[]).filter((p) => !disabledPurposes.has(p));
         if (cleaned.length !== selectedPurposes.length) {
             setValue("purpose", cleaned[0] as any, { shouldDirty: true });
@@ -70,8 +74,10 @@ export function BasicDetailsSection({ control, fieldChangeNotes }: BasicDetailsS
                             options={ListingPurposeOptions}
                             selected={selectedPurposes as string[]}
                             onToggle={togglePurpose}
-                            disabled={disabledPurposes}
+                            disabled={locked ? new Set(ListingPurposeOptions) : disabledPurposes}
+                            onDisabledClick={() => setLockedField('purpose')}
                         />
+                        {locked && lockedField === 'purpose' && <p className="text-xs text-muted-foreground">This field cannot be changed after the listing is created.</p>}
                         {fieldChangeNotes?.purpose && (
                             <p className="text-xs text-muted-foreground">{fieldChangeNotes.purpose}</p>
                         )}
@@ -90,8 +96,10 @@ export function BasicDetailsSection({ control, fieldChangeNotes }: BasicDetailsS
                             options={ListingCategorySchema.options}
                             selected={selectedCategories}
                             onToggle={toggleCategory}
-                            disabled={disabledCategories}
+                            disabled={locked ? new Set(ListingCategorySchema.options) : disabledCategories}
+                            onDisabledClick={() => setLockedField('category')}
                         />
+                        {locked && lockedField === 'category' && <p className="text-xs text-muted-foreground">This field cannot be changed after the listing is created.</p>}
                         {fieldChangeNotes?.category && (
                             <p className="text-xs text-muted-foreground">{fieldChangeNotes.category}</p>
                         )}
@@ -110,9 +118,11 @@ export function BasicDetailsSection({ control, fieldChangeNotes }: BasicDetailsS
                             options={ListingUsageTypeSchema.options}
                             selected={selectedTypes}
                             onToggle={toggleType}
-                            disabled={allDisabledNatures}
+                            disabled={locked ? new Set(ListingUsageTypeSchema.options) : allDisabledNatures}
+                            onDisabledClick={() => setLockedField('types')}
                             multi
                         />
+                        {locked && lockedField === 'types' && <p className="text-xs text-muted-foreground">This field cannot be changed after the listing is created.</p>}
                         {fieldChangeNotes?.types && (
                             <p className="text-xs text-muted-foreground">{fieldChangeNotes.types}</p>
                         )}

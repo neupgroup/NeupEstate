@@ -995,6 +995,7 @@ export default function EditListingPage() {
                         form={form}
                         users={users}
                         isEditForm={true}
+                        lockBasics
                         isSubmitting={isSaving}
                         submitLabel={isSaving ? 'Requesting Review...' : 'Request Review'}
                         agencyRule={agencyRule}

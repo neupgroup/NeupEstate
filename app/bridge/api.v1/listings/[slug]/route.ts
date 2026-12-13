@@ -237,11 +237,14 @@ const getHandler = async (req: NextRequest, context: Context) => {
     const location = locationId ? locations.get(locationId) : undefined;
     const responseListing = {
       ...propertyFields,
-      roadAccess: property.roadAccessDetails ? [property.roadAccessDetails] : [],
+      roadAccess: Array.isArray(property.roadAccessRows)
+        ? property.roadAccessRows
+        : property.roadAccessDetails ? [property.roadAccessDetails] : [],
       spacings: buildListingSpacings(property),
       ...(location ? { location } : {}),
       specifics: buildPropertySpecifics(property),
     };
+    delete (responseListing as Record<string, unknown>).roadAccessRows;
     return Response.json({ success: true, listing: responseListing });
   }
   catch (err) {

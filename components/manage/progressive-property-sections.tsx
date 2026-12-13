@@ -125,6 +125,7 @@ interface ProgressiveListingSectionsProps {
     form: UseFormReturn<CreateListingFormValues>;
     users: User[];
     isEditForm: boolean;
+    lockBasics?: boolean;
     isSubmitting: boolean;
     submitDisabled?: boolean;
     submitLabel: string;
@@ -169,6 +170,7 @@ export function ProgressiveListingSections({
     form,
     users,
     isEditForm,
+    lockBasics = false,
     isSubmitting,
     submitDisabled = false,
     submitLabel,
@@ -195,7 +197,7 @@ export function ProgressiveListingSections({
     const category = form.watch("category") as string | undefined;
     const categories = category ? [category] : [];
 
-    const steps = useMemo<ListingFormStep[]>(() => [
+    const steps = useMemo<ListingFormStep[]>(() => ([
         {
             id: "basics",
             section: "basics",
@@ -350,7 +352,7 @@ export function ProgressiveListingSections({
                 />
             ),
         },
-    ], [canEditOwnership, category, fieldChangeNotes, form.control, isEditForm, listingAgentOptions, listingContext, postingProfile, previousAmenities, previousImages, users]);
+    ]), [canEditOwnership, category, fieldChangeNotes, form.control, isEditForm, listingAgentOptions, listingContext, lockBasics, postingProfile, previousAmenities, previousImages, users]);
 
     useEffect(() => {
         if (errorStepIndex === null) return;

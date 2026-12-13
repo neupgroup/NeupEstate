@@ -5,10 +5,10 @@ import { BaseIcon, type BaseIconName } from '@/components/elements/base-icon';
 import theme from '@base/theme.json';
 
 // Render selectable values as chips and report the selected value to the owning section.
-export function Choices({ label, values, selected, onSelect }: { label: string; values: string[]; selected: string[]; onSelect: (value: string) => void }) {
+export function Choices({ label, values, selected, onSelect, disabled = false, onDisabledPress }: { label: string; values: string[]; selected: string[]; onSelect: (value: string) => void; disabled?: boolean; onDisabledPress?: () => void }) {
   return <View style={styles.field}><Text name="caption" style={styles.label}>{label}</Text><View style={styles.choices}>{values.map((value) => {
     const isSelected = selected.includes(value);
-    return <Pressable key={value} accessibilityRole="checkbox" accessibilityState={{ checked: isSelected }} style={({ pressed }) => [styles.choice, isSelected && styles.choiceSelected, pressed && styles.choicePressed]} onPress={() => onSelect(isSelected ? '' : value)}>
+    return <Pressable key={value} accessibilityRole="checkbox" accessibilityState={{ checked: isSelected, disabled }} style={({ pressed }) => [styles.choice, isSelected && styles.choiceSelected, disabled && styles.choiceDisabled, pressed && styles.choicePressed]} onPress={() => disabled ? onDisabledPress?.() : onSelect(isSelected ? '' : value)}>
       <Text style={[styles.choiceText, isSelected && styles.choiceTextSelected]}>{value}</Text>
     </Pressable>;
   })}</View></View>;
@@ -50,6 +50,7 @@ const styles = StyleSheet.create({
   choices: { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space8, paddingVertical: theme.spacing.space2 },
   choice: { minHeight: 34, flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space6, borderWidth: 1, borderColor: '#c4d2ca', backgroundColor: '#fff', paddingHorizontal: theme.spacing.space11, paddingVertical: theme.spacing.space6, borderRadius: 999, justifyContent: 'center', alignItems: 'center' },
   choiceSelected: { borderColor: '#658b4f', backgroundColor: '#eaf2e3' },
+  choiceDisabled: { opacity: 0.62 },
   choicePressed: { opacity: 0.72, transform: [{ scale: 0.97 }] },
   choiceText: { color: '#42604b', fontWeight: '600', fontSize: 13, lineHeight: 18 },
   choiceTextSelected: { color: '#173d35', fontWeight: '800' },

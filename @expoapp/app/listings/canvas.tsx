@@ -57,7 +57,7 @@ export default function ListingCreationStepPage() {
   useEffect(() => {
     let active = true;
     if (slug) {
-      void getListing(slug, 'title,description,purpose,category,type,price,priceBasis,priceCurrency,images,features,area,facing,landDetails,subType,locationId,bedrooms,bathrooms,floors,kitchens,diningRooms,livingRooms,carParkingSpots,bikeParkingSpots,roadAccessDetails,distancing,earnings,owners,details,construction,documents,representatives,media,pricing,showMap,showOwnerInformation,isPrivate').then((response) => {
+      void getListing(slug, 'title,description,purpose,category,type,price,priceBasis,priceCurrency,images,features,area,facing,landDetails,subType,locationId,bedrooms,bathrooms,floors,kitchens,diningRooms,livingRooms,carParkingSpots,bikeParkingSpots,roadAccessDetails,roadAccessRows,distancing,earnings,owners,details,construction,documents,representatives,media,pricing,showMap,showOwnerInformation,isPrivate').then((response) => {
         const listing = response.body?.listing ?? response.body?.property;
         if (!active) return;
         if (!response.ok || !listing) throw new Error('Unable to load this listing.');
@@ -237,10 +237,11 @@ export default function ListingCreationStepPage() {
         livingRooms: numeric('livingRooms') ?? 0, diningRooms: numeric('diningRooms') ?? 0,
         carParkingSpots: numeric('carParkingSpots') ?? 0, bikeParkingSpots: numeric('bikeParkingSpots') ?? 0,
       },
-      roadAccess: [{
-        ...(numeric('roadWidth') !== undefined ? { width: numeric('roadWidth') } : {}), widthUnit: 'm', type: draft.fields.roadType,
-        ...(draft.fields.roadFacing ? { directionFromProperty: draft.fields.roadFacing } : {}),
-      }],
+      roadAccess: draft.roads.flatMap((road) => {
+        const width = road.width.trim() ? Number(road.width.replace(/,/g, '')) : undefined;
+        const row = { ...(width !== undefined && Number.isFinite(width) ? { width } : {}), widthUnit: 'm', ...(road.type ? { type: road.type } : {}), ...(road.directionFromProperty.trim() ? { directionFromProperty: road.directionFromProperty.trim() } : {}) };
+        return Object.keys(row).some((key) => key !== 'widthUnit') ? [row] : [];
+      }),
       location: { id: draft.location.id, ...(draft.locationGeo ? { geo: draft.locationGeo } : {}) },
       pricing: { listed: Number(draft.fields.price), negotiable: draft.fields.isNegotiable === 'true' && draft.fields.negotiablePrice.trim() ? Number(draft.fields.negotiablePrice) : null, priceCurrency: draft.fields.currency, basis: draft.fields.priceBasis, priceDisplayMode: 'show-price' },
       listingCopy: { title: draft.fields.title.trim(), description: draft.fields.description.trim() },
@@ -354,7 +355,11 @@ export default function ListingCreationStepPage() {
       livingRooms: numeric('livingRooms') ?? 0, diningRooms: numeric('diningRooms') ?? 0,
       carParkingSpots: numeric('carParkingSpots') ?? 0, bikeParkingSpots: numeric('bikeParkingSpots') ?? 0,
     } };
-    if (currentStep === 'road-access') return { roadAccess: [{ width: numeric('roadWidth'), widthUnit: 'm', type: draft.fields.roadType, directionFromProperty: draft.fields.roadFacing || undefined }] };
+    if (currentStep === 'road-access') return { roadAccess: draft.roads.flatMap((road) => {
+      const width = road.width.trim() ? Number(road.width.replace(/,/g, '')) : undefined;
+      const row = { ...(width !== undefined && Number.isFinite(width) ? { width } : {}), widthUnit: 'm', ...(road.type ? { type: road.type } : {}), ...(road.directionFromProperty.trim() ? { directionFromProperty: road.directionFromProperty.trim() } : {}) };
+      return Object.keys(row).some((key) => key !== 'widthUnit') ? [row] : [];
+    }) };
     if (currentStep === 'location') return { id: draft.location?.id, geo: draft.locationGeo ?? undefined };
     if (currentStep === 'pricing') return {
       listed: numeric('price'), negotiable: draft.fields.isNegotiable === 'true' ? numeric('negotiablePrice') ?? null : null,
@@ -370,7 +375,7 @@ export default function ListingCreationStepPage() {
 
   // Select the dedicated UI component for the active listing step.
   function renderStepContent() {
-    if (step === 'basics') return <ListingBasicsSection basics={draft.basics} onChange={(basics) => { if (basics.type !== draft.basics.type) setField('subtype', ''); updateDraft({ basics }); }} />;
+    if (step === 'basics') return <ListingBasicsSection basics={draft.basics} locked={isEditing} onChange={(basics) => { if (basics.type !== draft.basics.type) setField('subtype', ''); updateDraft({ basics }); }} />;
     if (step === 'photos') return <ListingMediaUploadSection media={draft.media} uploading={uploading} pendingPhotoCount={pendingPhotoCount} onCapture={() => void capturePhoto()} onChoose={() => void choosePhotos()} onMove={movePhoto} onUpdateAlt={updatePhotoAlt} onDragStateChange={setIsPhotoDragging} />;
     if (step === 'details') return <ListingDetailsSection draft={draft} setField={setField} />;
     if (step === 'construction-details') return <ListingConstructionDetailsSection draft={draft} setField={setField} />;
@@ -379,7 +384,7 @@ export default function ListingCreationStepPage() {
       const selectedFeatures = draft.fields.features.split(',').map((feature) => feature.trim()).filter(Boolean);
       return <Choices label="Property features" values={listingFeatures} selected={selectedFeatures} onSelect={(feature) => setField('features', (selectedFeatures.includes(feature) ? selectedFeatures.filter((item) => item !== feature) : [...selectedFeatures, feature]).join(', '))} />;
     }
-    if (step === 'road-access') return <ListingRoadAccessSection fields={draft.fields} setField={setField} />;
+    if (step === 'road-access') return <ListingRoadAccessSection roads={draft.roads} onChange={(roads) => updateDraft({ roads })} />;
     if (step === 'location') return <ListingLocationSection draft={draft} onDraftChange={updateDraft} manualLocation={manualLocation} onManualLocationChange={setManualLocation} />;
     if (step === 'pricing') return <ListingPricingSection fields={draft.fields} setField={setField} />;
     if (step === 'earnings') return <><Choices label="Income type" values={['rental', 'income']} selected={[draft.fields.earningsType]} onSelect={(value) => setField('earningsType', value)} /><Field label="Monthly earnings" value={draft.fields.monthlyEarnings} onChangeText={(value) => setField('monthlyEarnings', value)} numeric /><Field label="Yearly earnings" value={draft.fields.yearlyEarnings} onChangeText={(value) => setField('yearlyEarnings', value)} numeric /><Choices label="Currency" values={['NPR', 'USD', 'INR']} selected={[draft.fields.currency]} onSelect={(value) => setField('currency', value)} /></>;

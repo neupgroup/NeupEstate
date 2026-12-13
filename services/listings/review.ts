@@ -29,7 +29,19 @@ export async function requestListingChange(input: ListingChangeRequestInput): Pr
   if (!listing) throw new Error('Property not found.');
   if (!listing.isApproved) throw new Error('Only approved properties can be edited by slug. Use requestId for pending create requests.');
   const existing = await prisma.listingChange.findFirst({ where: { propertyId: listing.id, accountId: input.accountId, isApproved: null }, orderBy: { modifiedOn: 'desc' } });
-  const draftData = { ...((existing?.data ?? {}) as object), ...input.data } as any;
+  const editableData = { ...input.data };
+  delete editableData.purpose;
+  delete editableData.category;
+  delete editableData.type;
+  delete editableData.types;
+  delete editableData.basics;
+  const existingData = { ...((existing?.data ?? {}) as Record<string, unknown>) };
+  delete existingData.purpose;
+  delete existingData.category;
+  delete existingData.type;
+  delete existingData.types;
+  delete existingData.basics;
+  const draftData = { ...existingData, ...editableData } as any;
   const draft = existing
     ? await prisma.listingChange.update({ where: { id: existing.id }, data: { data: draftData, status: 'changing', modifiedOn: new Date() } })
     : await prisma.listingChange.create({ data: { propertyId: listing.id, accountId: input.accountId, status: 'changing', isApproved: null, data: draftData } });

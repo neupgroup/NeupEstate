@@ -7,6 +7,7 @@ export type ListingCreationDraft = {
   location: ListingLocationOption | null;
   locationQuery: string;
   locationGeo: { latitude: number; longitude: number } | null;
+  roads: Array<{ width: string; type: string; directionFromProperty: string }>;
   slug: string | null;
 };
 
@@ -22,6 +23,7 @@ const initialDraft: ListingCreationDraft = {
   location: null,
   locationQuery: '',
   locationGeo: null,
+  roads: [],
   slug: null,
 };
 
@@ -40,7 +42,9 @@ export function hydrateListingCreationDraft(listing: Record<string, any>): Listi
   const area = listing.area && typeof listing.area === 'object' ? listing.area.sqft ?? listing.area : listing.area;
   const location = listing.location && typeof listing.location === 'object' ? listing.location : null;
   const owners = Array.isArray(listing.owners) ? listing.owners : listing.owner ? [listing.owner] : [];
-  const roadAccess = Array.isArray(listing.roadAccess) ? listing.roadAccess[0] : listing.roadAccessDetails ?? {};
+  const roadRows = Array.isArray(listing.roadAccess) && listing.roadAccess.length
+    ? listing.roadAccess
+    : listing.roadAccessDetails ? [listing.roadAccessDetails] : [];
   next.basics = {
     purpose: String(listing.purpose ?? 'Sale'),
     type: ['Commercial', 'Commercial Space', 'Shop Space'].includes(String(listing.category ?? listing.type)) ? 'Space' : String(listing.category ?? listing.type ?? 'House'),
@@ -55,8 +59,8 @@ export function hydrateListingCreationDraft(listing: Record<string, any>): Listi
     area: area == null ? '' : String(area), landArea: String(listing.landDetails?.area?.sqft ?? listing.landDetails?.area ?? ''),
     constructionStartDate: String(listing.buildStart ?? '').replace(/-/g, ''), constructionEndDate: String(listing.buildCompleted ?? '').replace(/-/g, ''),
     bedrooms: String(listing.bedrooms ?? 0), bathrooms: String(listing.bathrooms ?? 0), floors: String(listing.floors ?? ''),
-    facing: String(listing.facing ?? ''), landFacing: String(listing.landDetails?.facing ?? ''), roadWidth: String(roadAccess.width ?? listing.roadAccess ?? ''),
-    roadType: String(roadAccess.type ?? 'Blacktop'), roadFacing: String(roadAccess.directionFromProperty ?? ''),
+    facing: String(listing.facing ?? ''), landFacing: String(listing.landDetails?.facing ?? ''), roadWidth: '',
+    roadType: 'Blacktop', roadFacing: '',
     carParkingSpots: String(listing.carParkingSpots ?? 0), bikeParkingSpots: String(listing.bikeParkingSpots ?? 0),
     kitchens: String(listing.kitchens ?? 0), livingRooms: String(listing.livingRooms ?? 0), diningRooms: String(listing.diningRooms ?? 0),
     price: String(price.amount ?? listing.priceListed ?? ''), currency: String(price.currency ?? listing.priceCurrency ?? 'NPR'), priceBasis: String(price.basis ?? listing.priceBasis ?? 'total'),
@@ -67,6 +71,7 @@ export function hydrateListingCreationDraft(listing: Record<string, any>): Listi
     isPrivate: String(Boolean(listing.isPrivate)), showMap: String(listing.showMap !== false), showOwnerInformation: String(listing.showOwnerInformation !== false),
   };
   next.location = location ? { id: String(location.id ?? listing.locationId ?? ''), title: String(location.title ?? ''), type: String(location.type ?? '') } : listing.locationId ? { id: String(listing.locationId), title: String(listing.locationText ?? ''), type: 'location' } : null;
+  next.roads = roadRows.map((row: any) => ({ width: row?.width == null ? '' : String(row.width), type: String(row?.type ?? 'Blacktop'), directionFromProperty: String(row?.directionFromProperty ?? '') }));
   next.slug = typeof listing.slug === 'string' ? listing.slug : null;
   return next;
 }
@@ -84,6 +89,7 @@ export function saveListingCreationDraft(patch: Partial<ListingCreationDraft>): 
     basics: patch.basics ? { ...listingCreationDraft.basics, ...patch.basics } : listingCreationDraft.basics,
     fields: patch.fields ? { ...listingCreationDraft.fields, ...patch.fields } : listingCreationDraft.fields,
     media: patch.media ?? listingCreationDraft.media,
+    roads: patch.roads ?? listingCreationDraft.roads,
     location: patch.location === undefined ? listingCreationDraft.location : patch.location,
     locationQuery: patch.locationQuery ?? listingCreationDraft.locationQuery,
     locationGeo: patch.locationGeo === undefined ? listingCreationDraft.locationGeo : patch.locationGeo,
@@ -101,6 +107,7 @@ function cloneDraft(draft: ListingCreationDraft): ListingCreationDraft {
     fields: { ...draft.fields },
     location: draft.location ? { ...draft.location } : null,
     locationGeo: draft.locationGeo ? { ...draft.locationGeo } : null,
+    roads: draft.roads.map((road) => ({ ...road })),
     slug: draft.slug,
   };
 }

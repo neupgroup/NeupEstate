@@ -257,6 +257,13 @@ export async function saveListingChangeDraftAction(input: {
 
     const normalizedExistingData = existingDraft ? normalizeListingChangeData((existingDraft.data ?? {}) as Record<string, any>) : {};
     const normalizedInputData = normalizeListingChangeData(input.data);
+    const listing = await prisma.listing.findUnique({ where: { id: input.propertyId }, select: { isApproved: true } });
+    if (listing?.isApproved) {
+      for (const field of ['purpose', 'category', 'type', 'types', 'basics']) {
+        delete normalizedInputData[field];
+        delete normalizedExistingData[field];
+      }
+    }
     if (input.status === 'changing' && Object.keys(normalizedInputData).length === 0) {
       if (existingDraft && Object.keys(normalizedExistingData).length === 0) {
         await prisma.listingChange.delete({ where: { id: existingDraft.id } });
