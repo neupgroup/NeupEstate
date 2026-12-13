@@ -644,8 +644,30 @@ export async function getBridgeListingsByAccount(opts: BridgeListingQuery): Prom
     const where: any = {};
     const representativeFilters: any[] = [];
 
-    if (opts.agencyId) representativeFilters.push({ representatives: { some: { role: 'listingOwner', representativeId: opts.agencyId, representative: { accountType: { in: ['brand', 'brand.agency', 'subbrand', 'subbrand.agency'] } } } } });
-    if (opts.agentId) representativeFilters.push({ representatives: { some: { role: 'listingOwner', representativeId: opts.agentId, representative: { accountType: 'individual.agent' } } } });
+    if (opts.agencyId) {
+      representativeFilters.push({
+        representatives: {
+          some: {
+            role: 'listingOwner',
+            representativeId: opts.agencyId,
+            representative: {
+              accountType: { in: ['brand', 'brand.agency', 'subbrand', 'subbrand.agency'] },
+            },
+          },
+        },
+      });
+    }
+    if (opts.agentId) {
+      representativeFilters.push({
+        representatives: {
+          some: {
+            role: 'listingOwner',
+            representativeId: opts.agentId,
+            representative: { accountType: 'individual.agent' },
+          },
+        },
+      });
+    }
     if (representativeFilters.length) where.AND = representativeFilters;
     if (!opts.includeInactive) where.status = PROPERTY_STATUS.ACTIVE;
 

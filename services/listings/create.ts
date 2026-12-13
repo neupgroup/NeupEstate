@@ -2,61 +2,75 @@ import type { CreateListingFormValues, ListingCreationPayload } from '@/types/li
 import { CreateListingSchema, ListingCreationPayloadSchema } from '@/types/listing';
 import { prisma } from '@neup/core/database/prisma';
 import { parseListingSlugId } from '@/services/listings/slug';
+import { requestListingChange } from '@/services/listings/review';
+import { saveStagedListingPayload, saveStagedListingSection } from '@/services/listings/create/staged';
 import {
-  addListingCreationInfo,
   createListingDraftRequest,
   editUncreatedListingDraftRequest,
+  getCanvasListing,
+  saveCanvasPayload,
   submitListingCreation,
-  updateGuidedListingCreation,
-} from '@/services/listings/create/addinfo';
-import { handleGuidedListingCreation } from '@/services/listings/create/guide';
-import { getListingCreationRequirements, initializeListingCreation } from '@/services/listings/create/initialize';
-import { requestListingChange } from '@/services/listings/review';
-import { createStagedListing, saveStagedListingSection } from '@/services/listings/create/staged';
+} from '@/services/listings/canvas';
 
 export type ListingCreationContext = {
   actorAccountId: string;
   workingProfileId?: string | null;
+  stagedListingSlug?: string | null;
 };
 
 export {
-  addListingCreationInfo,
   createListingDraftRequest,
   editUncreatedListingDraftRequest,
-  getListingCreationRequirements,
-  handleGuidedListingCreation,
-  initializeListingCreation,
   submitListingCreation,
-  updateGuidedListingCreation,
-  createStagedListing,
+  saveStagedListingPayload,
   saveStagedListingSection,
 };
 
 // Convert the shared section-based mobile/web payload into the validated listing form and submit it to the existing review workflow.
 export async function createListing(payload: ListingCreationPayload, context: ListingCreationContext) {
   const sections = ListingCreationPayloadSchema.parse(payload);
-  const details = sections.propertySpecifics;
+  let stagedListingId: string | undefined;
+  if (context.stagedListingSlug) {
+    const staged = await getCanvasListing({ slug: context.stagedListingSlug, accountId: context.actorAccountId });
+    stagedListingId = staged.id;
+    await saveCanvasPayload({ listingId: staged.id, accountId: context.actorAccountId }, sections);
+  }
+  const details = sections.specifics ?? sections.propertySpecifics ?? {};
   const spacings = sections.spacings;
-  const spacingCount = (key: string) => typeof spacings[key] === 'number' ? spacings[key] as number : undefined;
+  const spacingCount = (...keys: string[]) => {
+    const value = keys.map((key) => spacings[key]).find((entry) => typeof entry === 'number');
+    return typeof value === 'number' ? value : undefined;
+  };
   const landDetails = isRecord(details.landDetails) ? details.landDetails : {};
   const apartmentDetails = isRecord(details.apartmentDetails) ? details.apartmentDetails : {};
-  const roadAccessDetails = {
-    ...sections.roadAccess,
-    ...(sections.roadAccess.width !== undefined ? { width: sections.roadAccess.width } : {}),
-  };
+  const roadAccessDetails = Array.isArray(sections.roadAccess)
+    ? sections.roadAccess[0] ?? {}
+    : { ...sections.roadAccess, ...(sections.roadAccess.width !== undefined ? { width: sections.roadAccess.width } : {}) };
+  const roadAccessFormDetails = { ...roadAccessDetails, rows: Array.isArray(sections.roadAccess) ? sections.roadAccess : [roadAccessDetails] };
+  const construction = sections.construction;
+  const constructionEndDate = construction?.endedOn == null ? undefined : constructionDateForForm(construction.endedOn, construction.endedOnType);
+  const representative = sections.representative?.find((entry) => entry.role === 'listingSubParty');
+  const roadAccessPayload = Array.isArray(sections.roadAccess) ? sections.roadAccess : Object.keys(sections.roadAccess).length ? [sections.roadAccess] : [];
+  const constructionStarted = construction?.startedOn == null ? undefined : constructionDateForForm(construction.startedOn, construction.startedOnType);
   const formCandidate = {
     ...details,
+    ...(constructionStarted ? { buildStart: Number(constructionStarted.replaceAll('-', '')) } : {}),
+    ...(constructionEndDate ? { buildCompleted: constructionEndDate } : {}),
+    ...(sections.earnings ? { earnings: sections.earnings } : {}),
+    ...(sections.publishing?.isPrivate !== undefined ? { isPrivate: sections.publishing.isPrivate } : {}),
+    ...(sections.publishing?.showMap !== undefined ? { showMap: sections.publishing.showMap } : {}),
+    ...(sections.publishing?.showOwnerInformation !== undefined ? { showOwnerInformation: sections.publishing.showOwnerInformation } : {}),
     ...(typeof details.subType === 'string' ? { subType: details.subType } : {}),
     ...spacings,
-    bedrooms: spacingCount('bedroom') ?? 0,
-    bathrooms: spacingCount('bathroom') ?? 0,
-    kitchens: spacingCount('kitchen'),
-    diningRooms: spacingCount('dining'),
-    livingRooms: spacingCount('livingRoom'),
-    attachedBathrooms: spacingCount('bedroom.attachedBathroom'),
-    poojaRooms: spacingCount('poojaRoom'),
-    studyRooms: spacingCount('studyRoom'),
-    storeRooms: spacingCount('storeRoom'),
+    bedrooms: spacingCount('bedroom', 'bedrooms') ?? 0,
+    bathrooms: spacingCount('bathroom', 'bathrooms') ?? 0,
+    kitchens: spacingCount('kitchen', 'kitchens'),
+    diningRooms: spacingCount('dining', 'diningRooms'),
+    livingRooms: spacingCount('livingRoom', 'livingRooms'),
+    attachedBathrooms: spacingCount('bedroom.attachedBathroom', 'attachedBathrooms'),
+    poojaRooms: spacingCount('poojaRoom', 'poojaRooms'),
+    studyRooms: spacingCount('studyRoom', 'studyRooms'),
+    storeRooms: spacingCount('storeRoom', 'storeRooms'),
     distancing: spacings,
     title: sections.listingCopy.title,
     description: sections.listingCopy.description,
@@ -70,12 +84,22 @@ export async function createListing(payload: ListingCreationPayload, context: Li
     ...(sections.location.structured ? { structuredLocation: sections.location.structured } : {}),
     ...(Object.keys(landDetails).length ? { landDetails } : {}),
     ...(Object.keys(apartmentDetails).length ? { apartmentDetails } : {}),
-    ...(Object.keys(roadAccessDetails).length ? { roadAccessDetails } : {}),
+    ...(roadAccessPayload.length ? { roadAccess: roadAccessPayload, roadAccessDetails: roadAccessFormDetails } : {}),
     ...(Object.keys(sections.pricing).length ? { pricing: sections.pricing } : {}),
-    ...(sections.ownership?.owners ? { owners: sections.ownership.owners } : {}),
+    ...(sections.owner?.owners ? { owners: sections.owner.owners } : {}),
+    ...(sections.documents ? { documents: sections.documents } : {}),
+    ...(representative ? { listingAgentAccountId: representative.accountId } : {}),
+    ...(sections.publishing?.isPrivate !== undefined ? { isPrivate: sections.publishing.isPrivate } : {}),
+    ...(sections.publishing?.showMap !== undefined ? { showMap: sections.publishing.showMap } : {}),
+    ...(sections.publishing?.showOwnerInformation !== undefined ? { showOwnerInformation: sections.publishing.showOwnerInformation } : {}),
+    ...(sections.features.length ? { features: sections.features } : {}),
+    ...(construction ? { construction: {
+      ...(construction.startedOn !== undefined ? { startedOn: construction.startedOn, startedOnType: construction.startedOnType } : {}),
+      ...(construction.endedOn !== undefined ? { endedOn: construction.endedOn, endedOnType: construction.endedOnType } : {}),
+    } } : {}),
   };
   const listing = CreateListingSchema.parse(formCandidate);
-  const result = await submitListingCreation(listing as CreateListingFormValues, context);
+  const result = await submitListingCreation(listing as CreateListingFormValues, context, stagedListingId);
   const media = sections.media.map(({ type, meta, resource, alt }) => ({ type, meta, url: resource, alt: alt ?? '' }));
   await prisma.listing.update({ where: { id: result.propertyId }, data: { media: media as never } });
   const creationRequest = await prisma.listingChange.findUnique({ where: { id: result.requestId }, select: { data: true } });
@@ -83,6 +107,15 @@ export async function createListing(payload: ListingCreationPayload, context: Li
     await prisma.listingChange.update({ where: { id: result.requestId }, data: { data: { ...(creationRequest.data as Record<string, unknown>), images: media } as never } });
   }
   return { requestId: result.requestId };
+}
+
+// Convert a construction date with known precision to the legacy form's ISO date input.
+function constructionDateForForm(value: string | number, type?: 'YYYY' | 'YYYYMM' | 'YYYYMMDD'): string {
+  const digits = String(value).replaceAll('-', '');
+  const precision = type ?? (digits.length === 4 ? 'YYYY' : digits.length === 6 ? 'YYYYMM' : 'YYYYMMDD');
+  if (precision === 'YYYY') return `${digits.slice(0, 4)}-01-01`;
+  if (precision === 'YYYYMM') return `${digits.slice(0, 4)}-${digits.slice(4, 6)}-01`;
+  return `${digits.slice(0, 4)}-${digits.slice(4, 6)}-${digits.slice(6, 8)}`;
 }
 
 // Check whether a section value is a plain object before mapping its fields.
@@ -167,5 +200,4 @@ export async function requestApartmentListingUpdate(input: ListingUpdateInput) {
   return requestListingChange(input);
 }
 
-export type { CreateListingContext, CreateListingResult } from '@/services/listings/create/addinfo';
-export type { ListingCreationInitialization, ListingCreationRequirement, ListingCreationStep } from '@/services/listings/create/initialize';
+export type { CreateListingContext, CreateListingResult } from '@/services/listings/canvas';

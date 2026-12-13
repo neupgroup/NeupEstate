@@ -43,6 +43,7 @@ const DEFAULT_CREATE_PROPERTY_VALUES: CreateListingFormValues = {
     carParkingSpots: 0,
     bikeParkingSpots: 0,
     amenities: '',
+    features: [],
     images: [''],
     listingAgent: '',
     isOwnerListing: false,
@@ -244,16 +245,17 @@ export default function CreateListingPage() {
     function getSectionForErrorPath(path: string): string {
         if (path.startsWith("pricing.")) return "pricing";
         if (path.startsWith("structuredLocation")) return "location";
-        if (path.startsWith("owners")) return "owners";
-        if (path.startsWith("listingAgentAccountId") || path.startsWith("listingAgent")) return "listing-profile";
+        if (path.startsWith("owners")) return "owner";
+        if (path.startsWith("earnings")) return "earnings";
+        if (path.startsWith("listingAgentAccountId") || path.startsWith("listingAgent")) return "representative";
         if (path.startsWith("images")) return "photos";
         if (path.startsWith("documents")) return "documents";
-        if (path === "title" || path === "description") return "copy";
-        if (path.startsWith("amenities")) return "ammenities";
+        if (path === "title" || path === "description") return "listing-copy";
+        if (path.startsWith("amenities")) return "specifics";
         if (path.startsWith("area") || path.startsWith("landDetails") || path.startsWith("plots") || path.startsWith("apartmentUnits")) return "specifics";
-        if (path === "bedrooms" || path === "bathrooms" || path === "kitchens" || path === "diningRooms" || path === "livingRooms" || path === "attachedBathrooms" || path === "homeOffices" || path === "libraries" || path === "studyRooms" || path === "meetingRooms" || path === "guestRooms" || path === "workersCabins" || path === "poojaRooms" || path === "storeRooms" || path === "carParkingSpots" || path === "bikeParkingSpots") return "space";
-        if (path === "purpose" || path === "category" || path === "type" || path === "types") return "basic";
-        return "basic";
+        if (path === "bedrooms" || path === "bathrooms" || path === "kitchens" || path === "diningRooms" || path === "livingRooms" || path === "attachedBathrooms" || path === "homeOffices" || path === "libraries" || path === "studyRooms" || path === "meetingRooms" || path === "guestRooms" || path === "workersCabins" || path === "poojaRooms" || path === "storeRooms" || path === "carParkingSpots" || path === "bikeParkingSpots") return "spacings";
+        if (path === "purpose" || path === "category" || path === "type" || path === "types") return "basics";
+        return "basics";
     }
 
     function focusFirstErrorSection(errors: Record<string, any>) {
@@ -353,36 +355,41 @@ export default function CreateListingPage() {
             if (fromIndex === 0 && !stagedListingSlug) {
                 const response = await fetch(`${process.env.NEXT_PUBLIC_APP_BASEPATH ?? ''}/bridge/api.v1/listings`, {
                     method: 'POST', headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ purpose: values.purpose, type: values.types?.[0], category: values.category, ...(activeWorkingProfileId ? { workingProfileId: activeWorkingProfileId } : {}) }),
+                    body: JSON.stringify({ purpose: values.purpose, type: values.category, nature: values.types, ...(activeWorkingProfileId ? { workingProfileId: activeWorkingProfileId } : {}) }),
                 });
                 const body = await response.json();
                 if (!response.ok || !body?.success || !body?.result?.slug) throw new Error(body?.error?.description || 'Could not start listing draft.');
                 syncStagedListingSlug(body.result.slug);
             } else if (stagedListingSlug && fromIndex > 0) {
                 const stepKeys = [
-                    'basics', 'details', ...(values.category === 'Land' ? [] : ['construction']), 'road_access', 'location',
-                    ...(values.category === 'Land' ? [] : ['spacings']), 'features', 'pricing', 'owners', 'media', 'documents', 'listing-profile', 'titile_description',
+                    'basics', 'specifics', ...(values.category === 'Land' ? [] : ['construction']), 'road-access', 'location',
+                    ...(values.category === 'Land' ? [] : ['spacings']), 'specifics', 'pricing', 'earnings', 'owner', 'photos', 'documents', 'representative', 'publishing', 'listing-copy',
                 ];
                 const currentStep = stepKeys[fromIndex];
-                const section = currentStep === 'spacings' ? 'details_spacings'
-                    : currentStep === 'construction' ? 'details_construction'
-                    : currentStep === 'features' ? 'propertySpecifics'
+                const specificsStep = currentStep === 'specifics' && stepKeys.indexOf('specifics') === fromIndex;
+                const section = currentStep === 'road-access' ? 'roadAccess'
+                    : currentStep === 'photos' ? 'media'
                     : currentStep;
-                const sectionData: Record<string, unknown> = currentStep === 'details'
-                    ? { details: { area: values.area, facing: values.facing, floors: values.floors, landDetails: values.landDetails, apartmentDetails: values.apartmentDetails } }
-                    : currentStep === 'construction' ? { details: { buildStart: values.buildStart, buildCompleted: values.buildCompleted } }
-                    : currentStep === 'road_access' ? { width: values.roadAccess, ...(values.roadAccessDetails as Record<string, unknown> ?? {}) }
+                const sectionData: Record<string, unknown> = currentStep === 'specifics' && specificsStep
+                    ? { specifics: { area: values.area, facing: values.facing, floors: values.floors, landDetails: values.landDetails, apartmentDetails: values.apartmentDetails } }
+                    : currentStep === 'construction' ? {
+                        ...(values.buildStart != null ? { startedOn: values.buildStart, startedOnType: 'YYYY' } : {}),
+                        ...(values.buildCompleted ? { endedOn: values.buildCompleted, endedOnType: 'YYYYMMDD' } : {}),
+                    }
+                    : currentStep === 'road-access' ? { roadAccess: [{ width: values.roadAccess, ...(values.roadAccessDetails as Record<string, unknown> ?? {}) }] }
                     : currentStep === 'location' ? { id: values.locationId, structured: values.structuredLocation }
                     : currentStep === 'spacings' ? { spacings: { bedrooms: values.bedrooms, bathrooms: values.bathrooms, kitchens: values.kitchens, diningRooms: values.diningRooms, livingRooms: values.livingRooms, carParkingSpots: values.carParkingSpots, bikeParkingSpots: values.bikeParkingSpots } }
-                    : currentStep === 'features' ? { amenities: values.amenities }
+                    : currentStep === 'specifics' ? { amenities: values.amenities }
                     : currentStep === 'pricing' ? values.pricing as Record<string, unknown>
-                    : currentStep === 'media' ? { media: values.images?.filter(Boolean).map((url) => ({ type: 'image', meta: {}, resource: url })) }
-                    : currentStep === 'owners' ? { owners: values.owners }
+                    : currentStep === 'earnings' ? { earnings: values.earnings }
+                    : currentStep === 'photos' ? { media: values.images?.filter(Boolean).map((url) => ({ type: 'image', meta: {}, resource: url })) }
+                    : currentStep === 'owner' ? { owners: values.owners }
                     : currentStep === 'documents' ? { documents: values.documents }
-                    : currentStep === 'listing-profile' ? { listingAgentAccountId: values.listingAgentAccountId }
-                    : currentStep === 'titile_description' ? { title: values.title, description: values.description }
+                    : currentStep === 'representative' ? { representatives: values.listingAgentAccountId ? [{ accountId: values.listingAgentAccountId, role: 'listingSubParty' }] : [] }
+                    : currentStep === 'publishing' ? { isPrivate: values.isPrivate, showMap: values.showMap, showOwnerInformation: values.showOwnerInformation }
+                    : currentStep === 'listing-copy' ? { title: values.title, description: values.description }
                     : {};
-                if (['propertySpecifics', 'details_construction', 'road_access', 'location', 'details_spacings', 'pricing', 'media', 'owners', 'documents', 'listing-profile', 'titile_description'].includes(section)) {
+                if (['specifics', 'construction', 'roadAccess', 'location', 'spacings', 'pricing', 'earnings', 'media', 'owner', 'representative', 'publishing', 'documents', 'listing-copy'].includes(section)) {
                     const response = await fetch(`${process.env.NEXT_PUBLIC_APP_BASEPATH ?? ''}/bridge/api.v1/listings/${encodeURIComponent(stagedListingSlug)}/${section}`, {
                         method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ data: sectionData }),
                     });
@@ -444,7 +451,7 @@ export default function CreateListingPage() {
                         canDropCreationDraft={Boolean(stagedListingSlug)}
                         onDropCreationDraft={handleDropCreationDraft}
                         allowSectionJumping
-                        canEditOwnership={false}
+                        canEditOwnership
                         listingContext={listingContext}
                         postingProfile={accountId && effectivePostingProfileId ? {
                             name: postingProfileName || effectivePostingProfileId,

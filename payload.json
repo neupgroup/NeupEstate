@@ -17,21 +17,22 @@
       "alt": "Front view"
     }
   ],
-  "propertySpecifics": {
+  "specifics": {
     "subType": "Bungalow",
     "builtUp": {
       "propertyArea": null,
       "propertyFacing": null,
       "landArea": null,
       "landFacing": null
-    },
-    "construction": {
-      "startedOn": null,
-      "startedOnType": "BS/AD/YYYY-MM-DD/YYYY-MM/YYYY",
-      "endedOn": null,
-      "endedOnType": "YYYY-MM-DD/YYYY-MM/YYYY"
     }
   },
+  "construction": {
+    "startedOn": null,
+    "startedOnType": "YYYYMMDD",
+    "endedOn": null,
+    "endedOnType": "YYYYMMDD"
+  },
+  "earnings": { "type": null, "currency": "NPR", "monthly": null, "yearly": null },
   "roadAccess": [
     {
       "size": null,

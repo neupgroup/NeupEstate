@@ -222,7 +222,18 @@ export async function approveListingAction(propertyId: string) {
     const actorId = await requireIdentity();
     await approveListing(propertyId);
     const property = await getListingById(propertyId, { includeInactive: true });
-    if (property) await createListingLog({ propertyId, requestedBy: actorId, approvedBy: actorId, approvedOn: new Date(), data: Object.entries(property as Record<string, any>).map(([field, value]) => ({ field, value: field === 'owner' ? normalizeOwnerReferenceEntries(value) : value })) });
+    if (property) {
+      await createListingLog({
+        propertyId,
+        requestedBy: actorId,
+        approvedBy: actorId,
+        approvedOn: new Date(),
+        data: Object.entries(property as Record<string, any>).map(([field, value]) => ({
+          field,
+          value: field === 'owner' ? normalizeOwnerReferenceEntries(value) : value,
+        })),
+      });
+    }
     revalidatePath('/manage/listings');
     revalidatePath(`/manage/listings/${propertyId}/edit`);
     return { success: true };

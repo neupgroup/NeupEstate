@@ -8,7 +8,24 @@ import { PaymentMethodSchema, UrgencySchema } from '@/types/requirements';
 type RequirementCategory = NonNullable<Requirement['propertyType']>[number];
 type RequirementPaymentMethod = NonNullable<Requirement['paymentMethod']>[number];
 
-function mapRequirement(requirement: { id: string; accounts: { accountId: string }[]; minBudget: number | null; maxBudget: number | null; location: string | null; propertyType: string[]; purpose: string | null; urgency: string | null; requiredTime: string | null; paymentMethod: string[]; loan: boolean; createdAt: Date; updatedAt: Date }): Requirement {
+type RequirementRecord = {
+  id: string;
+  accounts: { accountId: string }[];
+  minBudget: number | null;
+  maxBudget: number | null;
+  location: string | null;
+  propertyType: string[];
+  purpose: string | null;
+  urgency: string | null;
+  requiredTime: string | null;
+  paymentMethod: string[];
+  loan: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+// Convert a database requirement row into the public application shape.
+function mapRequirement(requirement: RequirementRecord): Requirement {
   return {
     id: requirement.id,
     userId: requirement.accounts[0]?.accountId ?? '',

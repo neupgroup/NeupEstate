@@ -17,12 +17,14 @@ import ListingMediaUploadSection from '@/components/section/listings/new/media-u
 import ListingPricingSection from '@/components/section/listings/new/pricing';
 import ListingRoadAccessSection from '@/components/section/listings/new/road-access';
 import ListingTitleDescriptionSection from '@/components/section/listings/new/title-description';
+import { Choices, Field } from '@/components/section/listings/new/_fields';
 import { createListing, createListingDraft, getStagedListingSlug, saveListingDraftSection, uploadListingPhoto, type ListingCreationPayload } from '@/data/listings';
 import { getListingCreationDraft, saveListingCreationDraft, type ListingCreationDraft } from '@/data/listing-creation-draft';
 import theme from '@base/theme.json';
 
-const steps = ['basics', 'photos', 'details', 'construction-details', 'spacings', 'road-access', 'location', 'pricing', 'listing-copy'] as const;
-type ListingStep = typeof steps[number];
+const allSteps = ['basics', 'details', 'construction-details', 'road-access', 'location', 'spacings', 'features', 'pricing', 'earnings', 'owner', 'photos', 'documents', 'representative', 'publishing', 'listing-copy'] as const;
+type ListingStep = typeof allSteps[number];
+const listingFeatures = ['Air Conditioning', 'Central Heating', 'Fireplace', 'Modular Kitchen', 'Built-in Wardrobes', 'Study Room', 'Home Office', 'Water Supply', 'Electricity', 'Solar Panels', 'Generator Backup', 'Internet', 'Garbage Disposal', 'Swimming Pool', 'Gym', 'Garden', 'Balcony', '24/7 Security', 'CCTV Surveillance', 'Fire Alarm', 'Car Parking', 'Bike Parking', 'Lift / Elevator', 'Mountain View', 'City View', 'Pet Friendly'];
 
 // Render the listing creation route and pass each step's state into its section component.
 export default function ListingCreationStepPage() {
@@ -37,6 +39,7 @@ export default function ListingCreationStepPage() {
   const [saving, setSaving] = useState(false);
   const [isPhotoDragging, setIsPhotoDragging] = useState(false);
   const [manualLocation, setManualLocation] = useState(false);
+  const steps = allSteps.filter((item) => !(draft.basics.type === 'Land' && ['construction-details', 'spacings'].includes(item)));
   const step = steps.includes(routeStep as ListingStep) ? routeStep as ListingStep : 'basics';
   const stepIndex = steps.indexOf(step);
   const canGoBack = stepIndex > 0;
@@ -146,7 +149,7 @@ export default function ListingCreationStepPage() {
     setSaving(true);
     try {
       if (step === 'basics') {
-        const created = await createListingDraft({ purpose: draft.basics.purpose, type: draft.basics.nature[0], category: draft.basics.type });
+        const created = await createListingDraft({ purpose: draft.basics.purpose, type: draft.basics.type, nature: draft.basics.nature });
         updateDraft({ slug: created.slug });
       } else {
         if (!draft.slug) throw new Error('Start the listing again from the basics step.');
@@ -178,43 +181,58 @@ export default function ListingCreationStepPage() {
       return;
     }
 
-    const numeric = (name: string) => draft.fields[name]?.trim() ? Number(draft.fields[name]) : undefined;
+    const numeric = (name: string) => draft.fields[name]?.trim() ? Number(draft.fields[name].replace(/,/g, '')) : undefined;
     const area = numeric('area');
     const landArea = numeric('landArea');
     const isLandFamily = ['Land', 'House'].includes(draft.basics.type);
     const landDetails = isLandFamily
       ? { ...(landArea !== undefined ? { area: { sqft: landArea } } : draft.basics.type === 'Land' && area !== undefined ? { area: { sqft: area } } : {}), facing: draft.fields.landFacing && draft.fields.landFacing !== 'None' ? draft.fields.landFacing : null }
       : undefined;
+    const constructionStart = numeric('constructionStartDate');
+    const constructionEnd = draft.fields.constructionEndDate.trim();
+    const featureList = draft.fields.features.split(',').map((feature) => feature.trim()).filter(Boolean);
     const payload: ListingCreationPayload = {
       basics: draft.basics,
       media: draft.media,
-      propertySpecifics: {
+      specifics: {
         ...(area !== undefined ? { area: { sqft: area } } : {}),
         ...(draft.fields.facing ? { facing: draft.fields.facing } : {}),
-        ...(numeric('constructionStartDate') !== undefined ? { buildStart: numeric('constructionStartDate') } : {}),
-        ...(draft.fields.constructionEndDate.trim() ? { buildCompleted: draft.fields.constructionEndDate.trim() } : {}),
         ...(landDetails ? { landDetails } : {}),
         ...(draft.basics.type === 'Apartment' ? { apartmentDetails: { onFloor: numeric('floors') } } : {}),
         ...(draft.fields.subtype ? { subType: draft.fields.subtype } : {}),
         ...(draft.fields.floors.trim() ? { floors: numeric('floors') } : {}),
+      },
+      construction: {
+        ...(constructionStart !== undefined ? { startedOn: constructionStart, startedOnType: draft.fields.constructionStartType as 'YYYY' | 'YYYYMM' | 'YYYYMMDD' } : {}),
+        ...(constructionEnd ? { endedOn: constructionEnd, endedOnType: draft.fields.constructionEndType as 'YYYY' | 'YYYYMM' | 'YYYYMMDD' } : {}),
+      },
+      features: featureList,
+      earnings: {
+        ...(draft.fields.earningsType ? { type: draft.fields.earningsType } : {}),
+        ...(numeric('monthlyEarnings') !== undefined ? { monthly: numeric('monthlyEarnings') } : {}),
+        ...(numeric('yearlyEarnings') !== undefined ? { yearly: numeric('yearlyEarnings') } : {}),
+        currency: draft.fields.currency,
       },
       spacings: {
         bedrooms: numeric('bedrooms') ?? 0, bathrooms: numeric('bathrooms') ?? 0, kitchens: numeric('kitchens') ?? 0,
         livingRooms: numeric('livingRooms') ?? 0, diningRooms: numeric('diningRooms') ?? 0,
         carParkingSpots: numeric('carParkingSpots') ?? 0, bikeParkingSpots: numeric('bikeParkingSpots') ?? 0,
       },
-      roadAccess: {
+      roadAccess: [{
         ...(numeric('roadWidth') !== undefined ? { width: numeric('roadWidth') } : {}), widthUnit: 'm', type: draft.fields.roadType,
         ...(draft.fields.roadFacing ? { directionFromProperty: draft.fields.roadFacing } : {}),
-      },
+      }],
       location: { id: draft.location.id, ...(draft.locationGeo ? { geo: draft.locationGeo } : {}) },
       pricing: { listed: Number(draft.fields.price), negotiable: draft.fields.isNegotiable === 'true' && draft.fields.negotiablePrice.trim() ? Number(draft.fields.negotiablePrice) : null, priceCurrency: draft.fields.currency, basis: draft.fields.priceBasis, priceDisplayMode: 'show-price' },
       listingCopy: { title: draft.fields.title.trim(), description: draft.fields.description.trim() },
+      owner: draft.fields.ownerClientId.trim() ? { owners: [{ ownerClientId: draft.fields.ownerClientId.trim(), isPrimaryOwner: true, clientName: draft.fields.ownerName || undefined, clientEmail: draft.fields.ownerEmail || undefined, clientPhone: draft.fields.ownerPhone || undefined }] } : { owners: [] },
+      representative: draft.fields.representativeAccountId.trim() ? [{ accountId: draft.fields.representativeAccountId.trim(), role: 'listingSubParty' }] : [],
+      publishing: { isPrivate: draft.fields.isPrivate === 'true', showMap: draft.fields.showMap === 'true', showOwnerInformation: draft.fields.showOwnerInformation === 'true' },
+      documents: draft.fields.documentName.trim() && draft.fields.documentUrl.trim() ? [{ name: draft.fields.documentName.trim(), urls: [{ value: draft.fields.documentUrl.trim() }] }] : [],
     };
     setSaving(true);
     try {
       if (!draft.slug) throw new Error('Start the listing again from the basics step.');
-      await saveListingDraftSection(draft.slug, 'titile_description', { title: payload.listingCopy.title, description: payload.listingCopy.description });
       await createListing(payload, draft.slug);
       Alert.alert('Listing submitted', 'Your listing is waiting for review.', [{ text: 'Done', onPress: () => router.replace('/(tabs)/profile') }]);
     } catch (error) {
@@ -262,34 +280,48 @@ export default function ListingCreationStepPage() {
   // Map each creation screen to its section endpoint name.
   function apiSectionFor(currentStep: ListingStep): string {
     const sections: Record<ListingStep, string> = {
-      basics: 'basics', photos: 'media', details: 'propertySpecifics', 'construction-details': 'details_construction',
-      spacings: 'details_spacings', 'road-access': 'road_access', location: 'location', pricing: 'pricing', 'listing-copy': 'titile_description',
+      basics: 'basics', photos: 'media', details: 'specifics', features: 'specifics', 'construction-details': 'construction',
+      spacings: 'spacings', 'road-access': 'roadAccess', location: 'location', pricing: 'pricing', earnings: 'earnings', owner: 'owner',
+      documents: 'documents', representative: 'representative', publishing: 'publishing', 'listing-copy': 'listing-copy',
     };
     return sections[currentStep];
   }
 
   // Build the section-specific data contract from the current form values.
   function sectionPayload(currentStep: ListingStep): Record<string, unknown> {
-    const numeric = (name: string) => draft.fields[name]?.trim() ? Number(draft.fields[name]) : undefined;
+    const numeric = (name: string) => draft.fields[name]?.trim() ? Number(draft.fields[name].replace(/,/g, '')) : undefined;
     if (currentStep === 'photos') return { media: draft.media };
-    if (currentStep === 'details') return { subType: draft.fields.subtype || undefined, area: numeric('area'), facing: draft.fields.facing || undefined, floors: numeric('floors') };
-    if (currentStep === 'construction-details') return {
-      buildStart: numeric('constructionStartDate'), buildCompleted: draft.fields.constructionEndDate.trim() || undefined,
+    if (currentStep === 'details') return {
+      subType: draft.fields.subtype || undefined,
+      area: numeric('area') !== undefined ? { sqft: numeric('area') } : undefined,
+      facing: draft.fields.facing || undefined,
+      floors: numeric('floors'),
       landDetails: ['Land', 'House'].includes(draft.basics.type)
-        ? { ...(numeric('landArea') !== undefined ? { area: { sqft: numeric('landArea') } } : {}), facing: draft.fields.landFacing && draft.fields.landFacing !== 'None' ? draft.fields.landFacing : null }
+        ? { ...(numeric('landArea') !== undefined ? { area: { sqft: numeric('landArea') } } : {}), facing: draft.fields.landFacing && draft.fields.landFacing !== 'None' ? draft.fields.landFacing : undefined }
         : undefined,
+      apartmentDetails: draft.basics.type === 'Apartment' ? { onFloor: numeric('floors') } : undefined,
+    };
+    if (currentStep === 'features') return { features: draft.fields.features.split(',').map((feature) => feature.trim()).filter(Boolean) };
+    if (currentStep === 'construction-details') return {
+      ...(numeric('constructionStartDate') !== undefined ? { startedOn: numeric('constructionStartDate'), startedOnType: draft.fields.constructionStartType } : {}),
+      ...(draft.fields.constructionEndDate.trim() ? { endedOn: draft.fields.constructionEndDate.trim(), endedOnType: draft.fields.constructionEndType } : {}),
     };
     if (currentStep === 'spacings') return { spacings: {
       bedrooms: numeric('bedrooms') ?? 0, bathrooms: numeric('bathrooms') ?? 0, kitchens: numeric('kitchens') ?? 0,
       livingRooms: numeric('livingRooms') ?? 0, diningRooms: numeric('diningRooms') ?? 0,
       carParkingSpots: numeric('carParkingSpots') ?? 0, bikeParkingSpots: numeric('bikeParkingSpots') ?? 0,
     } };
-    if (currentStep === 'road-access') return { width: numeric('roadWidth'), widthUnit: 'm', type: draft.fields.roadType, directionFromProperty: draft.fields.roadFacing || undefined };
+    if (currentStep === 'road-access') return { roadAccess: [{ width: numeric('roadWidth'), widthUnit: 'm', type: draft.fields.roadType, directionFromProperty: draft.fields.roadFacing || undefined }] };
     if (currentStep === 'location') return { id: draft.location?.id, geo: draft.locationGeo ?? undefined };
     if (currentStep === 'pricing') return {
       listed: numeric('price'), negotiable: draft.fields.isNegotiable === 'true' ? numeric('negotiablePrice') ?? null : null,
       priceCurrency: draft.fields.currency, basis: draft.fields.priceBasis, priceDisplayMode: 'show-price',
     };
+    if (currentStep === 'earnings') return { earnings: { type: draft.fields.earningsType || undefined, monthly: numeric('monthlyEarnings'), yearly: numeric('yearlyEarnings'), currency: draft.fields.currency } };
+    if (currentStep === 'owner') return { owners: draft.fields.ownerClientId.trim() ? [{ ownerClientId: draft.fields.ownerClientId.trim(), isPrimaryOwner: true, clientName: draft.fields.ownerName || undefined, clientEmail: draft.fields.ownerEmail || undefined, clientPhone: draft.fields.ownerPhone || undefined }] : [] };
+    if (currentStep === 'representative') return { representatives: draft.fields.representativeAccountId.trim() ? [{ accountId: draft.fields.representativeAccountId.trim(), role: 'listingSubParty' }] : [] };
+    if (currentStep === 'publishing') return { isPrivate: draft.fields.isPrivate === 'true', showMap: draft.fields.showMap === 'true', showOwnerInformation: draft.fields.showOwnerInformation === 'true' };
+    if (currentStep === 'documents') return { documents: draft.fields.documentName.trim() && draft.fields.documentUrl.trim() ? [{ name: draft.fields.documentName.trim(), urls: [{ value: draft.fields.documentUrl.trim() }] }] : [] };
     return { title: draft.fields.title.trim(), description: draft.fields.description.trim() };
   }
 
@@ -300,9 +332,18 @@ export default function ListingCreationStepPage() {
     if (step === 'details') return <ListingDetailsSection draft={draft} setField={setField} />;
     if (step === 'construction-details') return <ListingConstructionDetailsSection draft={draft} setField={setField} />;
     if (step === 'spacings') return <ListingDetailsSpacingsSection draft={draft} setField={setField} />;
+    if (step === 'features') {
+      const selectedFeatures = draft.fields.features.split(',').map((feature) => feature.trim()).filter(Boolean);
+      return <Choices label="Property features" values={listingFeatures} selected={selectedFeatures} onSelect={(feature) => setField('features', (selectedFeatures.includes(feature) ? selectedFeatures.filter((item) => item !== feature) : [...selectedFeatures, feature]).join(', '))} />;
+    }
     if (step === 'road-access') return <ListingRoadAccessSection fields={draft.fields} setField={setField} />;
     if (step === 'location') return <ListingLocationSection draft={draft} onDraftChange={updateDraft} manualLocation={manualLocation} onManualLocationChange={setManualLocation} />;
     if (step === 'pricing') return <ListingPricingSection fields={draft.fields} setField={setField} />;
+    if (step === 'earnings') return <><Choices label="Income type" values={['rental', 'income']} selected={[draft.fields.earningsType]} onSelect={(value) => setField('earningsType', value)} /><Field label="Monthly earnings" value={draft.fields.monthlyEarnings} onChangeText={(value) => setField('monthlyEarnings', value)} numeric /><Field label="Yearly earnings" value={draft.fields.yearlyEarnings} onChangeText={(value) => setField('yearlyEarnings', value)} numeric /><Choices label="Currency" values={['NPR', 'USD', 'INR']} selected={[draft.fields.currency]} onSelect={(value) => setField('currency', value)} /></>;
+    if (step === 'owner') return <><Field label="Owner client ID (optional)" value={draft.fields.ownerClientId} onChangeText={(value) => setField('ownerClientId', value)} placeholder="Select an existing owner client" /><Field label="Owner name" value={draft.fields.ownerName} onChangeText={(value) => setField('ownerName', value)} /><Field label="Owner email" value={draft.fields.ownerEmail} onChangeText={(value) => setField('ownerEmail', value)} /><Field label="Owner phone" value={draft.fields.ownerPhone} onChangeText={(value) => setField('ownerPhone', value)} /></>;
+    if (step === 'representative') return <Field label="Representative account ID (optional)" value={draft.fields.representativeAccountId} onChangeText={(value) => setField('representativeAccountId', value)} placeholder="Add a listing sub-party" />;
+    if (step === 'publishing') return <><Choices label="Visibility" values={['Public', 'Private']} selected={[draft.fields.isPrivate === 'true' ? 'Private' : 'Public']} onSelect={(value) => setField('isPrivate', String(value === 'Private'))} /><Choices label="Show map" values={['Yes', 'No']} selected={[draft.fields.showMap === 'true' ? 'Yes' : 'No']} onSelect={(value) => setField('showMap', String(value === 'Yes'))} /><Choices label="Show owner information" values={['Yes', 'No']} selected={[draft.fields.showOwnerInformation === 'true' ? 'Yes' : 'No']} onSelect={(value) => setField('showOwnerInformation', String(value === 'Yes'))} /></>;
+    if (step === 'documents') return <><Field label="Document name" value={draft.fields.documentName} onChangeText={(value) => setField('documentName', value)} /><Field label="Document URL" value={draft.fields.documentUrl} onChangeText={(value) => setField('documentUrl', value)} placeholder="https://…" /></>;
     return <ListingTitleDescriptionSection draft={draft} setField={setField} />;
   }
 }
@@ -311,7 +352,8 @@ export default function ListingCreationStepPage() {
 function stepDescription(step: ListingStep): string {
   const descriptions: Record<ListingStep, string> = {
     basics: 'What is the purpose, type, and nature of this property?', photos: 'What photos would you like to share for this property?',
-    details: 'What are the area, facing, and building details?', 'construction-details': 'When did construction start and when was it completed?', spacings: 'How many rooms and parking spaces does it have?',
+    details: 'What are the area, facing, and building details?', features: 'What features does this property have?', earnings: 'Does this property generate rental or other income?', owner: 'Who owns this property?', representative: 'Who is helping list this property?', publishing: 'Choose how this listing appears publicly.', documents: 'Add supporting property documents.',
+    'construction-details': 'When did construction start and when was it completed?', spacings: 'How many rooms and parking spaces does it have?',
     'road-access': 'What road access does the property have?', location: 'Where is this property located?',
     pricing: 'What price would you like to ask?', 'listing-copy': 'What title and description should people see?',
   };
@@ -321,7 +363,7 @@ function stepDescription(step: ListingStep): string {
 // Label the active section as a short action in the compact fixed header.
 function fixedHeaderTitle(step: ListingStep): string {
   const labels: Record<ListingStep, string> = {
-    basics: 'Add Basics', photos: 'Add Photos', details: 'Add Details', 'construction-details': 'Construction Details', spacings: 'Add Rooms & Parking',
+    basics: 'Add Basics', photos: 'Add Photos', details: 'Add Details', features: 'Add Features', earnings: 'Add Earnings', owner: 'Add Owner', representative: 'Add Representative', publishing: 'Publishing', documents: 'Add Documents', 'construction-details': 'Construction Details', spacings: 'Add Rooms & Parking',
     'road-access': 'Add Road Access', location: 'Add Location', pricing: 'Add Pricing', 'listing-copy': 'Add Listing Copy',
   };
   return labels[step];

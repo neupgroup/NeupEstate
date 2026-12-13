@@ -50,6 +50,7 @@ const DEFAULT_DRAFT_PROPERTY_VALUES: UpdateListingFormValues = {
     carParkingSpots: 0,
     bikeParkingSpots: 0,
     amenities: '',
+    features: [],
     images: [''],
     listingAgent: '',
     isOwnerListing: false,

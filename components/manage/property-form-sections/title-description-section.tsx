@@ -34,6 +34,7 @@ interface TitleDescriptionSectionProps {
     } | null;
     showListingProfile?: boolean;
     showPublishingCopy?: boolean;
+    showPublicationSettings?: boolean;
 }
 
 function getInitials(value: string): string {
@@ -126,6 +127,7 @@ export function TitleDescriptionSection({
     postingProfile = null,
     showListingProfile = true,
     showPublishingCopy = true,
+    showPublicationSettings = showPublishingCopy,
 }: TitleDescriptionSectionProps) {
     const pathname = usePathname();
     const searchParams = useSearchParams();
@@ -263,7 +265,7 @@ export function TitleDescriptionSection({
                             )}
                         />
 
-                        <div className="space-y-4 rounded-lg border bg-muted/20 p-4">
+                        {showPublicationSettings ? <div className="space-y-4 rounded-lg border bg-muted/20 p-4">
                             <div className="space-y-1">
                                 <h3 className="text-base font-semibold">Publishing</h3>
                                 <p className="text-sm text-muted-foreground">
@@ -322,7 +324,7 @@ export function TitleDescriptionSection({
                                     )}
                                 />
                             </div>
-                        </div>
+                        </div> : null}
                     </>
                 ) : null}
             </div>

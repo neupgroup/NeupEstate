@@ -12,7 +12,7 @@ its request ID.
 */
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import { submitListingCreation } from '@/services/listings/create';
+import { submitListingCreation } from '@/services/listings/canvas';
 import { CreateListingSchema, type CreateListingFormValues } from '@/types';
 
 /* Registers the property draft creation tool for the authenticated account. */

@@ -476,9 +476,17 @@ export const ListingCreationPayloadSchema = z.object({
         resource: z.string().url(),
         alt: z.string().optional(),
     })).min(1, 'Select or capture at least one photo.'),
-    propertySpecifics: z.record(z.unknown()).default({}),
+    specifics: z.record(z.unknown()).optional(),
+    propertySpecifics: z.record(z.unknown()).optional(),
+    construction: z.object({
+        startedOn: z.union([z.string(), z.number()]).optional(),
+        startedOnType: z.enum(['YYYY', 'YYYYMM', 'YYYYMMDD']).optional(),
+        endedOn: z.union([z.string(), z.number()]).optional(),
+        endedOnType: z.enum(['YYYY', 'YYYYMM', 'YYYYMMDD']).optional(),
+    }).optional(),
+    earnings: EarningsSchema.optional(),
     spacings: z.record(z.unknown()).default({}),
-    roadAccess: z.record(z.unknown()).default({}),
+    roadAccess: z.union([z.record(z.unknown()), z.array(z.record(z.unknown()))]).default({}),
     features: z.array(z.string().min(1)).optional().default([]),
     location: z.object({
         id: z.string().uuid(),
@@ -487,8 +495,14 @@ export const ListingCreationPayloadSchema = z.object({
     }),
     pricing: z.record(z.unknown()).default({}),
     listingCopy: z.object({ title: z.string().min(3), description: z.string().min(10) }),
-    ownership: z.record(z.unknown()).optional(),
-}).strict();
+    owner: z.object({ owners: z.array(OwnerSchema).max(4).optional() }).optional(),
+    documents: z.array(ListingDocumentSchema).optional(),
+    representative: z.array(z.object({ accountId: z.string().min(1), role: z.enum(['listingOwner', 'listingParty', 'listingSubParty']) })).optional(),
+    publishing: z.object({ isPrivate: z.boolean().optional(), showMap: z.boolean().optional(), showOwnerInformation: z.boolean().optional() }).optional(),
+}).strict().refine((payload) => payload.specifics !== undefined || payload.propertySpecifics !== undefined, {
+    message: 'Provide listing specifics.',
+    path: ['specifics'],
+});
 
 export type ListingCreationPayload = z.input<typeof ListingCreationPayloadSchema>;
 export type ValidatedListingCreationPayload = z.output<typeof ListingCreationPayloadSchema>;

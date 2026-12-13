@@ -133,7 +133,7 @@ async function runSearch(input: SearchInput) {
   const locations = await getListingLocationsById(result.data.listings.map((listing) => typeof listing.locationId === 'string' ? listing.locationId : null));
   return NextResponse.json({
     success: true,
-    listings: result.data.listings.map(({ id, slug, locationId, location: _location, owner: _owner, owners, ...listing }) => {
+    listings: result.data.listings.map(({ id, slug, locationId, location: _location, owner: _owner, owners, roadAccess: _roadAccess, roadAccessDetails, ...listing }) => {
       const location = typeof locationId === 'string' ? locations.get(locationId) : undefined;
       const owner = (Array.isArray(owners) ? owners : []).map((entry) => ({
         id: entry.ownerClientId ?? null,
@@ -144,7 +144,7 @@ async function runSearch(input: SearchInput) {
         ],
         isPrimary: Boolean(entry.isPrimaryOwner),
       }));
-      return { ...listing, ...(location ? { location } : {}), owner, slug: getListingSlugId({ id, slug }) };
+      return { ...listing, roadAccess: roadAccessDetails ? [roadAccessDetails] : [], ...(location ? { location } : {}), owner, slug: getListingSlugId({ id, slug }) };
     }),
     totalCount: result.data.totalCount,
     offset,

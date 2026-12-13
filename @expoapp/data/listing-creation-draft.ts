@@ -14,9 +14,10 @@ const initialDraft: ListingCreationDraft = {
   basics: { type: 'House', nature: ['Residential'], purpose: 'Sale' },
   media: [],
   fields: {
-    title: '', description: '', subtype: '', area: '', landArea: '', constructionStartDate: '', constructionEndDate: '', bedrooms: '0', bathrooms: '0', floors: '',
+    title: '', description: '', subtype: '', area: '', landArea: '', constructionStartDate: '', constructionStartType: 'YYYY', constructionEndDate: '', constructionEndType: 'YYYYMMDD', bedrooms: '0', bathrooms: '0', floors: '',
     facing: '', landFacing: '', roadWidth: '', roadType: 'Blacktop', roadFacing: '', carParkingSpots: '0',
     bikeParkingSpots: '0', kitchens: '0', livingRooms: '0', diningRooms: '0', price: '', isNegotiable: 'false', negotiablePrice: '', priceBasis: 'total', currency: 'NPR',
+    features: '', earningsType: '', monthlyEarnings: '', yearlyEarnings: '', ownerClientId: '', ownerName: '', ownerEmail: '', ownerPhone: '', representativeAccountId: '', documentName: '', documentUrl: '', isPrivate: 'false', showMap: 'true', showOwnerInformation: 'true',
   },
   location: null,
   locationQuery: '',

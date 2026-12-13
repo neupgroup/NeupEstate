@@ -29,6 +29,7 @@ import { OwnerInfoSection } from "@/components/manage/property-form-sections/own
 import { ListingPhotosSection } from "@/components/manage/property-form-sections/property-photos-section";
 import { ListingDocumentsSection } from "@/components/manage/property-form-sections/property-documents-section";
 import { TitleDescriptionSection } from "@/components/manage/property-form-sections/title-description-section";
+import { EarningsSection } from "@/components/manage/property-form-sections/earnings-section";
 import { cn } from "@neup/core/utils";
 import { evaluateAgencyCustomization } from "@/inapp/agency-customization/evaluate-agency-customization";
 
@@ -197,7 +198,7 @@ export function ProgressiveListingSections({
     const steps = useMemo<ListingFormStep[]>(() => [
         {
             id: "basics",
-            section: "basic",
+            section: "basics",
             title: "Basic Information",
             description: "Set the listing purpose, property type, and nature.",
             fields: ["purpose", "category", "types"],
@@ -221,7 +222,7 @@ export function ProgressiveListingSections({
         } satisfies ListingFormStep]),
         {
             id: "road-access",
-            section: "road-access",
+            section: "roadAccess",
             title: "Road and Access",
             description: "Specify the road access width, road type, and direction from the property.",
             fields: ["roadAccess", "roadAccessDetails"],
@@ -236,16 +237,16 @@ export function ProgressiveListingSections({
             render: () => <LocationDetailsSection control={form.control} fieldChangeNotes={fieldChangeNotes} />,
         },
         ...(categories.includes("Land") ? [] : [{
-            id: "rooms",
-            section: "space",
-            title: "Rooms & Space",
+            id: "spacings",
+            section: "spacings",
+            title: "Spacings",
             description: "Specify the number of rooms, parking, and other spaces.",
             fields: ["bedrooms", "bathrooms", "kitchens", "diningRooms", "livingRooms", "attachedBathrooms", "homeOffices", "libraries", "studyRooms", "meetingRooms", "guestRooms", "workersCabins", "poojaRooms", "storeRooms", "carParkingSpots", "bikeParkingSpots"],
             render: () => <RoomsAndSpaceSection control={form.control} category={category} fieldChangeNotes={fieldChangeNotes} />,
         } satisfies ListingFormStep]),
         {
-            id: "features",
-            section: "ammenities",
+            id: "specifics",
+            section: "specifics",
             title: "Features & Amenities",
             description: "List the key features and amenities available at the property.",
             fields: ["amenities"],
@@ -259,9 +260,17 @@ export function ProgressiveListingSections({
             fields: ["pricing"],
             render: () => <PricingDetailsSection control={form.control} fieldChangeNotes={fieldChangeNotes} />,
         },
+        {
+            id: "earnings",
+            section: "earnings",
+            title: "Earnings",
+            description: "Add optional monthly or yearly property income.",
+            fields: ["earnings"],
+            render: () => <EarningsSection control={form.control} />,
+        },
         ...(canEditOwnership ? [{
-            id: "owners",
-            section: "owners",
+            id: "owner",
+            section: "owner",
             title: "Owner Information",
             description: "Search and select one or more client owners for this property.",
             fields: ["owners"],
@@ -284,10 +293,10 @@ export function ProgressiveListingSections({
             render: () => <ListingDocumentsSection control={form.control} fieldChangeNotes={fieldChangeNotes} />,
         },
         {
-            id: "listing-profile",
-            section: "listing-profile",
-            title: "Listing Profile",
-            description: "Review who this listing is associated with and adjust the listing agent when allowed.",
+            id: "representative",
+            section: "representative",
+            title: "Representative",
+            description: "Choose the agent or representative associated with this listing.",
             fields: ["listingAgentAccountId"],
             render: () => (
                 <TitleDescriptionSection
@@ -303,16 +312,29 @@ export function ProgressiveListingSections({
             ),
         },
         {
-            id: "copy",
-            section: "copy",
-            title: "Publishing and Copy",
-            description: "Write the listing copy and control how it appears publicly.",
+            id: "publishing",
+            section: "publishing",
+            title: "Publishing",
+            description: "Control how this property appears publicly.",
+            fields: ["isPrivate", "showMap", "showOwnerInformation"],
+            render: () => (
+                <TitleDescriptionSection
+                    control={form.control}
+                    fieldChangeNotes={fieldChangeNotes}
+                    showListingProfile={false}
+                    showPublishingCopy={false}
+                    showPublicationSettings
+                />
+            ),
+        },
+        {
+            id: "listing-copy",
+            section: "listing-copy",
+            title: "Listing Copy",
+            description: "Write the title and description shown on your listing.",
             fields: [
                 "title",
                 "description",
-                "isPrivate",
-                "showMap",
-                "showOwnerInformation",
             ],
             render: () => (
                 <TitleDescriptionSection
@@ -324,6 +346,7 @@ export function ProgressiveListingSections({
                     listingAgentOptions={listingAgentOptions}
                     showListingProfile={false}
                     showPublishingCopy
+                    showPublicationSettings={false}
                 />
             ),
         },
@@ -342,6 +365,11 @@ export function ProgressiveListingSections({
     function getIndexFromSection(section: string | null | undefined): number {
         const normalized = (section || "").trim().toLowerCase();
         if (!normalized) return 0;
+        if (normalized === "specifics") {
+            const matches = steps.map((step, index) => step.section === normalized ? index : -1).filter((index) => index >= 0);
+            if (matches.length > 1 && activeIndex === matches[matches.length - 1]) return matches[matches.length - 1];
+            return matches[0] ?? 0;
+        }
         const found = steps.findIndex((step) => step.section === normalized || step.id === normalized);
         return found >= 0 ? found : 0;
     }

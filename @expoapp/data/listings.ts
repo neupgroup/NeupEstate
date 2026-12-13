@@ -31,13 +31,19 @@ export type ListingLocationSuggestions = { center: { lat: number; lng: number };
 export type ListingCreationPayload = {
   basics: { type: string; nature: string[]; purpose: string };
   media: { type: string; meta: Record<string, unknown> | string; resource: string; alt?: string }[];
-  propertySpecifics: { subType?: string; [key: string]: unknown };
+  specifics: { subType?: string; [key: string]: unknown };
+  construction?: { startedOn?: string | number; startedOnType?: 'YYYY' | 'YYYYMM' | 'YYYYMMDD'; endedOn?: string | number; endedOnType?: 'YYYY' | 'YYYYMM' | 'YYYYMMDD' };
+  earnings?: Record<string, unknown>;
   spacings: Record<string, unknown>;
-  roadAccess: Record<string, unknown>;
+  roadAccess: Record<string, unknown> | Record<string, unknown>[];
+  features?: string[];
   location: { id: string; geo?: { latitude: number; longitude: number }; structured?: Record<string, unknown> };
   pricing: Record<string, unknown>;
   listingCopy: { title: string; description: string };
-  ownership?: Record<string, unknown>;
+  owner?: { owners?: { ownerClientId: string; isPrimaryOwner?: boolean; clientName?: string; clientEmail?: string; clientPhone?: string }[] };
+  representative?: { accountId: string; role: 'listingOwner' | 'listingParty' | 'listingSubParty' }[];
+  publishing?: { isPrivate?: boolean; showMap?: boolean; showOwnerInformation?: boolean };
+  documents?: Record<string, unknown>[];
 };
 export type ListingRepresentative = { accountId: string; role: string; accountType: string; name: string | null; image: string | null; status: string | null };
 export type ListingRepresentativeGroups = {
@@ -94,7 +100,7 @@ export async function createListing(payload: ListingCreationPayload, stagedSlug?
 }
 
 // Initialize a listing draft after the user selects its purpose, nature, and category.
-export async function createListingDraft(input: { purpose: string; type: string; category: string }): Promise<{ slug: string }> {
+export async function createListingDraft(input: { purpose: string; type: string; nature: string[] }): Promise<{ slug: string }> {
   const response = await requestListingApi({ path: '/bridge/api.v1/listings', method: 'POST', body: input });
   const body = response.body as { success?: boolean; result?: { slug?: string }; error?: string | { description?: string } };
   if (!response.ok || !body?.success || !body.result?.slug) {

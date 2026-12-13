@@ -452,6 +452,12 @@ export function normalizeStringArray(value: unknown): string[] {
   return [];
 }
 
+// Return the ISO date length that preserves the construction precision.
+function getConstructionDateLength(type: string | null | undefined): number {
+  if (type === 'YYYY') return 4;
+  if (type === 'YYYYMM') return 7;
+  return 10;
+}
 
 
 /**
@@ -544,8 +550,20 @@ export function mapRecord(record: any): Listing {
     bathrooms,
     area,
     facing,
-    buildStart: record.construction?.startedOn ? Number(record.construction.startedOn.toISOString().slice(0, record.construction.startedOnType === 'YYYY' ? 4 : record.construction.startedOnType === 'YYYYMM' ? 7 : 10).replaceAll('-', '')) : undefined,
-    buildCompleted: record.construction?.endedOn ? record.construction.endedOn.toISOString().slice(0, record.construction.endedOnType === 'YYYY' ? 4 : record.construction.endedOnType === 'YYYYMM' ? 7 : 10).replaceAll('-', '') : undefined,
+    buildStart: record.construction?.startedOn
+      ? Number(
+        record.construction.startedOn
+          .toISOString()
+          .slice(0, getConstructionDateLength(record.construction.startedOnType))
+          .replaceAll('-', ''),
+      )
+      : undefined,
+    buildCompleted: record.construction?.endedOn
+      ? record.construction.endedOn
+        .toISOString()
+        .slice(0, getConstructionDateLength(record.construction.endedOnType))
+        .replaceAll('-', '')
+      : undefined,
     purpose,
     category,
     ...(typeof record.subType === 'string' ? { subType: record.subType } : {}),
@@ -553,7 +571,13 @@ export function mapRecord(record: any): Listing {
     images,
     amenities:        normalizeStringArray(record.amenities?.map((entry: any) => entry.ammenityCode)),
     features:         normalizeStringArray(record.features?.map((entry: any) => entry.feature)),
-    agency:           agencyRepresentative ? { id: agencyRepresentative.id, name: agencyRepresentative.displayName || agencyRepresentative.id, logoUrl: agencyRepresentative.displayImage || '' } : { id: 'unknown', name: 'Owner', logoUrl: '' },
+    agency: agencyRepresentative
+      ? {
+        id: agencyRepresentative.id,
+        name: agencyRepresentative.displayName || agencyRepresentative.id,
+        logoUrl: agencyRepresentative.displayImage || '',
+      }
+      : { id: 'unknown', name: 'Owner', logoUrl: '' },
     listingAgent:     listingAgentRepresentative?.id,
     listingAgentId:   listingAgentRepresentative?.id,
     isOwnerListing:   !agencyRepresentative,

@@ -7,7 +7,7 @@ import { getListingById, getListingBySlug } from '@/services/listings/get';
 import { listingSlugWhere, parseListingSlugId } from '@/services/listings/slug';
 import { getAgencyAgentAccountsByAgency as getAgencyAgentAccountsByAgencyService, getAgencyAgentMaps } from '@/services/agencies/agent-maps/service';
 import { getAccountById, getAccounts } from '@/services/accounts/id/lookup';
-import { createListingDraftRequest, editUncreatedListingDraftRequest } from '@/services/listings/create';
+import { createListingDraftRequest, editUncreatedListingDraftRequest } from '@/services/listings/canvas';
 import { rewriteListingDetails } from '@/services/intelligence/rewrite-listing-details-flow';
 import type { CreateListingInput, UpdateListingInput, CreateListingFormValues, UpdateListingFormValues, RewriteListingDetailsOutput, LandDetails, PlotDetails, ApartmentUnit } from "@/types";
 import { UpdateListingSchema, areaValueToSqm } from "@/types";
@@ -18,8 +18,18 @@ import { PERMISSIONS } from '@/services/permission-names';;
 import { prisma } from '@neup/core/database/prisma';
 import { Prisma } from '@/prisma/client';
 import { resolveListingCreateContext } from '@/services/listings/create/context';
-import { createListingDraft, getListingCreationDraft, saveListingCreationDraft } from '@/services/listings/create/_listingDraft';
-import { requireIdentity, formatLocationString, firstPositivePrice, cleanPricing, cleanPricingMetadata, deepMergeJson, normalizeOwnerEntries, normalizeListingChangeData, mapListingToCreateFormValues } from '@/services/listings/action-helpers';
+import { createListingDraft, getListingCreationDraft, saveListingCreationDraft } from '@/services/listings/canvas';
+import {
+  requireIdentity,
+  formatLocationString,
+  firstPositivePrice,
+  cleanPricing,
+  cleanPricingMetadata,
+  deepMergeJson,
+  normalizeOwnerEntries,
+  normalizeListingChangeData,
+  mapListingToCreateFormValues,
+} from '@/services/listings/action-helpers';
 
 type ListingChangeDraftStatus =
   | 'creation_draft'

@@ -7,16 +7,17 @@
 GET returns the detailed public payload for one approved property. An authenticated listing owner
 can also read their own pending or draft property. The `slug` path parameter must be the canonical
 `slug--id` identifier. Property area and facing fields are returned under
-`propertySpecifics.builtUp` as a flat object; `basics.type` identifies the property type.
+`specifics.builtUp` as a flat object; `basics.type` identifies the property type.
 `location` is returned as the selected active location's `id`, `type`, `title`, and direct parent;
 it is omitted when the listing has no active location record.
 Documents, representatives, and change logs are omitted from this endpoint response.
 Owners are returned as `owner` entries with id, name, contact methods, and primary status;
 marketing links are returned in `marketingContent` from the `marketing_content` table.
 
-PATCH submits an edit request for the property identified by `slug`. DELETE removes the property identified by the canonical slug--id value. The body
-may include `accountId`, posting context fields, and a `property` or `data`
-object. Edits are submitted for review and return a `requestId` and status.
+POST and PATCH accept a full section-based payload for an authenticated listing draft.
+The service splits the payload by section and delegates each section to its canvas service.
+Initialized basics are immutable and are ignored by full-payload updates. DELETE removes
+the property identified by the canonical slug--id value.
 GET returns the primary price as one `price` object with `currency`, `basis`,
 and `amount`; multi-price basis maps are not part of the listing response.
 
@@ -33,9 +34,10 @@ handlers; clients no longer need `/view` or `/edit` endpoints.
 */
 import { NextRequest } from 'next/server';
 import { getListing } from '@/services/listings/single/get';
+import { getAuthenticatedAccount } from '@/services/auth/account';
 import { requireIdentity } from '@/services/listings/action-helpers';
-import { requestListingChange as updateListing } from '@/services/listings/review';
 import { deleteListing } from '@/services/listings/review';
+import { saveStagedListingPayload } from '@/services/listings/create';
 import { parseListingSlugId } from '@/services/listings/slug';
 import { getListingLocationsById } from '@/services/listings/location-response';
 
@@ -182,7 +184,7 @@ const getHandler = async (req: NextRequest, context: Context) => {
     if (!property) return Response.json({ success: false, error: 'Property not found.' }, { status: 404 });
     const canonicalSlug = typeof property.slug === 'string' ? property.slug : null;
     if (!canonicalSlug || !parseListingSlugId(canonicalSlug)) return Response.json({ success: false, error: 'A canonical slug--id listing identifier is required.' }, { status: 400 });
-    const propertyFields = { ...property };
+    const propertyFields: Record<string, unknown> = { ...property };
     delete propertyFields.id;
     propertyFields.slug = canonicalSlug;
     delete propertyFields.agent;
@@ -208,6 +210,8 @@ const getHandler = async (req: NextRequest, context: Context) => {
     delete propertyFields.details;
     delete propertyFields.area;
     delete propertyFields.facing;
+    delete propertyFields.roadAccess;
+    delete propertyFields.roadAccessDetails;
     delete propertyFields.landDetails;
     delete propertyFields.subType;
     delete propertyFields.bedrooms;
@@ -226,9 +230,10 @@ const getHandler = async (req: NextRequest, context: Context) => {
     const location = locationId ? locations.get(locationId) : undefined;
     const responseListing = {
       ...propertyFields,
+      roadAccess: property.roadAccessDetails ? [property.roadAccessDetails] : [],
       spacings: buildListingSpacings(property),
       ...(location ? { location } : {}),
-      propertySpecifics: buildPropertySpecifics(property),
+      specifics: buildPropertySpecifics(property),
     };
     return Response.json({ success: true, listing: responseListing });
   }
@@ -242,21 +247,25 @@ const getHandler = async (req: NextRequest, context: Context) => {
 ::end */
 const patchHandler = async (req: NextRequest, context: Context) => {
   try {
+    const authResult = await getAuthenticatedAccount();
+    if (!authResult.success || !authResult.account.aid.trim()) {
+      return Response.json({ success: false, error: { code: 'unauthenticated', description: 'A valid signed-in account is required.' } }, { status: 401 });
+    }
     const body = await req.json().catch(() => ({}));
     const slug = (await context.params).slug;
-    const accountId = typeof body?.accountId === 'string' ? body.accountId.trim() : req.headers.get('accountId')?.trim();
     const data = body?.listing && typeof body.listing === 'object' ? body.listing : body?.data && typeof body.data === 'object' ? body.data : body;
-    if (!accountId) return Response.json({ success: false, error: 'Provide accountId in the request body or headers.' }, { status: 400 });
-    const result = await updateListing({ slug, accountId, data });
-    return Response.json({ success: true, requestId: result.requestId, status: 'awaiting review' });
+    const result = await saveStagedListingPayload({ slug, accountId: authResult.account.aid, data });
+    return Response.json({ success: true, result });
   }
-  catch (err) {
-    return Response.json({ success: false, error: 'Internal server error.' }, { status: 500 });
+  catch (error) {
+    const failure = error as Error & { code?: string; status?: number };
+    return Response.json({ success: false, error: { code: failure.code ?? 'listing_update_failed', description: failure.message } }, { status: failure.status ?? 400 });
   }
 };
 
 export const GET = getHandler;
 export const PATCH = patchHandler;
+export const POST = patchHandler;
 
 // Submit a property deletion request for the authenticated account.
 const deleteHandler = async (req: NextRequest, context: Context) => {

@@ -1,4 +1,3 @@
-import { handleGuidedListingCreation } from '@/services/listings/create';
 import { listListings } from '@/services/listings/list';
 import { searchListings } from '@/services/listings/search';
 import { ListingFiltersSchema } from '@/types';
@@ -9,7 +8,7 @@ type CollectionResult = { status: number; body: Record<string, unknown> };
 
 // List or search properties using the bridge collection query contract.
 export async function getListingCollection(input: { query: Record<string, string>; headers?: Record<string, string | null> }): Promise<CollectionResult> {
-  if (input.query.mode === 'create') return handleGuidedListingCreation({ query: input.query, headers: input.headers });
+  if (input.query.mode === 'create') return failure('Guided listing creation is no longer supported.', 400);
   const params = new URLSearchParams(input.query);
   try {
     const requestedStatuses = params.has('status') ? params.get('status')!.split(',').map((status) => status.trim().toLowerCase()) : undefined;
