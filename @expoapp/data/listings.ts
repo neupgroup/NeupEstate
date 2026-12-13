@@ -118,7 +118,7 @@ export function getStagedListingSlug(): Promise<string | null> {
 
 // Persist one listing form section through its dedicated staged API endpoint.
 export async function saveListingDraftSection(slug: string, section: string, data: Record<string, unknown>): Promise<void> {
-  const response = await requestListingApi({ path: `/bridge/api.v1/listings/${encodeURIComponent(slug)}/${section}`, method: 'PATCH', body: { data } });
+  const response = await requestListingApi({ path: `/bridge/api.v1/listings/${encodeURIComponent(slug)}`, method: 'PATCH', body: { key: section, payload: data } });
   const body = response.body as { success?: boolean; error?: string | { description?: string } };
   if (!response.ok || !body?.success) {
     const error = body?.error;

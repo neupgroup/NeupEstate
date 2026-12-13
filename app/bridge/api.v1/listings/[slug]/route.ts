@@ -14,9 +14,9 @@ Documents, representatives, and change logs are omitted from this endpoint respo
 Owners are returned as `owner` entries with id, name, contact methods, and primary status;
 marketing links are returned in `marketingContent` from the `marketing_content` table.
 
-POST and PATCH accept a full section-based payload for an authenticated listing draft.
-The service splits the payload by section and delegates each section to its canvas service.
-Initialized basics are immutable and are ignored by full-payload updates. DELETE removes
+POST and PATCH accept `{ key, payload }` to save one section, or a full section-based payload
+for an authenticated listing draft. Section payloads are delegated to the matching service.
+Initialized basics are immutable and ignored by full-payload updates. DELETE removes
 the property identified by the canonical slug--id value.
 GET returns the primary price as one `price` object with `currency`, `basis`,
 and `amount`; multi-price basis maps are not part of the listing response.
@@ -37,7 +37,7 @@ import { getListing } from '@/services/listings/single/get';
 import { getAuthenticatedAccount } from '@/services/auth/account';
 import { requireIdentity } from '@/services/listings/action-helpers';
 import { deleteListing } from '@/services/listings/review';
-import { saveStagedListingPayload } from '@/services/listings/create';
+import { saveStagedListingPayload, saveStagedListingSection } from '@/services/listings/create';
 import { parseListingSlugId } from '@/services/listings/slug';
 import { getListingLocationsById } from '@/services/listings/location-response';
 
@@ -251,10 +251,18 @@ const patchHandler = async (req: NextRequest, context: Context) => {
     if (!authResult.success || !authResult.account.aid.trim()) {
       return Response.json({ success: false, error: { code: 'unauthenticated', description: 'A valid signed-in account is required.' } }, { status: 401 });
     }
-    const body = await req.json().catch(() => ({}));
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return Response.json({ success: false, error: { code: 'invalid_payload', description: 'Request body must be an object.' } }, { status: 400 });
+    }
     const slug = (await context.params).slug;
-    const data = body?.listing && typeof body.listing === 'object' ? body.listing : body?.data && typeof body.data === 'object' ? body.data : body;
-    const result = await saveStagedListingPayload({ slug, accountId: authResult.account.aid, data });
+    const accountId = authResult.account.aid;
+    const record = body as Record<string, unknown>;
+    const sectionKey = typeof record.key === 'string' ? record.key : typeof record.section === 'string' ? record.section : null;
+    const sectionPayload = record.payload ?? record.data;
+    const result = sectionKey
+      ? await saveStagedListingSection({ slug, section: sectionKey, accountId, data: sectionPayload })
+      : await saveStagedListingPayload({ slug, accountId, data: record.listing ?? record.data ?? record });
     return Response.json({ success: true, result });
   }
   catch (error) {
