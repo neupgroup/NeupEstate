@@ -18,8 +18,8 @@ import ListingPricingSection from '@/components/section/listings/new/pricing';
 import ListingRoadAccessSection from '@/components/section/listings/new/road-access';
 import ListingTitleDescriptionSection from '@/components/section/listings/new/title-description';
 import { Choices, Field } from '@/components/section/listings/new/_fields';
-import { createListing, createListingDraft, getStagedListingSlug, saveListingDraftSection, uploadListingPhoto, type ListingCreationPayload } from '@/data/listings';
-import { getListingCreationDraft, saveListingCreationDraft, type ListingCreationDraft } from '@/data/listing-creation-draft';
+import { createListing, createListingDraft, getListing, getStagedListingSlug, saveListingDraftSection, submitListingEdit, uploadListingPhoto, type ListingCreationPayload } from '@/data/listings';
+import { getListingCreationDraft, hydrateListingCreationDraft, resetListingCreationDraft, saveListingCreationDraft, type ListingCreationDraft } from '@/data/listing-creation-draft';
 import theme from '@base/theme.json';
 
 const allSteps = ['basics', 'details', 'construction-details', 'road-access', 'location', 'spacings', 'features', 'pricing', 'earnings', 'owner', 'photos', 'documents', 'representative', 'publishing', 'listing-copy'] as const;
@@ -28,7 +28,7 @@ const listingFeatures = ['Air Conditioning', 'Central Heating', 'Fireplace', 'Mo
 
 // Render the listing creation route and pass each step's state into its section component.
 export default function ListingCreationStepPage() {
-  const { step: routeStep } = useLocalSearchParams<{ step: string }>();
+  const { step: routeStep, slug: routeSlug } = useLocalSearchParams<{ step?: string; slug?: string | string[] }>();
   const router = useRouter();
   const navigation = useNavigation();
   const scrollY = useRef(new Animated.Value(0)).current;
@@ -39,6 +39,9 @@ export default function ListingCreationStepPage() {
   const [saving, setSaving] = useState(false);
   const [isPhotoDragging, setIsPhotoDragging] = useState(false);
   const [manualLocation, setManualLocation] = useState(false);
+  const slug = Array.isArray(routeSlug) ? routeSlug[0] : routeSlug;
+  const isEditing = Boolean(slug);
+  const [initializing, setInitializing] = useState(true);
   const steps = allSteps.filter((item) => !(draft.basics.type === 'Land' && ['construction-details', 'spacings'].includes(item)));
   const step = steps.includes(routeStep as ListingStep) ? routeStep as ListingStep : 'basics';
   const stepIndex = steps.indexOf(step);
@@ -50,10 +53,24 @@ export default function ListingCreationStepPage() {
     navigation.setOptions({ gestureEnabled: !isPhotoDragging });
   }, [isPhotoDragging, navigation]);
 
-  // Restore the server draft identity if the app was suspended during listing creation.
+  // Load the existing listing in edit mode or restore the server draft identity in create mode.
   useEffect(() => {
-    void getStagedListingSlug().then((slug) => { if (slug) updateDraft({ slug }); });
-  }, []);
+    let active = true;
+    if (slug) {
+      void getListing(slug, 'title,description,purpose,category,type,price,priceBasis,priceCurrency,images,features,area,facing,landDetails,subType,locationId,bedrooms,bathrooms,floors,kitchens,diningRooms,livingRooms,carParkingSpots,bikeParkingSpots,roadAccessDetails,distancing,earnings,owners,details,construction,documents,representatives,media,pricing,showMap,showOwnerInformation,isPrivate').then((response) => {
+        const listing = response.body?.listing ?? response.body?.property;
+        if (!active) return;
+        if (!response.ok || !listing) throw new Error('Unable to load this listing.');
+        setDraft(hydrateListingCreationDraft(listing));
+      }).catch((error) => { if (active) Alert.alert('Could not load listing', error instanceof Error ? error.message : 'Please try again.'); })
+        .finally(() => { if (active) setInitializing(false); });
+    } else {
+      resetListingCreationDraft();
+      void getStagedListingSlug().then((stagedSlug) => { if (active && stagedSlug) updateDraft({ slug: stagedSlug }); })
+        .finally(() => { if (active) setInitializing(false); });
+    }
+    return () => { active = false; };
+  }, [slug]);
 
   // Persist an update while preserving values from every other listing section.
   function updateDraft(patch: Partial<ListingCreationDraft>) {
@@ -148,7 +165,9 @@ export default function ListingCreationStepPage() {
     }
     setSaving(true);
     try {
-      if (step === 'basics') {
+      if (isEditing) {
+        // Existing listings are submitted as one review request from the final step.
+      } else if (step === 'basics') {
         const created = await createListingDraft({ purpose: draft.basics.purpose, type: draft.basics.type, nature: draft.basics.nature });
         updateDraft({ slug: created.slug });
       } else {
@@ -162,7 +181,7 @@ export default function ListingCreationStepPage() {
     }
     setSaving(false);
     const nextStep = steps[stepIndex + 1];
-    if (nextStep) router.push(`/listings/new/${nextStep}` as never);
+    if (nextStep) router.push({ pathname: '/listings/canvas', params: { ...(slug ? { slug } : {}), step: nextStep } } as never);
   }
 
   // Save the final listing section, submit the completed listing, and show the result.
@@ -233,8 +252,32 @@ export default function ListingCreationStepPage() {
     setSaving(true);
     try {
       if (!draft.slug) throw new Error('Start the listing again from the basics step.');
-      await createListing(payload, draft.slug);
-      Alert.alert('Listing submitted', 'Your listing is waiting for review.', [{ text: 'Done', onPress: () => router.replace('/(tabs)/profile') }]);
+      if (isEditing && slug) {
+        await submitListingEdit(slug, '', {
+          title: payload.listingCopy.title,
+          description: payload.listingCopy.description,
+          purpose: payload.basics.purpose,
+          category: payload.basics.type,
+          types: payload.basics.nature,
+          images: payload.media.map((item) => item.resource),
+          features: payload.features ?? [],
+          pricing: payload.pricing,
+          specifics: payload.specifics,
+          construction: payload.construction,
+          earnings: payload.earnings,
+          distancing: payload.spacings,
+          locationId: payload.location.id,
+          roadAccess: payload.roadAccess,
+          owners: payload.owner?.owners ?? [],
+          representatives: payload.representative ?? [],
+          publishing: payload.publishing,
+          documents: payload.documents ?? [],
+        } as unknown as Record<string, unknown>);
+        Alert.alert('Changes submitted', 'Your listing changes are waiting for review.', [{ text: 'Done', onPress: () => router.back() }]);
+      } else {
+        await createListing(payload, draft.slug);
+        Alert.alert('Listing submitted', 'Your listing is waiting for review.', [{ text: 'Done', onPress: () => router.replace('/(tabs)/profile') }]);
+      }
     } catch (error) {
       Alert.alert('Could not create listing', error instanceof Error ? error.message : 'Please check the details and try again.');
     } finally {
@@ -245,7 +288,7 @@ export default function ListingCreationStepPage() {
   // Return to the preceding step or to the Post tab from the first step.
   function goBack() {
     if (canGoBack) {
-      router.replace(`/listings/new/${steps[stepIndex - 1]}` as never);
+      router.replace({ pathname: '/listings/canvas', params: { ...(slug ? { slug } : {}), step: steps[stepIndex - 1] } } as never);
       return;
     }
     router.replace('/(tabs)/post' as never);
@@ -269,7 +312,7 @@ export default function ListingCreationStepPage() {
         <Text name="postHeading">Create a listing</Text>
         <Text name="postSubtitle" style={styles.subtitle}>{stepDescription(step)}</Text>
       </HeaderStatic>
-      <View style={styles.sectionContent}>{renderStepContent()}</View>
+      <View style={styles.sectionContent}>{initializing ? <Text name="regular">Loading listing…</Text> : renderStepContent()}</View>
       <View style={styles.navButtons}>
         <Button variant="solid" style={[styles.navButton, styles.primaryButton]} disabled={saving || uploading} loading={saving} onPress={() => isLastStep ? void submitListing() : void continueToNextStep()}><Text style={styles.primaryText}>{saving ? 'Saving…' : isLastStep ? 'Submit listing' : 'Continue'}</Text></Button>
       </View>

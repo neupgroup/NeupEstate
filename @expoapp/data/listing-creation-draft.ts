@@ -33,6 +33,44 @@ export function resetListingCreationDraft(): ListingCreationDraft {
   return cloneDraft(listingCreationDraft);
 }
 
+// Populate the shared canvas draft from a listing returned by the listing API.
+export function hydrateListingCreationDraft(listing: Record<string, any>): ListingCreationDraft {
+  const next = cloneDraft(initialDraft);
+  const price = listing.price && typeof listing.price === 'object' ? listing.price : {};
+  const area = listing.area && typeof listing.area === 'object' ? listing.area.sqft ?? listing.area : listing.area;
+  const location = listing.location && typeof listing.location === 'object' ? listing.location : null;
+  const owners = Array.isArray(listing.owners) ? listing.owners : listing.owner ? [listing.owner] : [];
+  const roadAccess = Array.isArray(listing.roadAccess) ? listing.roadAccess[0] : listing.roadAccessDetails ?? {};
+  next.basics = {
+    purpose: String(listing.purpose ?? 'Sale'),
+    type: ['Commercial', 'Commercial Space', 'Shop Space'].includes(String(listing.category ?? listing.type)) ? 'Space' : String(listing.category ?? listing.type ?? 'House'),
+    nature: Array.isArray(listing.details?.types) ? listing.details.types : ['Residential'],
+  };
+  next.media = Array.isArray(listing.media) ? listing.media.map((item: any) => ({
+    type: String(item.type ?? 'image/jpeg'), meta: item.meta && typeof item.meta === 'object' ? item.meta : {}, resource: String(item.resource ?? item.url ?? ''), alt: String(item.alt ?? ''),
+  })).filter((item: any) => item.resource) : Array.isArray(listing.images) ? listing.images.map((url: string) => ({ type: 'image/jpeg', meta: {}, resource: url, alt: '' })) : [];
+  next.fields = {
+    ...next.fields,
+    title: String(listing.title ?? ''), description: String(listing.description ?? ''), subtype: String(listing.subType ?? ''),
+    area: area == null ? '' : String(area), landArea: String(listing.landDetails?.area?.sqft ?? listing.landDetails?.area ?? ''),
+    constructionStartDate: String(listing.buildStart ?? '').replace(/-/g, ''), constructionEndDate: String(listing.buildCompleted ?? '').replace(/-/g, ''),
+    bedrooms: String(listing.bedrooms ?? 0), bathrooms: String(listing.bathrooms ?? 0), floors: String(listing.floors ?? ''),
+    facing: String(listing.facing ?? ''), landFacing: String(listing.landDetails?.facing ?? ''), roadWidth: String(roadAccess.width ?? listing.roadAccess ?? ''),
+    roadType: String(roadAccess.type ?? 'Blacktop'), roadFacing: String(roadAccess.directionFromProperty ?? ''),
+    carParkingSpots: String(listing.carParkingSpots ?? 0), bikeParkingSpots: String(listing.bikeParkingSpots ?? 0),
+    kitchens: String(listing.kitchens ?? 0), livingRooms: String(listing.livingRooms ?? 0), diningRooms: String(listing.diningRooms ?? 0),
+    price: String(price.amount ?? listing.priceListed ?? ''), currency: String(price.currency ?? listing.priceCurrency ?? 'NPR'), priceBasis: String(price.basis ?? listing.priceBasis ?? 'total'),
+    features: Array.isArray(listing.features) ? listing.features.join(', ') : '',
+    monthlyEarnings: String(listing.earnings?.monthly ?? ''), yearlyEarnings: String(listing.earnings?.yearly ?? ''), earningsType: String(listing.earnings?.type ?? ''),
+    ownerClientId: String(owners[0]?.ownerClientId ?? ''), ownerName: String(owners[0]?.clientName ?? ''), ownerEmail: String(owners[0]?.clientEmail ?? ''), ownerPhone: String(owners[0]?.clientPhone ?? ''),
+    representativeAccountId: String(listing.representatives?.listingSubParty?.[0]?.accountId ?? ''),
+    isPrivate: String(Boolean(listing.isPrivate)), showMap: String(listing.showMap !== false), showOwnerInformation: String(listing.showOwnerInformation !== false),
+  };
+  next.location = location ? { id: String(location.id ?? listing.locationId ?? ''), title: String(location.title ?? ''), type: String(location.type ?? '') } : listing.locationId ? { id: String(listing.locationId), title: String(listing.locationText ?? ''), type: 'location' } : null;
+  next.slug = typeof listing.slug === 'string' ? listing.slug : null;
+  return next;
+}
+
 // Read a copy of the current in-progress listing creation values.
 export function getListingCreationDraft(): ListingCreationDraft {
   return cloneDraft(listingCreationDraft);

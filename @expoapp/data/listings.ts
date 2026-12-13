@@ -220,7 +220,7 @@ export async function submitListingEdit(slug: string, accountId: string, data: R
   const response = await requestListingApi({
     path: `/bridge/api.v1/listings/${encodeURIComponent(slug)}`,
     method: 'PATCH',
-    body: { accountId, data },
+    body: { mode: 'submitChanges', accountId, data },
   });
   const body = response.body as ListingResponse & { requestId?: string };
   if (!response.ok || body?.success === false || !body?.requestId) {

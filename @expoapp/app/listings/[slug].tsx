@@ -508,7 +508,7 @@ export default function PropertyDetails() {
   function openListingManagement(action: 'edit' | 'analytics') {
     const listingSlug = String(property?.slug ?? slug);
     if (action === 'edit') {
-      router.push({ pathname: '/listings/[slug]/edit', params: { slug: listingSlug } });
+      router.push({ pathname: '/listings/canvas', params: { slug: listingSlug } });
       return;
     }
     router.push({ pathname: '/listings/[slug]/analytics', params: { slug: listingSlug } });

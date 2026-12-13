@@ -36,13 +36,21 @@ import { NextRequest } from 'next/server';
 import { getListing } from '@/services/listings/single/get';
 import { getAuthenticatedAccount } from '@/services/auth/account';
 import { requireIdentity } from '@/services/listings/action-helpers';
-import { deleteListing } from '@/services/listings/review';
+import { deleteListing, requestListingChange } from '@/services/listings/review';
 import { saveStagedListingPayload, saveStagedListingSection } from '@/services/listings/create';
 import { parseListingSlugId } from '@/services/listings/slug';
 import { getListingLocationsById } from '@/services/listings/location-response';
+import { prisma } from '@neup/core/database/prisma';
 
 export const dynamic = 'force-dynamic';
 type Context = { params: Promise<{ slug: string }> };
+
+// Resolve an ID-only edit reference to the canonical slug--id value used internally.
+async function resolveListingReference(reference: string): Promise<string> {
+  if (parseListingSlugId(reference) || !/^[0-9a-f-]{36}$/i.test(reference)) return reference;
+  const listing = await prisma.listing.findUnique({ where: { id: reference }, select: { id: true, slug: true } });
+  return listing ? `${listing.slug || listing.id}--${listing.id}` : reference;
+}
 
 // Split the include expression into its top-level selections.
 function splitInclude(value: string): string[] {
@@ -161,7 +169,7 @@ function readListingCode(request: NextRequest): string | undefined {
 ::end */
 const getHandler = async (req: NextRequest, context: Context) => {
   try {
-    const slug = (await context.params).slug;
+    const slug = await resolveListingReference((await context.params).slug);
     const parsedSlug = parseListingSlugId(slug);
     const propertyCode = readListingCode(req);
     const includeParam = req.nextUrl.searchParams.get('include') ?? req.nextUrl.searchParams.get('fields');
@@ -207,7 +215,6 @@ const getHandler = async (req: NextRequest, context: Context) => {
     delete propertyFields.documents;
     delete propertyFields.representatives;
     delete propertyFields.changeLog;
-    delete propertyFields.details;
     delete propertyFields.area;
     delete propertyFields.facing;
     delete propertyFields.roadAccess;
@@ -255,9 +262,17 @@ const patchHandler = async (req: NextRequest, context: Context) => {
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
       return Response.json({ success: false, error: { code: 'invalid_payload', description: 'Request body must be an object.' } }, { status: 400 });
     }
-    const slug = (await context.params).slug;
+    const slug = await resolveListingReference((await context.params).slug);
     const accountId = authResult.account.aid;
     const record = body as Record<string, unknown>;
+    if (record.mode === 'submitChanges') {
+      const data = record.data;
+      if (!data || typeof data !== 'object' || Array.isArray(data)) {
+        return Response.json({ success: false, error: { code: 'invalid_payload', description: 'Change data must be an object.' } }, { status: 400 });
+      }
+      const result = await requestListingChange({ slug, accountId, data: data as Record<string, unknown> });
+      return Response.json({ success: true, requestId: result.requestId });
+    }
     const sectionKey = typeof record.key === 'string' ? record.key : typeof record.section === 'string' ? record.section : null;
     const sectionPayload = record.payload ?? record.data;
     const result = sectionKey

@@ -38,7 +38,7 @@ export default function Post() {
       <Text name="postHeading">What would you like to post?</Text>
       <Text name="postSubtitle" style={styles.subtitle}>Share a property, tell us what you’re looking for, or earn from a lead.</Text>
     </HeaderStatic>
-    <View style={styles.cards}><PostCard icon="home" title="Post Property" description="List a home, land, or commercial property for sale or rent." first onPress={() => router.push('/listings/new')} /><PostCard icon="search" title="Post Requirement" description="Tell us what you’re looking for and find the right property." /><PostCard icon="referrer" title="Post a Lead" description="Earn royalties from your leads that sell or buy." accent last onPress={() => router.push('/referrals/create')} /></View>
+    <View style={styles.cards}><PostCard icon="home" title="Post Property" description="List a home, land, or commercial property for sale or rent." first onPress={() => router.push('/listings/canvas')} /><PostCard icon="search" title="Post Requirement" description="Tell us what you’re looking for and find the right property." /><PostCard icon="referrer" title="Post a Lead" description="Earn royalties from your leads that sell or buy." accent last onPress={() => router.push('/referrals/create')} /></View>
   </Animated.ScrollView></View>;
 }
 

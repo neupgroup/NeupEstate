@@ -47,12 +47,10 @@ export default function RootLayout() {
               <Stack.Screen name="onboarding" />
               <Stack.Screen name="assist/message" options={{ headerShown: false }} />
               <Stack.Screen name="listings/[slug]" options={{ headerShown: false }} />
-              <Stack.Screen name="listings/[slug]/edit" options={{ headerShown: false }} />
               <Stack.Screen name="listings/[slug]/analytics" options={{ headerShown: false }} />
               <Stack.Screen name="listings/[slug]/gallery" options={{ headerShown: false }} />
               <Stack.Screen name="listings/[slug]/viewer" options={{ headerShown: false, presentation: 'fullScreenModal', animation: 'fade' }} />
-              <Stack.Screen name="listings/new" options={{ headerShown: false }} />
-              <Stack.Screen name="listings/new/[step]" options={{ headerShown: false }} />
+              <Stack.Screen name="listings/canvas" options={{ headerShown: false }} />
             </Stack>
           </AuthSessionProvider>
         </NumberingSystemProvider>
