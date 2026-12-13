@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useFormContext, useFormState } from "react-hook-form";
-import { ChevronRight, Triangle } from "lucide-react";
+import { Triangle } from "lucide-react";
 import { cn } from "@neup/core/utils";
 
 type SystemKey = "aana" | "kattha" | "feet" | "meter";
@@ -10,10 +10,10 @@ type SubUnit = { key: string; label: string; steps: number[] };
 type System = { key: SystemKey; label: string; units: SubUnit[] };
 
 const SYSTEMS: System[] = [
-  { key: "aana", label: "Aana System", units: [{ key: "ropani", label: "Ropani", steps: [1] }, { key: "aana", label: "Aana", steps: [1] }, { key: "paisa", label: "Paisa", steps: [1] }, { key: "daam", label: "Daam", steps: [1] }] },
-  { key: "kattha", label: "Kattha System", units: [{ key: "bigha", label: "Bigha", steps: [1] }, { key: "kattha", label: "Kattha", steps: [1] }, { key: "dhur", label: "Dhur", steps: [1] }] },
-  { key: "feet", label: "Feet System", units: [{ key: "sqft", label: "Sq Ft", steps: [1, 10, 100] }] },
-  { key: "meter", label: "Meter System", units: [{ key: "sqm", label: "Sq Meter", steps: [1, 10, 100] }] },
+  { key: "aana", label: "Aana System", units: [{ key: "daam", label: "Daam", steps: [1] }, { key: "paisa", label: "Paisa", steps: [1] }, { key: "aana", label: "Aana", steps: [1] }, { key: "ropani", label: "Ropani", steps: [1] }] },
+  { key: "kattha", label: "Kattha System", units: [{ key: "dhur", label: "Dhur", steps: [1] }, { key: "kattha", label: "Kattha", steps: [1] }, { key: "bigha", label: "Bigha", steps: [1] }] },
+  { key: "feet", label: "Feet System", units: [{ key: "sqft", label: "Ft²", steps: [100, 500] }] },
+  { key: "meter", label: "Meter System", units: [{ key: "sqm", label: "m²", steps: [100, 500] }] },
 ];
 
 const SYSTEM_KEYS: Record<SystemKey, string[]> = {
@@ -170,6 +170,15 @@ function parseTextForSystem(text: string, system: SystemKey): Record<string, num
   return out;
 }
 
+// Validate a complete value in the active system before writing it to the form.
+function isValidAreaText(text: string, system: SystemKey): boolean {
+  const value = text.trim();
+  if (!value) return true;
+  if (system === "aana") return /^\d+(?:\.\d+)?-\d+(?:\.\d+)?-\d+(?:\.\d+)?-\d+(?:\.\d+)?$/.test(value);
+  if (system === "kattha") return /^\d+(?:\.\d+)?-\d+(?:\.\d+)?-\d+(?:\.\d+)?$/.test(value);
+  return /^\d+(?:\.\d+)?$/.test(value);
+}
+
 function hasExplicitSystemHint(text: string): boolean {
   const lower = text.toLowerCase();
   return /(ropani|aana|ana|anna|annaa|aannaa|paisa|daam|bigha|kattha|dhur|sqft|sq\s*ft|sqm|sq\s*m)/i.test(lower);
@@ -206,9 +215,16 @@ function formatEmptyValue(system: SystemKey): string {
   }
 }
 
+function formatKatthaCompact(vals: Record<string, number>): string {
+  return ["bigha", "kattha", "dhur"].map((unit) => String(Number(vals[unit]) || 0)).join("-");
+}
+
 function getDisplayText(vals: Record<string, number>, system: SystemKey, focused: boolean) {
   const sqm = toSqm(vals);
   if (focused) {
+    if (system === "kattha") return formatKatthaCompact(fromSqm(sqm, system));
+    if (system === "feet") return String(Number(fromSqm(sqm, system).sqft ?? 0));
+    if (system === "meter") return String(Number(fromSqm(sqm, system).sqm ?? 0));
     return sqm > 0 ? formatCompactText(fromSqm(sqm, system), system) : formatCompactText(fromSqm(0, system), system);
   }
   return sqm > 0 ? formatText(fromSqm(sqm, system), system) : formatEmptyValue(system);
@@ -228,6 +244,8 @@ export function AreaInput({ label = "Total Area", name = "area", className, note
   const [systemTouched, setSystemTouched] = useState(false);
   const [text, setText] = useState("");
   const [isFocused, setIsFocused] = useState(false);
+  const [hasInvalidValue, setHasInvalidValue] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
   const canonicalSqm = useRef(0);
   const initialised = useRef(false);
   const displayedSystem = useRef<SystemKey>("aana");
@@ -276,7 +294,7 @@ export function AreaInput({ label = "Total Area", name = "area", className, note
 
     return system.units.map((unit) => ({
       ...unit,
-      visibleSteps: unit.steps.filter((step) => hasUnitOrBigger(unit.key, step)),
+      visibleSteps: unit.steps.filter((step) => toSqm(visibleVals) >= (TO_SQM[unit.key] ?? 0) * step),
     }));
   }, [system.key, system.units, visibleVals]);
   const hint = useMemo(() => {
@@ -325,6 +343,12 @@ export function AreaInput({ label = "Total Area", name = "area", className, note
   }
 
   function onBlur() {
+    setIsFocused(false);
+    if (!isValidAreaText(text, activeSystem)) {
+      setHasInvalidValue(true);
+      return;
+    }
+    setHasInvalidValue(false);
     if (!text.trim()) {
       for (const u of ALL_UNITS) setValue(`${name}.${u}` as any, undefined, { shouldDirty: true, shouldValidate: true });
       setText(formatEmptyValue(activeSystem));
@@ -336,23 +360,29 @@ export function AreaInput({ label = "Total Area", name = "area", className, note
   }
 
   function onFocus() {
+    if (hasInvalidValue) return;
     setIsFocused(true);
     setText(getDisplayText(currentVals, activeSystem, true));
   }
 
   function switchSystem(next: SystemKey) {
+    inputRef.current?.blur();
+    setIsFocused(false);
     const sqm = toSqm(currentVals);
     setActiveSystem(next);
     setSystemTouched(true);
     canonicalSqm.current = sqm;
+    displayedSystem.current = next;
 
     for (const u of ALL_UNITS) setValue(`${name}.${u}` as any, undefined, { shouldDirty: true, shouldValidate: true });
     const converted = fromSqm(sqm, next);
     for (const [u, v] of Object.entries(converted)) setValue(`${name}.${u}` as any, v > 0 ? v : undefined, { shouldDirty: true, shouldValidate: true });
-    setText(getDisplayText(converted, next, isFocused));
+    setText(getDisplayText(converted, next, false));
   }
 
   function nudge(unit: string, delta: number) {
+    inputRef.current?.blur();
+    setIsFocused(false);
     const parsed = parseTextForSystem(text, activeSystem);
     const basis = toSqm(parsed) > 0 ? parsed : fromSqm(toSqm(currentVals), activeSystem);
     const nextSqm = Math.max(0, toSqm(basis) + delta * (TO_SQM[unit] ?? 0));
@@ -360,7 +390,8 @@ export function AreaInput({ label = "Total Area", name = "area", className, note
     setActiveSystem(activeSystem);
     setSystemTouched(true);
     canonicalSqm.current = nextSqm;
-    setText(getDisplayText(converted, activeSystem, isFocused));
+    displayedSystem.current = activeSystem;
+    setText(getDisplayText(converted, activeSystem, false));
     for (const u of ALL_UNITS) setValue(`${name}.${u}` as any, undefined, { shouldDirty: true, shouldValidate: true });
     for (const [u, v] of Object.entries(converted)) setValue(`${name}.${u}` as any, v > 0 ? v : undefined, { shouldDirty: true, shouldValidate: true });
   }
@@ -381,41 +412,38 @@ export function AreaInput({ label = "Total Area", name = "area", className, note
             }}
             className="text-xs text-muted-foreground hover:text-foreground"
           >
-            ({system.label}) <ChevronRight className="inline h-3 w-3" />
+            ({system.label})
           </button>
         </div>
 
         {note && <p className="text-xs text-muted-foreground">{note}</p>}
 
-        <input
-          type="text"
-          value={text}
-          onChange={(e) => {
-            setText(e.target.value.toLowerCase());
-            setSystemTouched(true);
-          }}
-          onFocus={onFocus}
-          onBlur={onBlur}
-          placeholder={isFocused ? hint : ""}
-          className={cn("w-full rounded-xl border bg-background px-3 py-2 text-sm outline-none text-foreground", errorMessage && "border-destructive")}
-        />
+        <div className="relative">
+          <input
+            ref={inputRef}
+            type="text"
+            value={text}
+            onChange={(e) => {
+              setText(e.target.value.toLowerCase());
+              setHasInvalidValue(false);
+              setSystemTouched(true);
+            }}
+            onFocus={onFocus}
+            onBlur={onBlur}
+            placeholder={isFocused ? hint : ""}
+            className={cn("w-full rounded-xl border bg-background px-3 py-2 pr-14 text-sm outline-none text-foreground transition-shadow focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/25", (errorMessage || hasInvalidValue) && "border-destructive focus-visible:ring-destructive/20")}
+          />
+          {hasInvalidValue && <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => { setHasInvalidValue(false); setText(getDisplayText(currentVals, activeSystem, false)); }} className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md bg-destructive/10 px-2 py-1 text-xs font-semibold text-destructive">Undo</button>}
+        </div>
       </div>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="-mx-1 mb-2 flex max-w-full touch-pan-x snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain whitespace-nowrap px-1 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {visibleUnits.map((unit) => (
-          <div key={unit.key} className="flex flex-wrap items-center gap-2">
-            {unit.steps.map((step) => (
-              <button key={`+${unit.key}-${step}`} type="button" onClick={() => nudge(unit.key, step)} className="rounded-full border border-border bg-muted px-3 py-1 text-xs font-medium text-foreground hover:border-foreground hover:text-foreground">
-                + {step} {unit.label}
-              </button>
-            ))}
-            {unit.visibleSteps.map((step) => (
-              <button key={`-${unit.key}-${step}`} type="button" onClick={() => nudge(unit.key, -step)} className="rounded-full border border-border bg-muted px-3 py-1 text-xs font-medium text-foreground hover:border-foreground hover:text-foreground">
-                - {step} {unit.label}
-              </button>
-            ))}
-          </div>
+          <button key={`add-${unit.key}`} type="button" onClick={() => nudge(unit.key, unit.steps[0])} className="shrink-0 snap-start rounded-full border border-border bg-muted px-2 py-0 text-xs font-medium leading-4 text-foreground transition-colors hover:border-primary hover:bg-primary/10 hover:text-foreground active:bg-primary/20">+ {unit.steps[0]} {unit.label}</button>
         ))}
+        {visibleUnits.map((unit) => unit.visibleSteps.map((step) => (
+          <button key={`subtract-${unit.key}-${step}`} type="button" onClick={() => nudge(unit.key, -step)} className="shrink-0 snap-start rounded-full border border-border bg-muted px-2 py-0 text-xs font-medium leading-4 text-foreground transition-colors hover:border-primary hover:bg-primary/10 hover:text-foreground active:bg-primary/20">- {step} {unit.label}</button>
+        )))}
       </div>
 
       {errorMessage && <p className="text-sm font-medium text-destructive">{errorMessage}</p>}

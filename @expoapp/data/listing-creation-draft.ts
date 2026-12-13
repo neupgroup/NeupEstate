@@ -16,6 +16,7 @@ const initialDraft: ListingCreationDraft = {
   media: [],
   fields: {
     title: '', description: '', subtype: '', area: '', landArea: '', constructionStartDate: '', constructionStartType: 'YYYY', constructionEndDate: '', constructionEndType: 'YYYYMMDD', bedrooms: '0', bathrooms: '0', floors: '',
+    areaSystem: 'feet', landAreaSystem: 'feet',
     facing: '', landFacing: '', roadWidth: '', roadType: 'Blacktop', roadFacing: '', carParkingSpots: '0',
     bikeParkingSpots: '0', kitchens: '0', livingRooms: '0', diningRooms: '0', price: '', isNegotiable: 'false', negotiablePrice: '', priceBasis: 'total', currency: 'NPR',
     features: '', earningsType: '', monthlyEarnings: '', yearlyEarnings: '', ownerClientId: '', ownerName: '', ownerEmail: '', ownerPhone: '', representativeAccountId: '', documentName: '', documentUrl: '', isPrivate: 'false', showMap: 'true', showOwnerInformation: 'true',
@@ -39,7 +40,8 @@ export function resetListingCreationDraft(): ListingCreationDraft {
 export function hydrateListingCreationDraft(listing: Record<string, any>): ListingCreationDraft {
   const next = cloneDraft(initialDraft);
   const price = listing.price && typeof listing.price === 'object' ? listing.price : {};
-  const area = listing.area && typeof listing.area === 'object' ? listing.area.sqft ?? listing.area : listing.area;
+  const area = areaValueInSquareMeters(listing.area);
+  const landArea = areaValueInSquareMeters(listing.landDetails?.area);
   const location = listing.location && typeof listing.location === 'object' ? listing.location : null;
   const owners = Array.isArray(listing.owners) ? listing.owners : listing.owner ? [listing.owner] : [];
   const roadRows = Array.isArray(listing.roadAccess) && listing.roadAccess.length
@@ -56,7 +58,7 @@ export function hydrateListingCreationDraft(listing: Record<string, any>): Listi
   next.fields = {
     ...next.fields,
     title: String(listing.title ?? ''), description: String(listing.description ?? ''), subtype: String(listing.subType ?? ''),
-    area: area == null ? '' : String(area), landArea: String(listing.landDetails?.area?.sqft ?? listing.landDetails?.area ?? ''),
+    area: area == null ? '' : String(area), landArea: landArea == null ? '' : String(landArea),
     constructionStartDate: String(listing.buildStart ?? '').replace(/-/g, ''), constructionEndDate: String(listing.buildCompleted ?? '').replace(/-/g, ''),
     bedrooms: String(listing.bedrooms ?? 0), bathrooms: String(listing.bathrooms ?? 0), floors: String(listing.floors ?? ''),
     facing: String(listing.facing ?? ''), landFacing: String(listing.landDetails?.facing ?? ''), roadWidth: '',
@@ -74,6 +76,16 @@ export function hydrateListingCreationDraft(listing: Record<string, any>): Listi
   next.roads = roadRows.map((row: any) => ({ width: row?.width == null ? '' : String(row.width), type: String(row?.type ?? 'Blacktop'), directionFromProperty: String(row?.directionFromProperty ?? '') }));
   next.slug = typeof listing.slug === 'string' ? listing.slug : null;
   return next;
+}
+
+// Normalize an API area value into the canvas square-metre value.
+function areaValueInSquareMeters(value: unknown): number | null {
+  if (typeof value === 'number' && Number.isFinite(value)) return value;
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const area = value as Record<string, unknown>;
+  if (typeof area.sqm === 'number' && Number.isFinite(area.sqm)) return area.sqm;
+  if (typeof area.sqft === 'number' && Number.isFinite(area.sqft)) return area.sqft * 0.092903;
+  return null;
 }
 
 // Read a copy of the current in-progress listing creation values.

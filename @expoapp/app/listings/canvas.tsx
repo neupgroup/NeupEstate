@@ -205,7 +205,7 @@ export default function ListingCreationStepPage() {
     const landArea = numeric('landArea');
     const isLandFamily = ['Land', 'House'].includes(draft.basics.type);
     const landDetails = isLandFamily
-      ? { ...(landArea !== undefined ? { area: { sqft: landArea } } : draft.basics.type === 'Land' && area !== undefined ? { area: { sqft: area } } : {}), facing: draft.fields.landFacing && draft.fields.landFacing !== 'None' ? draft.fields.landFacing : null }
+      ? { ...(landArea !== undefined ? { area: { sqm: landArea } } : draft.basics.type === 'Land' && area !== undefined ? { area: { sqm: area } } : {}), facing: draft.fields.landFacing && draft.fields.landFacing !== 'None' ? draft.fields.landFacing : null }
       : undefined;
     const constructionStart = numeric('constructionStartDate');
     const constructionEnd = draft.fields.constructionEndDate.trim();
@@ -214,7 +214,7 @@ export default function ListingCreationStepPage() {
       basics: draft.basics,
       media: draft.media,
       specifics: {
-        ...(area !== undefined ? { area: { sqft: area } } : {}),
+        ...(area !== undefined ? { area: { sqm: area } } : {}),
         ...(draft.fields.facing ? { facing: draft.fields.facing } : {}),
         ...(landDetails ? { landDetails } : {}),
         ...(draft.basics.type === 'Apartment' ? { apartmentDetails: { onFloor: numeric('floors') } } : {}),
@@ -337,11 +337,11 @@ export default function ListingCreationStepPage() {
     if (currentStep === 'photos') return { media: draft.media };
     if (currentStep === 'details') return {
       subType: draft.fields.subtype || undefined,
-      area: numeric('area') !== undefined ? { sqft: numeric('area') } : undefined,
+      area: numeric('area') !== undefined ? { sqm: numeric('area') } : undefined,
       facing: draft.fields.facing || undefined,
       floors: numeric('floors'),
       landDetails: ['Land', 'House'].includes(draft.basics.type)
-        ? { ...(numeric('landArea') !== undefined ? { area: { sqft: numeric('landArea') } } : {}), facing: draft.fields.landFacing && draft.fields.landFacing !== 'None' ? draft.fields.landFacing : undefined }
+        ? { ...(numeric('landArea') !== undefined ? { area: { sqm: numeric('landArea') } } : {}), facing: draft.fields.landFacing && draft.fields.landFacing !== 'None' ? draft.fields.landFacing : undefined }
         : undefined,
       apartmentDetails: draft.basics.type === 'Apartment' ? { onFloor: numeric('floors') } : undefined,
     };
