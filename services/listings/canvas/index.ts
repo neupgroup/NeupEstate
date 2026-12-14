@@ -21,7 +21,7 @@ import { approveMediaUpdate, getCoverImage, getCoverMedia, listMedia, rejectMedi
 import { requestUpdateOwners, saveOwner } from './_owner';
 import { approvePricingUpdate, getPricing, rejectPricingUpdate, requestPricingUpdate, savePricing } from './_pricing';
 import { approvePublishingUpdate, rejectPublishingUpdate, requestPublishingUpdate, savePublishing } from './_publishing';
-import { saveRepresentative } from './_representative';
+import { requestRepresentativeUpdate, saveRepresentative } from './_representative';
 import {
   approveAddRoadAccess,
   approveDropRoadAccess,
@@ -185,7 +185,7 @@ export async function saveCanvasSection(
     case 'publishing':
       return requestPublishingUpdate(context, input);
     case 'representative':
-      return saveRepresentative(context, input);
+      return requestRepresentativeUpdate(context, input);
     case 'location':
       return requestLocationUpdate(context, input);
     case 'pricing':

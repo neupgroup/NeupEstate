@@ -10,6 +10,7 @@ import { mapPurposeToEnum, mapTypeToEnum } from '@/inapp/database/adapters';
 import { resolveListingCreateContext } from '@/services/listings/create/context';
 import { cleanPricing, firstPositivePrice, formatLocationString, normalizeOwnerEntries } from '@/services/listings/action-helpers';
 import { saveBasics } from './_basics';
+import { saveRepresentative } from './_representative';
 
 // Create a listing row with only its required purpose value.
 export async function createListingEntry(input: { purpose: unknown }) {
@@ -85,7 +86,7 @@ export async function createListing(
   return listing.id;
 }
 
-// Create a draft listing row, assign its representatives, and persist its first form snapshot.
+// Create a draft listing row, persist its first snapshot, and assign initial representatives.
 export async function createListingDraft(input: {
   ownerId: string;
   formData: Record<string, unknown>;
@@ -100,6 +101,7 @@ export async function createListingDraft(input: {
     data: { slug: listing.id },
   });
   await saveListingCreationDraft(listing.id, input.formData, input.ownerId);
+  await saveRepresentative({ listingId: listing.id, accountId: input.ownerId }, input.formData.representatives);
 
   return listing;
 }
@@ -237,7 +239,10 @@ export async function submitListingCreation(
     workingProfileType: postingContext.profileType,
   };
   const listing = existingDraft ?? await createListingDraft({ ownerId: postingContext.ownedById, formData: data });
-  if (existingDraft) await saveListingCreationDraft(existingDraft.id, data, actorId);
+  if (existingDraft) {
+    await saveListingCreationDraft(existingDraft.id, data, actorId);
+    await saveRepresentative({ listingId: existingDraft.id, accountId: postingContext.ownedById }, (data as Record<string, unknown>).representatives);
+  }
 
   const existingReviewRequest = existingDraft ? existingCreationLog : null;
   const reviewRequest = await prisma.$transaction(async (transaction) => {

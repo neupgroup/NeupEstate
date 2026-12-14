@@ -145,7 +145,15 @@ export async function reviewListingChangeAction(input: ReviewListingChangeInput)
         if (requestData[field] !== undefined) picked[field] = requestData[field];
         return picked;
       }, {});
-      await updateListingWithExtractedData(request.propertyId, data as any);
+      const listingData = { ...data };
+      const hasRepresentativeChange = Object.prototype.hasOwnProperty.call(listingData, 'representatives');
+      delete listingData.representatives;
+      if (Object.keys(listingData).length) {
+        await updateListingWithExtractedData(request.propertyId, listingData as any);
+      }
+      if (hasRepresentativeChange) {
+        await approveRepresentativeUpdate(request.propertyId, { representatives: data.representatives });
+      }
       await approveListing(request.propertyId);
       await createListingLog({ propertyId: request.propertyId, requestedBy, approvedBy: accountId, approvedOn: new Date(), data: acceptedData });
       await prisma.listingChange.update({ where: { id: request.id }, data: { isApproved: true, modifiedOn: new Date() } });

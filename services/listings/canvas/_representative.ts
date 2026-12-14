@@ -1,6 +1,7 @@
 import { prisma } from '@neup/core/database/prisma';
 import type { Prisma } from '@/prisma/client';
 import type { CanvasContext } from './_shared';
+import { requestListingChange } from '@/services/listings/review';
 
 type Role = 'listingOwner' | 'listingParty' | 'listingSubParty' | 'propertyOwner';
 type Representative = {
@@ -97,7 +98,7 @@ function validateRepresentativeCounts(representatives: Representative[]) {
   }
 }
 
-// Validate representative roles and save them on the pending creation change.
+// Validate representative roles, save the assignments on the draft, and include them in its creation change.
 export async function saveRepresentative(context: CanvasContext, input: unknown) {
   const representatives = addDefaultRepresentatives(context, parseRepresentatives(input));
   validateRepresentativeCounts(representatives);
@@ -109,15 +110,40 @@ export async function saveRepresentative(context: CanvasContext, input: unknown)
   });
   if (!change) throw Object.assign(new Error('Pending listing creation change was not found.'), { code: 'change_not_found', status: 404 });
   const data = change.data && typeof change.data === 'object' && !Array.isArray(change.data) ? change.data as Record<string, unknown> : {};
-  await prisma.listingChange.update({
-    where: { id: change.id },
-    data: { data: { ...data, representatives } as Prisma.InputJsonValue, modifiedOn: new Date() },
+  await prisma.$transaction(async (transaction) => {
+    await transaction.listingsRepresentatives.deleteMany({
+      where: { listingId: context.listingId, role: { in: allRepresentativeRoles } },
+    });
+    await transaction.listingsRepresentatives.createMany({
+      data: representatives.map((representative) => ({
+        listingId: context.listingId,
+        representativeId: representative.accountId,
+        role: representative.role,
+        status: null,
+      })),
+    });
+    await transaction.listingChange.update({
+      where: { id: change.id },
+      data: { data: { ...data, representatives } as Prisma.InputJsonValue, modifiedOn: new Date() },
+    });
   });
 
   return {
     listingId: context.listingId,
     representatives,
   };
+}
+
+// Store representative edits to an existing approved listing as a reviewable change request.
+export async function requestRepresentativeUpdate(context: CanvasContext, input: unknown) {
+  const representatives = addDefaultRepresentatives(context, parseRepresentatives(input));
+  validateRepresentativeCounts(representatives);
+  await validateRepresentativeAccounts(representatives);
+  return requestListingChange({
+    slug: context.listingId,
+    accountId: context.accountId,
+    data: { representatives },
+  });
 }
 
 type DraftRepresentativeRole = 'listingOwner' | 'listingParty';
@@ -158,7 +184,7 @@ export async function approveRepresentativeDrop(
   });
 }
 
-// Update the draft's owner and party assignments from the saved creation form.
+// Apply approved representative assignments from the change request.
 export async function approveRepresentativeUpdate(
   listingId: string,
   formData: Record<string, unknown>,
@@ -166,9 +192,9 @@ export async function approveRepresentativeUpdate(
   const listingOwnerId = getDraftListingOwnerId(formData);
   const listingPartyId = getDraftListingPartyId(formData, listingOwnerId);
   const defaults = [
-    ...(listingOwnerId ? [{ representativeId: listingOwnerId, role: 'listingOwner' as const }] : []),
+    ...(listingOwnerId ? [{ accountId: listingOwnerId, role: 'listingOwner' as const }] : []),
     ...(listingOwnerId && listingPartyId
-      ? [{ representativeId: listingPartyId, role: 'listingParty' as const }]
+      ? [{ accountId: listingPartyId, role: 'listingParty' as const }]
       : []),
   ];
   const submitted = Array.isArray(formData.representatives)
@@ -180,7 +206,7 @@ export async function approveRepresentativeUpdate(
   }
 
   for (const representative of representatives) {
-    await validateRepresentativeAccount(representative.representativeId);
+    await validateRepresentativeAccount(representative.accountId);
   }
 
   return prisma.$transaction(async (transaction) => {
@@ -192,7 +218,8 @@ export async function approveRepresentativeUpdate(
       await transaction.listingsRepresentatives.createMany({
         data: representatives.map((representative) => ({
           listingId,
-          ...representative,
+          representativeId: representative.accountId,
+          role: representative.role,
           status: null,
         })),
       });
