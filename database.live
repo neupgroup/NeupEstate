@@ -427,7 +427,7 @@ Fields:
 > listing_id: uuid NOT NULL, references listings.id ON DELETE RESTRICT ON UPDATE CASCADE;
 > data: jsonb NOT NULL;
 > requested_by: text, references accounts.id ON DELETE SET NULL;
-> status: enum(default_creation, creation_draft, creation_pending, creating, changing, deleting, approved, accepted, rejected) NOT NULL;
+> status: enum(initialized, creation_draft, creation_pending, creating, changing, deleting, approved, accepted, rejected) NOT NULL;
 > requested_on: timestamp(3) NOT NULL, default: CURRENT_TIMESTAMP;
 > responded_on: timestamp(3);
 > responded_by: text, references accounts.id ON DELETE SET NULL;

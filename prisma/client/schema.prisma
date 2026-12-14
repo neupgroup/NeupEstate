@@ -62,7 +62,7 @@ enum PropertyRepresentativeRole {
 }
 
 enum ListingLogStatus {
-  default_creation
+  initialized
   creation_draft
   creation_pending
   creating

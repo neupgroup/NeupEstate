@@ -374,7 +374,7 @@ export type PropertyRepresentativeRole = (typeof PropertyRepresentativeRole)[key
 
 
 export const ListingLogStatus: {
-  default_creation: 'default_creation',
+  initialized: 'initialized',
   creation_draft: 'creation_draft',
   creation_pending: 'creation_pending',
   creating: 'creating',

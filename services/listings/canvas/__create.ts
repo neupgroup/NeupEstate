@@ -71,7 +71,7 @@ export async function createListing(
       data: {
         propertyId: listing.id,
         accountId: partyId,
-        status: 'default_creation',
+        status: 'initialized',
         isApproved: null,
         data: { purpose, type, nature },
       },
@@ -133,7 +133,7 @@ async function createDefaultCreationLog(listingId: string, ownerId: string, form
     data: {
       propertyId: listingId,
       accountId: ownerId,
-      status: 'default_creation',
+      status: 'initialized',
       isApproved: null,
       data: jsonValue({ purpose: formData.purpose, type: category, nature }),
     },
