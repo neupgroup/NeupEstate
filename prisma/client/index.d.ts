@@ -348,7 +348,8 @@ export const PropertyStatus: {
   AWAITING_DELETION: 'AWAITING_DELETION',
   PENDING: 'PENDING',
   ACTIVE: 'ACTIVE',
-  SOLD: 'SOLD'
+  SOLD: 'SOLD',
+  deleted: 'deleted'
 };
 
 export type PropertyStatus = (typeof PropertyStatus)[keyof typeof PropertyStatus]
@@ -6186,9 +6187,7 @@ export namespace Prisma {
     intelligenceMappings: number
     intelligenceAlerts: number
     propertyChanges: number
-    createdListingChanges: number
-    propertyChangesForProfile: number
-    propertyChangesByWorkingProfile: number
+    listingChangesForOwner: number
     listingRepresentatives: number
     collectionAccessRecords: number
     requirements: number
@@ -6203,9 +6202,7 @@ export namespace Prisma {
     intelligenceMappings?: boolean | AccountCountOutputTypeCountIntelligenceMappingsArgs
     intelligenceAlerts?: boolean | AccountCountOutputTypeCountIntelligenceAlertsArgs
     propertyChanges?: boolean | AccountCountOutputTypeCountPropertyChangesArgs
-    createdListingChanges?: boolean | AccountCountOutputTypeCountCreatedListingChangesArgs
-    propertyChangesForProfile?: boolean | AccountCountOutputTypeCountPropertyChangesForProfileArgs
-    propertyChangesByWorkingProfile?: boolean | AccountCountOutputTypeCountPropertyChangesByWorkingProfileArgs
+    listingChangesForOwner?: boolean | AccountCountOutputTypeCountListingChangesForOwnerArgs
     listingRepresentatives?: boolean | AccountCountOutputTypeCountListingRepresentativesArgs
     collectionAccessRecords?: boolean | AccountCountOutputTypeCountCollectionAccessRecordsArgs
     requirements?: boolean | AccountCountOutputTypeCountRequirementsArgs
@@ -6281,21 +6278,7 @@ export namespace Prisma {
   /**
    * AccountCountOutputType without action
    */
-  export type AccountCountOutputTypeCountCreatedListingChangesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: ListingChangeWhereInput
-  }
-
-  /**
-   * AccountCountOutputType without action
-   */
-  export type AccountCountOutputTypeCountPropertyChangesForProfileArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: ListingChangeWhereInput
-  }
-
-  /**
-   * AccountCountOutputType without action
-   */
-  export type AccountCountOutputTypeCountPropertyChangesByWorkingProfileArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type AccountCountOutputTypeCountListingChangesForOwnerArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: ListingChangeWhereInput
   }
 
@@ -8296,9 +8279,7 @@ export namespace Prisma {
     intelligenceMappings?: boolean | Account$intelligenceMappingsArgs<ExtArgs>
     intelligenceAlerts?: boolean | Account$intelligenceAlertsArgs<ExtArgs>
     propertyChanges?: boolean | Account$propertyChangesArgs<ExtArgs>
-    createdListingChanges?: boolean | Account$createdListingChangesArgs<ExtArgs>
-    propertyChangesForProfile?: boolean | Account$propertyChangesForProfileArgs<ExtArgs>
-    propertyChangesByWorkingProfile?: boolean | Account$propertyChangesByWorkingProfileArgs<ExtArgs>
+    listingChangesForOwner?: boolean | Account$listingChangesForOwnerArgs<ExtArgs>
     listingRepresentatives?: boolean | Account$listingRepresentativesArgs<ExtArgs>
     collectionAccessRecords?: boolean | Account$collectionAccessRecordsArgs<ExtArgs>
     requirements?: boolean | Account$requirementsArgs<ExtArgs>
@@ -8360,9 +8341,7 @@ export namespace Prisma {
     intelligenceMappings?: boolean | Account$intelligenceMappingsArgs<ExtArgs>
     intelligenceAlerts?: boolean | Account$intelligenceAlertsArgs<ExtArgs>
     propertyChanges?: boolean | Account$propertyChangesArgs<ExtArgs>
-    createdListingChanges?: boolean | Account$createdListingChangesArgs<ExtArgs>
-    propertyChangesForProfile?: boolean | Account$propertyChangesForProfileArgs<ExtArgs>
-    propertyChangesByWorkingProfile?: boolean | Account$propertyChangesByWorkingProfileArgs<ExtArgs>
+    listingChangesForOwner?: boolean | Account$listingChangesForOwnerArgs<ExtArgs>
     listingRepresentatives?: boolean | Account$listingRepresentativesArgs<ExtArgs>
     collectionAccessRecords?: boolean | Account$collectionAccessRecordsArgs<ExtArgs>
     requirements?: boolean | Account$requirementsArgs<ExtArgs>
@@ -8387,9 +8366,7 @@ export namespace Prisma {
       intelligenceMappings: Prisma.$IntelligenceMappingPayload<ExtArgs>[]
       intelligenceAlerts: Prisma.$IntelligenceAlertPayload<ExtArgs>[]
       propertyChanges: Prisma.$ListingChangePayload<ExtArgs>[]
-      createdListingChanges: Prisma.$ListingChangePayload<ExtArgs>[]
-      propertyChangesForProfile: Prisma.$ListingChangePayload<ExtArgs>[]
-      propertyChangesByWorkingProfile: Prisma.$ListingChangePayload<ExtArgs>[]
+      listingChangesForOwner: Prisma.$ListingChangePayload<ExtArgs>[]
       listingRepresentatives: Prisma.$ListingsRepresentativesPayload<ExtArgs>[]
       collectionAccessRecords: Prisma.$AccessCollectionPayload<ExtArgs>[]
       requirements: Prisma.$AccountRequirementPayload<ExtArgs>[]
@@ -8809,9 +8786,7 @@ export namespace Prisma {
     intelligenceMappings<T extends Account$intelligenceMappingsArgs<ExtArgs> = {}>(args?: Subset<T, Account$intelligenceMappingsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$IntelligenceMappingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     intelligenceAlerts<T extends Account$intelligenceAlertsArgs<ExtArgs> = {}>(args?: Subset<T, Account$intelligenceAlertsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$IntelligenceAlertPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     propertyChanges<T extends Account$propertyChangesArgs<ExtArgs> = {}>(args?: Subset<T, Account$propertyChangesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ListingChangePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-    createdListingChanges<T extends Account$createdListingChangesArgs<ExtArgs> = {}>(args?: Subset<T, Account$createdListingChangesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ListingChangePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-    propertyChangesForProfile<T extends Account$propertyChangesForProfileArgs<ExtArgs> = {}>(args?: Subset<T, Account$propertyChangesForProfileArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ListingChangePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-    propertyChangesByWorkingProfile<T extends Account$propertyChangesByWorkingProfileArgs<ExtArgs> = {}>(args?: Subset<T, Account$propertyChangesByWorkingProfileArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ListingChangePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    listingChangesForOwner<T extends Account$listingChangesForOwnerArgs<ExtArgs> = {}>(args?: Subset<T, Account$listingChangesForOwnerArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ListingChangePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     listingRepresentatives<T extends Account$listingRepresentativesArgs<ExtArgs> = {}>(args?: Subset<T, Account$listingRepresentativesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ListingsRepresentativesPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     collectionAccessRecords<T extends Account$collectionAccessRecordsArgs<ExtArgs> = {}>(args?: Subset<T, Account$collectionAccessRecordsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AccessCollectionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     requirements<T extends Account$requirementsArgs<ExtArgs> = {}>(args?: Subset<T, Account$requirementsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AccountRequirementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -9467,57 +9442,9 @@ export namespace Prisma {
   }
 
   /**
-   * Account.createdListingChanges
+   * Account.listingChangesForOwner
    */
-  export type Account$createdListingChangesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the ListingChange
-     */
-    select?: ListingChangeSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the ListingChange
-     */
-    omit?: ListingChangeOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: ListingChangeInclude<ExtArgs> | null
-    where?: ListingChangeWhereInput
-    orderBy?: ListingChangeOrderByWithRelationInput | ListingChangeOrderByWithRelationInput[]
-    cursor?: ListingChangeWhereUniqueInput
-    take?: number
-    skip?: number
-    distinct?: ListingChangeScalarFieldEnum | ListingChangeScalarFieldEnum[]
-  }
-
-  /**
-   * Account.propertyChangesForProfile
-   */
-  export type Account$propertyChangesForProfileArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the ListingChange
-     */
-    select?: ListingChangeSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the ListingChange
-     */
-    omit?: ListingChangeOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: ListingChangeInclude<ExtArgs> | null
-    where?: ListingChangeWhereInput
-    orderBy?: ListingChangeOrderByWithRelationInput | ListingChangeOrderByWithRelationInput[]
-    cursor?: ListingChangeWhereUniqueInput
-    take?: number
-    skip?: number
-    distinct?: ListingChangeScalarFieldEnum | ListingChangeScalarFieldEnum[]
-  }
-
-  /**
-   * Account.propertyChangesByWorkingProfile
-   */
-  export type Account$propertyChangesByWorkingProfileArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type Account$listingChangesForOwnerArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the ListingChange
      */
@@ -32219,52 +32146,34 @@ export namespace Prisma {
     id: string | null
     propertyId: string | null
     accountId: string | null
-    createdById: string | null
-    createdForId: string | null
-    workingProfileId: string | null
+    ownerId: string | null
     status: $Enums.ListingLogStatus | null
-    isApproved: boolean | null
     createdOn: Date | null
-    modifiedOn: Date | null
     approvedBy: string | null
     approvedOn: Date | null
-    deletedOn: Date | null
-    isDeleted: boolean | null
   }
 
   export type ListingChangeMaxAggregateOutputType = {
     id: string | null
     propertyId: string | null
     accountId: string | null
-    createdById: string | null
-    createdForId: string | null
-    workingProfileId: string | null
+    ownerId: string | null
     status: $Enums.ListingLogStatus | null
-    isApproved: boolean | null
     createdOn: Date | null
-    modifiedOn: Date | null
     approvedBy: string | null
     approvedOn: Date | null
-    deletedOn: Date | null
-    isDeleted: boolean | null
   }
 
   export type ListingChangeCountAggregateOutputType = {
     id: number
     propertyId: number
     accountId: number
-    createdById: number
-    createdForId: number
-    workingProfileId: number
+    ownerId: number
     data: number
     status: number
-    isApproved: number
     createdOn: number
-    modifiedOn: number
     approvedBy: number
     approvedOn: number
-    deletedOn: number
-    isDeleted: number
     _all: number
   }
 
@@ -32273,52 +32182,34 @@ export namespace Prisma {
     id?: true
     propertyId?: true
     accountId?: true
-    createdById?: true
-    createdForId?: true
-    workingProfileId?: true
+    ownerId?: true
     status?: true
-    isApproved?: true
     createdOn?: true
-    modifiedOn?: true
     approvedBy?: true
     approvedOn?: true
-    deletedOn?: true
-    isDeleted?: true
   }
 
   export type ListingChangeMaxAggregateInputType = {
     id?: true
     propertyId?: true
     accountId?: true
-    createdById?: true
-    createdForId?: true
-    workingProfileId?: true
+    ownerId?: true
     status?: true
-    isApproved?: true
     createdOn?: true
-    modifiedOn?: true
     approvedBy?: true
     approvedOn?: true
-    deletedOn?: true
-    isDeleted?: true
   }
 
   export type ListingChangeCountAggregateInputType = {
     id?: true
     propertyId?: true
     accountId?: true
-    createdById?: true
-    createdForId?: true
-    workingProfileId?: true
+    ownerId?: true
     data?: true
     status?: true
-    isApproved?: true
     createdOn?: true
-    modifiedOn?: true
     approvedBy?: true
     approvedOn?: true
-    deletedOn?: true
-    isDeleted?: true
     _all?: true
   }
 
@@ -32398,18 +32289,12 @@ export namespace Prisma {
     id: string
     propertyId: string
     accountId: string | null
-    createdById: string | null
-    createdForId: string | null
-    workingProfileId: string | null
+    ownerId: string | null
     data: JsonValue
     status: $Enums.ListingLogStatus
-    isApproved: boolean | null
     createdOn: Date
-    modifiedOn: Date
     approvedBy: string | null
     approvedOn: Date | null
-    deletedOn: Date | null
-    isDeleted: boolean
     _count: ListingChangeCountAggregateOutputType | null
     _min: ListingChangeMinAggregateOutputType | null
     _max: ListingChangeMaxAggregateOutputType | null
@@ -32433,110 +32318,74 @@ export namespace Prisma {
     id?: boolean
     propertyId?: boolean
     accountId?: boolean
-    createdById?: boolean
-    createdForId?: boolean
-    workingProfileId?: boolean
+    ownerId?: boolean
     data?: boolean
     status?: boolean
-    isApproved?: boolean
     createdOn?: boolean
-    modifiedOn?: boolean
     approvedBy?: boolean
     approvedOn?: boolean
-    deletedOn?: boolean
-    isDeleted?: boolean
     property?: boolean | ListingDefaultArgs<ExtArgs>
     account?: boolean | ListingChange$accountArgs<ExtArgs>
-    createdBy?: boolean | ListingChange$createdByArgs<ExtArgs>
-    createdFor?: boolean | ListingChange$createdForArgs<ExtArgs>
-    workingProfile?: boolean | ListingChange$workingProfileArgs<ExtArgs>
+    owner?: boolean | ListingChange$ownerArgs<ExtArgs>
   }, ExtArgs["result"]["listingChange"]>
 
   export type ListingChangeSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     propertyId?: boolean
     accountId?: boolean
-    createdById?: boolean
-    createdForId?: boolean
-    workingProfileId?: boolean
+    ownerId?: boolean
     data?: boolean
     status?: boolean
-    isApproved?: boolean
     createdOn?: boolean
-    modifiedOn?: boolean
     approvedBy?: boolean
     approvedOn?: boolean
-    deletedOn?: boolean
-    isDeleted?: boolean
     property?: boolean | ListingDefaultArgs<ExtArgs>
     account?: boolean | ListingChange$accountArgs<ExtArgs>
-    createdBy?: boolean | ListingChange$createdByArgs<ExtArgs>
-    createdFor?: boolean | ListingChange$createdForArgs<ExtArgs>
-    workingProfile?: boolean | ListingChange$workingProfileArgs<ExtArgs>
+    owner?: boolean | ListingChange$ownerArgs<ExtArgs>
   }, ExtArgs["result"]["listingChange"]>
 
   export type ListingChangeSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     propertyId?: boolean
     accountId?: boolean
-    createdById?: boolean
-    createdForId?: boolean
-    workingProfileId?: boolean
+    ownerId?: boolean
     data?: boolean
     status?: boolean
-    isApproved?: boolean
     createdOn?: boolean
-    modifiedOn?: boolean
     approvedBy?: boolean
     approvedOn?: boolean
-    deletedOn?: boolean
-    isDeleted?: boolean
     property?: boolean | ListingDefaultArgs<ExtArgs>
     account?: boolean | ListingChange$accountArgs<ExtArgs>
-    createdBy?: boolean | ListingChange$createdByArgs<ExtArgs>
-    createdFor?: boolean | ListingChange$createdForArgs<ExtArgs>
-    workingProfile?: boolean | ListingChange$workingProfileArgs<ExtArgs>
+    owner?: boolean | ListingChange$ownerArgs<ExtArgs>
   }, ExtArgs["result"]["listingChange"]>
 
   export type ListingChangeSelectScalar = {
     id?: boolean
     propertyId?: boolean
     accountId?: boolean
-    createdById?: boolean
-    createdForId?: boolean
-    workingProfileId?: boolean
+    ownerId?: boolean
     data?: boolean
     status?: boolean
-    isApproved?: boolean
     createdOn?: boolean
-    modifiedOn?: boolean
     approvedBy?: boolean
     approvedOn?: boolean
-    deletedOn?: boolean
-    isDeleted?: boolean
   }
 
-  export type ListingChangeOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "propertyId" | "accountId" | "createdById" | "createdForId" | "workingProfileId" | "data" | "status" | "isApproved" | "createdOn" | "modifiedOn" | "approvedBy" | "approvedOn" | "deletedOn" | "isDeleted", ExtArgs["result"]["listingChange"]>
+  export type ListingChangeOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "propertyId" | "accountId" | "ownerId" | "data" | "status" | "createdOn" | "approvedBy" | "approvedOn", ExtArgs["result"]["listingChange"]>
   export type ListingChangeInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     property?: boolean | ListingDefaultArgs<ExtArgs>
     account?: boolean | ListingChange$accountArgs<ExtArgs>
-    createdBy?: boolean | ListingChange$createdByArgs<ExtArgs>
-    createdFor?: boolean | ListingChange$createdForArgs<ExtArgs>
-    workingProfile?: boolean | ListingChange$workingProfileArgs<ExtArgs>
+    owner?: boolean | ListingChange$ownerArgs<ExtArgs>
   }
   export type ListingChangeIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     property?: boolean | ListingDefaultArgs<ExtArgs>
     account?: boolean | ListingChange$accountArgs<ExtArgs>
-    createdBy?: boolean | ListingChange$createdByArgs<ExtArgs>
-    createdFor?: boolean | ListingChange$createdForArgs<ExtArgs>
-    workingProfile?: boolean | ListingChange$workingProfileArgs<ExtArgs>
+    owner?: boolean | ListingChange$ownerArgs<ExtArgs>
   }
   export type ListingChangeIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     property?: boolean | ListingDefaultArgs<ExtArgs>
     account?: boolean | ListingChange$accountArgs<ExtArgs>
-    createdBy?: boolean | ListingChange$createdByArgs<ExtArgs>
-    createdFor?: boolean | ListingChange$createdForArgs<ExtArgs>
-    workingProfile?: boolean | ListingChange$workingProfileArgs<ExtArgs>
+    owner?: boolean | ListingChange$ownerArgs<ExtArgs>
   }
 
   export type $ListingChangePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -32544,26 +32393,18 @@ export namespace Prisma {
     objects: {
       property: Prisma.$ListingPayload<ExtArgs>
       account: Prisma.$AccountPayload<ExtArgs> | null
-      createdBy: Prisma.$AccountPayload<ExtArgs> | null
-      createdFor: Prisma.$AccountPayload<ExtArgs> | null
-      workingProfile: Prisma.$AccountPayload<ExtArgs> | null
+      owner: Prisma.$AccountPayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
       propertyId: string
       accountId: string | null
-      createdById: string | null
-      createdForId: string | null
-      workingProfileId: string | null
+      ownerId: string | null
       data: Prisma.JsonValue
       status: $Enums.ListingLogStatus
-      isApproved: boolean | null
       createdOn: Date
-      modifiedOn: Date
       approvedBy: string | null
       approvedOn: Date | null
-      deletedOn: Date | null
-      isDeleted: boolean
     }, ExtArgs["result"]["listingChange"]>
     composites: {}
   }
@@ -32960,9 +32801,7 @@ export namespace Prisma {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     property<T extends ListingDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ListingDefaultArgs<ExtArgs>>): Prisma__ListingClient<$Result.GetResult<Prisma.$ListingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     account<T extends ListingChange$accountArgs<ExtArgs> = {}>(args?: Subset<T, ListingChange$accountArgs<ExtArgs>>): Prisma__AccountClient<$Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-    createdBy<T extends ListingChange$createdByArgs<ExtArgs> = {}>(args?: Subset<T, ListingChange$createdByArgs<ExtArgs>>): Prisma__AccountClient<$Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-    createdFor<T extends ListingChange$createdForArgs<ExtArgs> = {}>(args?: Subset<T, ListingChange$createdForArgs<ExtArgs>>): Prisma__AccountClient<$Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-    workingProfile<T extends ListingChange$workingProfileArgs<ExtArgs> = {}>(args?: Subset<T, ListingChange$workingProfileArgs<ExtArgs>>): Prisma__AccountClient<$Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    owner<T extends ListingChange$ownerArgs<ExtArgs> = {}>(args?: Subset<T, ListingChange$ownerArgs<ExtArgs>>): Prisma__AccountClient<$Result.GetResult<Prisma.$AccountPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -32995,18 +32834,12 @@ export namespace Prisma {
     readonly id: FieldRef<"ListingChange", 'String'>
     readonly propertyId: FieldRef<"ListingChange", 'String'>
     readonly accountId: FieldRef<"ListingChange", 'String'>
-    readonly createdById: FieldRef<"ListingChange", 'String'>
-    readonly createdForId: FieldRef<"ListingChange", 'String'>
-    readonly workingProfileId: FieldRef<"ListingChange", 'String'>
+    readonly ownerId: FieldRef<"ListingChange", 'String'>
     readonly data: FieldRef<"ListingChange", 'Json'>
     readonly status: FieldRef<"ListingChange", 'ListingLogStatus'>
-    readonly isApproved: FieldRef<"ListingChange", 'Boolean'>
     readonly createdOn: FieldRef<"ListingChange", 'DateTime'>
-    readonly modifiedOn: FieldRef<"ListingChange", 'DateTime'>
     readonly approvedBy: FieldRef<"ListingChange", 'String'>
     readonly approvedOn: FieldRef<"ListingChange", 'DateTime'>
-    readonly deletedOn: FieldRef<"ListingChange", 'DateTime'>
-    readonly isDeleted: FieldRef<"ListingChange", 'Boolean'>
   }
     
 
@@ -33427,47 +33260,9 @@ export namespace Prisma {
   }
 
   /**
-   * ListingChange.createdBy
+   * ListingChange.owner
    */
-  export type ListingChange$createdByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Account
-     */
-    select?: AccountSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Account
-     */
-    omit?: AccountOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: AccountInclude<ExtArgs> | null
-    where?: AccountWhereInput
-  }
-
-  /**
-   * ListingChange.createdFor
-   */
-  export type ListingChange$createdForArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the Account
-     */
-    select?: AccountSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the Account
-     */
-    omit?: AccountOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: AccountInclude<ExtArgs> | null
-    where?: AccountWhereInput
-  }
-
-  /**
-   * ListingChange.workingProfile
-   */
-  export type ListingChange$workingProfileArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+  export type ListingChange$ownerArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     /**
      * Select specific fields to fetch from the Account
      */
@@ -71131,18 +70926,12 @@ export namespace Prisma {
     id: 'id',
     propertyId: 'propertyId',
     accountId: 'accountId',
-    createdById: 'createdById',
-    createdForId: 'createdForId',
-    workingProfileId: 'workingProfileId',
+    ownerId: 'ownerId',
     data: 'data',
     status: 'status',
-    isApproved: 'isApproved',
     createdOn: 'createdOn',
-    modifiedOn: 'modifiedOn',
     approvedBy: 'approvedBy',
-    approvedOn: 'approvedOn',
-    deletedOn: 'deletedOn',
-    isDeleted: 'isDeleted'
+    approvedOn: 'approvedOn'
   };
 
   export type ListingChangeScalarFieldEnum = (typeof ListingChangeScalarFieldEnum)[keyof typeof ListingChangeScalarFieldEnum]
@@ -72020,9 +71809,7 @@ export namespace Prisma {
     intelligenceMappings?: IntelligenceMappingListRelationFilter
     intelligenceAlerts?: IntelligenceAlertListRelationFilter
     propertyChanges?: ListingChangeListRelationFilter
-    createdListingChanges?: ListingChangeListRelationFilter
-    propertyChangesForProfile?: ListingChangeListRelationFilter
-    propertyChangesByWorkingProfile?: ListingChangeListRelationFilter
+    listingChangesForOwner?: ListingChangeListRelationFilter
     listingRepresentatives?: ListingsRepresentativesListRelationFilter
     collectionAccessRecords?: AccessCollectionListRelationFilter
     requirements?: AccountRequirementListRelationFilter
@@ -72049,9 +71836,7 @@ export namespace Prisma {
     intelligenceMappings?: IntelligenceMappingOrderByRelationAggregateInput
     intelligenceAlerts?: IntelligenceAlertOrderByRelationAggregateInput
     propertyChanges?: ListingChangeOrderByRelationAggregateInput
-    createdListingChanges?: ListingChangeOrderByRelationAggregateInput
-    propertyChangesForProfile?: ListingChangeOrderByRelationAggregateInput
-    propertyChangesByWorkingProfile?: ListingChangeOrderByRelationAggregateInput
+    listingChangesForOwner?: ListingChangeOrderByRelationAggregateInput
     listingRepresentatives?: ListingsRepresentativesOrderByRelationAggregateInput
     collectionAccessRecords?: AccessCollectionOrderByRelationAggregateInput
     requirements?: AccountRequirementOrderByRelationAggregateInput
@@ -72081,9 +71866,7 @@ export namespace Prisma {
     intelligenceMappings?: IntelligenceMappingListRelationFilter
     intelligenceAlerts?: IntelligenceAlertListRelationFilter
     propertyChanges?: ListingChangeListRelationFilter
-    createdListingChanges?: ListingChangeListRelationFilter
-    propertyChangesForProfile?: ListingChangeListRelationFilter
-    propertyChangesByWorkingProfile?: ListingChangeListRelationFilter
+    listingChangesForOwner?: ListingChangeListRelationFilter
     listingRepresentatives?: ListingsRepresentativesListRelationFilter
     collectionAccessRecords?: AccessCollectionListRelationFilter
     requirements?: AccountRequirementListRelationFilter
@@ -73492,46 +73275,30 @@ export namespace Prisma {
     id?: UuidFilter<"ListingChange"> | string
     propertyId?: UuidFilter<"ListingChange"> | string
     accountId?: StringNullableFilter<"ListingChange"> | string | null
-    createdById?: StringNullableFilter<"ListingChange"> | string | null
-    createdForId?: StringNullableFilter<"ListingChange"> | string | null
-    workingProfileId?: StringNullableFilter<"ListingChange"> | string | null
+    ownerId?: StringNullableFilter<"ListingChange"> | string | null
     data?: JsonFilter<"ListingChange">
     status?: EnumListingLogStatusFilter<"ListingChange"> | $Enums.ListingLogStatus
-    isApproved?: BoolNullableFilter<"ListingChange"> | boolean | null
     createdOn?: DateTimeFilter<"ListingChange"> | Date | string
-    modifiedOn?: DateTimeFilter<"ListingChange"> | Date | string
     approvedBy?: StringNullableFilter<"ListingChange"> | string | null
     approvedOn?: DateTimeNullableFilter<"ListingChange"> | Date | string | null
-    deletedOn?: DateTimeNullableFilter<"ListingChange"> | Date | string | null
-    isDeleted?: BoolFilter<"ListingChange"> | boolean
     property?: XOR<ListingScalarRelationFilter, ListingWhereInput>
     account?: XOR<AccountNullableScalarRelationFilter, AccountWhereInput> | null
-    createdBy?: XOR<AccountNullableScalarRelationFilter, AccountWhereInput> | null
-    createdFor?: XOR<AccountNullableScalarRelationFilter, AccountWhereInput> | null
-    workingProfile?: XOR<AccountNullableScalarRelationFilter, AccountWhereInput> | null
+    owner?: XOR<AccountNullableScalarRelationFilter, AccountWhereInput> | null
   }
 
   export type ListingChangeOrderByWithRelationInput = {
     id?: SortOrder
     propertyId?: SortOrder
     accountId?: SortOrderInput | SortOrder
-    createdById?: SortOrderInput | SortOrder
-    createdForId?: SortOrderInput | SortOrder
-    workingProfileId?: SortOrderInput | SortOrder
+    ownerId?: SortOrderInput | SortOrder
     data?: SortOrder
     status?: SortOrder
-    isApproved?: SortOrderInput | SortOrder
     createdOn?: SortOrder
-    modifiedOn?: SortOrder
     approvedBy?: SortOrderInput | SortOrder
     approvedOn?: SortOrderInput | SortOrder
-    deletedOn?: SortOrderInput | SortOrder
-    isDeleted?: SortOrder
     property?: ListingOrderByWithRelationInput
     account?: AccountOrderByWithRelationInput
-    createdBy?: AccountOrderByWithRelationInput
-    createdFor?: AccountOrderByWithRelationInput
-    workingProfile?: AccountOrderByWithRelationInput
+    owner?: AccountOrderByWithRelationInput
   }
 
   export type ListingChangeWhereUniqueInput = Prisma.AtLeast<{
@@ -73541,41 +73308,27 @@ export namespace Prisma {
     NOT?: ListingChangeWhereInput | ListingChangeWhereInput[]
     propertyId?: UuidFilter<"ListingChange"> | string
     accountId?: StringNullableFilter<"ListingChange"> | string | null
-    createdById?: StringNullableFilter<"ListingChange"> | string | null
-    createdForId?: StringNullableFilter<"ListingChange"> | string | null
-    workingProfileId?: StringNullableFilter<"ListingChange"> | string | null
+    ownerId?: StringNullableFilter<"ListingChange"> | string | null
     data?: JsonFilter<"ListingChange">
     status?: EnumListingLogStatusFilter<"ListingChange"> | $Enums.ListingLogStatus
-    isApproved?: BoolNullableFilter<"ListingChange"> | boolean | null
     createdOn?: DateTimeFilter<"ListingChange"> | Date | string
-    modifiedOn?: DateTimeFilter<"ListingChange"> | Date | string
     approvedBy?: StringNullableFilter<"ListingChange"> | string | null
     approvedOn?: DateTimeNullableFilter<"ListingChange"> | Date | string | null
-    deletedOn?: DateTimeNullableFilter<"ListingChange"> | Date | string | null
-    isDeleted?: BoolFilter<"ListingChange"> | boolean
     property?: XOR<ListingScalarRelationFilter, ListingWhereInput>
     account?: XOR<AccountNullableScalarRelationFilter, AccountWhereInput> | null
-    createdBy?: XOR<AccountNullableScalarRelationFilter, AccountWhereInput> | null
-    createdFor?: XOR<AccountNullableScalarRelationFilter, AccountWhereInput> | null
-    workingProfile?: XOR<AccountNullableScalarRelationFilter, AccountWhereInput> | null
+    owner?: XOR<AccountNullableScalarRelationFilter, AccountWhereInput> | null
   }, "id">
 
   export type ListingChangeOrderByWithAggregationInput = {
     id?: SortOrder
     propertyId?: SortOrder
     accountId?: SortOrderInput | SortOrder
-    createdById?: SortOrderInput | SortOrder
-    createdForId?: SortOrderInput | SortOrder
-    workingProfileId?: SortOrderInput | SortOrder
+    ownerId?: SortOrderInput | SortOrder
     data?: SortOrder
     status?: SortOrder
-    isApproved?: SortOrderInput | SortOrder
     createdOn?: SortOrder
-    modifiedOn?: SortOrder
     approvedBy?: SortOrderInput | SortOrder
     approvedOn?: SortOrderInput | SortOrder
-    deletedOn?: SortOrderInput | SortOrder
-    isDeleted?: SortOrder
     _count?: ListingChangeCountOrderByAggregateInput
     _max?: ListingChangeMaxOrderByAggregateInput
     _min?: ListingChangeMinOrderByAggregateInput
@@ -73588,18 +73341,12 @@ export namespace Prisma {
     id?: UuidWithAggregatesFilter<"ListingChange"> | string
     propertyId?: UuidWithAggregatesFilter<"ListingChange"> | string
     accountId?: StringNullableWithAggregatesFilter<"ListingChange"> | string | null
-    createdById?: StringNullableWithAggregatesFilter<"ListingChange"> | string | null
-    createdForId?: StringNullableWithAggregatesFilter<"ListingChange"> | string | null
-    workingProfileId?: StringNullableWithAggregatesFilter<"ListingChange"> | string | null
+    ownerId?: StringNullableWithAggregatesFilter<"ListingChange"> | string | null
     data?: JsonWithAggregatesFilter<"ListingChange">
     status?: EnumListingLogStatusWithAggregatesFilter<"ListingChange"> | $Enums.ListingLogStatus
-    isApproved?: BoolNullableWithAggregatesFilter<"ListingChange"> | boolean | null
     createdOn?: DateTimeWithAggregatesFilter<"ListingChange"> | Date | string
-    modifiedOn?: DateTimeWithAggregatesFilter<"ListingChange"> | Date | string
     approvedBy?: StringNullableWithAggregatesFilter<"ListingChange"> | string | null
     approvedOn?: DateTimeNullableWithAggregatesFilter<"ListingChange"> | Date | string | null
-    deletedOn?: DateTimeNullableWithAggregatesFilter<"ListingChange"> | Date | string | null
-    isDeleted?: BoolWithAggregatesFilter<"ListingChange"> | boolean
   }
 
   export type AgencyWhereInput = {
@@ -76066,9 +75813,7 @@ export namespace Prisma {
     intelligenceMappings?: IntelligenceMappingCreateNestedManyWithoutAccountInput
     intelligenceAlerts?: IntelligenceAlertCreateNestedManyWithoutAccountInput
     propertyChanges?: ListingChangeCreateNestedManyWithoutAccountInput
-    createdListingChanges?: ListingChangeCreateNestedManyWithoutCreatedByInput
-    propertyChangesForProfile?: ListingChangeCreateNestedManyWithoutCreatedForInput
-    propertyChangesByWorkingProfile?: ListingChangeCreateNestedManyWithoutWorkingProfileInput
+    listingChangesForOwner?: ListingChangeCreateNestedManyWithoutOwnerInput
     listingRepresentatives?: ListingsRepresentativesCreateNestedManyWithoutRepresentativeInput
     collectionAccessRecords?: AccessCollectionCreateNestedManyWithoutTargetInput
     requirements?: AccountRequirementCreateNestedManyWithoutAccountInput
@@ -76094,9 +75839,7 @@ export namespace Prisma {
     intelligenceMappings?: IntelligenceMappingUncheckedCreateNestedManyWithoutAccountInput
     intelligenceAlerts?: IntelligenceAlertUncheckedCreateNestedManyWithoutAccountInput
     propertyChanges?: ListingChangeUncheckedCreateNestedManyWithoutAccountInput
-    createdListingChanges?: ListingChangeUncheckedCreateNestedManyWithoutCreatedByInput
-    propertyChangesForProfile?: ListingChangeUncheckedCreateNestedManyWithoutCreatedForInput
-    propertyChangesByWorkingProfile?: ListingChangeUncheckedCreateNestedManyWithoutWorkingProfileInput
+    listingChangesForOwner?: ListingChangeUncheckedCreateNestedManyWithoutOwnerInput
     listingRepresentatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutRepresentativeInput
     collectionAccessRecords?: AccessCollectionUncheckedCreateNestedManyWithoutTargetInput
     requirements?: AccountRequirementUncheckedCreateNestedManyWithoutAccountInput
@@ -76122,9 +75865,7 @@ export namespace Prisma {
     intelligenceMappings?: IntelligenceMappingUpdateManyWithoutAccountNestedInput
     intelligenceAlerts?: IntelligenceAlertUpdateManyWithoutAccountNestedInput
     propertyChanges?: ListingChangeUpdateManyWithoutAccountNestedInput
-    createdListingChanges?: ListingChangeUpdateManyWithoutCreatedByNestedInput
-    propertyChangesForProfile?: ListingChangeUpdateManyWithoutCreatedForNestedInput
-    propertyChangesByWorkingProfile?: ListingChangeUpdateManyWithoutWorkingProfileNestedInput
+    listingChangesForOwner?: ListingChangeUpdateManyWithoutOwnerNestedInput
     listingRepresentatives?: ListingsRepresentativesUpdateManyWithoutRepresentativeNestedInput
     collectionAccessRecords?: AccessCollectionUpdateManyWithoutTargetNestedInput
     requirements?: AccountRequirementUpdateManyWithoutAccountNestedInput
@@ -76150,9 +75891,7 @@ export namespace Prisma {
     intelligenceMappings?: IntelligenceMappingUncheckedUpdateManyWithoutAccountNestedInput
     intelligenceAlerts?: IntelligenceAlertUncheckedUpdateManyWithoutAccountNestedInput
     propertyChanges?: ListingChangeUncheckedUpdateManyWithoutAccountNestedInput
-    createdListingChanges?: ListingChangeUncheckedUpdateManyWithoutCreatedByNestedInput
-    propertyChangesForProfile?: ListingChangeUncheckedUpdateManyWithoutCreatedForNestedInput
-    propertyChangesByWorkingProfile?: ListingChangeUncheckedUpdateManyWithoutWorkingProfileNestedInput
+    listingChangesForOwner?: ListingChangeUncheckedUpdateManyWithoutOwnerNestedInput
     listingRepresentatives?: ListingsRepresentativesUncheckedUpdateManyWithoutRepresentativeNestedInput
     collectionAccessRecords?: AccessCollectionUncheckedUpdateManyWithoutTargetNestedInput
     requirements?: AccountRequirementUncheckedUpdateManyWithoutAccountNestedInput
@@ -77624,121 +77363,81 @@ export namespace Prisma {
     id?: string
     data: JsonNullValueInput | InputJsonValue
     status: $Enums.ListingLogStatus
-    isApproved?: boolean | null
     createdOn?: Date | string
-    modifiedOn?: Date | string
     approvedBy?: string | null
     approvedOn?: Date | string | null
-    deletedOn?: Date | string | null
-    isDeleted?: boolean
     property: ListingCreateNestedOneWithoutChangesInput
     account?: AccountCreateNestedOneWithoutPropertyChangesInput
-    createdBy?: AccountCreateNestedOneWithoutCreatedListingChangesInput
-    createdFor?: AccountCreateNestedOneWithoutPropertyChangesForProfileInput
-    workingProfile?: AccountCreateNestedOneWithoutPropertyChangesByWorkingProfileInput
+    owner?: AccountCreateNestedOneWithoutListingChangesForOwnerInput
   }
 
   export type ListingChangeUncheckedCreateInput = {
     id?: string
     propertyId: string
     accountId?: string | null
-    createdById?: string | null
-    createdForId?: string | null
-    workingProfileId?: string | null
+    ownerId?: string | null
     data: JsonNullValueInput | InputJsonValue
     status: $Enums.ListingLogStatus
-    isApproved?: boolean | null
     createdOn?: Date | string
-    modifiedOn?: Date | string
     approvedBy?: string | null
     approvedOn?: Date | string | null
-    deletedOn?: Date | string | null
-    isDeleted?: boolean
   }
 
   export type ListingChangeUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     data?: JsonNullValueInput | InputJsonValue
     status?: EnumListingLogStatusFieldUpdateOperationsInput | $Enums.ListingLogStatus
-    isApproved?: NullableBoolFieldUpdateOperationsInput | boolean | null
     createdOn?: DateTimeFieldUpdateOperationsInput | Date | string
-    modifiedOn?: DateTimeFieldUpdateOperationsInput | Date | string
     approvedBy?: NullableStringFieldUpdateOperationsInput | string | null
     approvedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    deletedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    isDeleted?: BoolFieldUpdateOperationsInput | boolean
     property?: ListingUpdateOneRequiredWithoutChangesNestedInput
     account?: AccountUpdateOneWithoutPropertyChangesNestedInput
-    createdBy?: AccountUpdateOneWithoutCreatedListingChangesNestedInput
-    createdFor?: AccountUpdateOneWithoutPropertyChangesForProfileNestedInput
-    workingProfile?: AccountUpdateOneWithoutPropertyChangesByWorkingProfileNestedInput
+    owner?: AccountUpdateOneWithoutListingChangesForOwnerNestedInput
   }
 
   export type ListingChangeUncheckedUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     propertyId?: StringFieldUpdateOperationsInput | string
     accountId?: NullableStringFieldUpdateOperationsInput | string | null
-    createdById?: NullableStringFieldUpdateOperationsInput | string | null
-    createdForId?: NullableStringFieldUpdateOperationsInput | string | null
-    workingProfileId?: NullableStringFieldUpdateOperationsInput | string | null
+    ownerId?: NullableStringFieldUpdateOperationsInput | string | null
     data?: JsonNullValueInput | InputJsonValue
     status?: EnumListingLogStatusFieldUpdateOperationsInput | $Enums.ListingLogStatus
-    isApproved?: NullableBoolFieldUpdateOperationsInput | boolean | null
     createdOn?: DateTimeFieldUpdateOperationsInput | Date | string
-    modifiedOn?: DateTimeFieldUpdateOperationsInput | Date | string
     approvedBy?: NullableStringFieldUpdateOperationsInput | string | null
     approvedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    deletedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    isDeleted?: BoolFieldUpdateOperationsInput | boolean
   }
 
   export type ListingChangeCreateManyInput = {
     id?: string
     propertyId: string
     accountId?: string | null
-    createdById?: string | null
-    createdForId?: string | null
-    workingProfileId?: string | null
+    ownerId?: string | null
     data: JsonNullValueInput | InputJsonValue
     status: $Enums.ListingLogStatus
-    isApproved?: boolean | null
     createdOn?: Date | string
-    modifiedOn?: Date | string
     approvedBy?: string | null
     approvedOn?: Date | string | null
-    deletedOn?: Date | string | null
-    isDeleted?: boolean
   }
 
   export type ListingChangeUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
     data?: JsonNullValueInput | InputJsonValue
     status?: EnumListingLogStatusFieldUpdateOperationsInput | $Enums.ListingLogStatus
-    isApproved?: NullableBoolFieldUpdateOperationsInput | boolean | null
     createdOn?: DateTimeFieldUpdateOperationsInput | Date | string
-    modifiedOn?: DateTimeFieldUpdateOperationsInput | Date | string
     approvedBy?: NullableStringFieldUpdateOperationsInput | string | null
     approvedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    deletedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    isDeleted?: BoolFieldUpdateOperationsInput | boolean
   }
 
   export type ListingChangeUncheckedUpdateManyInput = {
     id?: StringFieldUpdateOperationsInput | string
     propertyId?: StringFieldUpdateOperationsInput | string
     accountId?: NullableStringFieldUpdateOperationsInput | string | null
-    createdById?: NullableStringFieldUpdateOperationsInput | string | null
-    createdForId?: NullableStringFieldUpdateOperationsInput | string | null
-    workingProfileId?: NullableStringFieldUpdateOperationsInput | string | null
+    ownerId?: NullableStringFieldUpdateOperationsInput | string | null
     data?: JsonNullValueInput | InputJsonValue
     status?: EnumListingLogStatusFieldUpdateOperationsInput | $Enums.ListingLogStatus
-    isApproved?: NullableBoolFieldUpdateOperationsInput | boolean | null
     createdOn?: DateTimeFieldUpdateOperationsInput | Date | string
-    modifiedOn?: DateTimeFieldUpdateOperationsInput | Date | string
     approvedBy?: NullableStringFieldUpdateOperationsInput | string | null
     approvedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    deletedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    isDeleted?: BoolFieldUpdateOperationsInput | boolean
   }
 
   export type AgencyCreateInput = {
@@ -81884,61 +81583,38 @@ export namespace Prisma {
     not?: NestedEnumListingLogStatusFilter<$PrismaModel> | $Enums.ListingLogStatus
   }
 
-  export type BoolNullableFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel> | null
-    not?: NestedBoolNullableFilter<$PrismaModel> | boolean | null
-  }
-
   export type ListingChangeCountOrderByAggregateInput = {
     id?: SortOrder
     propertyId?: SortOrder
     accountId?: SortOrder
-    createdById?: SortOrder
-    createdForId?: SortOrder
-    workingProfileId?: SortOrder
+    ownerId?: SortOrder
     data?: SortOrder
     status?: SortOrder
-    isApproved?: SortOrder
     createdOn?: SortOrder
-    modifiedOn?: SortOrder
     approvedBy?: SortOrder
     approvedOn?: SortOrder
-    deletedOn?: SortOrder
-    isDeleted?: SortOrder
   }
 
   export type ListingChangeMaxOrderByAggregateInput = {
     id?: SortOrder
     propertyId?: SortOrder
     accountId?: SortOrder
-    createdById?: SortOrder
-    createdForId?: SortOrder
-    workingProfileId?: SortOrder
+    ownerId?: SortOrder
     status?: SortOrder
-    isApproved?: SortOrder
     createdOn?: SortOrder
-    modifiedOn?: SortOrder
     approvedBy?: SortOrder
     approvedOn?: SortOrder
-    deletedOn?: SortOrder
-    isDeleted?: SortOrder
   }
 
   export type ListingChangeMinOrderByAggregateInput = {
     id?: SortOrder
     propertyId?: SortOrder
     accountId?: SortOrder
-    createdById?: SortOrder
-    createdForId?: SortOrder
-    workingProfileId?: SortOrder
+    ownerId?: SortOrder
     status?: SortOrder
-    isApproved?: SortOrder
     createdOn?: SortOrder
-    modifiedOn?: SortOrder
     approvedBy?: SortOrder
     approvedOn?: SortOrder
-    deletedOn?: SortOrder
-    isDeleted?: SortOrder
   }
 
   export type EnumListingLogStatusWithAggregatesFilter<$PrismaModel = never> = {
@@ -81949,14 +81625,6 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumListingLogStatusFilter<$PrismaModel>
     _max?: NestedEnumListingLogStatusFilter<$PrismaModel>
-  }
-
-  export type BoolNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel> | null
-    not?: NestedBoolNullableWithAggregatesFilter<$PrismaModel> | boolean | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedBoolNullableFilter<$PrismaModel>
-    _max?: NestedBoolNullableFilter<$PrismaModel>
   }
 
   export type AgencyMapListRelationFilter = {
@@ -83525,24 +83193,10 @@ export namespace Prisma {
     connect?: ListingChangeWhereUniqueInput | ListingChangeWhereUniqueInput[]
   }
 
-  export type ListingChangeCreateNestedManyWithoutCreatedByInput = {
-    create?: XOR<ListingChangeCreateWithoutCreatedByInput, ListingChangeUncheckedCreateWithoutCreatedByInput> | ListingChangeCreateWithoutCreatedByInput[] | ListingChangeUncheckedCreateWithoutCreatedByInput[]
-    connectOrCreate?: ListingChangeCreateOrConnectWithoutCreatedByInput | ListingChangeCreateOrConnectWithoutCreatedByInput[]
-    createMany?: ListingChangeCreateManyCreatedByInputEnvelope
-    connect?: ListingChangeWhereUniqueInput | ListingChangeWhereUniqueInput[]
-  }
-
-  export type ListingChangeCreateNestedManyWithoutCreatedForInput = {
-    create?: XOR<ListingChangeCreateWithoutCreatedForInput, ListingChangeUncheckedCreateWithoutCreatedForInput> | ListingChangeCreateWithoutCreatedForInput[] | ListingChangeUncheckedCreateWithoutCreatedForInput[]
-    connectOrCreate?: ListingChangeCreateOrConnectWithoutCreatedForInput | ListingChangeCreateOrConnectWithoutCreatedForInput[]
-    createMany?: ListingChangeCreateManyCreatedForInputEnvelope
-    connect?: ListingChangeWhereUniqueInput | ListingChangeWhereUniqueInput[]
-  }
-
-  export type ListingChangeCreateNestedManyWithoutWorkingProfileInput = {
-    create?: XOR<ListingChangeCreateWithoutWorkingProfileInput, ListingChangeUncheckedCreateWithoutWorkingProfileInput> | ListingChangeCreateWithoutWorkingProfileInput[] | ListingChangeUncheckedCreateWithoutWorkingProfileInput[]
-    connectOrCreate?: ListingChangeCreateOrConnectWithoutWorkingProfileInput | ListingChangeCreateOrConnectWithoutWorkingProfileInput[]
-    createMany?: ListingChangeCreateManyWorkingProfileInputEnvelope
+  export type ListingChangeCreateNestedManyWithoutOwnerInput = {
+    create?: XOR<ListingChangeCreateWithoutOwnerInput, ListingChangeUncheckedCreateWithoutOwnerInput> | ListingChangeCreateWithoutOwnerInput[] | ListingChangeUncheckedCreateWithoutOwnerInput[]
+    connectOrCreate?: ListingChangeCreateOrConnectWithoutOwnerInput | ListingChangeCreateOrConnectWithoutOwnerInput[]
+    createMany?: ListingChangeCreateManyOwnerInputEnvelope
     connect?: ListingChangeWhereUniqueInput | ListingChangeWhereUniqueInput[]
   }
 
@@ -83623,24 +83277,10 @@ export namespace Prisma {
     connect?: ListingChangeWhereUniqueInput | ListingChangeWhereUniqueInput[]
   }
 
-  export type ListingChangeUncheckedCreateNestedManyWithoutCreatedByInput = {
-    create?: XOR<ListingChangeCreateWithoutCreatedByInput, ListingChangeUncheckedCreateWithoutCreatedByInput> | ListingChangeCreateWithoutCreatedByInput[] | ListingChangeUncheckedCreateWithoutCreatedByInput[]
-    connectOrCreate?: ListingChangeCreateOrConnectWithoutCreatedByInput | ListingChangeCreateOrConnectWithoutCreatedByInput[]
-    createMany?: ListingChangeCreateManyCreatedByInputEnvelope
-    connect?: ListingChangeWhereUniqueInput | ListingChangeWhereUniqueInput[]
-  }
-
-  export type ListingChangeUncheckedCreateNestedManyWithoutCreatedForInput = {
-    create?: XOR<ListingChangeCreateWithoutCreatedForInput, ListingChangeUncheckedCreateWithoutCreatedForInput> | ListingChangeCreateWithoutCreatedForInput[] | ListingChangeUncheckedCreateWithoutCreatedForInput[]
-    connectOrCreate?: ListingChangeCreateOrConnectWithoutCreatedForInput | ListingChangeCreateOrConnectWithoutCreatedForInput[]
-    createMany?: ListingChangeCreateManyCreatedForInputEnvelope
-    connect?: ListingChangeWhereUniqueInput | ListingChangeWhereUniqueInput[]
-  }
-
-  export type ListingChangeUncheckedCreateNestedManyWithoutWorkingProfileInput = {
-    create?: XOR<ListingChangeCreateWithoutWorkingProfileInput, ListingChangeUncheckedCreateWithoutWorkingProfileInput> | ListingChangeCreateWithoutWorkingProfileInput[] | ListingChangeUncheckedCreateWithoutWorkingProfileInput[]
-    connectOrCreate?: ListingChangeCreateOrConnectWithoutWorkingProfileInput | ListingChangeCreateOrConnectWithoutWorkingProfileInput[]
-    createMany?: ListingChangeCreateManyWorkingProfileInputEnvelope
+  export type ListingChangeUncheckedCreateNestedManyWithoutOwnerInput = {
+    create?: XOR<ListingChangeCreateWithoutOwnerInput, ListingChangeUncheckedCreateWithoutOwnerInput> | ListingChangeCreateWithoutOwnerInput[] | ListingChangeUncheckedCreateWithoutOwnerInput[]
+    connectOrCreate?: ListingChangeCreateOrConnectWithoutOwnerInput | ListingChangeCreateOrConnectWithoutOwnerInput[]
+    createMany?: ListingChangeCreateManyOwnerInputEnvelope
     connect?: ListingChangeWhereUniqueInput | ListingChangeWhereUniqueInput[]
   }
 
@@ -83791,45 +83431,17 @@ export namespace Prisma {
     deleteMany?: ListingChangeScalarWhereInput | ListingChangeScalarWhereInput[]
   }
 
-  export type ListingChangeUpdateManyWithoutCreatedByNestedInput = {
-    create?: XOR<ListingChangeCreateWithoutCreatedByInput, ListingChangeUncheckedCreateWithoutCreatedByInput> | ListingChangeCreateWithoutCreatedByInput[] | ListingChangeUncheckedCreateWithoutCreatedByInput[]
-    connectOrCreate?: ListingChangeCreateOrConnectWithoutCreatedByInput | ListingChangeCreateOrConnectWithoutCreatedByInput[]
-    upsert?: ListingChangeUpsertWithWhereUniqueWithoutCreatedByInput | ListingChangeUpsertWithWhereUniqueWithoutCreatedByInput[]
-    createMany?: ListingChangeCreateManyCreatedByInputEnvelope
+  export type ListingChangeUpdateManyWithoutOwnerNestedInput = {
+    create?: XOR<ListingChangeCreateWithoutOwnerInput, ListingChangeUncheckedCreateWithoutOwnerInput> | ListingChangeCreateWithoutOwnerInput[] | ListingChangeUncheckedCreateWithoutOwnerInput[]
+    connectOrCreate?: ListingChangeCreateOrConnectWithoutOwnerInput | ListingChangeCreateOrConnectWithoutOwnerInput[]
+    upsert?: ListingChangeUpsertWithWhereUniqueWithoutOwnerInput | ListingChangeUpsertWithWhereUniqueWithoutOwnerInput[]
+    createMany?: ListingChangeCreateManyOwnerInputEnvelope
     set?: ListingChangeWhereUniqueInput | ListingChangeWhereUniqueInput[]
     disconnect?: ListingChangeWhereUniqueInput | ListingChangeWhereUniqueInput[]
     delete?: ListingChangeWhereUniqueInput | ListingChangeWhereUniqueInput[]
     connect?: ListingChangeWhereUniqueInput | ListingChangeWhereUniqueInput[]
-    update?: ListingChangeUpdateWithWhereUniqueWithoutCreatedByInput | ListingChangeUpdateWithWhereUniqueWithoutCreatedByInput[]
-    updateMany?: ListingChangeUpdateManyWithWhereWithoutCreatedByInput | ListingChangeUpdateManyWithWhereWithoutCreatedByInput[]
-    deleteMany?: ListingChangeScalarWhereInput | ListingChangeScalarWhereInput[]
-  }
-
-  export type ListingChangeUpdateManyWithoutCreatedForNestedInput = {
-    create?: XOR<ListingChangeCreateWithoutCreatedForInput, ListingChangeUncheckedCreateWithoutCreatedForInput> | ListingChangeCreateWithoutCreatedForInput[] | ListingChangeUncheckedCreateWithoutCreatedForInput[]
-    connectOrCreate?: ListingChangeCreateOrConnectWithoutCreatedForInput | ListingChangeCreateOrConnectWithoutCreatedForInput[]
-    upsert?: ListingChangeUpsertWithWhereUniqueWithoutCreatedForInput | ListingChangeUpsertWithWhereUniqueWithoutCreatedForInput[]
-    createMany?: ListingChangeCreateManyCreatedForInputEnvelope
-    set?: ListingChangeWhereUniqueInput | ListingChangeWhereUniqueInput[]
-    disconnect?: ListingChangeWhereUniqueInput | ListingChangeWhereUniqueInput[]
-    delete?: ListingChangeWhereUniqueInput | ListingChangeWhereUniqueInput[]
-    connect?: ListingChangeWhereUniqueInput | ListingChangeWhereUniqueInput[]
-    update?: ListingChangeUpdateWithWhereUniqueWithoutCreatedForInput | ListingChangeUpdateWithWhereUniqueWithoutCreatedForInput[]
-    updateMany?: ListingChangeUpdateManyWithWhereWithoutCreatedForInput | ListingChangeUpdateManyWithWhereWithoutCreatedForInput[]
-    deleteMany?: ListingChangeScalarWhereInput | ListingChangeScalarWhereInput[]
-  }
-
-  export type ListingChangeUpdateManyWithoutWorkingProfileNestedInput = {
-    create?: XOR<ListingChangeCreateWithoutWorkingProfileInput, ListingChangeUncheckedCreateWithoutWorkingProfileInput> | ListingChangeCreateWithoutWorkingProfileInput[] | ListingChangeUncheckedCreateWithoutWorkingProfileInput[]
-    connectOrCreate?: ListingChangeCreateOrConnectWithoutWorkingProfileInput | ListingChangeCreateOrConnectWithoutWorkingProfileInput[]
-    upsert?: ListingChangeUpsertWithWhereUniqueWithoutWorkingProfileInput | ListingChangeUpsertWithWhereUniqueWithoutWorkingProfileInput[]
-    createMany?: ListingChangeCreateManyWorkingProfileInputEnvelope
-    set?: ListingChangeWhereUniqueInput | ListingChangeWhereUniqueInput[]
-    disconnect?: ListingChangeWhereUniqueInput | ListingChangeWhereUniqueInput[]
-    delete?: ListingChangeWhereUniqueInput | ListingChangeWhereUniqueInput[]
-    connect?: ListingChangeWhereUniqueInput | ListingChangeWhereUniqueInput[]
-    update?: ListingChangeUpdateWithWhereUniqueWithoutWorkingProfileInput | ListingChangeUpdateWithWhereUniqueWithoutWorkingProfileInput[]
-    updateMany?: ListingChangeUpdateManyWithWhereWithoutWorkingProfileInput | ListingChangeUpdateManyWithWhereWithoutWorkingProfileInput[]
+    update?: ListingChangeUpdateWithWhereUniqueWithoutOwnerInput | ListingChangeUpdateWithWhereUniqueWithoutOwnerInput[]
+    updateMany?: ListingChangeUpdateManyWithWhereWithoutOwnerInput | ListingChangeUpdateManyWithWhereWithoutOwnerInput[]
     deleteMany?: ListingChangeScalarWhereInput | ListingChangeScalarWhereInput[]
   }
 
@@ -83987,45 +83599,17 @@ export namespace Prisma {
     deleteMany?: ListingChangeScalarWhereInput | ListingChangeScalarWhereInput[]
   }
 
-  export type ListingChangeUncheckedUpdateManyWithoutCreatedByNestedInput = {
-    create?: XOR<ListingChangeCreateWithoutCreatedByInput, ListingChangeUncheckedCreateWithoutCreatedByInput> | ListingChangeCreateWithoutCreatedByInput[] | ListingChangeUncheckedCreateWithoutCreatedByInput[]
-    connectOrCreate?: ListingChangeCreateOrConnectWithoutCreatedByInput | ListingChangeCreateOrConnectWithoutCreatedByInput[]
-    upsert?: ListingChangeUpsertWithWhereUniqueWithoutCreatedByInput | ListingChangeUpsertWithWhereUniqueWithoutCreatedByInput[]
-    createMany?: ListingChangeCreateManyCreatedByInputEnvelope
+  export type ListingChangeUncheckedUpdateManyWithoutOwnerNestedInput = {
+    create?: XOR<ListingChangeCreateWithoutOwnerInput, ListingChangeUncheckedCreateWithoutOwnerInput> | ListingChangeCreateWithoutOwnerInput[] | ListingChangeUncheckedCreateWithoutOwnerInput[]
+    connectOrCreate?: ListingChangeCreateOrConnectWithoutOwnerInput | ListingChangeCreateOrConnectWithoutOwnerInput[]
+    upsert?: ListingChangeUpsertWithWhereUniqueWithoutOwnerInput | ListingChangeUpsertWithWhereUniqueWithoutOwnerInput[]
+    createMany?: ListingChangeCreateManyOwnerInputEnvelope
     set?: ListingChangeWhereUniqueInput | ListingChangeWhereUniqueInput[]
     disconnect?: ListingChangeWhereUniqueInput | ListingChangeWhereUniqueInput[]
     delete?: ListingChangeWhereUniqueInput | ListingChangeWhereUniqueInput[]
     connect?: ListingChangeWhereUniqueInput | ListingChangeWhereUniqueInput[]
-    update?: ListingChangeUpdateWithWhereUniqueWithoutCreatedByInput | ListingChangeUpdateWithWhereUniqueWithoutCreatedByInput[]
-    updateMany?: ListingChangeUpdateManyWithWhereWithoutCreatedByInput | ListingChangeUpdateManyWithWhereWithoutCreatedByInput[]
-    deleteMany?: ListingChangeScalarWhereInput | ListingChangeScalarWhereInput[]
-  }
-
-  export type ListingChangeUncheckedUpdateManyWithoutCreatedForNestedInput = {
-    create?: XOR<ListingChangeCreateWithoutCreatedForInput, ListingChangeUncheckedCreateWithoutCreatedForInput> | ListingChangeCreateWithoutCreatedForInput[] | ListingChangeUncheckedCreateWithoutCreatedForInput[]
-    connectOrCreate?: ListingChangeCreateOrConnectWithoutCreatedForInput | ListingChangeCreateOrConnectWithoutCreatedForInput[]
-    upsert?: ListingChangeUpsertWithWhereUniqueWithoutCreatedForInput | ListingChangeUpsertWithWhereUniqueWithoutCreatedForInput[]
-    createMany?: ListingChangeCreateManyCreatedForInputEnvelope
-    set?: ListingChangeWhereUniqueInput | ListingChangeWhereUniqueInput[]
-    disconnect?: ListingChangeWhereUniqueInput | ListingChangeWhereUniqueInput[]
-    delete?: ListingChangeWhereUniqueInput | ListingChangeWhereUniqueInput[]
-    connect?: ListingChangeWhereUniqueInput | ListingChangeWhereUniqueInput[]
-    update?: ListingChangeUpdateWithWhereUniqueWithoutCreatedForInput | ListingChangeUpdateWithWhereUniqueWithoutCreatedForInput[]
-    updateMany?: ListingChangeUpdateManyWithWhereWithoutCreatedForInput | ListingChangeUpdateManyWithWhereWithoutCreatedForInput[]
-    deleteMany?: ListingChangeScalarWhereInput | ListingChangeScalarWhereInput[]
-  }
-
-  export type ListingChangeUncheckedUpdateManyWithoutWorkingProfileNestedInput = {
-    create?: XOR<ListingChangeCreateWithoutWorkingProfileInput, ListingChangeUncheckedCreateWithoutWorkingProfileInput> | ListingChangeCreateWithoutWorkingProfileInput[] | ListingChangeUncheckedCreateWithoutWorkingProfileInput[]
-    connectOrCreate?: ListingChangeCreateOrConnectWithoutWorkingProfileInput | ListingChangeCreateOrConnectWithoutWorkingProfileInput[]
-    upsert?: ListingChangeUpsertWithWhereUniqueWithoutWorkingProfileInput | ListingChangeUpsertWithWhereUniqueWithoutWorkingProfileInput[]
-    createMany?: ListingChangeCreateManyWorkingProfileInputEnvelope
-    set?: ListingChangeWhereUniqueInput | ListingChangeWhereUniqueInput[]
-    disconnect?: ListingChangeWhereUniqueInput | ListingChangeWhereUniqueInput[]
-    delete?: ListingChangeWhereUniqueInput | ListingChangeWhereUniqueInput[]
-    connect?: ListingChangeWhereUniqueInput | ListingChangeWhereUniqueInput[]
-    update?: ListingChangeUpdateWithWhereUniqueWithoutWorkingProfileInput | ListingChangeUpdateWithWhereUniqueWithoutWorkingProfileInput[]
-    updateMany?: ListingChangeUpdateManyWithWhereWithoutWorkingProfileInput | ListingChangeUpdateManyWithWhereWithoutWorkingProfileInput[]
+    update?: ListingChangeUpdateWithWhereUniqueWithoutOwnerInput | ListingChangeUpdateWithWhereUniqueWithoutOwnerInput[]
+    updateMany?: ListingChangeUpdateManyWithWhereWithoutOwnerInput | ListingChangeUpdateManyWithWhereWithoutOwnerInput[]
     deleteMany?: ListingChangeScalarWhereInput | ListingChangeScalarWhereInput[]
   }
 
@@ -85396,30 +84980,14 @@ export namespace Prisma {
     connect?: AccountWhereUniqueInput
   }
 
-  export type AccountCreateNestedOneWithoutCreatedListingChangesInput = {
-    create?: XOR<AccountCreateWithoutCreatedListingChangesInput, AccountUncheckedCreateWithoutCreatedListingChangesInput>
-    connectOrCreate?: AccountCreateOrConnectWithoutCreatedListingChangesInput
-    connect?: AccountWhereUniqueInput
-  }
-
-  export type AccountCreateNestedOneWithoutPropertyChangesForProfileInput = {
-    create?: XOR<AccountCreateWithoutPropertyChangesForProfileInput, AccountUncheckedCreateWithoutPropertyChangesForProfileInput>
-    connectOrCreate?: AccountCreateOrConnectWithoutPropertyChangesForProfileInput
-    connect?: AccountWhereUniqueInput
-  }
-
-  export type AccountCreateNestedOneWithoutPropertyChangesByWorkingProfileInput = {
-    create?: XOR<AccountCreateWithoutPropertyChangesByWorkingProfileInput, AccountUncheckedCreateWithoutPropertyChangesByWorkingProfileInput>
-    connectOrCreate?: AccountCreateOrConnectWithoutPropertyChangesByWorkingProfileInput
+  export type AccountCreateNestedOneWithoutListingChangesForOwnerInput = {
+    create?: XOR<AccountCreateWithoutListingChangesForOwnerInput, AccountUncheckedCreateWithoutListingChangesForOwnerInput>
+    connectOrCreate?: AccountCreateOrConnectWithoutListingChangesForOwnerInput
     connect?: AccountWhereUniqueInput
   }
 
   export type EnumListingLogStatusFieldUpdateOperationsInput = {
     set?: $Enums.ListingLogStatus
-  }
-
-  export type NullableBoolFieldUpdateOperationsInput = {
-    set?: boolean | null
   }
 
   export type ListingUpdateOneRequiredWithoutChangesNestedInput = {
@@ -85440,34 +85008,14 @@ export namespace Prisma {
     update?: XOR<XOR<AccountUpdateToOneWithWhereWithoutPropertyChangesInput, AccountUpdateWithoutPropertyChangesInput>, AccountUncheckedUpdateWithoutPropertyChangesInput>
   }
 
-  export type AccountUpdateOneWithoutCreatedListingChangesNestedInput = {
-    create?: XOR<AccountCreateWithoutCreatedListingChangesInput, AccountUncheckedCreateWithoutCreatedListingChangesInput>
-    connectOrCreate?: AccountCreateOrConnectWithoutCreatedListingChangesInput
-    upsert?: AccountUpsertWithoutCreatedListingChangesInput
+  export type AccountUpdateOneWithoutListingChangesForOwnerNestedInput = {
+    create?: XOR<AccountCreateWithoutListingChangesForOwnerInput, AccountUncheckedCreateWithoutListingChangesForOwnerInput>
+    connectOrCreate?: AccountCreateOrConnectWithoutListingChangesForOwnerInput
+    upsert?: AccountUpsertWithoutListingChangesForOwnerInput
     disconnect?: AccountWhereInput | boolean
     delete?: AccountWhereInput | boolean
     connect?: AccountWhereUniqueInput
-    update?: XOR<XOR<AccountUpdateToOneWithWhereWithoutCreatedListingChangesInput, AccountUpdateWithoutCreatedListingChangesInput>, AccountUncheckedUpdateWithoutCreatedListingChangesInput>
-  }
-
-  export type AccountUpdateOneWithoutPropertyChangesForProfileNestedInput = {
-    create?: XOR<AccountCreateWithoutPropertyChangesForProfileInput, AccountUncheckedCreateWithoutPropertyChangesForProfileInput>
-    connectOrCreate?: AccountCreateOrConnectWithoutPropertyChangesForProfileInput
-    upsert?: AccountUpsertWithoutPropertyChangesForProfileInput
-    disconnect?: AccountWhereInput | boolean
-    delete?: AccountWhereInput | boolean
-    connect?: AccountWhereUniqueInput
-    update?: XOR<XOR<AccountUpdateToOneWithWhereWithoutPropertyChangesForProfileInput, AccountUpdateWithoutPropertyChangesForProfileInput>, AccountUncheckedUpdateWithoutPropertyChangesForProfileInput>
-  }
-
-  export type AccountUpdateOneWithoutPropertyChangesByWorkingProfileNestedInput = {
-    create?: XOR<AccountCreateWithoutPropertyChangesByWorkingProfileInput, AccountUncheckedCreateWithoutPropertyChangesByWorkingProfileInput>
-    connectOrCreate?: AccountCreateOrConnectWithoutPropertyChangesByWorkingProfileInput
-    upsert?: AccountUpsertWithoutPropertyChangesByWorkingProfileInput
-    disconnect?: AccountWhereInput | boolean
-    delete?: AccountWhereInput | boolean
-    connect?: AccountWhereUniqueInput
-    update?: XOR<XOR<AccountUpdateToOneWithWhereWithoutPropertyChangesByWorkingProfileInput, AccountUpdateWithoutPropertyChangesByWorkingProfileInput>, AccountUncheckedUpdateWithoutPropertyChangesByWorkingProfileInput>
+    update?: XOR<XOR<AccountUpdateToOneWithWhereWithoutListingChangesForOwnerInput, AccountUpdateWithoutListingChangesForOwnerInput>, AccountUncheckedUpdateWithoutListingChangesForOwnerInput>
   }
 
   export type AgencyCreatebranchesInput = {
@@ -87183,11 +86731,6 @@ export namespace Prisma {
     not?: NestedEnumListingLogStatusFilter<$PrismaModel> | $Enums.ListingLogStatus
   }
 
-  export type NestedBoolNullableFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel> | null
-    not?: NestedBoolNullableFilter<$PrismaModel> | boolean | null
-  }
-
   export type NestedEnumListingLogStatusWithAggregatesFilter<$PrismaModel = never> = {
     equals?: $Enums.ListingLogStatus | EnumListingLogStatusFieldRefInput<$PrismaModel>
     in?: $Enums.ListingLogStatus[] | ListEnumListingLogStatusFieldRefInput<$PrismaModel>
@@ -87196,14 +86739,6 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumListingLogStatusFilter<$PrismaModel>
     _max?: NestedEnumListingLogStatusFilter<$PrismaModel>
-  }
-
-  export type NestedBoolNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel> | null
-    not?: NestedBoolNullableWithAggregatesFilter<$PrismaModel> | boolean | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedBoolNullableFilter<$PrismaModel>
-    _max?: NestedBoolNullableFilter<$PrismaModel>
   }
 
   export type NestedIntNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -87592,9 +87127,7 @@ export namespace Prisma {
     intelligenceMappings?: IntelligenceMappingCreateNestedManyWithoutAccountInput
     intelligenceAlerts?: IntelligenceAlertCreateNestedManyWithoutAccountInput
     propertyChanges?: ListingChangeCreateNestedManyWithoutAccountInput
-    createdListingChanges?: ListingChangeCreateNestedManyWithoutCreatedByInput
-    propertyChangesForProfile?: ListingChangeCreateNestedManyWithoutCreatedForInput
-    propertyChangesByWorkingProfile?: ListingChangeCreateNestedManyWithoutWorkingProfileInput
+    listingChangesForOwner?: ListingChangeCreateNestedManyWithoutOwnerInput
     listingRepresentatives?: ListingsRepresentativesCreateNestedManyWithoutRepresentativeInput
     collectionAccessRecords?: AccessCollectionCreateNestedManyWithoutTargetInput
     requirements?: AccountRequirementCreateNestedManyWithoutAccountInput
@@ -87619,9 +87152,7 @@ export namespace Prisma {
     intelligenceMappings?: IntelligenceMappingUncheckedCreateNestedManyWithoutAccountInput
     intelligenceAlerts?: IntelligenceAlertUncheckedCreateNestedManyWithoutAccountInput
     propertyChanges?: ListingChangeUncheckedCreateNestedManyWithoutAccountInput
-    createdListingChanges?: ListingChangeUncheckedCreateNestedManyWithoutCreatedByInput
-    propertyChangesForProfile?: ListingChangeUncheckedCreateNestedManyWithoutCreatedForInput
-    propertyChangesByWorkingProfile?: ListingChangeUncheckedCreateNestedManyWithoutWorkingProfileInput
+    listingChangesForOwner?: ListingChangeUncheckedCreateNestedManyWithoutOwnerInput
     listingRepresentatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutRepresentativeInput
     collectionAccessRecords?: AccessCollectionUncheckedCreateNestedManyWithoutTargetInput
     requirements?: AccountRequirementUncheckedCreateNestedManyWithoutAccountInput
@@ -87651,9 +87182,7 @@ export namespace Prisma {
     intelligenceMappings?: IntelligenceMappingCreateNestedManyWithoutAccountInput
     intelligenceAlerts?: IntelligenceAlertCreateNestedManyWithoutAccountInput
     propertyChanges?: ListingChangeCreateNestedManyWithoutAccountInput
-    createdListingChanges?: ListingChangeCreateNestedManyWithoutCreatedByInput
-    propertyChangesForProfile?: ListingChangeCreateNestedManyWithoutCreatedForInput
-    propertyChangesByWorkingProfile?: ListingChangeCreateNestedManyWithoutWorkingProfileInput
+    listingChangesForOwner?: ListingChangeCreateNestedManyWithoutOwnerInput
     listingRepresentatives?: ListingsRepresentativesCreateNestedManyWithoutRepresentativeInput
     collectionAccessRecords?: AccessCollectionCreateNestedManyWithoutTargetInput
     requirements?: AccountRequirementCreateNestedManyWithoutAccountInput
@@ -87678,9 +87207,7 @@ export namespace Prisma {
     intelligenceMappings?: IntelligenceMappingUncheckedCreateNestedManyWithoutAccountInput
     intelligenceAlerts?: IntelligenceAlertUncheckedCreateNestedManyWithoutAccountInput
     propertyChanges?: ListingChangeUncheckedCreateNestedManyWithoutAccountInput
-    createdListingChanges?: ListingChangeUncheckedCreateNestedManyWithoutCreatedByInput
-    propertyChangesForProfile?: ListingChangeUncheckedCreateNestedManyWithoutCreatedForInput
-    propertyChangesByWorkingProfile?: ListingChangeUncheckedCreateNestedManyWithoutWorkingProfileInput
+    listingChangesForOwner?: ListingChangeUncheckedCreateNestedManyWithoutOwnerInput
     listingRepresentatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutRepresentativeInput
     collectionAccessRecords?: AccessCollectionUncheckedCreateNestedManyWithoutTargetInput
     requirements?: AccountRequirementUncheckedCreateNestedManyWithoutAccountInput
@@ -87884,34 +87411,22 @@ export namespace Prisma {
     id?: string
     data: JsonNullValueInput | InputJsonValue
     status: $Enums.ListingLogStatus
-    isApproved?: boolean | null
     createdOn?: Date | string
-    modifiedOn?: Date | string
     approvedBy?: string | null
     approvedOn?: Date | string | null
-    deletedOn?: Date | string | null
-    isDeleted?: boolean
     property: ListingCreateNestedOneWithoutChangesInput
-    createdBy?: AccountCreateNestedOneWithoutCreatedListingChangesInput
-    createdFor?: AccountCreateNestedOneWithoutPropertyChangesForProfileInput
-    workingProfile?: AccountCreateNestedOneWithoutPropertyChangesByWorkingProfileInput
+    owner?: AccountCreateNestedOneWithoutListingChangesForOwnerInput
   }
 
   export type ListingChangeUncheckedCreateWithoutAccountInput = {
     id?: string
     propertyId: string
-    createdById?: string | null
-    createdForId?: string | null
-    workingProfileId?: string | null
+    ownerId?: string | null
     data: JsonNullValueInput | InputJsonValue
     status: $Enums.ListingLogStatus
-    isApproved?: boolean | null
     createdOn?: Date | string
-    modifiedOn?: Date | string
     approvedBy?: string | null
     approvedOn?: Date | string | null
-    deletedOn?: Date | string | null
-    isDeleted?: boolean
   }
 
   export type ListingChangeCreateOrConnectWithoutAccountInput = {
@@ -87924,135 +87439,35 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
-  export type ListingChangeCreateWithoutCreatedByInput = {
+  export type ListingChangeCreateWithoutOwnerInput = {
     id?: string
     data: JsonNullValueInput | InputJsonValue
     status: $Enums.ListingLogStatus
-    isApproved?: boolean | null
     createdOn?: Date | string
-    modifiedOn?: Date | string
     approvedBy?: string | null
     approvedOn?: Date | string | null
-    deletedOn?: Date | string | null
-    isDeleted?: boolean
     property: ListingCreateNestedOneWithoutChangesInput
     account?: AccountCreateNestedOneWithoutPropertyChangesInput
-    createdFor?: AccountCreateNestedOneWithoutPropertyChangesForProfileInput
-    workingProfile?: AccountCreateNestedOneWithoutPropertyChangesByWorkingProfileInput
   }
 
-  export type ListingChangeUncheckedCreateWithoutCreatedByInput = {
+  export type ListingChangeUncheckedCreateWithoutOwnerInput = {
     id?: string
     propertyId: string
     accountId?: string | null
-    createdForId?: string | null
-    workingProfileId?: string | null
     data: JsonNullValueInput | InputJsonValue
     status: $Enums.ListingLogStatus
-    isApproved?: boolean | null
     createdOn?: Date | string
-    modifiedOn?: Date | string
     approvedBy?: string | null
     approvedOn?: Date | string | null
-    deletedOn?: Date | string | null
-    isDeleted?: boolean
   }
 
-  export type ListingChangeCreateOrConnectWithoutCreatedByInput = {
+  export type ListingChangeCreateOrConnectWithoutOwnerInput = {
     where: ListingChangeWhereUniqueInput
-    create: XOR<ListingChangeCreateWithoutCreatedByInput, ListingChangeUncheckedCreateWithoutCreatedByInput>
+    create: XOR<ListingChangeCreateWithoutOwnerInput, ListingChangeUncheckedCreateWithoutOwnerInput>
   }
 
-  export type ListingChangeCreateManyCreatedByInputEnvelope = {
-    data: ListingChangeCreateManyCreatedByInput | ListingChangeCreateManyCreatedByInput[]
-    skipDuplicates?: boolean
-  }
-
-  export type ListingChangeCreateWithoutCreatedForInput = {
-    id?: string
-    data: JsonNullValueInput | InputJsonValue
-    status: $Enums.ListingLogStatus
-    isApproved?: boolean | null
-    createdOn?: Date | string
-    modifiedOn?: Date | string
-    approvedBy?: string | null
-    approvedOn?: Date | string | null
-    deletedOn?: Date | string | null
-    isDeleted?: boolean
-    property: ListingCreateNestedOneWithoutChangesInput
-    account?: AccountCreateNestedOneWithoutPropertyChangesInput
-    createdBy?: AccountCreateNestedOneWithoutCreatedListingChangesInput
-    workingProfile?: AccountCreateNestedOneWithoutPropertyChangesByWorkingProfileInput
-  }
-
-  export type ListingChangeUncheckedCreateWithoutCreatedForInput = {
-    id?: string
-    propertyId: string
-    accountId?: string | null
-    createdById?: string | null
-    workingProfileId?: string | null
-    data: JsonNullValueInput | InputJsonValue
-    status: $Enums.ListingLogStatus
-    isApproved?: boolean | null
-    createdOn?: Date | string
-    modifiedOn?: Date | string
-    approvedBy?: string | null
-    approvedOn?: Date | string | null
-    deletedOn?: Date | string | null
-    isDeleted?: boolean
-  }
-
-  export type ListingChangeCreateOrConnectWithoutCreatedForInput = {
-    where: ListingChangeWhereUniqueInput
-    create: XOR<ListingChangeCreateWithoutCreatedForInput, ListingChangeUncheckedCreateWithoutCreatedForInput>
-  }
-
-  export type ListingChangeCreateManyCreatedForInputEnvelope = {
-    data: ListingChangeCreateManyCreatedForInput | ListingChangeCreateManyCreatedForInput[]
-    skipDuplicates?: boolean
-  }
-
-  export type ListingChangeCreateWithoutWorkingProfileInput = {
-    id?: string
-    data: JsonNullValueInput | InputJsonValue
-    status: $Enums.ListingLogStatus
-    isApproved?: boolean | null
-    createdOn?: Date | string
-    modifiedOn?: Date | string
-    approvedBy?: string | null
-    approvedOn?: Date | string | null
-    deletedOn?: Date | string | null
-    isDeleted?: boolean
-    property: ListingCreateNestedOneWithoutChangesInput
-    account?: AccountCreateNestedOneWithoutPropertyChangesInput
-    createdBy?: AccountCreateNestedOneWithoutCreatedListingChangesInput
-    createdFor?: AccountCreateNestedOneWithoutPropertyChangesForProfileInput
-  }
-
-  export type ListingChangeUncheckedCreateWithoutWorkingProfileInput = {
-    id?: string
-    propertyId: string
-    accountId?: string | null
-    createdById?: string | null
-    createdForId?: string | null
-    data: JsonNullValueInput | InputJsonValue
-    status: $Enums.ListingLogStatus
-    isApproved?: boolean | null
-    createdOn?: Date | string
-    modifiedOn?: Date | string
-    approvedBy?: string | null
-    approvedOn?: Date | string | null
-    deletedOn?: Date | string | null
-    isDeleted?: boolean
-  }
-
-  export type ListingChangeCreateOrConnectWithoutWorkingProfileInput = {
-    where: ListingChangeWhereUniqueInput
-    create: XOR<ListingChangeCreateWithoutWorkingProfileInput, ListingChangeUncheckedCreateWithoutWorkingProfileInput>
-  }
-
-  export type ListingChangeCreateManyWorkingProfileInputEnvelope = {
-    data: ListingChangeCreateManyWorkingProfileInput | ListingChangeCreateManyWorkingProfileInput[]
+  export type ListingChangeCreateManyOwnerInputEnvelope = {
+    data: ListingChangeCreateManyOwnerInput | ListingChangeCreateManyOwnerInput[]
     skipDuplicates?: boolean
   }
 
@@ -88152,9 +87567,7 @@ export namespace Prisma {
     intelligenceMappings?: IntelligenceMappingUpdateManyWithoutAccountNestedInput
     intelligenceAlerts?: IntelligenceAlertUpdateManyWithoutAccountNestedInput
     propertyChanges?: ListingChangeUpdateManyWithoutAccountNestedInput
-    createdListingChanges?: ListingChangeUpdateManyWithoutCreatedByNestedInput
-    propertyChangesForProfile?: ListingChangeUpdateManyWithoutCreatedForNestedInput
-    propertyChangesByWorkingProfile?: ListingChangeUpdateManyWithoutWorkingProfileNestedInput
+    listingChangesForOwner?: ListingChangeUpdateManyWithoutOwnerNestedInput
     listingRepresentatives?: ListingsRepresentativesUpdateManyWithoutRepresentativeNestedInput
     collectionAccessRecords?: AccessCollectionUpdateManyWithoutTargetNestedInput
     requirements?: AccountRequirementUpdateManyWithoutAccountNestedInput
@@ -88179,9 +87592,7 @@ export namespace Prisma {
     intelligenceMappings?: IntelligenceMappingUncheckedUpdateManyWithoutAccountNestedInput
     intelligenceAlerts?: IntelligenceAlertUncheckedUpdateManyWithoutAccountNestedInput
     propertyChanges?: ListingChangeUncheckedUpdateManyWithoutAccountNestedInput
-    createdListingChanges?: ListingChangeUncheckedUpdateManyWithoutCreatedByNestedInput
-    propertyChangesForProfile?: ListingChangeUncheckedUpdateManyWithoutCreatedForNestedInput
-    propertyChangesByWorkingProfile?: ListingChangeUncheckedUpdateManyWithoutWorkingProfileNestedInput
+    listingChangesForOwner?: ListingChangeUncheckedUpdateManyWithoutOwnerNestedInput
     listingRepresentatives?: ListingsRepresentativesUncheckedUpdateManyWithoutRepresentativeNestedInput
     collectionAccessRecords?: AccessCollectionUncheckedUpdateManyWithoutTargetNestedInput
     requirements?: AccountRequirementUncheckedUpdateManyWithoutAccountNestedInput
@@ -88407,66 +87818,28 @@ export namespace Prisma {
     id?: UuidFilter<"ListingChange"> | string
     propertyId?: UuidFilter<"ListingChange"> | string
     accountId?: StringNullableFilter<"ListingChange"> | string | null
-    createdById?: StringNullableFilter<"ListingChange"> | string | null
-    createdForId?: StringNullableFilter<"ListingChange"> | string | null
-    workingProfileId?: StringNullableFilter<"ListingChange"> | string | null
+    ownerId?: StringNullableFilter<"ListingChange"> | string | null
     data?: JsonFilter<"ListingChange">
     status?: EnumListingLogStatusFilter<"ListingChange"> | $Enums.ListingLogStatus
-    isApproved?: BoolNullableFilter<"ListingChange"> | boolean | null
     createdOn?: DateTimeFilter<"ListingChange"> | Date | string
-    modifiedOn?: DateTimeFilter<"ListingChange"> | Date | string
     approvedBy?: StringNullableFilter<"ListingChange"> | string | null
     approvedOn?: DateTimeNullableFilter<"ListingChange"> | Date | string | null
-    deletedOn?: DateTimeNullableFilter<"ListingChange"> | Date | string | null
-    isDeleted?: BoolFilter<"ListingChange"> | boolean
   }
 
-  export type ListingChangeUpsertWithWhereUniqueWithoutCreatedByInput = {
+  export type ListingChangeUpsertWithWhereUniqueWithoutOwnerInput = {
     where: ListingChangeWhereUniqueInput
-    update: XOR<ListingChangeUpdateWithoutCreatedByInput, ListingChangeUncheckedUpdateWithoutCreatedByInput>
-    create: XOR<ListingChangeCreateWithoutCreatedByInput, ListingChangeUncheckedCreateWithoutCreatedByInput>
+    update: XOR<ListingChangeUpdateWithoutOwnerInput, ListingChangeUncheckedUpdateWithoutOwnerInput>
+    create: XOR<ListingChangeCreateWithoutOwnerInput, ListingChangeUncheckedCreateWithoutOwnerInput>
   }
 
-  export type ListingChangeUpdateWithWhereUniqueWithoutCreatedByInput = {
+  export type ListingChangeUpdateWithWhereUniqueWithoutOwnerInput = {
     where: ListingChangeWhereUniqueInput
-    data: XOR<ListingChangeUpdateWithoutCreatedByInput, ListingChangeUncheckedUpdateWithoutCreatedByInput>
+    data: XOR<ListingChangeUpdateWithoutOwnerInput, ListingChangeUncheckedUpdateWithoutOwnerInput>
   }
 
-  export type ListingChangeUpdateManyWithWhereWithoutCreatedByInput = {
+  export type ListingChangeUpdateManyWithWhereWithoutOwnerInput = {
     where: ListingChangeScalarWhereInput
-    data: XOR<ListingChangeUpdateManyMutationInput, ListingChangeUncheckedUpdateManyWithoutCreatedByInput>
-  }
-
-  export type ListingChangeUpsertWithWhereUniqueWithoutCreatedForInput = {
-    where: ListingChangeWhereUniqueInput
-    update: XOR<ListingChangeUpdateWithoutCreatedForInput, ListingChangeUncheckedUpdateWithoutCreatedForInput>
-    create: XOR<ListingChangeCreateWithoutCreatedForInput, ListingChangeUncheckedCreateWithoutCreatedForInput>
-  }
-
-  export type ListingChangeUpdateWithWhereUniqueWithoutCreatedForInput = {
-    where: ListingChangeWhereUniqueInput
-    data: XOR<ListingChangeUpdateWithoutCreatedForInput, ListingChangeUncheckedUpdateWithoutCreatedForInput>
-  }
-
-  export type ListingChangeUpdateManyWithWhereWithoutCreatedForInput = {
-    where: ListingChangeScalarWhereInput
-    data: XOR<ListingChangeUpdateManyMutationInput, ListingChangeUncheckedUpdateManyWithoutCreatedForInput>
-  }
-
-  export type ListingChangeUpsertWithWhereUniqueWithoutWorkingProfileInput = {
-    where: ListingChangeWhereUniqueInput
-    update: XOR<ListingChangeUpdateWithoutWorkingProfileInput, ListingChangeUncheckedUpdateWithoutWorkingProfileInput>
-    create: XOR<ListingChangeCreateWithoutWorkingProfileInput, ListingChangeUncheckedCreateWithoutWorkingProfileInput>
-  }
-
-  export type ListingChangeUpdateWithWhereUniqueWithoutWorkingProfileInput = {
-    where: ListingChangeWhereUniqueInput
-    data: XOR<ListingChangeUpdateWithoutWorkingProfileInput, ListingChangeUncheckedUpdateWithoutWorkingProfileInput>
-  }
-
-  export type ListingChangeUpdateManyWithWhereWithoutWorkingProfileInput = {
-    where: ListingChangeScalarWhereInput
-    data: XOR<ListingChangeUpdateManyMutationInput, ListingChangeUncheckedUpdateManyWithoutWorkingProfileInput>
+    data: XOR<ListingChangeUpdateManyMutationInput, ListingChangeUncheckedUpdateManyWithoutOwnerInput>
   }
 
   export type ListingsRepresentativesUpsertWithWhereUniqueWithoutRepresentativeInput = {
@@ -88799,34 +88172,22 @@ export namespace Prisma {
     id?: string
     data: JsonNullValueInput | InputJsonValue
     status: $Enums.ListingLogStatus
-    isApproved?: boolean | null
     createdOn?: Date | string
-    modifiedOn?: Date | string
     approvedBy?: string | null
     approvedOn?: Date | string | null
-    deletedOn?: Date | string | null
-    isDeleted?: boolean
     account?: AccountCreateNestedOneWithoutPropertyChangesInput
-    createdBy?: AccountCreateNestedOneWithoutCreatedListingChangesInput
-    createdFor?: AccountCreateNestedOneWithoutPropertyChangesForProfileInput
-    workingProfile?: AccountCreateNestedOneWithoutPropertyChangesByWorkingProfileInput
+    owner?: AccountCreateNestedOneWithoutListingChangesForOwnerInput
   }
 
   export type ListingChangeUncheckedCreateWithoutPropertyInput = {
     id?: string
     accountId?: string | null
-    createdById?: string | null
-    createdForId?: string | null
-    workingProfileId?: string | null
+    ownerId?: string | null
     data: JsonNullValueInput | InputJsonValue
     status: $Enums.ListingLogStatus
-    isApproved?: boolean | null
     createdOn?: Date | string
-    modifiedOn?: Date | string
     approvedBy?: string | null
     approvedOn?: Date | string | null
-    deletedOn?: Date | string | null
-    isDeleted?: boolean
   }
 
   export type ListingChangeCreateOrConnectWithoutPropertyInput = {
@@ -90483,9 +89844,7 @@ export namespace Prisma {
     intelligenceMappings?: IntelligenceMappingCreateNestedManyWithoutAccountInput
     intelligenceAlerts?: IntelligenceAlertCreateNestedManyWithoutAccountInput
     propertyChanges?: ListingChangeCreateNestedManyWithoutAccountInput
-    createdListingChanges?: ListingChangeCreateNestedManyWithoutCreatedByInput
-    propertyChangesForProfile?: ListingChangeCreateNestedManyWithoutCreatedForInput
-    propertyChangesByWorkingProfile?: ListingChangeCreateNestedManyWithoutWorkingProfileInput
+    listingChangesForOwner?: ListingChangeCreateNestedManyWithoutOwnerInput
     listingRepresentatives?: ListingsRepresentativesCreateNestedManyWithoutRepresentativeInput
     requirements?: AccountRequirementCreateNestedManyWithoutAccountInput
   }
@@ -90510,9 +89869,7 @@ export namespace Prisma {
     intelligenceMappings?: IntelligenceMappingUncheckedCreateNestedManyWithoutAccountInput
     intelligenceAlerts?: IntelligenceAlertUncheckedCreateNestedManyWithoutAccountInput
     propertyChanges?: ListingChangeUncheckedCreateNestedManyWithoutAccountInput
-    createdListingChanges?: ListingChangeUncheckedCreateNestedManyWithoutCreatedByInput
-    propertyChangesForProfile?: ListingChangeUncheckedCreateNestedManyWithoutCreatedForInput
-    propertyChangesByWorkingProfile?: ListingChangeUncheckedCreateNestedManyWithoutWorkingProfileInput
+    listingChangesForOwner?: ListingChangeUncheckedCreateNestedManyWithoutOwnerInput
     listingRepresentatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutRepresentativeInput
     requirements?: AccountRequirementUncheckedCreateNestedManyWithoutAccountInput
   }
@@ -90582,9 +89939,7 @@ export namespace Prisma {
     intelligenceMappings?: IntelligenceMappingUpdateManyWithoutAccountNestedInput
     intelligenceAlerts?: IntelligenceAlertUpdateManyWithoutAccountNestedInput
     propertyChanges?: ListingChangeUpdateManyWithoutAccountNestedInput
-    createdListingChanges?: ListingChangeUpdateManyWithoutCreatedByNestedInput
-    propertyChangesForProfile?: ListingChangeUpdateManyWithoutCreatedForNestedInput
-    propertyChangesByWorkingProfile?: ListingChangeUpdateManyWithoutWorkingProfileNestedInput
+    listingChangesForOwner?: ListingChangeUpdateManyWithoutOwnerNestedInput
     listingRepresentatives?: ListingsRepresentativesUpdateManyWithoutRepresentativeNestedInput
     requirements?: AccountRequirementUpdateManyWithoutAccountNestedInput
   }
@@ -90609,9 +89964,7 @@ export namespace Prisma {
     intelligenceMappings?: IntelligenceMappingUncheckedUpdateManyWithoutAccountNestedInput
     intelligenceAlerts?: IntelligenceAlertUncheckedUpdateManyWithoutAccountNestedInput
     propertyChanges?: ListingChangeUncheckedUpdateManyWithoutAccountNestedInput
-    createdListingChanges?: ListingChangeUncheckedUpdateManyWithoutCreatedByNestedInput
-    propertyChangesForProfile?: ListingChangeUncheckedUpdateManyWithoutCreatedForNestedInput
-    propertyChangesByWorkingProfile?: ListingChangeUncheckedUpdateManyWithoutWorkingProfileNestedInput
+    listingChangesForOwner?: ListingChangeUncheckedUpdateManyWithoutOwnerNestedInput
     listingRepresentatives?: ListingsRepresentativesUncheckedUpdateManyWithoutRepresentativeNestedInput
     requirements?: AccountRequirementUncheckedUpdateManyWithoutAccountNestedInput
   }
@@ -92903,9 +92256,7 @@ export namespace Prisma {
     intelligenceMappings?: IntelligenceMappingCreateNestedManyWithoutAccountInput
     intelligenceAlerts?: IntelligenceAlertCreateNestedManyWithoutAccountInput
     propertyChanges?: ListingChangeCreateNestedManyWithoutAccountInput
-    createdListingChanges?: ListingChangeCreateNestedManyWithoutCreatedByInput
-    propertyChangesForProfile?: ListingChangeCreateNestedManyWithoutCreatedForInput
-    propertyChangesByWorkingProfile?: ListingChangeCreateNestedManyWithoutWorkingProfileInput
+    listingChangesForOwner?: ListingChangeCreateNestedManyWithoutOwnerInput
     collectionAccessRecords?: AccessCollectionCreateNestedManyWithoutTargetInput
     requirements?: AccountRequirementCreateNestedManyWithoutAccountInput
   }
@@ -92930,9 +92281,7 @@ export namespace Prisma {
     intelligenceMappings?: IntelligenceMappingUncheckedCreateNestedManyWithoutAccountInput
     intelligenceAlerts?: IntelligenceAlertUncheckedCreateNestedManyWithoutAccountInput
     propertyChanges?: ListingChangeUncheckedCreateNestedManyWithoutAccountInput
-    createdListingChanges?: ListingChangeUncheckedCreateNestedManyWithoutCreatedByInput
-    propertyChangesForProfile?: ListingChangeUncheckedCreateNestedManyWithoutCreatedForInput
-    propertyChangesByWorkingProfile?: ListingChangeUncheckedCreateNestedManyWithoutWorkingProfileInput
+    listingChangesForOwner?: ListingChangeUncheckedCreateNestedManyWithoutOwnerInput
     collectionAccessRecords?: AccessCollectionUncheckedCreateNestedManyWithoutTargetInput
     requirements?: AccountRequirementUncheckedCreateNestedManyWithoutAccountInput
   }
@@ -93078,9 +92427,7 @@ export namespace Prisma {
     intelligenceMappings?: IntelligenceMappingUpdateManyWithoutAccountNestedInput
     intelligenceAlerts?: IntelligenceAlertUpdateManyWithoutAccountNestedInput
     propertyChanges?: ListingChangeUpdateManyWithoutAccountNestedInput
-    createdListingChanges?: ListingChangeUpdateManyWithoutCreatedByNestedInput
-    propertyChangesForProfile?: ListingChangeUpdateManyWithoutCreatedForNestedInput
-    propertyChangesByWorkingProfile?: ListingChangeUpdateManyWithoutWorkingProfileNestedInput
+    listingChangesForOwner?: ListingChangeUpdateManyWithoutOwnerNestedInput
     collectionAccessRecords?: AccessCollectionUpdateManyWithoutTargetNestedInput
     requirements?: AccountRequirementUpdateManyWithoutAccountNestedInput
   }
@@ -93105,9 +92452,7 @@ export namespace Prisma {
     intelligenceMappings?: IntelligenceMappingUncheckedUpdateManyWithoutAccountNestedInput
     intelligenceAlerts?: IntelligenceAlertUncheckedUpdateManyWithoutAccountNestedInput
     propertyChanges?: ListingChangeUncheckedUpdateManyWithoutAccountNestedInput
-    createdListingChanges?: ListingChangeUncheckedUpdateManyWithoutCreatedByNestedInput
-    propertyChangesForProfile?: ListingChangeUncheckedUpdateManyWithoutCreatedForNestedInput
-    propertyChangesByWorkingProfile?: ListingChangeUncheckedUpdateManyWithoutWorkingProfileNestedInput
+    listingChangesForOwner?: ListingChangeUncheckedUpdateManyWithoutOwnerNestedInput
     collectionAccessRecords?: AccessCollectionUncheckedUpdateManyWithoutTargetNestedInput
     requirements?: AccountRequirementUncheckedUpdateManyWithoutAccountNestedInput
   }
@@ -93434,9 +92779,7 @@ export namespace Prisma {
     ownedSharedLeads?: LeadsAssignedCreateNestedManyWithoutOwnerAccountInput
     intelligenceMappings?: IntelligenceMappingCreateNestedManyWithoutAccountInput
     intelligenceAlerts?: IntelligenceAlertCreateNestedManyWithoutAccountInput
-    createdListingChanges?: ListingChangeCreateNestedManyWithoutCreatedByInput
-    propertyChangesForProfile?: ListingChangeCreateNestedManyWithoutCreatedForInput
-    propertyChangesByWorkingProfile?: ListingChangeCreateNestedManyWithoutWorkingProfileInput
+    listingChangesForOwner?: ListingChangeCreateNestedManyWithoutOwnerInput
     listingRepresentatives?: ListingsRepresentativesCreateNestedManyWithoutRepresentativeInput
     collectionAccessRecords?: AccessCollectionCreateNestedManyWithoutTargetInput
     requirements?: AccountRequirementCreateNestedManyWithoutAccountInput
@@ -93461,9 +92804,7 @@ export namespace Prisma {
     ownedSharedLeads?: LeadsAssignedUncheckedCreateNestedManyWithoutOwnerAccountInput
     intelligenceMappings?: IntelligenceMappingUncheckedCreateNestedManyWithoutAccountInput
     intelligenceAlerts?: IntelligenceAlertUncheckedCreateNestedManyWithoutAccountInput
-    createdListingChanges?: ListingChangeUncheckedCreateNestedManyWithoutCreatedByInput
-    propertyChangesForProfile?: ListingChangeUncheckedCreateNestedManyWithoutCreatedForInput
-    propertyChangesByWorkingProfile?: ListingChangeUncheckedCreateNestedManyWithoutWorkingProfileInput
+    listingChangesForOwner?: ListingChangeUncheckedCreateNestedManyWithoutOwnerInput
     listingRepresentatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutRepresentativeInput
     collectionAccessRecords?: AccessCollectionUncheckedCreateNestedManyWithoutTargetInput
     requirements?: AccountRequirementUncheckedCreateNestedManyWithoutAccountInput
@@ -93474,7 +92815,7 @@ export namespace Prisma {
     create: XOR<AccountCreateWithoutPropertyChangesInput, AccountUncheckedCreateWithoutPropertyChangesInput>
   }
 
-  export type AccountCreateWithoutCreatedListingChangesInput = {
+  export type AccountCreateWithoutListingChangesForOwnerInput = {
     id: string
     neupId?: string | null
     accountType: string
@@ -93494,14 +92835,12 @@ export namespace Prisma {
     intelligenceMappings?: IntelligenceMappingCreateNestedManyWithoutAccountInput
     intelligenceAlerts?: IntelligenceAlertCreateNestedManyWithoutAccountInput
     propertyChanges?: ListingChangeCreateNestedManyWithoutAccountInput
-    propertyChangesForProfile?: ListingChangeCreateNestedManyWithoutCreatedForInput
-    propertyChangesByWorkingProfile?: ListingChangeCreateNestedManyWithoutWorkingProfileInput
     listingRepresentatives?: ListingsRepresentativesCreateNestedManyWithoutRepresentativeInput
     collectionAccessRecords?: AccessCollectionCreateNestedManyWithoutTargetInput
     requirements?: AccountRequirementCreateNestedManyWithoutAccountInput
   }
 
-  export type AccountUncheckedCreateWithoutCreatedListingChangesInput = {
+  export type AccountUncheckedCreateWithoutListingChangesForOwnerInput = {
     id: string
     neupId?: string | null
     accountType: string
@@ -93521,134 +92860,14 @@ export namespace Prisma {
     intelligenceMappings?: IntelligenceMappingUncheckedCreateNestedManyWithoutAccountInput
     intelligenceAlerts?: IntelligenceAlertUncheckedCreateNestedManyWithoutAccountInput
     propertyChanges?: ListingChangeUncheckedCreateNestedManyWithoutAccountInput
-    propertyChangesForProfile?: ListingChangeUncheckedCreateNestedManyWithoutCreatedForInput
-    propertyChangesByWorkingProfile?: ListingChangeUncheckedCreateNestedManyWithoutWorkingProfileInput
     listingRepresentatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutRepresentativeInput
     collectionAccessRecords?: AccessCollectionUncheckedCreateNestedManyWithoutTargetInput
     requirements?: AccountRequirementUncheckedCreateNestedManyWithoutAccountInput
   }
 
-  export type AccountCreateOrConnectWithoutCreatedListingChangesInput = {
+  export type AccountCreateOrConnectWithoutListingChangesForOwnerInput = {
     where: AccountWhereUniqueInput
-    create: XOR<AccountCreateWithoutCreatedListingChangesInput, AccountUncheckedCreateWithoutCreatedListingChangesInput>
-  }
-
-  export type AccountCreateWithoutPropertyChangesForProfileInput = {
-    id: string
-    neupId?: string | null
-    accountType: string
-    createdOn?: Date | string
-    accessedOn?: Date | string
-    displayName?: string | null
-    displayImage?: string | null
-    coverImage?: string | null
-    bio?: string | null
-    moreDetails?: NullableJsonNullValueInput | InputJsonValue
-    workingProfileAccount?: AccountCreateNestedOneWithoutWorkingProfileOfInput
-    workingProfileOf?: AccountCreateNestedManyWithoutWorkingProfileAccountInput
-    agencyAgentMapAsAgency?: AgencyAgentMapCreateNestedManyWithoutAgencyInput
-    agencyAgentMapAsAgent?: AgencyAgentMapCreateNestedManyWithoutAgentInput
-    baseLeadsBelongingTo?: LeadCreateNestedManyWithoutBelongsToAccountInput
-    ownedSharedLeads?: LeadsAssignedCreateNestedManyWithoutOwnerAccountInput
-    intelligenceMappings?: IntelligenceMappingCreateNestedManyWithoutAccountInput
-    intelligenceAlerts?: IntelligenceAlertCreateNestedManyWithoutAccountInput
-    propertyChanges?: ListingChangeCreateNestedManyWithoutAccountInput
-    createdListingChanges?: ListingChangeCreateNestedManyWithoutCreatedByInput
-    propertyChangesByWorkingProfile?: ListingChangeCreateNestedManyWithoutWorkingProfileInput
-    listingRepresentatives?: ListingsRepresentativesCreateNestedManyWithoutRepresentativeInput
-    collectionAccessRecords?: AccessCollectionCreateNestedManyWithoutTargetInput
-    requirements?: AccountRequirementCreateNestedManyWithoutAccountInput
-  }
-
-  export type AccountUncheckedCreateWithoutPropertyChangesForProfileInput = {
-    id: string
-    neupId?: string | null
-    accountType: string
-    createdOn?: Date | string
-    accessedOn?: Date | string
-    displayName?: string | null
-    displayImage?: string | null
-    coverImage?: string | null
-    bio?: string | null
-    workingProfile?: string | null
-    moreDetails?: NullableJsonNullValueInput | InputJsonValue
-    workingProfileOf?: AccountUncheckedCreateNestedManyWithoutWorkingProfileAccountInput
-    agencyAgentMapAsAgency?: AgencyAgentMapUncheckedCreateNestedManyWithoutAgencyInput
-    agencyAgentMapAsAgent?: AgencyAgentMapUncheckedCreateNestedManyWithoutAgentInput
-    baseLeadsBelongingTo?: LeadUncheckedCreateNestedManyWithoutBelongsToAccountInput
-    ownedSharedLeads?: LeadsAssignedUncheckedCreateNestedManyWithoutOwnerAccountInput
-    intelligenceMappings?: IntelligenceMappingUncheckedCreateNestedManyWithoutAccountInput
-    intelligenceAlerts?: IntelligenceAlertUncheckedCreateNestedManyWithoutAccountInput
-    propertyChanges?: ListingChangeUncheckedCreateNestedManyWithoutAccountInput
-    createdListingChanges?: ListingChangeUncheckedCreateNestedManyWithoutCreatedByInput
-    propertyChangesByWorkingProfile?: ListingChangeUncheckedCreateNestedManyWithoutWorkingProfileInput
-    listingRepresentatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutRepresentativeInput
-    collectionAccessRecords?: AccessCollectionUncheckedCreateNestedManyWithoutTargetInput
-    requirements?: AccountRequirementUncheckedCreateNestedManyWithoutAccountInput
-  }
-
-  export type AccountCreateOrConnectWithoutPropertyChangesForProfileInput = {
-    where: AccountWhereUniqueInput
-    create: XOR<AccountCreateWithoutPropertyChangesForProfileInput, AccountUncheckedCreateWithoutPropertyChangesForProfileInput>
-  }
-
-  export type AccountCreateWithoutPropertyChangesByWorkingProfileInput = {
-    id: string
-    neupId?: string | null
-    accountType: string
-    createdOn?: Date | string
-    accessedOn?: Date | string
-    displayName?: string | null
-    displayImage?: string | null
-    coverImage?: string | null
-    bio?: string | null
-    moreDetails?: NullableJsonNullValueInput | InputJsonValue
-    workingProfileAccount?: AccountCreateNestedOneWithoutWorkingProfileOfInput
-    workingProfileOf?: AccountCreateNestedManyWithoutWorkingProfileAccountInput
-    agencyAgentMapAsAgency?: AgencyAgentMapCreateNestedManyWithoutAgencyInput
-    agencyAgentMapAsAgent?: AgencyAgentMapCreateNestedManyWithoutAgentInput
-    baseLeadsBelongingTo?: LeadCreateNestedManyWithoutBelongsToAccountInput
-    ownedSharedLeads?: LeadsAssignedCreateNestedManyWithoutOwnerAccountInput
-    intelligenceMappings?: IntelligenceMappingCreateNestedManyWithoutAccountInput
-    intelligenceAlerts?: IntelligenceAlertCreateNestedManyWithoutAccountInput
-    propertyChanges?: ListingChangeCreateNestedManyWithoutAccountInput
-    createdListingChanges?: ListingChangeCreateNestedManyWithoutCreatedByInput
-    propertyChangesForProfile?: ListingChangeCreateNestedManyWithoutCreatedForInput
-    listingRepresentatives?: ListingsRepresentativesCreateNestedManyWithoutRepresentativeInput
-    collectionAccessRecords?: AccessCollectionCreateNestedManyWithoutTargetInput
-    requirements?: AccountRequirementCreateNestedManyWithoutAccountInput
-  }
-
-  export type AccountUncheckedCreateWithoutPropertyChangesByWorkingProfileInput = {
-    id: string
-    neupId?: string | null
-    accountType: string
-    createdOn?: Date | string
-    accessedOn?: Date | string
-    displayName?: string | null
-    displayImage?: string | null
-    coverImage?: string | null
-    bio?: string | null
-    workingProfile?: string | null
-    moreDetails?: NullableJsonNullValueInput | InputJsonValue
-    workingProfileOf?: AccountUncheckedCreateNestedManyWithoutWorkingProfileAccountInput
-    agencyAgentMapAsAgency?: AgencyAgentMapUncheckedCreateNestedManyWithoutAgencyInput
-    agencyAgentMapAsAgent?: AgencyAgentMapUncheckedCreateNestedManyWithoutAgentInput
-    baseLeadsBelongingTo?: LeadUncheckedCreateNestedManyWithoutBelongsToAccountInput
-    ownedSharedLeads?: LeadsAssignedUncheckedCreateNestedManyWithoutOwnerAccountInput
-    intelligenceMappings?: IntelligenceMappingUncheckedCreateNestedManyWithoutAccountInput
-    intelligenceAlerts?: IntelligenceAlertUncheckedCreateNestedManyWithoutAccountInput
-    propertyChanges?: ListingChangeUncheckedCreateNestedManyWithoutAccountInput
-    createdListingChanges?: ListingChangeUncheckedCreateNestedManyWithoutCreatedByInput
-    propertyChangesForProfile?: ListingChangeUncheckedCreateNestedManyWithoutCreatedForInput
-    listingRepresentatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutRepresentativeInput
-    collectionAccessRecords?: AccessCollectionUncheckedCreateNestedManyWithoutTargetInput
-    requirements?: AccountRequirementUncheckedCreateNestedManyWithoutAccountInput
-  }
-
-  export type AccountCreateOrConnectWithoutPropertyChangesByWorkingProfileInput = {
-    where: AccountWhereUniqueInput
-    create: XOR<AccountCreateWithoutPropertyChangesByWorkingProfileInput, AccountUncheckedCreateWithoutPropertyChangesByWorkingProfileInput>
+    create: XOR<AccountCreateWithoutListingChangesForOwnerInput, AccountUncheckedCreateWithoutListingChangesForOwnerInput>
   }
 
   export type ListingUpsertWithoutChangesInput = {
@@ -93786,9 +93005,7 @@ export namespace Prisma {
     ownedSharedLeads?: LeadsAssignedUpdateManyWithoutOwnerAccountNestedInput
     intelligenceMappings?: IntelligenceMappingUpdateManyWithoutAccountNestedInput
     intelligenceAlerts?: IntelligenceAlertUpdateManyWithoutAccountNestedInput
-    createdListingChanges?: ListingChangeUpdateManyWithoutCreatedByNestedInput
-    propertyChangesForProfile?: ListingChangeUpdateManyWithoutCreatedForNestedInput
-    propertyChangesByWorkingProfile?: ListingChangeUpdateManyWithoutWorkingProfileNestedInput
+    listingChangesForOwner?: ListingChangeUpdateManyWithoutOwnerNestedInput
     listingRepresentatives?: ListingsRepresentativesUpdateManyWithoutRepresentativeNestedInput
     collectionAccessRecords?: AccessCollectionUpdateManyWithoutTargetNestedInput
     requirements?: AccountRequirementUpdateManyWithoutAccountNestedInput
@@ -93813,26 +93030,24 @@ export namespace Prisma {
     ownedSharedLeads?: LeadsAssignedUncheckedUpdateManyWithoutOwnerAccountNestedInput
     intelligenceMappings?: IntelligenceMappingUncheckedUpdateManyWithoutAccountNestedInput
     intelligenceAlerts?: IntelligenceAlertUncheckedUpdateManyWithoutAccountNestedInput
-    createdListingChanges?: ListingChangeUncheckedUpdateManyWithoutCreatedByNestedInput
-    propertyChangesForProfile?: ListingChangeUncheckedUpdateManyWithoutCreatedForNestedInput
-    propertyChangesByWorkingProfile?: ListingChangeUncheckedUpdateManyWithoutWorkingProfileNestedInput
+    listingChangesForOwner?: ListingChangeUncheckedUpdateManyWithoutOwnerNestedInput
     listingRepresentatives?: ListingsRepresentativesUncheckedUpdateManyWithoutRepresentativeNestedInput
     collectionAccessRecords?: AccessCollectionUncheckedUpdateManyWithoutTargetNestedInput
     requirements?: AccountRequirementUncheckedUpdateManyWithoutAccountNestedInput
   }
 
-  export type AccountUpsertWithoutCreatedListingChangesInput = {
-    update: XOR<AccountUpdateWithoutCreatedListingChangesInput, AccountUncheckedUpdateWithoutCreatedListingChangesInput>
-    create: XOR<AccountCreateWithoutCreatedListingChangesInput, AccountUncheckedCreateWithoutCreatedListingChangesInput>
+  export type AccountUpsertWithoutListingChangesForOwnerInput = {
+    update: XOR<AccountUpdateWithoutListingChangesForOwnerInput, AccountUncheckedUpdateWithoutListingChangesForOwnerInput>
+    create: XOR<AccountCreateWithoutListingChangesForOwnerInput, AccountUncheckedCreateWithoutListingChangesForOwnerInput>
     where?: AccountWhereInput
   }
 
-  export type AccountUpdateToOneWithWhereWithoutCreatedListingChangesInput = {
+  export type AccountUpdateToOneWithWhereWithoutListingChangesForOwnerInput = {
     where?: AccountWhereInput
-    data: XOR<AccountUpdateWithoutCreatedListingChangesInput, AccountUncheckedUpdateWithoutCreatedListingChangesInput>
+    data: XOR<AccountUpdateWithoutListingChangesForOwnerInput, AccountUncheckedUpdateWithoutListingChangesForOwnerInput>
   }
 
-  export type AccountUpdateWithoutCreatedListingChangesInput = {
+  export type AccountUpdateWithoutListingChangesForOwnerInput = {
     id?: StringFieldUpdateOperationsInput | string
     neupId?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
@@ -93852,14 +93067,12 @@ export namespace Prisma {
     intelligenceMappings?: IntelligenceMappingUpdateManyWithoutAccountNestedInput
     intelligenceAlerts?: IntelligenceAlertUpdateManyWithoutAccountNestedInput
     propertyChanges?: ListingChangeUpdateManyWithoutAccountNestedInput
-    propertyChangesForProfile?: ListingChangeUpdateManyWithoutCreatedForNestedInput
-    propertyChangesByWorkingProfile?: ListingChangeUpdateManyWithoutWorkingProfileNestedInput
     listingRepresentatives?: ListingsRepresentativesUpdateManyWithoutRepresentativeNestedInput
     collectionAccessRecords?: AccessCollectionUpdateManyWithoutTargetNestedInput
     requirements?: AccountRequirementUpdateManyWithoutAccountNestedInput
   }
 
-  export type AccountUncheckedUpdateWithoutCreatedListingChangesInput = {
+  export type AccountUncheckedUpdateWithoutListingChangesForOwnerInput = {
     id?: StringFieldUpdateOperationsInput | string
     neupId?: NullableStringFieldUpdateOperationsInput | string | null
     accountType?: StringFieldUpdateOperationsInput | string
@@ -93879,138 +93092,6 @@ export namespace Prisma {
     intelligenceMappings?: IntelligenceMappingUncheckedUpdateManyWithoutAccountNestedInput
     intelligenceAlerts?: IntelligenceAlertUncheckedUpdateManyWithoutAccountNestedInput
     propertyChanges?: ListingChangeUncheckedUpdateManyWithoutAccountNestedInput
-    propertyChangesForProfile?: ListingChangeUncheckedUpdateManyWithoutCreatedForNestedInput
-    propertyChangesByWorkingProfile?: ListingChangeUncheckedUpdateManyWithoutWorkingProfileNestedInput
-    listingRepresentatives?: ListingsRepresentativesUncheckedUpdateManyWithoutRepresentativeNestedInput
-    collectionAccessRecords?: AccessCollectionUncheckedUpdateManyWithoutTargetNestedInput
-    requirements?: AccountRequirementUncheckedUpdateManyWithoutAccountNestedInput
-  }
-
-  export type AccountUpsertWithoutPropertyChangesForProfileInput = {
-    update: XOR<AccountUpdateWithoutPropertyChangesForProfileInput, AccountUncheckedUpdateWithoutPropertyChangesForProfileInput>
-    create: XOR<AccountCreateWithoutPropertyChangesForProfileInput, AccountUncheckedCreateWithoutPropertyChangesForProfileInput>
-    where?: AccountWhereInput
-  }
-
-  export type AccountUpdateToOneWithWhereWithoutPropertyChangesForProfileInput = {
-    where?: AccountWhereInput
-    data: XOR<AccountUpdateWithoutPropertyChangesForProfileInput, AccountUncheckedUpdateWithoutPropertyChangesForProfileInput>
-  }
-
-  export type AccountUpdateWithoutPropertyChangesForProfileInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    neupId?: NullableStringFieldUpdateOperationsInput | string | null
-    accountType?: StringFieldUpdateOperationsInput | string
-    createdOn?: DateTimeFieldUpdateOperationsInput | Date | string
-    accessedOn?: DateTimeFieldUpdateOperationsInput | Date | string
-    displayName?: NullableStringFieldUpdateOperationsInput | string | null
-    displayImage?: NullableStringFieldUpdateOperationsInput | string | null
-    coverImage?: NullableStringFieldUpdateOperationsInput | string | null
-    bio?: NullableStringFieldUpdateOperationsInput | string | null
-    moreDetails?: NullableJsonNullValueInput | InputJsonValue
-    workingProfileAccount?: AccountUpdateOneWithoutWorkingProfileOfNestedInput
-    workingProfileOf?: AccountUpdateManyWithoutWorkingProfileAccountNestedInput
-    agencyAgentMapAsAgency?: AgencyAgentMapUpdateManyWithoutAgencyNestedInput
-    agencyAgentMapAsAgent?: AgencyAgentMapUpdateManyWithoutAgentNestedInput
-    baseLeadsBelongingTo?: LeadUpdateManyWithoutBelongsToAccountNestedInput
-    ownedSharedLeads?: LeadsAssignedUpdateManyWithoutOwnerAccountNestedInput
-    intelligenceMappings?: IntelligenceMappingUpdateManyWithoutAccountNestedInput
-    intelligenceAlerts?: IntelligenceAlertUpdateManyWithoutAccountNestedInput
-    propertyChanges?: ListingChangeUpdateManyWithoutAccountNestedInput
-    createdListingChanges?: ListingChangeUpdateManyWithoutCreatedByNestedInput
-    propertyChangesByWorkingProfile?: ListingChangeUpdateManyWithoutWorkingProfileNestedInput
-    listingRepresentatives?: ListingsRepresentativesUpdateManyWithoutRepresentativeNestedInput
-    collectionAccessRecords?: AccessCollectionUpdateManyWithoutTargetNestedInput
-    requirements?: AccountRequirementUpdateManyWithoutAccountNestedInput
-  }
-
-  export type AccountUncheckedUpdateWithoutPropertyChangesForProfileInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    neupId?: NullableStringFieldUpdateOperationsInput | string | null
-    accountType?: StringFieldUpdateOperationsInput | string
-    createdOn?: DateTimeFieldUpdateOperationsInput | Date | string
-    accessedOn?: DateTimeFieldUpdateOperationsInput | Date | string
-    displayName?: NullableStringFieldUpdateOperationsInput | string | null
-    displayImage?: NullableStringFieldUpdateOperationsInput | string | null
-    coverImage?: NullableStringFieldUpdateOperationsInput | string | null
-    bio?: NullableStringFieldUpdateOperationsInput | string | null
-    workingProfile?: NullableStringFieldUpdateOperationsInput | string | null
-    moreDetails?: NullableJsonNullValueInput | InputJsonValue
-    workingProfileOf?: AccountUncheckedUpdateManyWithoutWorkingProfileAccountNestedInput
-    agencyAgentMapAsAgency?: AgencyAgentMapUncheckedUpdateManyWithoutAgencyNestedInput
-    agencyAgentMapAsAgent?: AgencyAgentMapUncheckedUpdateManyWithoutAgentNestedInput
-    baseLeadsBelongingTo?: LeadUncheckedUpdateManyWithoutBelongsToAccountNestedInput
-    ownedSharedLeads?: LeadsAssignedUncheckedUpdateManyWithoutOwnerAccountNestedInput
-    intelligenceMappings?: IntelligenceMappingUncheckedUpdateManyWithoutAccountNestedInput
-    intelligenceAlerts?: IntelligenceAlertUncheckedUpdateManyWithoutAccountNestedInput
-    propertyChanges?: ListingChangeUncheckedUpdateManyWithoutAccountNestedInput
-    createdListingChanges?: ListingChangeUncheckedUpdateManyWithoutCreatedByNestedInput
-    propertyChangesByWorkingProfile?: ListingChangeUncheckedUpdateManyWithoutWorkingProfileNestedInput
-    listingRepresentatives?: ListingsRepresentativesUncheckedUpdateManyWithoutRepresentativeNestedInput
-    collectionAccessRecords?: AccessCollectionUncheckedUpdateManyWithoutTargetNestedInput
-    requirements?: AccountRequirementUncheckedUpdateManyWithoutAccountNestedInput
-  }
-
-  export type AccountUpsertWithoutPropertyChangesByWorkingProfileInput = {
-    update: XOR<AccountUpdateWithoutPropertyChangesByWorkingProfileInput, AccountUncheckedUpdateWithoutPropertyChangesByWorkingProfileInput>
-    create: XOR<AccountCreateWithoutPropertyChangesByWorkingProfileInput, AccountUncheckedCreateWithoutPropertyChangesByWorkingProfileInput>
-    where?: AccountWhereInput
-  }
-
-  export type AccountUpdateToOneWithWhereWithoutPropertyChangesByWorkingProfileInput = {
-    where?: AccountWhereInput
-    data: XOR<AccountUpdateWithoutPropertyChangesByWorkingProfileInput, AccountUncheckedUpdateWithoutPropertyChangesByWorkingProfileInput>
-  }
-
-  export type AccountUpdateWithoutPropertyChangesByWorkingProfileInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    neupId?: NullableStringFieldUpdateOperationsInput | string | null
-    accountType?: StringFieldUpdateOperationsInput | string
-    createdOn?: DateTimeFieldUpdateOperationsInput | Date | string
-    accessedOn?: DateTimeFieldUpdateOperationsInput | Date | string
-    displayName?: NullableStringFieldUpdateOperationsInput | string | null
-    displayImage?: NullableStringFieldUpdateOperationsInput | string | null
-    coverImage?: NullableStringFieldUpdateOperationsInput | string | null
-    bio?: NullableStringFieldUpdateOperationsInput | string | null
-    moreDetails?: NullableJsonNullValueInput | InputJsonValue
-    workingProfileAccount?: AccountUpdateOneWithoutWorkingProfileOfNestedInput
-    workingProfileOf?: AccountUpdateManyWithoutWorkingProfileAccountNestedInput
-    agencyAgentMapAsAgency?: AgencyAgentMapUpdateManyWithoutAgencyNestedInput
-    agencyAgentMapAsAgent?: AgencyAgentMapUpdateManyWithoutAgentNestedInput
-    baseLeadsBelongingTo?: LeadUpdateManyWithoutBelongsToAccountNestedInput
-    ownedSharedLeads?: LeadsAssignedUpdateManyWithoutOwnerAccountNestedInput
-    intelligenceMappings?: IntelligenceMappingUpdateManyWithoutAccountNestedInput
-    intelligenceAlerts?: IntelligenceAlertUpdateManyWithoutAccountNestedInput
-    propertyChanges?: ListingChangeUpdateManyWithoutAccountNestedInput
-    createdListingChanges?: ListingChangeUpdateManyWithoutCreatedByNestedInput
-    propertyChangesForProfile?: ListingChangeUpdateManyWithoutCreatedForNestedInput
-    listingRepresentatives?: ListingsRepresentativesUpdateManyWithoutRepresentativeNestedInput
-    collectionAccessRecords?: AccessCollectionUpdateManyWithoutTargetNestedInput
-    requirements?: AccountRequirementUpdateManyWithoutAccountNestedInput
-  }
-
-  export type AccountUncheckedUpdateWithoutPropertyChangesByWorkingProfileInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    neupId?: NullableStringFieldUpdateOperationsInput | string | null
-    accountType?: StringFieldUpdateOperationsInput | string
-    createdOn?: DateTimeFieldUpdateOperationsInput | Date | string
-    accessedOn?: DateTimeFieldUpdateOperationsInput | Date | string
-    displayName?: NullableStringFieldUpdateOperationsInput | string | null
-    displayImage?: NullableStringFieldUpdateOperationsInput | string | null
-    coverImage?: NullableStringFieldUpdateOperationsInput | string | null
-    bio?: NullableStringFieldUpdateOperationsInput | string | null
-    workingProfile?: NullableStringFieldUpdateOperationsInput | string | null
-    moreDetails?: NullableJsonNullValueInput | InputJsonValue
-    workingProfileOf?: AccountUncheckedUpdateManyWithoutWorkingProfileAccountNestedInput
-    agencyAgentMapAsAgency?: AgencyAgentMapUncheckedUpdateManyWithoutAgencyNestedInput
-    agencyAgentMapAsAgent?: AgencyAgentMapUncheckedUpdateManyWithoutAgentNestedInput
-    baseLeadsBelongingTo?: LeadUncheckedUpdateManyWithoutBelongsToAccountNestedInput
-    ownedSharedLeads?: LeadsAssignedUncheckedUpdateManyWithoutOwnerAccountNestedInput
-    intelligenceMappings?: IntelligenceMappingUncheckedUpdateManyWithoutAccountNestedInput
-    intelligenceAlerts?: IntelligenceAlertUncheckedUpdateManyWithoutAccountNestedInput
-    propertyChanges?: ListingChangeUncheckedUpdateManyWithoutAccountNestedInput
-    createdListingChanges?: ListingChangeUncheckedUpdateManyWithoutCreatedByNestedInput
-    propertyChangesForProfile?: ListingChangeUncheckedUpdateManyWithoutCreatedForNestedInput
     listingRepresentatives?: ListingsRepresentativesUncheckedUpdateManyWithoutRepresentativeNestedInput
     collectionAccessRecords?: AccessCollectionUncheckedUpdateManyWithoutTargetNestedInput
     requirements?: AccountRequirementUncheckedUpdateManyWithoutAccountNestedInput
@@ -94216,9 +93297,7 @@ export namespace Prisma {
     intelligenceMappings?: IntelligenceMappingCreateNestedManyWithoutAccountInput
     intelligenceAlerts?: IntelligenceAlertCreateNestedManyWithoutAccountInput
     propertyChanges?: ListingChangeCreateNestedManyWithoutAccountInput
-    createdListingChanges?: ListingChangeCreateNestedManyWithoutCreatedByInput
-    propertyChangesForProfile?: ListingChangeCreateNestedManyWithoutCreatedForInput
-    propertyChangesByWorkingProfile?: ListingChangeCreateNestedManyWithoutWorkingProfileInput
+    listingChangesForOwner?: ListingChangeCreateNestedManyWithoutOwnerInput
     listingRepresentatives?: ListingsRepresentativesCreateNestedManyWithoutRepresentativeInput
     collectionAccessRecords?: AccessCollectionCreateNestedManyWithoutTargetInput
     requirements?: AccountRequirementCreateNestedManyWithoutAccountInput
@@ -94243,9 +93322,7 @@ export namespace Prisma {
     intelligenceMappings?: IntelligenceMappingUncheckedCreateNestedManyWithoutAccountInput
     intelligenceAlerts?: IntelligenceAlertUncheckedCreateNestedManyWithoutAccountInput
     propertyChanges?: ListingChangeUncheckedCreateNestedManyWithoutAccountInput
-    createdListingChanges?: ListingChangeUncheckedCreateNestedManyWithoutCreatedByInput
-    propertyChangesForProfile?: ListingChangeUncheckedCreateNestedManyWithoutCreatedForInput
-    propertyChangesByWorkingProfile?: ListingChangeUncheckedCreateNestedManyWithoutWorkingProfileInput
+    listingChangesForOwner?: ListingChangeUncheckedCreateNestedManyWithoutOwnerInput
     listingRepresentatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutRepresentativeInput
     collectionAccessRecords?: AccessCollectionUncheckedCreateNestedManyWithoutTargetInput
     requirements?: AccountRequirementUncheckedCreateNestedManyWithoutAccountInput
@@ -94275,9 +93352,7 @@ export namespace Prisma {
     intelligenceMappings?: IntelligenceMappingCreateNestedManyWithoutAccountInput
     intelligenceAlerts?: IntelligenceAlertCreateNestedManyWithoutAccountInput
     propertyChanges?: ListingChangeCreateNestedManyWithoutAccountInput
-    createdListingChanges?: ListingChangeCreateNestedManyWithoutCreatedByInput
-    propertyChangesForProfile?: ListingChangeCreateNestedManyWithoutCreatedForInput
-    propertyChangesByWorkingProfile?: ListingChangeCreateNestedManyWithoutWorkingProfileInput
+    listingChangesForOwner?: ListingChangeCreateNestedManyWithoutOwnerInput
     listingRepresentatives?: ListingsRepresentativesCreateNestedManyWithoutRepresentativeInput
     collectionAccessRecords?: AccessCollectionCreateNestedManyWithoutTargetInput
     requirements?: AccountRequirementCreateNestedManyWithoutAccountInput
@@ -94302,9 +93377,7 @@ export namespace Prisma {
     intelligenceMappings?: IntelligenceMappingUncheckedCreateNestedManyWithoutAccountInput
     intelligenceAlerts?: IntelligenceAlertUncheckedCreateNestedManyWithoutAccountInput
     propertyChanges?: ListingChangeUncheckedCreateNestedManyWithoutAccountInput
-    createdListingChanges?: ListingChangeUncheckedCreateNestedManyWithoutCreatedByInput
-    propertyChangesForProfile?: ListingChangeUncheckedCreateNestedManyWithoutCreatedForInput
-    propertyChangesByWorkingProfile?: ListingChangeUncheckedCreateNestedManyWithoutWorkingProfileInput
+    listingChangesForOwner?: ListingChangeUncheckedCreateNestedManyWithoutOwnerInput
     listingRepresentatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutRepresentativeInput
     collectionAccessRecords?: AccessCollectionUncheckedCreateNestedManyWithoutTargetInput
     requirements?: AccountRequirementUncheckedCreateNestedManyWithoutAccountInput
@@ -94345,9 +93418,7 @@ export namespace Prisma {
     intelligenceMappings?: IntelligenceMappingUpdateManyWithoutAccountNestedInput
     intelligenceAlerts?: IntelligenceAlertUpdateManyWithoutAccountNestedInput
     propertyChanges?: ListingChangeUpdateManyWithoutAccountNestedInput
-    createdListingChanges?: ListingChangeUpdateManyWithoutCreatedByNestedInput
-    propertyChangesForProfile?: ListingChangeUpdateManyWithoutCreatedForNestedInput
-    propertyChangesByWorkingProfile?: ListingChangeUpdateManyWithoutWorkingProfileNestedInput
+    listingChangesForOwner?: ListingChangeUpdateManyWithoutOwnerNestedInput
     listingRepresentatives?: ListingsRepresentativesUpdateManyWithoutRepresentativeNestedInput
     collectionAccessRecords?: AccessCollectionUpdateManyWithoutTargetNestedInput
     requirements?: AccountRequirementUpdateManyWithoutAccountNestedInput
@@ -94372,9 +93443,7 @@ export namespace Prisma {
     intelligenceMappings?: IntelligenceMappingUncheckedUpdateManyWithoutAccountNestedInput
     intelligenceAlerts?: IntelligenceAlertUncheckedUpdateManyWithoutAccountNestedInput
     propertyChanges?: ListingChangeUncheckedUpdateManyWithoutAccountNestedInput
-    createdListingChanges?: ListingChangeUncheckedUpdateManyWithoutCreatedByNestedInput
-    propertyChangesForProfile?: ListingChangeUncheckedUpdateManyWithoutCreatedForNestedInput
-    propertyChangesByWorkingProfile?: ListingChangeUncheckedUpdateManyWithoutWorkingProfileNestedInput
+    listingChangesForOwner?: ListingChangeUncheckedUpdateManyWithoutOwnerNestedInput
     listingRepresentatives?: ListingsRepresentativesUncheckedUpdateManyWithoutRepresentativeNestedInput
     collectionAccessRecords?: AccessCollectionUncheckedUpdateManyWithoutTargetNestedInput
     requirements?: AccountRequirementUncheckedUpdateManyWithoutAccountNestedInput
@@ -94410,9 +93479,7 @@ export namespace Prisma {
     intelligenceMappings?: IntelligenceMappingUpdateManyWithoutAccountNestedInput
     intelligenceAlerts?: IntelligenceAlertUpdateManyWithoutAccountNestedInput
     propertyChanges?: ListingChangeUpdateManyWithoutAccountNestedInput
-    createdListingChanges?: ListingChangeUpdateManyWithoutCreatedByNestedInput
-    propertyChangesForProfile?: ListingChangeUpdateManyWithoutCreatedForNestedInput
-    propertyChangesByWorkingProfile?: ListingChangeUpdateManyWithoutWorkingProfileNestedInput
+    listingChangesForOwner?: ListingChangeUpdateManyWithoutOwnerNestedInput
     listingRepresentatives?: ListingsRepresentativesUpdateManyWithoutRepresentativeNestedInput
     collectionAccessRecords?: AccessCollectionUpdateManyWithoutTargetNestedInput
     requirements?: AccountRequirementUpdateManyWithoutAccountNestedInput
@@ -94437,9 +93504,7 @@ export namespace Prisma {
     intelligenceMappings?: IntelligenceMappingUncheckedUpdateManyWithoutAccountNestedInput
     intelligenceAlerts?: IntelligenceAlertUncheckedUpdateManyWithoutAccountNestedInput
     propertyChanges?: ListingChangeUncheckedUpdateManyWithoutAccountNestedInput
-    createdListingChanges?: ListingChangeUncheckedUpdateManyWithoutCreatedByNestedInput
-    propertyChangesForProfile?: ListingChangeUncheckedUpdateManyWithoutCreatedForNestedInput
-    propertyChangesByWorkingProfile?: ListingChangeUncheckedUpdateManyWithoutWorkingProfileNestedInput
+    listingChangesForOwner?: ListingChangeUncheckedUpdateManyWithoutOwnerNestedInput
     listingRepresentatives?: ListingsRepresentativesUncheckedUpdateManyWithoutRepresentativeNestedInput
     collectionAccessRecords?: AccessCollectionUncheckedUpdateManyWithoutTargetNestedInput
     requirements?: AccountRequirementUncheckedUpdateManyWithoutAccountNestedInput
@@ -94806,9 +93871,7 @@ export namespace Prisma {
     intelligenceMappings?: IntelligenceMappingCreateNestedManyWithoutAccountInput
     intelligenceAlerts?: IntelligenceAlertCreateNestedManyWithoutAccountInput
     propertyChanges?: ListingChangeCreateNestedManyWithoutAccountInput
-    createdListingChanges?: ListingChangeCreateNestedManyWithoutCreatedByInput
-    propertyChangesForProfile?: ListingChangeCreateNestedManyWithoutCreatedForInput
-    propertyChangesByWorkingProfile?: ListingChangeCreateNestedManyWithoutWorkingProfileInput
+    listingChangesForOwner?: ListingChangeCreateNestedManyWithoutOwnerInput
     listingRepresentatives?: ListingsRepresentativesCreateNestedManyWithoutRepresentativeInput
     collectionAccessRecords?: AccessCollectionCreateNestedManyWithoutTargetInput
   }
@@ -94833,9 +93896,7 @@ export namespace Prisma {
     intelligenceMappings?: IntelligenceMappingUncheckedCreateNestedManyWithoutAccountInput
     intelligenceAlerts?: IntelligenceAlertUncheckedCreateNestedManyWithoutAccountInput
     propertyChanges?: ListingChangeUncheckedCreateNestedManyWithoutAccountInput
-    createdListingChanges?: ListingChangeUncheckedCreateNestedManyWithoutCreatedByInput
-    propertyChangesForProfile?: ListingChangeUncheckedCreateNestedManyWithoutCreatedForInput
-    propertyChangesByWorkingProfile?: ListingChangeUncheckedCreateNestedManyWithoutWorkingProfileInput
+    listingChangesForOwner?: ListingChangeUncheckedCreateNestedManyWithoutOwnerInput
     listingRepresentatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutRepresentativeInput
     collectionAccessRecords?: AccessCollectionUncheckedCreateNestedManyWithoutTargetInput
   }
@@ -94927,9 +93988,7 @@ export namespace Prisma {
     intelligenceMappings?: IntelligenceMappingUpdateManyWithoutAccountNestedInput
     intelligenceAlerts?: IntelligenceAlertUpdateManyWithoutAccountNestedInput
     propertyChanges?: ListingChangeUpdateManyWithoutAccountNestedInput
-    createdListingChanges?: ListingChangeUpdateManyWithoutCreatedByNestedInput
-    propertyChangesForProfile?: ListingChangeUpdateManyWithoutCreatedForNestedInput
-    propertyChangesByWorkingProfile?: ListingChangeUpdateManyWithoutWorkingProfileNestedInput
+    listingChangesForOwner?: ListingChangeUpdateManyWithoutOwnerNestedInput
     listingRepresentatives?: ListingsRepresentativesUpdateManyWithoutRepresentativeNestedInput
     collectionAccessRecords?: AccessCollectionUpdateManyWithoutTargetNestedInput
   }
@@ -94954,9 +94013,7 @@ export namespace Prisma {
     intelligenceMappings?: IntelligenceMappingUncheckedUpdateManyWithoutAccountNestedInput
     intelligenceAlerts?: IntelligenceAlertUncheckedUpdateManyWithoutAccountNestedInput
     propertyChanges?: ListingChangeUncheckedUpdateManyWithoutAccountNestedInput
-    createdListingChanges?: ListingChangeUncheckedUpdateManyWithoutCreatedByNestedInput
-    propertyChangesForProfile?: ListingChangeUncheckedUpdateManyWithoutCreatedForNestedInput
-    propertyChangesByWorkingProfile?: ListingChangeUncheckedUpdateManyWithoutWorkingProfileNestedInput
+    listingChangesForOwner?: ListingChangeUncheckedUpdateManyWithoutOwnerNestedInput
     listingRepresentatives?: ListingsRepresentativesUncheckedUpdateManyWithoutRepresentativeNestedInput
     collectionAccessRecords?: AccessCollectionUncheckedUpdateManyWithoutTargetNestedInput
   }
@@ -95561,9 +94618,7 @@ export namespace Prisma {
     intelligenceMappings?: IntelligenceMappingCreateNestedManyWithoutAccountInput
     intelligenceAlerts?: IntelligenceAlertCreateNestedManyWithoutAccountInput
     propertyChanges?: ListingChangeCreateNestedManyWithoutAccountInput
-    createdListingChanges?: ListingChangeCreateNestedManyWithoutCreatedByInput
-    propertyChangesForProfile?: ListingChangeCreateNestedManyWithoutCreatedForInput
-    propertyChangesByWorkingProfile?: ListingChangeCreateNestedManyWithoutWorkingProfileInput
+    listingChangesForOwner?: ListingChangeCreateNestedManyWithoutOwnerInput
     listingRepresentatives?: ListingsRepresentativesCreateNestedManyWithoutRepresentativeInput
     collectionAccessRecords?: AccessCollectionCreateNestedManyWithoutTargetInput
     requirements?: AccountRequirementCreateNestedManyWithoutAccountInput
@@ -95588,9 +94643,7 @@ export namespace Prisma {
     intelligenceMappings?: IntelligenceMappingUncheckedCreateNestedManyWithoutAccountInput
     intelligenceAlerts?: IntelligenceAlertUncheckedCreateNestedManyWithoutAccountInput
     propertyChanges?: ListingChangeUncheckedCreateNestedManyWithoutAccountInput
-    createdListingChanges?: ListingChangeUncheckedCreateNestedManyWithoutCreatedByInput
-    propertyChangesForProfile?: ListingChangeUncheckedCreateNestedManyWithoutCreatedForInput
-    propertyChangesByWorkingProfile?: ListingChangeUncheckedCreateNestedManyWithoutWorkingProfileInput
+    listingChangesForOwner?: ListingChangeUncheckedCreateNestedManyWithoutOwnerInput
     listingRepresentatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutRepresentativeInput
     collectionAccessRecords?: AccessCollectionUncheckedCreateNestedManyWithoutTargetInput
     requirements?: AccountRequirementUncheckedCreateNestedManyWithoutAccountInput
@@ -95730,9 +94783,7 @@ export namespace Prisma {
     intelligenceMappings?: IntelligenceMappingUpdateManyWithoutAccountNestedInput
     intelligenceAlerts?: IntelligenceAlertUpdateManyWithoutAccountNestedInput
     propertyChanges?: ListingChangeUpdateManyWithoutAccountNestedInput
-    createdListingChanges?: ListingChangeUpdateManyWithoutCreatedByNestedInput
-    propertyChangesForProfile?: ListingChangeUpdateManyWithoutCreatedForNestedInput
-    propertyChangesByWorkingProfile?: ListingChangeUpdateManyWithoutWorkingProfileNestedInput
+    listingChangesForOwner?: ListingChangeUpdateManyWithoutOwnerNestedInput
     listingRepresentatives?: ListingsRepresentativesUpdateManyWithoutRepresentativeNestedInput
     collectionAccessRecords?: AccessCollectionUpdateManyWithoutTargetNestedInput
     requirements?: AccountRequirementUpdateManyWithoutAccountNestedInput
@@ -95757,9 +94808,7 @@ export namespace Prisma {
     intelligenceMappings?: IntelligenceMappingUncheckedUpdateManyWithoutAccountNestedInput
     intelligenceAlerts?: IntelligenceAlertUncheckedUpdateManyWithoutAccountNestedInput
     propertyChanges?: ListingChangeUncheckedUpdateManyWithoutAccountNestedInput
-    createdListingChanges?: ListingChangeUncheckedUpdateManyWithoutCreatedByNestedInput
-    propertyChangesForProfile?: ListingChangeUncheckedUpdateManyWithoutCreatedForNestedInput
-    propertyChangesByWorkingProfile?: ListingChangeUncheckedUpdateManyWithoutWorkingProfileNestedInput
+    listingChangesForOwner?: ListingChangeUncheckedUpdateManyWithoutOwnerNestedInput
     listingRepresentatives?: ListingsRepresentativesUncheckedUpdateManyWithoutRepresentativeNestedInput
     collectionAccessRecords?: AccessCollectionUncheckedUpdateManyWithoutTargetNestedInput
     requirements?: AccountRequirementUncheckedUpdateManyWithoutAccountNestedInput
@@ -95971,9 +95020,7 @@ export namespace Prisma {
     intelligenceMappings?: IntelligenceMappingCreateNestedManyWithoutAccountInput
     intelligenceAlerts?: IntelligenceAlertCreateNestedManyWithoutAccountInput
     propertyChanges?: ListingChangeCreateNestedManyWithoutAccountInput
-    createdListingChanges?: ListingChangeCreateNestedManyWithoutCreatedByInput
-    propertyChangesForProfile?: ListingChangeCreateNestedManyWithoutCreatedForInput
-    propertyChangesByWorkingProfile?: ListingChangeCreateNestedManyWithoutWorkingProfileInput
+    listingChangesForOwner?: ListingChangeCreateNestedManyWithoutOwnerInput
     listingRepresentatives?: ListingsRepresentativesCreateNestedManyWithoutRepresentativeInput
     collectionAccessRecords?: AccessCollectionCreateNestedManyWithoutTargetInput
     requirements?: AccountRequirementCreateNestedManyWithoutAccountInput
@@ -95998,9 +95045,7 @@ export namespace Prisma {
     intelligenceMappings?: IntelligenceMappingUncheckedCreateNestedManyWithoutAccountInput
     intelligenceAlerts?: IntelligenceAlertUncheckedCreateNestedManyWithoutAccountInput
     propertyChanges?: ListingChangeUncheckedCreateNestedManyWithoutAccountInput
-    createdListingChanges?: ListingChangeUncheckedCreateNestedManyWithoutCreatedByInput
-    propertyChangesForProfile?: ListingChangeUncheckedCreateNestedManyWithoutCreatedForInput
-    propertyChangesByWorkingProfile?: ListingChangeUncheckedCreateNestedManyWithoutWorkingProfileInput
+    listingChangesForOwner?: ListingChangeUncheckedCreateNestedManyWithoutOwnerInput
     listingRepresentatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutRepresentativeInput
     collectionAccessRecords?: AccessCollectionUncheckedCreateNestedManyWithoutTargetInput
     requirements?: AccountRequirementUncheckedCreateNestedManyWithoutAccountInput
@@ -96106,9 +95151,7 @@ export namespace Prisma {
     intelligenceMappings?: IntelligenceMappingUpdateManyWithoutAccountNestedInput
     intelligenceAlerts?: IntelligenceAlertUpdateManyWithoutAccountNestedInput
     propertyChanges?: ListingChangeUpdateManyWithoutAccountNestedInput
-    createdListingChanges?: ListingChangeUpdateManyWithoutCreatedByNestedInput
-    propertyChangesForProfile?: ListingChangeUpdateManyWithoutCreatedForNestedInput
-    propertyChangesByWorkingProfile?: ListingChangeUpdateManyWithoutWorkingProfileNestedInput
+    listingChangesForOwner?: ListingChangeUpdateManyWithoutOwnerNestedInput
     listingRepresentatives?: ListingsRepresentativesUpdateManyWithoutRepresentativeNestedInput
     collectionAccessRecords?: AccessCollectionUpdateManyWithoutTargetNestedInput
     requirements?: AccountRequirementUpdateManyWithoutAccountNestedInput
@@ -96133,9 +95176,7 @@ export namespace Prisma {
     intelligenceMappings?: IntelligenceMappingUncheckedUpdateManyWithoutAccountNestedInput
     intelligenceAlerts?: IntelligenceAlertUncheckedUpdateManyWithoutAccountNestedInput
     propertyChanges?: ListingChangeUncheckedUpdateManyWithoutAccountNestedInput
-    createdListingChanges?: ListingChangeUncheckedUpdateManyWithoutCreatedByNestedInput
-    propertyChangesForProfile?: ListingChangeUncheckedUpdateManyWithoutCreatedForNestedInput
-    propertyChangesByWorkingProfile?: ListingChangeUncheckedUpdateManyWithoutWorkingProfileNestedInput
+    listingChangesForOwner?: ListingChangeUncheckedUpdateManyWithoutOwnerNestedInput
     listingRepresentatives?: ListingsRepresentativesUncheckedUpdateManyWithoutRepresentativeNestedInput
     collectionAccessRecords?: AccessCollectionUncheckedUpdateManyWithoutTargetNestedInput
     requirements?: AccountRequirementUncheckedUpdateManyWithoutAccountNestedInput
@@ -97376,9 +96417,7 @@ export namespace Prisma {
     ownedSharedLeads?: LeadsAssignedCreateNestedManyWithoutOwnerAccountInput
     intelligenceAlerts?: IntelligenceAlertCreateNestedManyWithoutAccountInput
     propertyChanges?: ListingChangeCreateNestedManyWithoutAccountInput
-    createdListingChanges?: ListingChangeCreateNestedManyWithoutCreatedByInput
-    propertyChangesForProfile?: ListingChangeCreateNestedManyWithoutCreatedForInput
-    propertyChangesByWorkingProfile?: ListingChangeCreateNestedManyWithoutWorkingProfileInput
+    listingChangesForOwner?: ListingChangeCreateNestedManyWithoutOwnerInput
     listingRepresentatives?: ListingsRepresentativesCreateNestedManyWithoutRepresentativeInput
     collectionAccessRecords?: AccessCollectionCreateNestedManyWithoutTargetInput
     requirements?: AccountRequirementCreateNestedManyWithoutAccountInput
@@ -97403,9 +96442,7 @@ export namespace Prisma {
     ownedSharedLeads?: LeadsAssignedUncheckedCreateNestedManyWithoutOwnerAccountInput
     intelligenceAlerts?: IntelligenceAlertUncheckedCreateNestedManyWithoutAccountInput
     propertyChanges?: ListingChangeUncheckedCreateNestedManyWithoutAccountInput
-    createdListingChanges?: ListingChangeUncheckedCreateNestedManyWithoutCreatedByInput
-    propertyChangesForProfile?: ListingChangeUncheckedCreateNestedManyWithoutCreatedForInput
-    propertyChangesByWorkingProfile?: ListingChangeUncheckedCreateNestedManyWithoutWorkingProfileInput
+    listingChangesForOwner?: ListingChangeUncheckedCreateNestedManyWithoutOwnerInput
     listingRepresentatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutRepresentativeInput
     collectionAccessRecords?: AccessCollectionUncheckedCreateNestedManyWithoutTargetInput
     requirements?: AccountRequirementUncheckedCreateNestedManyWithoutAccountInput
@@ -97505,9 +96542,7 @@ export namespace Prisma {
     ownedSharedLeads?: LeadsAssignedUpdateManyWithoutOwnerAccountNestedInput
     intelligenceAlerts?: IntelligenceAlertUpdateManyWithoutAccountNestedInput
     propertyChanges?: ListingChangeUpdateManyWithoutAccountNestedInput
-    createdListingChanges?: ListingChangeUpdateManyWithoutCreatedByNestedInput
-    propertyChangesForProfile?: ListingChangeUpdateManyWithoutCreatedForNestedInput
-    propertyChangesByWorkingProfile?: ListingChangeUpdateManyWithoutWorkingProfileNestedInput
+    listingChangesForOwner?: ListingChangeUpdateManyWithoutOwnerNestedInput
     listingRepresentatives?: ListingsRepresentativesUpdateManyWithoutRepresentativeNestedInput
     collectionAccessRecords?: AccessCollectionUpdateManyWithoutTargetNestedInput
     requirements?: AccountRequirementUpdateManyWithoutAccountNestedInput
@@ -97532,9 +96567,7 @@ export namespace Prisma {
     ownedSharedLeads?: LeadsAssignedUncheckedUpdateManyWithoutOwnerAccountNestedInput
     intelligenceAlerts?: IntelligenceAlertUncheckedUpdateManyWithoutAccountNestedInput
     propertyChanges?: ListingChangeUncheckedUpdateManyWithoutAccountNestedInput
-    createdListingChanges?: ListingChangeUncheckedUpdateManyWithoutCreatedByNestedInput
-    propertyChangesForProfile?: ListingChangeUncheckedUpdateManyWithoutCreatedForNestedInput
-    propertyChangesByWorkingProfile?: ListingChangeUncheckedUpdateManyWithoutWorkingProfileNestedInput
+    listingChangesForOwner?: ListingChangeUncheckedUpdateManyWithoutOwnerNestedInput
     listingRepresentatives?: ListingsRepresentativesUncheckedUpdateManyWithoutRepresentativeNestedInput
     collectionAccessRecords?: AccessCollectionUncheckedUpdateManyWithoutTargetNestedInput
     requirements?: AccountRequirementUncheckedUpdateManyWithoutAccountNestedInput
@@ -97643,9 +96676,7 @@ export namespace Prisma {
     ownedSharedLeads?: LeadsAssignedCreateNestedManyWithoutOwnerAccountInput
     intelligenceMappings?: IntelligenceMappingCreateNestedManyWithoutAccountInput
     propertyChanges?: ListingChangeCreateNestedManyWithoutAccountInput
-    createdListingChanges?: ListingChangeCreateNestedManyWithoutCreatedByInput
-    propertyChangesForProfile?: ListingChangeCreateNestedManyWithoutCreatedForInput
-    propertyChangesByWorkingProfile?: ListingChangeCreateNestedManyWithoutWorkingProfileInput
+    listingChangesForOwner?: ListingChangeCreateNestedManyWithoutOwnerInput
     listingRepresentatives?: ListingsRepresentativesCreateNestedManyWithoutRepresentativeInput
     collectionAccessRecords?: AccessCollectionCreateNestedManyWithoutTargetInput
     requirements?: AccountRequirementCreateNestedManyWithoutAccountInput
@@ -97670,9 +96701,7 @@ export namespace Prisma {
     ownedSharedLeads?: LeadsAssignedUncheckedCreateNestedManyWithoutOwnerAccountInput
     intelligenceMappings?: IntelligenceMappingUncheckedCreateNestedManyWithoutAccountInput
     propertyChanges?: ListingChangeUncheckedCreateNestedManyWithoutAccountInput
-    createdListingChanges?: ListingChangeUncheckedCreateNestedManyWithoutCreatedByInput
-    propertyChangesForProfile?: ListingChangeUncheckedCreateNestedManyWithoutCreatedForInput
-    propertyChangesByWorkingProfile?: ListingChangeUncheckedCreateNestedManyWithoutWorkingProfileInput
+    listingChangesForOwner?: ListingChangeUncheckedCreateNestedManyWithoutOwnerInput
     listingRepresentatives?: ListingsRepresentativesUncheckedCreateNestedManyWithoutRepresentativeInput
     collectionAccessRecords?: AccessCollectionUncheckedCreateNestedManyWithoutTargetInput
     requirements?: AccountRequirementUncheckedCreateNestedManyWithoutAccountInput
@@ -97781,9 +96810,7 @@ export namespace Prisma {
     ownedSharedLeads?: LeadsAssignedUpdateManyWithoutOwnerAccountNestedInput
     intelligenceMappings?: IntelligenceMappingUpdateManyWithoutAccountNestedInput
     propertyChanges?: ListingChangeUpdateManyWithoutAccountNestedInput
-    createdListingChanges?: ListingChangeUpdateManyWithoutCreatedByNestedInput
-    propertyChangesForProfile?: ListingChangeUpdateManyWithoutCreatedForNestedInput
-    propertyChangesByWorkingProfile?: ListingChangeUpdateManyWithoutWorkingProfileNestedInput
+    listingChangesForOwner?: ListingChangeUpdateManyWithoutOwnerNestedInput
     listingRepresentatives?: ListingsRepresentativesUpdateManyWithoutRepresentativeNestedInput
     collectionAccessRecords?: AccessCollectionUpdateManyWithoutTargetNestedInput
     requirements?: AccountRequirementUpdateManyWithoutAccountNestedInput
@@ -97808,9 +96835,7 @@ export namespace Prisma {
     ownedSharedLeads?: LeadsAssignedUncheckedUpdateManyWithoutOwnerAccountNestedInput
     intelligenceMappings?: IntelligenceMappingUncheckedUpdateManyWithoutAccountNestedInput
     propertyChanges?: ListingChangeUncheckedUpdateManyWithoutAccountNestedInput
-    createdListingChanges?: ListingChangeUncheckedUpdateManyWithoutCreatedByNestedInput
-    propertyChangesForProfile?: ListingChangeUncheckedUpdateManyWithoutCreatedForNestedInput
-    propertyChangesByWorkingProfile?: ListingChangeUncheckedUpdateManyWithoutWorkingProfileNestedInput
+    listingChangesForOwner?: ListingChangeUncheckedUpdateManyWithoutOwnerNestedInput
     listingRepresentatives?: ListingsRepresentativesUncheckedUpdateManyWithoutRepresentativeNestedInput
     collectionAccessRecords?: AccessCollectionUncheckedUpdateManyWithoutTargetNestedInput
     requirements?: AccountRequirementUncheckedUpdateManyWithoutAccountNestedInput
@@ -98114,69 +97139,23 @@ export namespace Prisma {
   export type ListingChangeCreateManyAccountInput = {
     id?: string
     propertyId: string
-    createdById?: string | null
-    createdForId?: string | null
-    workingProfileId?: string | null
+    ownerId?: string | null
     data: JsonNullValueInput | InputJsonValue
     status: $Enums.ListingLogStatus
-    isApproved?: boolean | null
     createdOn?: Date | string
-    modifiedOn?: Date | string
     approvedBy?: string | null
     approvedOn?: Date | string | null
-    deletedOn?: Date | string | null
-    isDeleted?: boolean
   }
 
-  export type ListingChangeCreateManyCreatedByInput = {
+  export type ListingChangeCreateManyOwnerInput = {
     id?: string
     propertyId: string
     accountId?: string | null
-    createdForId?: string | null
-    workingProfileId?: string | null
     data: JsonNullValueInput | InputJsonValue
     status: $Enums.ListingLogStatus
-    isApproved?: boolean | null
     createdOn?: Date | string
-    modifiedOn?: Date | string
     approvedBy?: string | null
     approvedOn?: Date | string | null
-    deletedOn?: Date | string | null
-    isDeleted?: boolean
-  }
-
-  export type ListingChangeCreateManyCreatedForInput = {
-    id?: string
-    propertyId: string
-    accountId?: string | null
-    createdById?: string | null
-    workingProfileId?: string | null
-    data: JsonNullValueInput | InputJsonValue
-    status: $Enums.ListingLogStatus
-    isApproved?: boolean | null
-    createdOn?: Date | string
-    modifiedOn?: Date | string
-    approvedBy?: string | null
-    approvedOn?: Date | string | null
-    deletedOn?: Date | string | null
-    isDeleted?: boolean
-  }
-
-  export type ListingChangeCreateManyWorkingProfileInput = {
-    id?: string
-    propertyId: string
-    accountId?: string | null
-    createdById?: string | null
-    createdForId?: string | null
-    data: JsonNullValueInput | InputJsonValue
-    status: $Enums.ListingLogStatus
-    isApproved?: boolean | null
-    createdOn?: Date | string
-    modifiedOn?: Date | string
-    approvedBy?: string | null
-    approvedOn?: Date | string | null
-    deletedOn?: Date | string | null
-    isDeleted?: boolean
   }
 
   export type ListingsRepresentativesCreateManyRepresentativeInput = {
@@ -98216,9 +97195,7 @@ export namespace Prisma {
     intelligenceMappings?: IntelligenceMappingUpdateManyWithoutAccountNestedInput
     intelligenceAlerts?: IntelligenceAlertUpdateManyWithoutAccountNestedInput
     propertyChanges?: ListingChangeUpdateManyWithoutAccountNestedInput
-    createdListingChanges?: ListingChangeUpdateManyWithoutCreatedByNestedInput
-    propertyChangesForProfile?: ListingChangeUpdateManyWithoutCreatedForNestedInput
-    propertyChangesByWorkingProfile?: ListingChangeUpdateManyWithoutWorkingProfileNestedInput
+    listingChangesForOwner?: ListingChangeUpdateManyWithoutOwnerNestedInput
     listingRepresentatives?: ListingsRepresentativesUpdateManyWithoutRepresentativeNestedInput
     collectionAccessRecords?: AccessCollectionUpdateManyWithoutTargetNestedInput
     requirements?: AccountRequirementUpdateManyWithoutAccountNestedInput
@@ -98243,9 +97220,7 @@ export namespace Prisma {
     intelligenceMappings?: IntelligenceMappingUncheckedUpdateManyWithoutAccountNestedInput
     intelligenceAlerts?: IntelligenceAlertUncheckedUpdateManyWithoutAccountNestedInput
     propertyChanges?: ListingChangeUncheckedUpdateManyWithoutAccountNestedInput
-    createdListingChanges?: ListingChangeUncheckedUpdateManyWithoutCreatedByNestedInput
-    propertyChangesForProfile?: ListingChangeUncheckedUpdateManyWithoutCreatedForNestedInput
-    propertyChangesByWorkingProfile?: ListingChangeUncheckedUpdateManyWithoutWorkingProfileNestedInput
+    listingChangesForOwner?: ListingChangeUncheckedUpdateManyWithoutOwnerNestedInput
     listingRepresentatives?: ListingsRepresentativesUncheckedUpdateManyWithoutRepresentativeNestedInput
     collectionAccessRecords?: AccessCollectionUncheckedUpdateManyWithoutTargetNestedInput
     requirements?: AccountRequirementUncheckedUpdateManyWithoutAccountNestedInput
@@ -98447,204 +97422,66 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     data?: JsonNullValueInput | InputJsonValue
     status?: EnumListingLogStatusFieldUpdateOperationsInput | $Enums.ListingLogStatus
-    isApproved?: NullableBoolFieldUpdateOperationsInput | boolean | null
     createdOn?: DateTimeFieldUpdateOperationsInput | Date | string
-    modifiedOn?: DateTimeFieldUpdateOperationsInput | Date | string
     approvedBy?: NullableStringFieldUpdateOperationsInput | string | null
     approvedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    deletedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    isDeleted?: BoolFieldUpdateOperationsInput | boolean
     property?: ListingUpdateOneRequiredWithoutChangesNestedInput
-    createdBy?: AccountUpdateOneWithoutCreatedListingChangesNestedInput
-    createdFor?: AccountUpdateOneWithoutPropertyChangesForProfileNestedInput
-    workingProfile?: AccountUpdateOneWithoutPropertyChangesByWorkingProfileNestedInput
+    owner?: AccountUpdateOneWithoutListingChangesForOwnerNestedInput
   }
 
   export type ListingChangeUncheckedUpdateWithoutAccountInput = {
     id?: StringFieldUpdateOperationsInput | string
     propertyId?: StringFieldUpdateOperationsInput | string
-    createdById?: NullableStringFieldUpdateOperationsInput | string | null
-    createdForId?: NullableStringFieldUpdateOperationsInput | string | null
-    workingProfileId?: NullableStringFieldUpdateOperationsInput | string | null
+    ownerId?: NullableStringFieldUpdateOperationsInput | string | null
     data?: JsonNullValueInput | InputJsonValue
     status?: EnumListingLogStatusFieldUpdateOperationsInput | $Enums.ListingLogStatus
-    isApproved?: NullableBoolFieldUpdateOperationsInput | boolean | null
     createdOn?: DateTimeFieldUpdateOperationsInput | Date | string
-    modifiedOn?: DateTimeFieldUpdateOperationsInput | Date | string
     approvedBy?: NullableStringFieldUpdateOperationsInput | string | null
     approvedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    deletedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    isDeleted?: BoolFieldUpdateOperationsInput | boolean
   }
 
   export type ListingChangeUncheckedUpdateManyWithoutAccountInput = {
     id?: StringFieldUpdateOperationsInput | string
     propertyId?: StringFieldUpdateOperationsInput | string
-    createdById?: NullableStringFieldUpdateOperationsInput | string | null
-    createdForId?: NullableStringFieldUpdateOperationsInput | string | null
-    workingProfileId?: NullableStringFieldUpdateOperationsInput | string | null
+    ownerId?: NullableStringFieldUpdateOperationsInput | string | null
     data?: JsonNullValueInput | InputJsonValue
     status?: EnumListingLogStatusFieldUpdateOperationsInput | $Enums.ListingLogStatus
-    isApproved?: NullableBoolFieldUpdateOperationsInput | boolean | null
     createdOn?: DateTimeFieldUpdateOperationsInput | Date | string
-    modifiedOn?: DateTimeFieldUpdateOperationsInput | Date | string
     approvedBy?: NullableStringFieldUpdateOperationsInput | string | null
     approvedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    deletedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    isDeleted?: BoolFieldUpdateOperationsInput | boolean
   }
 
-  export type ListingChangeUpdateWithoutCreatedByInput = {
+  export type ListingChangeUpdateWithoutOwnerInput = {
     id?: StringFieldUpdateOperationsInput | string
     data?: JsonNullValueInput | InputJsonValue
     status?: EnumListingLogStatusFieldUpdateOperationsInput | $Enums.ListingLogStatus
-    isApproved?: NullableBoolFieldUpdateOperationsInput | boolean | null
     createdOn?: DateTimeFieldUpdateOperationsInput | Date | string
-    modifiedOn?: DateTimeFieldUpdateOperationsInput | Date | string
     approvedBy?: NullableStringFieldUpdateOperationsInput | string | null
     approvedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    deletedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    isDeleted?: BoolFieldUpdateOperationsInput | boolean
     property?: ListingUpdateOneRequiredWithoutChangesNestedInput
     account?: AccountUpdateOneWithoutPropertyChangesNestedInput
-    createdFor?: AccountUpdateOneWithoutPropertyChangesForProfileNestedInput
-    workingProfile?: AccountUpdateOneWithoutPropertyChangesByWorkingProfileNestedInput
   }
 
-  export type ListingChangeUncheckedUpdateWithoutCreatedByInput = {
+  export type ListingChangeUncheckedUpdateWithoutOwnerInput = {
     id?: StringFieldUpdateOperationsInput | string
     propertyId?: StringFieldUpdateOperationsInput | string
     accountId?: NullableStringFieldUpdateOperationsInput | string | null
-    createdForId?: NullableStringFieldUpdateOperationsInput | string | null
-    workingProfileId?: NullableStringFieldUpdateOperationsInput | string | null
     data?: JsonNullValueInput | InputJsonValue
     status?: EnumListingLogStatusFieldUpdateOperationsInput | $Enums.ListingLogStatus
-    isApproved?: NullableBoolFieldUpdateOperationsInput | boolean | null
     createdOn?: DateTimeFieldUpdateOperationsInput | Date | string
-    modifiedOn?: DateTimeFieldUpdateOperationsInput | Date | string
     approvedBy?: NullableStringFieldUpdateOperationsInput | string | null
     approvedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    deletedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    isDeleted?: BoolFieldUpdateOperationsInput | boolean
   }
 
-  export type ListingChangeUncheckedUpdateManyWithoutCreatedByInput = {
+  export type ListingChangeUncheckedUpdateManyWithoutOwnerInput = {
     id?: StringFieldUpdateOperationsInput | string
     propertyId?: StringFieldUpdateOperationsInput | string
     accountId?: NullableStringFieldUpdateOperationsInput | string | null
-    createdForId?: NullableStringFieldUpdateOperationsInput | string | null
-    workingProfileId?: NullableStringFieldUpdateOperationsInput | string | null
     data?: JsonNullValueInput | InputJsonValue
     status?: EnumListingLogStatusFieldUpdateOperationsInput | $Enums.ListingLogStatus
-    isApproved?: NullableBoolFieldUpdateOperationsInput | boolean | null
     createdOn?: DateTimeFieldUpdateOperationsInput | Date | string
-    modifiedOn?: DateTimeFieldUpdateOperationsInput | Date | string
     approvedBy?: NullableStringFieldUpdateOperationsInput | string | null
     approvedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    deletedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    isDeleted?: BoolFieldUpdateOperationsInput | boolean
-  }
-
-  export type ListingChangeUpdateWithoutCreatedForInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    data?: JsonNullValueInput | InputJsonValue
-    status?: EnumListingLogStatusFieldUpdateOperationsInput | $Enums.ListingLogStatus
-    isApproved?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    createdOn?: DateTimeFieldUpdateOperationsInput | Date | string
-    modifiedOn?: DateTimeFieldUpdateOperationsInput | Date | string
-    approvedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    approvedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    deletedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    isDeleted?: BoolFieldUpdateOperationsInput | boolean
-    property?: ListingUpdateOneRequiredWithoutChangesNestedInput
-    account?: AccountUpdateOneWithoutPropertyChangesNestedInput
-    createdBy?: AccountUpdateOneWithoutCreatedListingChangesNestedInput
-    workingProfile?: AccountUpdateOneWithoutPropertyChangesByWorkingProfileNestedInput
-  }
-
-  export type ListingChangeUncheckedUpdateWithoutCreatedForInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    propertyId?: StringFieldUpdateOperationsInput | string
-    accountId?: NullableStringFieldUpdateOperationsInput | string | null
-    createdById?: NullableStringFieldUpdateOperationsInput | string | null
-    workingProfileId?: NullableStringFieldUpdateOperationsInput | string | null
-    data?: JsonNullValueInput | InputJsonValue
-    status?: EnumListingLogStatusFieldUpdateOperationsInput | $Enums.ListingLogStatus
-    isApproved?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    createdOn?: DateTimeFieldUpdateOperationsInput | Date | string
-    modifiedOn?: DateTimeFieldUpdateOperationsInput | Date | string
-    approvedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    approvedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    deletedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    isDeleted?: BoolFieldUpdateOperationsInput | boolean
-  }
-
-  export type ListingChangeUncheckedUpdateManyWithoutCreatedForInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    propertyId?: StringFieldUpdateOperationsInput | string
-    accountId?: NullableStringFieldUpdateOperationsInput | string | null
-    createdById?: NullableStringFieldUpdateOperationsInput | string | null
-    workingProfileId?: NullableStringFieldUpdateOperationsInput | string | null
-    data?: JsonNullValueInput | InputJsonValue
-    status?: EnumListingLogStatusFieldUpdateOperationsInput | $Enums.ListingLogStatus
-    isApproved?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    createdOn?: DateTimeFieldUpdateOperationsInput | Date | string
-    modifiedOn?: DateTimeFieldUpdateOperationsInput | Date | string
-    approvedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    approvedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    deletedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    isDeleted?: BoolFieldUpdateOperationsInput | boolean
-  }
-
-  export type ListingChangeUpdateWithoutWorkingProfileInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    data?: JsonNullValueInput | InputJsonValue
-    status?: EnumListingLogStatusFieldUpdateOperationsInput | $Enums.ListingLogStatus
-    isApproved?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    createdOn?: DateTimeFieldUpdateOperationsInput | Date | string
-    modifiedOn?: DateTimeFieldUpdateOperationsInput | Date | string
-    approvedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    approvedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    deletedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    isDeleted?: BoolFieldUpdateOperationsInput | boolean
-    property?: ListingUpdateOneRequiredWithoutChangesNestedInput
-    account?: AccountUpdateOneWithoutPropertyChangesNestedInput
-    createdBy?: AccountUpdateOneWithoutCreatedListingChangesNestedInput
-    createdFor?: AccountUpdateOneWithoutPropertyChangesForProfileNestedInput
-  }
-
-  export type ListingChangeUncheckedUpdateWithoutWorkingProfileInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    propertyId?: StringFieldUpdateOperationsInput | string
-    accountId?: NullableStringFieldUpdateOperationsInput | string | null
-    createdById?: NullableStringFieldUpdateOperationsInput | string | null
-    createdForId?: NullableStringFieldUpdateOperationsInput | string | null
-    data?: JsonNullValueInput | InputJsonValue
-    status?: EnumListingLogStatusFieldUpdateOperationsInput | $Enums.ListingLogStatus
-    isApproved?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    createdOn?: DateTimeFieldUpdateOperationsInput | Date | string
-    modifiedOn?: DateTimeFieldUpdateOperationsInput | Date | string
-    approvedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    approvedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    deletedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    isDeleted?: BoolFieldUpdateOperationsInput | boolean
-  }
-
-  export type ListingChangeUncheckedUpdateManyWithoutWorkingProfileInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    propertyId?: StringFieldUpdateOperationsInput | string
-    accountId?: NullableStringFieldUpdateOperationsInput | string | null
-    createdById?: NullableStringFieldUpdateOperationsInput | string | null
-    createdForId?: NullableStringFieldUpdateOperationsInput | string | null
-    data?: JsonNullValueInput | InputJsonValue
-    status?: EnumListingLogStatusFieldUpdateOperationsInput | $Enums.ListingLogStatus
-    isApproved?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    createdOn?: DateTimeFieldUpdateOperationsInput | Date | string
-    modifiedOn?: DateTimeFieldUpdateOperationsInput | Date | string
-    approvedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    approvedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    deletedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    isDeleted?: BoolFieldUpdateOperationsInput | boolean
   }
 
   export type ListingsRepresentativesUpdateWithoutRepresentativeInput = {
@@ -98724,18 +97561,12 @@ export namespace Prisma {
   export type ListingChangeCreateManyPropertyInput = {
     id?: string
     accountId?: string | null
-    createdById?: string | null
-    createdForId?: string | null
-    workingProfileId?: string | null
+    ownerId?: string | null
     data: JsonNullValueInput | InputJsonValue
     status: $Enums.ListingLogStatus
-    isApproved?: boolean | null
     createdOn?: Date | string
-    modifiedOn?: Date | string
     approvedBy?: string | null
     approvedOn?: Date | string | null
-    deletedOn?: Date | string | null
-    isDeleted?: boolean
   }
 
   export type PropertyLinkCreateManyPrimaryInput = {
@@ -98865,51 +97696,33 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     data?: JsonNullValueInput | InputJsonValue
     status?: EnumListingLogStatusFieldUpdateOperationsInput | $Enums.ListingLogStatus
-    isApproved?: NullableBoolFieldUpdateOperationsInput | boolean | null
     createdOn?: DateTimeFieldUpdateOperationsInput | Date | string
-    modifiedOn?: DateTimeFieldUpdateOperationsInput | Date | string
     approvedBy?: NullableStringFieldUpdateOperationsInput | string | null
     approvedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    deletedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    isDeleted?: BoolFieldUpdateOperationsInput | boolean
     account?: AccountUpdateOneWithoutPropertyChangesNestedInput
-    createdBy?: AccountUpdateOneWithoutCreatedListingChangesNestedInput
-    createdFor?: AccountUpdateOneWithoutPropertyChangesForProfileNestedInput
-    workingProfile?: AccountUpdateOneWithoutPropertyChangesByWorkingProfileNestedInput
+    owner?: AccountUpdateOneWithoutListingChangesForOwnerNestedInput
   }
 
   export type ListingChangeUncheckedUpdateWithoutPropertyInput = {
     id?: StringFieldUpdateOperationsInput | string
     accountId?: NullableStringFieldUpdateOperationsInput | string | null
-    createdById?: NullableStringFieldUpdateOperationsInput | string | null
-    createdForId?: NullableStringFieldUpdateOperationsInput | string | null
-    workingProfileId?: NullableStringFieldUpdateOperationsInput | string | null
+    ownerId?: NullableStringFieldUpdateOperationsInput | string | null
     data?: JsonNullValueInput | InputJsonValue
     status?: EnumListingLogStatusFieldUpdateOperationsInput | $Enums.ListingLogStatus
-    isApproved?: NullableBoolFieldUpdateOperationsInput | boolean | null
     createdOn?: DateTimeFieldUpdateOperationsInput | Date | string
-    modifiedOn?: DateTimeFieldUpdateOperationsInput | Date | string
     approvedBy?: NullableStringFieldUpdateOperationsInput | string | null
     approvedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    deletedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    isDeleted?: BoolFieldUpdateOperationsInput | boolean
   }
 
   export type ListingChangeUncheckedUpdateManyWithoutPropertyInput = {
     id?: StringFieldUpdateOperationsInput | string
     accountId?: NullableStringFieldUpdateOperationsInput | string | null
-    createdById?: NullableStringFieldUpdateOperationsInput | string | null
-    createdForId?: NullableStringFieldUpdateOperationsInput | string | null
-    workingProfileId?: NullableStringFieldUpdateOperationsInput | string | null
+    ownerId?: NullableStringFieldUpdateOperationsInput | string | null
     data?: JsonNullValueInput | InputJsonValue
     status?: EnumListingLogStatusFieldUpdateOperationsInput | $Enums.ListingLogStatus
-    isApproved?: NullableBoolFieldUpdateOperationsInput | boolean | null
     createdOn?: DateTimeFieldUpdateOperationsInput | Date | string
-    modifiedOn?: DateTimeFieldUpdateOperationsInput | Date | string
     approvedBy?: NullableStringFieldUpdateOperationsInput | string | null
     approvedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    deletedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    isDeleted?: BoolFieldUpdateOperationsInput | boolean
   }
 
   export type PropertyLinkUpdateWithoutPrimaryInput = {

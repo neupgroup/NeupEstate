@@ -341,18 +341,12 @@ exports.Prisma.ListingChangeScalarFieldEnum = {
   id: 'id',
   propertyId: 'propertyId',
   accountId: 'accountId',
-  createdById: 'createdById',
-  createdForId: 'createdForId',
-  workingProfileId: 'workingProfileId',
+  ownerId: 'ownerId',
   data: 'data',
   status: 'status',
-  isApproved: 'isApproved',
   createdOn: 'createdOn',
-  modifiedOn: 'modifiedOn',
   approvedBy: 'approvedBy',
-  approvedOn: 'approvedOn',
-  deletedOn: 'deletedOn',
-  isDeleted: 'isDeleted'
+  approvedOn: 'approvedOn'
 };
 
 exports.Prisma.AgencyScalarFieldEnum = {
@@ -762,7 +756,8 @@ exports.PropertyStatus = exports.$Enums.PropertyStatus = {
   AWAITING_DELETION: 'AWAITING_DELETION',
   PENDING: 'PENDING',
   ACTIVE: 'ACTIVE',
-  SOLD: 'SOLD'
+  SOLD: 'SOLD',
+  deleted: 'deleted'
 };
 
 exports.ListingPriceBasis = exports.$Enums.ListingPriceBasis = {

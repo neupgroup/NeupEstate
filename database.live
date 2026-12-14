@@ -269,7 +269,7 @@ Fields:
 > media: jsonb, default: '[]'::jsonb; array of {type, url, alt};
 > type: PropertyType;
 > purpose: PropertyPurpose;
-> status: enum(PENDING, ACTIVE, SOLD, AWAITING_CREATION, AWAITING_DELETION) NOT NULL, default: 'PENDING';
+> status: enum(PENDING, ACTIVE, SOLD, AWAITING_CREATION, AWAITING_DELETION, deleted) NOT NULL, default: 'PENDING';
 > priceBasis: enum(total, perUnit, perMonth, perYear, perUnitPerMonth, perUnitPerYear);
 > priceCurrency: varchar(3), currency code;
 > priceListed: numeric(22,10);
@@ -427,17 +427,11 @@ Fields:
 > listing_id: uuid NOT NULL, references listings.id ON DELETE RESTRICT ON UPDATE CASCADE;
 > data: jsonb NOT NULL;
 > requested_by: text, references accounts.id ON DELETE SET NULL;
+> owner_id: text, references accounts.id ON DELETE SET NULL;
 > status: enum(initialized, creation_draft, creation_pending, creating, changing, deleting, approved, accepted, rejected) NOT NULL;
 > requested_on: timestamp(3) NOT NULL, default: CURRENT_TIMESTAMP;
 > responded_on: timestamp(3);
 > responded_by: text, references accounts.id ON DELETE SET NULL;
-> created_by_id: text, references accounts.id;
-> created_for_id: text, references accounts.id;
-> working_profile_id: text, references accounts.id;
-> modified_on: timestamp(3) NOT NULL, default: CURRENT_TIMESTAMP;
-> deleted_on: timestamp(3);
-> is_deleted: boolean NOT NULL, default: false;
-> INDEX listings_logs_listing_id_is_deleted_idx(listing_id, is_deleted);
 
 Table: property_owner, Model: PropertyOwner
 Fields:

@@ -46,6 +46,7 @@ enum PropertyStatus {
   PENDING
   ACTIVE
   SOLD
+  deleted
 }
 
 enum PropertyCompetitionStatus {
@@ -116,9 +117,7 @@ model Account {
   intelligenceMappings IntelligenceMapping[]
   intelligenceAlerts    IntelligenceAlert[]
   propertyChanges       ListingChange[]
-  createdListingChanges       ListingChange[] @relation("ListingChangeCreatedBy")
-  propertyChangesForProfile    ListingChange[] @relation("ListingChangeCreatedFor")
-  propertyChangesByWorkingProfile ListingChange[] @relation("ListingChangeWorkingProfile")
+  listingChangesForOwner      ListingChange[] @relation("ListingChangeOwner")
   listingRepresentatives ListingsRepresentatives[]
   collectionAccessRecords AccessCollection[]
   requirements AccountRequirement[]
@@ -458,37 +457,25 @@ model ListingsDocuments {
 }
 
 model ListingChange {
-  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  propertyId       String   @map("listing_id") @db.Uuid
-  accountId        String?  @map("requested_by")
-  createdById      String?  @map("created_by_id")
-  createdForId     String?  @map("created_for_id")
-  workingProfileId String?  @map("working_profile_id")
-  data             Json
-  status           ListingLogStatus
-  isApproved       Boolean? @map("legacy_is_approved")
-  createdOn        DateTime @default(now()) @map("requested_on")
-  modifiedOn       DateTime @default(now()) @map("modified_on")
-  approvedBy       String?  @map("responded_by")
-  approvedOn       DateTime? @map("responded_on")
-  deletedOn        DateTime? @map("deleted_on")
-  isDeleted        Boolean  @default(false) @map("is_deleted")
-  property         Listing  @relation(fields: [propertyId], references: [id], onDelete: Restrict)
-  account          Account?  @relation(fields: [accountId], references: [id], onDelete: SetNull)
-  createdBy        Account?  @relation("ListingChangeCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
-  createdFor       Account?  @relation("ListingChangeCreatedFor", fields: [createdForId], references: [id], onDelete: SetNull)
-  workingProfile   Account?  @relation("ListingChangeWorkingProfile", fields: [workingProfileId], references: [id], onDelete: SetNull)
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  propertyId String   @map("listing_id") @db.Uuid
+  accountId  String?  @map("requested_by")
+  ownerId    String?  @map("owner_id")
+  data       Json
+  status     ListingLogStatus
+  createdOn  DateTime @default(now()) @map("requested_on")
+  approvedBy String?  @map("responded_by")
+  approvedOn DateTime? @map("responded_on")
+  property   Listing  @relation(fields: [propertyId], references: [id], onDelete: Restrict)
+  account    Account? @relation(fields: [accountId], references: [id], onDelete: SetNull)
+  owner      Account? @relation("ListingChangeOwner", fields: [ownerId], references: [id], onDelete: SetNull)
 
   @@index([propertyId], map: "listings_logs_listing_id_idx")
-  @@index([propertyId, isDeleted], map: "listings_logs_listing_id_is_deleted_idx")
   @@index([accountId], map: "listings_logs_requested_by_idx")
   @@index([approvedBy], map: "listings_logs_responded_by_idx")
-  @@index([createdById], map: "listings_logs_created_by_id_idx")
-  @@index([createdForId], map: "listings_logs_created_for_id_idx")
-  @@index([workingProfileId], map: "listings_logs_working_profile_id_idx")
+  @@index([ownerId], map: "listings_logs_owner_id_idx")
   @@index([status], map: "listings_logs_status_idx")
   @@index([createdOn], map: "listings_logs_requested_on_idx")
-  @@index([modifiedOn], map: "listings_logs_modified_on_idx")
   @@map("listings_logs")
 }
 
