@@ -203,7 +203,7 @@ export async function getStagedListingCreationAction(slug: string): Promise<{
   }
 }
 
-// Drop an unsubmitted draft immediately; submitted listings require deletion approval.
+// Soft-delete an unsubmitted draft immediately; submitted listings require deletion approval.
 export async function dropStagedListingCreationAction(slug: string): Promise<{ success: boolean; error?: string }> {
   try {
     const actorId = await requireIdentity();
@@ -221,7 +221,7 @@ export async function dropStagedListingCreationAction(slug: string): Promise<{ s
     if (!ownedListing) return { success: false, error: 'The listing draft was not found or is not available to this account.' };
     if (ownedListing.status === 'drafting') {
       await requirePermission(PERMISSIONS.estate.listing.drop);
-      await prisma.listing.delete({ where: { id: ownedListing.id } });
+      await prisma.listing.update({ where: { id: ownedListing.id }, data: { status: 'deleted' } });
     } else {
       await deleteListingService({ slug: slug.trim() }, { actorAccountId: actorId });
     }
@@ -662,7 +662,7 @@ export async function cancelListingChangeDraftAction(changeId: string): Promise<
       if (!property) return { success: false, error: 'Property not found.' };
       if (property.status === 'drafting') {
         await requirePermission(PERMISSIONS.estate.listing.drop);
-        await prisma.listing.delete({ where: { id: property.id } });
+        await prisma.listing.update({ where: { id: property.id }, data: { status: 'deleted' } });
       } else {
         await deleteListingService({ slug: `${property.slug}--${property.id}` }, { actorAccountId: accountId });
       }
