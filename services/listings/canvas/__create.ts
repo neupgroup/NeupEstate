@@ -80,19 +80,32 @@ export async function createListing(
       data: {
         propertyId: listing.id,
         accountId: partyId,
+        status: 'initialized',
+        isApproved: null,
+        data: {
+          representatives: [
+            { accountId: ownerId, role: 'listingOwner' },
+            { accountId: partyId, role: 'listingParty' },
+          ],
+        },
+      },
+    });
+    await transaction.listingsRepresentatives.createMany({
+      data: [
+        { listingId: listing.id, representativeId: ownerId, role: 'listingOwner', status: null },
+        { listingId: listing.id, representativeId: partyId, role: 'listingParty', status: null },
+      ],
+    });
+    await transaction.listingChange.create({
+      data: {
+        propertyId: listing.id,
+        accountId: partyId,
         status: 'creation_draft',
         isApproved: null,
         data: { purpose, category: type, types: nature },
       },
     });
   });
-  await logInitializedRepresentatives(
-    { listingId: listing.id, accountId: partyId },
-    [
-      { accountId: ownerId, role: 'listingOwner' },
-      { accountId: partyId, role: 'listingParty' },
-    ],
-  );
 
   await saveBasics(
     { listingId: listing.id, accountId: partyId },
