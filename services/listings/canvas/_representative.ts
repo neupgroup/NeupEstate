@@ -134,6 +134,24 @@ export async function saveRepresentative(context: CanvasContext, input: unknown)
   };
 }
 
+// Write initial owner and party assignments as a separate informational listing log.
+export async function logInitializedRepresentatives(context: CanvasContext, input: unknown) {
+  const representatives = addDefaultRepresentatives(context, parseRepresentatives(input))
+    .filter((item) => item.role === 'listingOwner' || item.role === 'listingParty');
+  validateRepresentativeCounts(representatives);
+  await validateRepresentativeAccounts(representatives);
+
+  return prisma.listingChange.create({
+    data: {
+      propertyId: context.listingId,
+      accountId: context.accountId,
+      status: 'initialized',
+      isApproved: null,
+      data: { representatives } as Prisma.InputJsonValue,
+    },
+  });
+}
+
 // Store representative edits to an existing approved listing as a reviewable change request.
 export async function requestRepresentativeUpdate(context: CanvasContext, input: unknown) {
   const representatives = addDefaultRepresentatives(context, parseRepresentatives(input));

@@ -10,7 +10,7 @@ import { mapPurposeToEnum, mapTypeToEnum } from '@/inapp/database/adapters';
 import { resolveListingCreateContext } from '@/services/listings/create/context';
 import { cleanPricing, firstPositivePrice, formatLocationString, normalizeOwnerEntries } from '@/services/listings/action-helpers';
 import { saveBasics } from './_basics';
-import { saveRepresentative } from './_representative';
+import { logInitializedRepresentatives, saveRepresentative } from './_representative';
 
 // Create a listing row with only its required purpose value.
 export async function createListingEntry(input: { purpose: unknown }) {
@@ -86,6 +86,13 @@ export async function createListing(
       },
     });
   });
+  await logInitializedRepresentatives(
+    { listingId: listing.id, accountId: partyId },
+    [
+      { accountId: ownerId, role: 'listingOwner' },
+      { accountId: partyId, role: 'listingParty' },
+    ],
+  );
 
   await saveBasics(
     { listingId: listing.id, accountId: partyId },
@@ -100,6 +107,7 @@ export async function createListingDraft(input: {
   ownerId: string;
   formData: Record<string, unknown>;
 }) {
+  const formData = withInitialRepresentativeAssignments(input.formData, input.ownerId);
   const listing = await prisma.listing.create({
     data: { status: 'PENDING' },
     select: { id: true },
@@ -109,11 +117,39 @@ export async function createListingDraft(input: {
     where: { id: listing.id },
     data: { slug: listing.id },
   });
-  await saveListingCreationDraft(listing.id, input.formData, input.ownerId);
-  await createDefaultCreationLog(listing.id, input.ownerId, input.formData);
-  await saveRepresentative({ listingId: listing.id, accountId: input.ownerId }, input.formData.representatives);
+  await saveListingCreationDraft(listing.id, formData, input.ownerId);
+  await createDefaultCreationLog(listing.id, input.ownerId, formData);
+  await logInitializedRepresentatives(
+    { listingId: listing.id, accountId: input.ownerId },
+    formData.representatives,
+  );
+  await saveRepresentative({ listingId: listing.id, accountId: input.ownerId }, formData.representatives);
 
   return listing;
+}
+
+// Ensure an initial draft snapshot contains its owner, party, and selected listing agent.
+function withInitialRepresentativeAssignments(formData: Record<string, unknown>, fallbackAccountId: string) {
+  const representatives = Array.isArray(formData.representatives)
+    ? [...formData.representatives]
+    : [];
+  const ownerId = [formData.listingOwner, formData.workingProfileId, formData.postingAgencyId, formData.agency]
+    .find((value): value is string => typeof value === 'string' && value.trim().length > 0)
+    ?.trim() ?? fallbackAccountId;
+  const partyId = typeof formData.createdById === 'string' && formData.createdById.trim()
+    ? formData.createdById.trim()
+    : fallbackAccountId;
+  const hasRole = (role: string) => representatives.some((entry) =>
+    Boolean(entry && typeof entry === 'object' && !Array.isArray(entry) && (entry as Record<string, unknown>).role === role),
+  );
+
+  if (!hasRole('listingOwner')) representatives.push({ accountId: ownerId, role: 'listingOwner' });
+  if (!hasRole('listingParty')) representatives.push({ accountId: partyId, role: 'listingParty' });
+  if (typeof formData.listingAgentAccountId === 'string' && formData.listingAgentAccountId.trim() && !hasRole('listingSubParty')) {
+    representatives.push({ accountId: formData.listingAgentAccountId.trim(), role: 'listingSubParty' });
+  }
+
+  return { ...formData, representatives };
 }
 
 // Record initial listing basics as an informational creation event, separate from review requests.
@@ -261,7 +297,7 @@ export async function submitListingCreation(
     throw new Error('Creation request not found or unavailable.');
   }
 
-  const data = {
+  const data = withInitialRepresentativeAssignments({
     ...serviceInput,
     postingAgencyId: postingContext.postingAgencyId,
     createdById: postingContext.createdById,
@@ -271,7 +307,7 @@ export async function submitListingCreation(
     created_by: postingContext.createdById,
     transfer_to: postingContext.transferToId,
     workingProfileType: postingContext.profileType,
-  };
+  }, postingContext.ownedById);
   const listing = existingDraft ?? await createListingDraft({ ownerId: postingContext.ownedById, formData: data });
   if (existingDraft) {
     await saveListingCreationDraft(existingDraft.id, data, actorId);
