@@ -71,6 +71,15 @@ export async function createListing(
       data: {
         propertyId: listing.id,
         accountId: partyId,
+        status: 'default_creation',
+        isApproved: null,
+        data: { purpose, type, nature },
+      },
+    });
+    await transaction.listingChange.create({
+      data: {
+        propertyId: listing.id,
+        accountId: partyId,
         status: 'creation_draft',
         isApproved: null,
         data: { purpose, category: type, types: nature },
@@ -101,9 +110,34 @@ export async function createListingDraft(input: {
     data: { slug: listing.id },
   });
   await saveListingCreationDraft(listing.id, input.formData, input.ownerId);
+  await createDefaultCreationLog(listing.id, input.ownerId, input.formData);
   await saveRepresentative({ listingId: listing.id, accountId: input.ownerId }, input.formData.representatives);
 
   return listing;
+}
+
+// Record initial listing basics as an informational creation event, separate from review requests.
+async function createDefaultCreationLog(listingId: string, ownerId: string, formData: Record<string, unknown>) {
+  const category = typeof formData.category === 'string'
+    ? formData.category
+    : typeof formData.type === 'string'
+      ? formData.type
+      : undefined;
+  const nature = Array.isArray(formData.types)
+    ? formData.types
+    : Array.isArray(formData.nature)
+      ? formData.nature
+      : [];
+
+  await prisma.listingChange.create({
+    data: {
+      propertyId: listingId,
+      accountId: ownerId,
+      status: 'default_creation',
+      isApproved: null,
+      data: jsonValue({ purpose: formData.purpose, type: category, nature }),
+    },
+  });
 }
 
 // Read the latest creation snapshot, optionally scoped to its owner.

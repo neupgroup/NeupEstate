@@ -76,6 +76,7 @@ export async function getListingReviewRequests(propertyId: string): Promise<Arra
       where: {
         propertyId,
         isApproved: null,
+        status: { not: 'default_creation' },
       },
       orderBy: { modifiedOn: 'desc' },
       include: {

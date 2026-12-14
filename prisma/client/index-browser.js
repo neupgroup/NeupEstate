@@ -800,6 +800,7 @@ exports.PropertyRepresentativeRole = exports.$Enums.PropertyRepresentativeRole =
 };
 
 exports.ListingLogStatus = exports.$Enums.ListingLogStatus = {
+  default_creation: 'default_creation',
   creation_draft: 'creation_draft',
   creation_pending: 'creation_pending',
   creating: 'creating',

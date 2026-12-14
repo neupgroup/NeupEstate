@@ -76,7 +76,7 @@ export async function reviewListingChangeAction(input: ReviewListingChangeInput)
     await requirePermission(PERMISSIONS.estate.listing.approvalUpdate);
     const accountId = await requireIdentity();
     let request = await prisma.listingChange.findFirst({
-      where: { id: input.changeId, ...(input.propertyId ? { propertyId: input.propertyId } : {}), isApproved: null },
+      where: { id: input.changeId, ...(input.propertyId ? { propertyId: input.propertyId } : {}), isApproved: null, status: { not: 'default_creation' } },
     });
     if (!request) {
       request = await prisma.listingChange.findFirst({
