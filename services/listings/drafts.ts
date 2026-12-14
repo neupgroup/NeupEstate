@@ -203,7 +203,7 @@ export async function getStagedListingCreationAction(slug: string): Promise<{
   }
 }
 
-// Remove an owned, incomplete listing row when the user drops creation.
+// Drop an unsubmitted draft immediately; submitted listings require deletion approval.
 export async function dropStagedListingCreationAction(slug: string): Promise<{ success: boolean; error?: string }> {
   try {
     const actorId = await requireIdentity();
@@ -216,10 +216,15 @@ export async function dropStagedListingCreationAction(slug: string): Promise<{ s
         status: { in: ['drafting', 'pending'] },
         changes: { some: { OR: [{ accountId: actorId }, { createdById: actorId }], status: { in: ['creation_draft', 'creation_pending', 'creating'] }, isApproved: null } },
       },
-      select: { id: true },
+      select: { id: true, status: true },
     });
     if (!ownedListing) return { success: false, error: 'The listing draft was not found or is not available to this account.' };
-    await deleteListingService({ slug: slug.trim() }, { actorAccountId: actorId });
+    if (ownedListing.status === 'drafting') {
+      await requirePermission(PERMISSIONS.estate.listing.drop);
+      await prisma.listing.delete({ where: { id: ownedListing.id } });
+    } else {
+      await deleteListingService({ slug: slug.trim() }, { actorAccountId: actorId });
+    }
     revalidatePath('/manage/listings');
     return { success: true };
   } catch (error: any) {
@@ -655,7 +660,12 @@ export async function cancelListingChangeDraftAction(changeId: string): Promise<
     if ((draft.status === 'creation_draft' || draft.status === 'creation_pending' || draft.status === 'creating') && draft.propertyId) {
       const property = await getListingById(draft.propertyId, { includeInactive: true });
       if (!property) return { success: false, error: 'Property not found.' };
-      await deleteListingService({ slug: `${property.slug}--${property.id}` }, { actorAccountId: accountId });
+      if (property.status === 'drafting') {
+        await requirePermission(PERMISSIONS.estate.listing.drop);
+        await prisma.listing.delete({ where: { id: property.id } });
+      } else {
+        await deleteListingService({ slug: `${property.slug}--${property.id}` }, { actorAccountId: accountId });
+      }
       return { success: true };
     }
 
