@@ -70,7 +70,7 @@ export async function createListingLog(input: {
   });
 }
 
-// Approve or reject a pending creation, update, or deletion request.
+// Approve or reject a pending creation, update, or soft deletion request.
 export async function reviewListingChangeAction(input: ReviewListingChangeInput): Promise<{ success: boolean; error?: string; propertyId?: string | null }> {
   try {
     await requirePermission(PERMISSIONS.estate.listing.approvalUpdate);
@@ -134,9 +134,7 @@ export async function reviewListingChangeAction(input: ReviewListingChangeInput)
           data: acceptedData.length ? acceptedData : [{ field: 'status', value: 'deleting' }],
         });
         await prisma.listingChange.update({ where: { id: request.id }, data: { isApproved: true, modifiedOn: new Date() } });
-        const listing = await getListingById(request.propertyId, { includeInactive: true });
-        if (!listing) return { success: false, error: 'Property not found.' };
-        await deleteListing({ slug: `${listing.slug}--${listing.id}` }, { actorAccountId: accountId });
+        await prisma.listing.update({ where: { id: request.propertyId }, data: { status: 'deleted' } });
         revalidatePath('/manage/listings');
         return { success: true, propertyId: null };
       }
@@ -198,7 +196,7 @@ export async function rejectListing(propertyId: string): Promise<void> {
   await prisma.listing.update({ where: { id: propertyId }, data: { status: 'PENDING', isApproved: false } });
 }
 
-// Record a listing deletion in its change log while retaining the listing history.
+// Soft-delete a listing and retain its row and change history.
 export async function deleteListing(input: DeleteListingInput, context: DeleteListingContext): Promise<void> {
   if (!context.actorAccountId.trim()) throw new Error('Authenticated account is required.');
   await requirePermission(PERMISSIONS.estate.listing.drop);
@@ -209,33 +207,31 @@ export async function deleteListing(input: DeleteListingInput, context: DeleteLi
   if (!listing) throw new Error('Property not found.');
   const deletedOn = new Date();
   const pendingDeletion = await prisma.listingChange.findFirst({
-    where: { propertyId: listing.id, status: 'deleting', isDeleted: false },
-    orderBy: { modifiedOn: 'desc' },
+    where: { propertyId: listing.id, status: 'deleting', accountId: context.actorAccountId },
+    orderBy: { createdOn: 'desc' },
   });
 
   if (pendingDeletion) {
     await prisma.listingChange.update({
       where: { id: pendingDeletion.id },
-      data: { isDeleted: true, deletedOn, isApproved: true, approvedBy: context.actorAccountId, approvedOn: deletedOn, modifiedOn: deletedOn },
+      data: { status: 'approved', approvedBy: context.actorAccountId, approvedOn: deletedOn },
     });
-    return;
   }
 
-  await prisma.listingChange.create({
-    data: {
-      propertyId: listing.id,
-      accountId: context.actorAccountId,
-      status: 'approved',
-      isApproved: true,
-      approvedBy: context.actorAccountId,
-      approvedOn: deletedOn,
-      deletedOn,
-      isDeleted: true,
-      createdOn: deletedOn,
-      modifiedOn: deletedOn,
-      data: [{ field: 'isDeleted', value: true, deletedOn: deletedOn.toISOString() }],
-    },
-  });
+  if (!pendingDeletion) {
+    await prisma.listingChange.create({
+      data: {
+        propertyId: listing.id,
+        accountId: context.actorAccountId,
+        status: 'approved',
+        approvedBy: context.actorAccountId,
+        approvedOn: deletedOn,
+        data: [{ field: 'status', value: 'deleted' }],
+      },
+    });
+  }
+
+  await prisma.listing.update({ where: { id: listing.id }, data: { status: 'deleted' } });
 }
 
 // Approve a listing, record its complete snapshot, and refresh management views.
@@ -284,10 +280,10 @@ export async function requestListingDeletionAction(propertyId: string) {
   try {
     await requirePermission(PERMISSIONS.estate.listing.drop);
     const accountId = await requireIdentity();
-    const existing = await prisma.listingChange.findFirst({ where: { propertyId, accountId, status: 'deleting', isApproved: null }, orderBy: { modifiedOn: 'desc' }, select: { id: true, data: true } });
+    const existing = await prisma.listingChange.findFirst({ where: { propertyId, accountId, status: 'deleting' }, orderBy: { createdOn: 'desc' }, select: { id: true, data: true } });
     const data = existing?.data && typeof existing.data === 'object' && !Array.isArray(existing.data) ? normalizeListingChangeData(existing.data as Record<string, any>) : {};
-    if (existing) await prisma.listingChange.update({ where: { id: existing.id }, data: { status: 'deleting', data, modifiedOn: new Date() } });
-    else await prisma.listingChange.create({ data: { propertyId, accountId, status: 'deleting', isApproved: null, data } });
+    if (existing) await prisma.listingChange.update({ where: { id: existing.id }, data: { status: 'deleting', data } });
+    else await prisma.listingChange.create({ data: { propertyId, accountId, status: 'deleting', data } });
     revalidatePath('/manage/listings');
     revalidatePath(`/manage/listings/${propertyId}`);
     return { success: true };
