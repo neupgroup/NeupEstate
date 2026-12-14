@@ -124,19 +124,13 @@ export async function getCanvasListing(input: { slug: string; accountId: string 
         { status: 'AWAITING_CREATION' },
         {
           status: 'PENDING',
-          changes: {
-            some: {
-              accountId: input.accountId,
-              status: 'creation_draft',
-              isApproved: null,
-            },
-          },
         },
       ],
-      representatives: {
+      changes: {
         some: {
-          representativeId: input.accountId,
-          role: { in: ['listingOwner', 'listingParty'] },
+          OR: [{ accountId: input.accountId }, { createdById: input.accountId }],
+          status: { in: ['creation_draft', 'creation_pending', 'creating'] },
+          isApproved: null,
         },
       },
     },
@@ -150,7 +144,18 @@ export async function getCanvasListing(input: { slug: string; accountId: string 
     });
   }
 
-  return listing;
+  const creationChange = await prisma.listingChange.findFirst({
+    where: {
+      propertyId: listing.id,
+      OR: [{ accountId: input.accountId }, { createdById: input.accountId }],
+      status: { in: ['creation_draft', 'creation_pending', 'creating'] },
+      isApproved: null,
+    },
+    orderBy: { modifiedOn: 'desc' },
+    select: { accountId: true },
+  });
+
+  return { ...listing, accountId: creationChange?.accountId ?? input.accountId };
 }
 
 // Route one supported section to its section-owned validation and persistence logic.

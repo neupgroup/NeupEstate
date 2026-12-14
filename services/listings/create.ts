@@ -8,7 +8,6 @@ import {
   createListingDraftRequest,
   editUncreatedListingDraftRequest,
   getCanvasListing,
-  saveCanvasPayload,
   submitListingCreation,
 } from '@/services/listings/canvas';
 
@@ -33,7 +32,6 @@ export async function createListing(payload: ListingCreationPayload, context: Li
   if (context.stagedListingSlug) {
     const staged = await getCanvasListing({ slug: context.stagedListingSlug, accountId: context.actorAccountId });
     stagedListingId = staged.id;
-    await saveCanvasPayload({ listingId: staged.id, accountId: context.actorAccountId }, sections);
   }
   const details = sections.specifics ?? sections.propertySpecifics ?? {};
   const spacings = sections.spacings;
@@ -78,6 +76,7 @@ export async function createListing(payload: ListingCreationPayload, context: Li
     soldOn: sections.soldOn,
     category: sections.basics.type === 'Space' ? 'Commercial Space' : sections.basics.type,
     types: sections.basics.nature,
+    representatives: sections.representative,
     images: sections.media.map(({ resource }) => resource),
     locationId: sections.location.id,
     ...(sections.location.geo ? { latitude: sections.location.geo.latitude, longitude: sections.location.geo.longitude } : {}),
@@ -101,7 +100,6 @@ export async function createListing(payload: ListingCreationPayload, context: Li
   const listing = CreateListingSchema.parse(formCandidate);
   const result = await submitListingCreation(listing as CreateListingFormValues, context, stagedListingId);
   const media = sections.media.map(({ type, meta, resource, alt }) => ({ type, meta, url: resource, alt: alt ?? '' }));
-  await prisma.listing.update({ where: { id: result.propertyId }, data: { media: media as never } });
   const creationRequest = await prisma.listingChange.findUnique({ where: { id: result.requestId }, select: { data: true } });
   if (creationRequest?.data && typeof creationRequest.data === 'object' && !Array.isArray(creationRequest.data)) {
     await prisma.listingChange.update({ where: { id: result.requestId }, data: { data: { ...(creationRequest.data as Record<string, unknown>), images: media } as never } });

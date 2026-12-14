@@ -226,7 +226,7 @@ export async function getListingDrafts(accountId: string): Promise<ListingDraftS
   try {
     const [creationDrafts, changeDrafts] = await Promise.all([
       prisma.listingChange.findMany({
-        where: { accountId, status: 'creation_draft', isApproved: null },
+        where: { OR: [{ accountId }, { createdById: accountId }], status: 'creation_draft', isApproved: null },
         orderBy: { modifiedOn: 'desc' },
         include: { property: { select: { id: true, slug: true, title: true, type: true, updatedAt: true, locationRecord: { select: { title: true, parent: { select: { title: true } } } } } } },
       }),
@@ -427,7 +427,7 @@ export async function getAwaitingReviewItems(
     const reviewChangeWhere = {
       isApproved: null,
       status: { in: reviewStatuses },
-      ...(opts.includeAll ? {} : opts.accountId ? { accountId: opts.accountId } : {}),
+      ...(opts.includeAll ? {} : opts.accountId ? { OR: [{ accountId: opts.accountId }, { createdById: opts.accountId }] } : {}),
     };
 
     const pendingListings = opts.includeAll ? await getPendingListings(limit) : [];

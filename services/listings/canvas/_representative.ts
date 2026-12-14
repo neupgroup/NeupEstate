@@ -1,4 +1,5 @@
 import { prisma } from '@neup/core/database/prisma';
+import type { Prisma } from '@/prisma/client';
 import type { CanvasContext } from './_shared';
 
 type Role = 'listingOwner' | 'listingParty' | 'listingSubParty' | 'propertyOwner';
@@ -96,32 +97,21 @@ function validateRepresentativeCounts(representatives: Representative[]) {
   }
 }
 
-// Validate representative roles and replace the listing's representative relationships.
+// Validate representative roles and save them on the pending creation change.
 export async function saveRepresentative(context: CanvasContext, input: unknown) {
   const representatives = addDefaultRepresentatives(context, parseRepresentatives(input));
   validateRepresentativeCounts(representatives);
   await validateRepresentativeAccounts(representatives);
-
-  const listingRepresentatives = representatives.filter((item) => item.role !== 'propertyOwner');
-
-  await prisma.$transaction(async (transaction) => {
-    await transaction.listingsRepresentatives.deleteMany({
-      where: {
-        listingId: context.listingId,
-        role: { in: representativeRoles },
-      },
-    });
-
-    if (listingRepresentatives.length) {
-      await transaction.listingsRepresentatives.createMany({
-        data: listingRepresentatives.map(({ accountId, role }) => ({
-          listingId: context.listingId,
-          representativeId: accountId,
-          role,
-          status: null,
-        })),
-      });
-    }
+  const change = await prisma.listingChange.findFirst({
+    where: { propertyId: context.listingId, accountId: context.accountId, status: { in: ['creation_draft', 'creation_pending', 'creating'] }, isApproved: null },
+    orderBy: { modifiedOn: 'desc' },
+    select: { id: true, data: true },
+  });
+  if (!change) throw Object.assign(new Error('Pending listing creation change was not found.'), { code: 'change_not_found', status: 404 });
+  const data = change.data && typeof change.data === 'object' && !Array.isArray(change.data) ? change.data as Record<string, unknown> : {};
+  await prisma.listingChange.update({
+    where: { id: change.id },
+    data: { data: { ...data, representatives } as Prisma.InputJsonValue, modifiedOn: new Date() },
   });
 
   return {
@@ -175,12 +165,19 @@ export async function approveRepresentativeUpdate(
 ) {
   const listingOwnerId = getDraftListingOwnerId(formData);
   const listingPartyId = getDraftListingPartyId(formData, listingOwnerId);
-  const representatives = [
+  const defaults = [
     ...(listingOwnerId ? [{ representativeId: listingOwnerId, role: 'listingOwner' as const }] : []),
     ...(listingOwnerId && listingPartyId
       ? [{ representativeId: listingPartyId, role: 'listingParty' as const }]
       : []),
   ];
+  const submitted = Array.isArray(formData.representatives)
+    ? parseRepresentatives({ representatives: formData.representatives })
+    : [];
+  const representatives = [...submitted];
+  for (const fallback of defaults) {
+    if (!representatives.some((entry) => entry.role === fallback.role)) representatives.push(fallback);
+  }
 
   for (const representative of representatives) {
     await validateRepresentativeAccount(representative.representativeId);
@@ -188,7 +185,7 @@ export async function approveRepresentativeUpdate(
 
   return prisma.$transaction(async (transaction) => {
     await transaction.listingsRepresentatives.deleteMany({
-      where: { listingId, role: { in: ['listingOwner', 'listingParty'] } },
+      where: { listingId, role: { in: allRepresentativeRoles } },
     });
 
     if (representatives.length) {

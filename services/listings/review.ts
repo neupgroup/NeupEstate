@@ -8,6 +8,7 @@ import { getListingById } from '@/services/listings/get';
 import { createListingRecord, updateListingWithExtractedData } from '@/services/listings/create';
 import { parseListingSlugId } from '@/services/listings/slug';
 import { revalidatePath } from 'next/cache';
+import { approveRepresentativeUpdate } from '@/services/listings/canvas';
 
 export type ReviewListingChangeInput = {
   changeId: string;
@@ -116,6 +117,7 @@ export async function reviewListingChangeAction(input: ReviewListingChangeInput)
         if (request.propertyId) {
           await prisma.listing.update({ where: { id: listingId }, data: { status: 'AWAITING_CREATION' } });
           await updateListingWithExtractedData(listingId, requestData as any);
+          await approveRepresentativeUpdate(listingId, requestData);
           await approveListing(listingId);
         }
         await createListingLog({ propertyId: listingId, requestedBy, approvedBy: accountId, approvedOn: new Date(), data: creationLogData });

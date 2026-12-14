@@ -164,17 +164,15 @@ export async function getStagedListingCreationAction(slug: string): Promise<{
     const ownedListing = await prisma.listing.findFirst({
       where: {
         ...identity,
-        AND: [{ OR: [
-          { status: 'AWAITING_CREATION' },
-          { status: 'PENDING', changes: { some: { accountId: actorId, status: 'creation_draft', isApproved: null } } },
-        ] }],
-        representatives: { some: { representativeId: actorId, role: { in: ['listingOwner', 'listingParty'] } } },
+        status: { in: ['AWAITING_CREATION', 'PENDING'] },
+        changes: { some: { OR: [{ accountId: actorId }, { createdById: actorId }], status: { in: ['creation_draft', 'creation_pending', 'creating'] }, isApproved: null } },
       },
       select: { id: true },
     });
     if (!ownedListing) return { success: false, error: 'The listing draft was not found or is not available to this account.' };
     const listing = await getListingBySlug(slug.trim(), { includeInactive: true });
     if (!listing) return { success: false, error: 'The listing draft could not be loaded.' };
+    const creationDraft = await getListingCreationDraft(ownedListing.id, actorId);
     const storedDetails = listing.details && typeof listing.details === 'object' && !Array.isArray(listing.details)
       ? listing.details as Record<string, unknown>
       : {};
@@ -182,14 +180,22 @@ export async function getStagedListingCreationAction(slug: string): Promise<{
     const storedSpacings = listing.distancing && typeof listing.distancing === 'object' && !Array.isArray(listing.distancing)
       ? listing.distancing as Record<string, unknown>
       : {};
+    const creationDraftData = creationDraft?.data && typeof creationDraft.data === 'object' && !Array.isArray(creationDraft.data)
+      ? creationDraft.data as Record<string, unknown>
+      : {};
     return {
       success: true,
       data: {
         ...mappedListing,
         ...storedSpacings,
         ...storedDetails,
-        roadAccess: mappedListing.roadAccess ?? listing.roadAccessDetails?.width,
-        types: Array.isArray(storedDetails.types) ? storedDetails.types as CreateListingFormValues['types'] : mappedListing.types,
+        ...creationDraftData,
+        roadAccess: creationDraftData.roadAccess as CreateListingFormValues['roadAccess']
+          ?? mappedListing.roadAccess
+          ?? listing.roadAccessDetails?.width,
+        types: Array.isArray(creationDraftData.types)
+          ? creationDraftData.types as CreateListingFormValues['types']
+          : Array.isArray(storedDetails.types) ? storedDetails.types as CreateListingFormValues['types'] : mappedListing.types,
       },
     };
   } catch (error: any) {
@@ -207,11 +213,8 @@ export async function dropStagedListingCreationAction(slug: string): Promise<{ s
     const ownedListing = await prisma.listing.findFirst({
       where: {
         ...identity,
-        AND: [{ OR: [
-          { status: 'AWAITING_CREATION' },
-          { status: 'PENDING', changes: { some: { accountId: actorId, status: 'creation_draft', isApproved: null } } },
-        ] }],
-        representatives: { some: { representativeId: actorId, role: { in: ['listingOwner', 'listingParty'] } } },
+        status: { in: ['AWAITING_CREATION', 'PENDING'] },
+        changes: { some: { OR: [{ accountId: actorId }, { createdById: actorId }], status: { in: ['creation_draft', 'creation_pending', 'creating'] }, isApproved: null } },
       },
       select: { id: true },
     });

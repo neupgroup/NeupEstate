@@ -252,7 +252,7 @@ export function ProfileLeadsList({ kind }: { kind: LeadKind }) {
 
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: '#ffffff' },
-  leadsHeader: { paddingBottom: theme.spacing.space8 },
+  leadsHeader: { paddingHorizontal: theme.spacing.space20, paddingBottom: theme.spacing.space8 },
   floatingHeaderContent: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space2 },
   floatingBackButton: { width: 24, height: 44, justifyContent: 'center' },
   backButton: { alignSelf: 'flex-start', minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space6 },

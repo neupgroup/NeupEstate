@@ -3,10 +3,28 @@ import { getCanvasListing, saveCanvasPayload, saveCanvasSection } from '@/servic
 
 const nonCanvasSections = ['documents', 'listing-copy'] as const;
 
+// Save staged non-canvas fields inside the pending listing creation snapshot.
+async function saveCreationDraftSection(listingId: string, accountId: string, section: typeof nonCanvasSections[number], value: Record<string, unknown>) {
+  const change = await prisma.listingChange.findFirst({
+    where: { propertyId: listingId, OR: [{ accountId }, { createdById: accountId }], status: { in: ['creation_draft', 'creation_pending', 'creating'] }, isApproved: null },
+    orderBy: { modifiedOn: 'desc' },
+    select: { id: true, data: true },
+  });
+  if (!change) throw Object.assign(new Error('Pending listing creation change was not found.'), { code: 'change_not_found', status: 404 });
+  const existing = change.data && typeof change.data === 'object' && !Array.isArray(change.data)
+    ? change.data as Record<string, unknown>
+    : {};
+  const next = section === 'listing-copy'
+    ? { ...existing, ...value }
+    : { ...existing, documents: value.documents ?? value };
+  await prisma.listingChange.update({ where: { id: change.id }, data: { data: next as never, modifiedOn: new Date() } });
+  return { slug: listingId, section };
+}
+
 // Authorize a staged listing and split a complete payload across its owning section services.
 export async function saveStagedListingPayload(input: { slug: string; accountId: string; data: unknown }) {
   const listing = await getCanvasListing({ slug: input.slug, accountId: input.accountId });
-  const context = { listingId: listing.id, accountId: input.accountId };
+  const context = { listingId: listing.id, accountId: listing.accountId };
   const result: Record<string, unknown> = { ...(await saveCanvasPayload(context, input.data)) };
   if (input.data && typeof input.data === 'object' && !Array.isArray(input.data)) {
     const payload = input.data as Record<string, unknown>;
@@ -14,7 +32,7 @@ export async function saveStagedListingPayload(input: { slug: string; accountId:
     if (listingCopy !== undefined) {
       result['listing-copy'] = await saveStagedListingSection({
         slug: input.slug,
-        accountId: input.accountId,
+        accountId: listing.accountId,
         section: 'listing-copy',
         data: listingCopy,
       });
@@ -22,7 +40,7 @@ export async function saveStagedListingPayload(input: { slug: string; accountId:
     if (payload.documents !== undefined) {
       result.documents = await saveStagedListingSection({
         slug: input.slug,
-        accountId: input.accountId,
+        accountId: listing.accountId,
         section: 'documents',
         data: payload.documents,
       });
@@ -57,29 +75,15 @@ export async function saveStagedListingSection(input: { slug: string; accountId:
         });
       }
 
-      await prisma.listing.update({
-        where: { id: listing.id },
-        data: {
-          ...(typeof data.title === 'string' ? { title: data.title } : {}),
-          ...(typeof data.description === 'string' ? { description: data.description } : {}),
-        },
+      await saveCreationDraftSection(listing.id, listing.accountId, 'listing-copy', {
+        ...(typeof data.title === 'string' ? { title: data.title } : {}),
+        ...(typeof data.description === 'string' ? { description: data.description } : {}),
       });
     } else {
-      const current = await prisma.listing.findUnique({
-        where: { id: listing.id },
-        select: { details: true },
-      });
-      const details = current?.details && typeof current.details === 'object' && !Array.isArray(current.details)
-        ? current.details as Record<string, unknown>
-        : {};
-
-      await prisma.listing.update({
-        where: { id: listing.id },
-        data: { details: { ...details, ...data } as never },
-      });
+      await saveCreationDraftSection(listing.id, listing.accountId, 'documents', data);
     }
   } else {
-    await saveCanvasSection({ listingId: listing.id, accountId: input.accountId }, input.section, input.data);
+    await saveCanvasSection({ listingId: listing.id, accountId: listing.accountId }, input.section, input.data);
   }
   return { slug: input.slug, section: input.section };
 }

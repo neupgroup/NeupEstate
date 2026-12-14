@@ -25,7 +25,12 @@ export async function getListing(input: GetListingInput): Promise<(Partial<Listi
       where: parsedSlug
         ? {
             ...listingSlugWhere(slug)!,
-            ...(accountId ? { representatives: { some: { representativeId: accountId, role: 'listingOwner' } } } : {}),
+            ...(accountId ? {
+              OR: [
+                { representatives: { some: { representativeId: accountId, role: 'listingOwner' } } },
+                { changes: { some: { OR: [{ accountId }, { createdById: accountId }], status: { in: ['creation_draft', 'creation_pending', 'creating'] }, isApproved: null } } },
+              ],
+            } : {}),
           }
         : propertyCode
           ? { customId: propertyCode }
@@ -42,7 +47,7 @@ export async function getListing(input: GetListingInput): Promise<(Partial<Listi
       const draft = await prisma.listingChange.findFirst({
         where: {
           propertyId: record.id,
-          accountId,
+          OR: [{ accountId }, { createdById: accountId }],
           status: { in: ['creation_draft', 'creation_pending', 'creating'] },
           isApproved: null,
         },

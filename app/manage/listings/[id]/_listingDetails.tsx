@@ -888,6 +888,14 @@ export async function ListingDetails({ id, review = false }: ListingDetailsProps
                 )}
             </div>
 
+            {resolvedListing && !review && (
+                <div className="flex justify-end">
+                    <LinkButton type="outlined" size="sm" href={`/manage/listings/${resolvedListing.id}/probable-leads`}>
+                        View Probable Leads
+                    </LinkButton>
+                </div>
+            )}
+
             <div className="pt-0 pb-4">
                 <ListingMediaGallery
                     images={property.images ?? []}

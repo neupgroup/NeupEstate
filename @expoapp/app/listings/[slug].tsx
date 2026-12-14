@@ -323,7 +323,7 @@ export default function PropertyDetails() {
     ...(isListingOwner || isPropertyOwner ? [
       { key: 'analytics', title: 'View analytics', description: 'See views, inquiries, and other activity for this listing.', icon: 'area' as const, onPress: () => void openListingManagement('analytics') },
       { key: 'change-log', title: 'Change Log', description: 'Review changes and updates made to this listing.', icon: 'comments' as const, onPress: () => router.push({ pathname: '/listings/[slug]/change-log', params: { slug: String(property?.slug ?? slug) } }) },
-      { key: 'leads', title: 'View probable leads', description: 'Find potential leads who may be interested in this listing.', icon: 'search' as const },
+      { key: 'leads', title: 'View probable leads', description: 'Find potential leads who may be interested in this listing.', icon: 'search' as const, onPress: () => router.push({ pathname: '/listings/[slug]/probable-leads', params: { slug: String(property?.slug ?? slug) } }) },
     ] : []),
   ];
   const openRepresentativeProfile = (representative: Record<string, any>) => {
