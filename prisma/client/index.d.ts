@@ -344,11 +344,14 @@ export type ListingPriceBasis = (typeof ListingPriceBasis)[keyof typeof ListingP
 
 
 export const PropertyStatus: {
-  AWAITING_CREATION: 'AWAITING_CREATION',
-  AWAITING_DELETION: 'AWAITING_DELETION',
-  PENDING: 'PENDING',
-  ACTIVE: 'ACTIVE',
-  SOLD: 'SOLD',
+  drafting: 'drafting',
+  pending: 'pending',
+  active: 'active',
+  sold: 'sold',
+  on_hold: 'on_hold',
+  archieved: 'archieved',
+  inactive: 'inactive',
+  rejected: 'rejected',
   deleted: 'deleted'
 };
 

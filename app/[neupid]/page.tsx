@@ -42,7 +42,7 @@ export default async function PublicAccountProfilePage({
     getRequirementByUserId(profile.id),
     isAgency ? getAgencyAgentAccountsByAgency(profile.id) : Promise.resolve([]),
   ]);
-  const listings = accountListings.filter((property) => property.status === 'ACTIVE');
+  const listings = accountListings.filter((property) => property.status === 'active');
   const requirements = accountRequirements ?? [];
 
   return (

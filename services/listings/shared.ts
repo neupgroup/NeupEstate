@@ -81,9 +81,15 @@ export const PROPERTY_TYPE = {
 export type ListingTypeValue = typeof PROPERTY_TYPE[keyof typeof PROPERTY_TYPE];
 
 export const PROPERTY_STATUS = {
-  PENDING: 'PENDING',
-  ACTIVE: 'ACTIVE',
-  AWAITING_CREATION: 'AWAITING_CREATION',
+  DRAFTING: 'drafting',
+  PENDING: 'pending',
+  ACTIVE: 'active',
+  SOLD: 'sold',
+  ON_HOLD: 'on_hold',
+  ARCHIEVED: 'archieved',
+  INACTIVE: 'inactive',
+  REJECTED: 'rejected',
+  DELETED: 'deleted',
 } as const;
 
 export const PROPERTY_INCLUDE = {

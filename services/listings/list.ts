@@ -395,7 +395,7 @@ export async function getPendingListings(limit = 50): Promise<Listing[]> {
     const records = await prisma.listing.findMany({
       where: {
         OR: [
-          { status: PROPERTY_STATUS.AWAITING_CREATION },
+          { status: PROPERTY_STATUS.DRAFTING },
           { status: PROPERTY_STATUS.PENDING, changes: { none: { status: { in: ['creation_draft', 'creation_pending', 'creating'] } } } },
         ],
       },

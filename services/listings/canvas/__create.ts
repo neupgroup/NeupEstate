@@ -55,7 +55,7 @@ export async function createListing(
   const listing = await prisma.listing.create({
     data: {
       slug: '',
-      status: 'AWAITING_CREATION',
+      status: 'drafting',
       isApproved: false,
     },
     select: { id: true },
@@ -122,7 +122,7 @@ export async function createListingDraft(input: {
 }) {
   const formData = withInitialRepresentativeAssignments(input.formData, input.ownerId);
   const listing = await prisma.listing.create({
-    data: { status: 'PENDING' },
+    data: { status: 'pending' },
     select: { id: true },
   });
 
@@ -214,7 +214,7 @@ export async function saveListingCreationDraft(listingId: string, formData: Reco
   await prisma.listing.update({
     where: { id: listingId },
     data: {
-      status: 'PENDING',
+      status: 'pending',
       ...(category ? { type: mapTypeToEnum(category) } : {}),
       ...(typeof data.purpose === 'string' ? { purpose: mapPurposeToEnum(data.purpose) } : {}),
       ...(Object.keys(basicDetails).length ? { details: basicDetails as Prisma.InputJsonValue } : {}),
@@ -301,7 +301,7 @@ export async function submitListingCreation(
   };
 
   const existingDraft = targetRequestId
-    ? await prisma.listing.findFirst({ where: { id: targetRequestId, status: { in: ['PENDING', 'AWAITING_CREATION'] } } })
+    ? await prisma.listing.findFirst({ where: { id: targetRequestId, status: { in: ['pending', 'drafting'] } } })
     : null;
   const existingCreationLog = targetRequestId
     ? await getListingCreationDraft(targetRequestId, actorId)
@@ -332,7 +332,7 @@ export async function submitListingCreation(
     await transaction.listing.update({
       where: { id: listing.id },
       data: {
-        status: 'PENDING',
+        status: 'pending',
         type: mapTypeToEnum(validatedData.category),
         purpose: mapPurposeToEnum(validatedData.purpose),
       },
@@ -380,7 +380,7 @@ export async function editUncreatedListingDraftRequest(input: {
 }) {
   const request = await prisma.listing.findUnique({ where: { id: input.requestId }, select: { id: true, status: true } });
   const creationLog = request ? await getListingCreationDraft(request.id, input.actorId) : null;
-  if (!request || request.status !== 'PENDING' || !creationLog?.accountId) {
+  if (!request || request.status !== 'pending' || !creationLog?.accountId) {
     throw new Error('Pending create request not found.');
   }
 

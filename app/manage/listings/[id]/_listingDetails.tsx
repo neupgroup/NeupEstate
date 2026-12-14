@@ -685,7 +685,7 @@ function mapCreationDraftToListing(change: {
             }))
             : [],
         details,
-        status: change.status === "creation_pending" || change.status === "creating" ? "PENDING" : change.status,
+        status: change.status === "creation_pending" || change.status === "creating" ? "pending" : change.status,
         isApproved: change.isApproved ?? false,
         isOwnerListing: Boolean(data.isOwnerListing),
         latitude: extractNumber(structuredLocation?.coordinates?.latitude),
@@ -719,7 +719,7 @@ export async function ListingDetails({ id, review = false }: ListingDetailsProps
     const listingDraftData = creationDraftLog?.data && typeof creationDraftLog.data === 'object' && !Array.isArray(creationDraftLog.data)
         ? creationDraftLog.data as Record<string, any>
         : null;
-    const creationDraft = listingDraft && listingDraftData && listingDraft.status === 'PENDING'
+    const creationDraft = listingDraft && listingDraftData && listingDraft.status === 'pending'
         ? {
             id: listingDraft.id,
             propertyId: listingDraft.id,

@@ -139,7 +139,7 @@ function mapCreationDraftToEditableListing(id: string, data: Record<string, any>
         listingAgentId: typeof data.listingAgentAccountId === 'string' ? data.listingAgentAccountId : '',
         isOwnerListing: Boolean(data.isOwnerListing),
         isApproved: false,
-        status: 'PENDING',
+        status: 'pending',
         floors: data.floors,
         onFloor: data.onFloor,
         roadAccess: data.roadAccess,

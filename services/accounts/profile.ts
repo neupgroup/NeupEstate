@@ -75,7 +75,7 @@ export async function getAccountProfile(id: string) {
     prisma.listing.count({
       where: {
         changes: { none: { isDeleted: true } },
-        status: 'ACTIVE',
+        status: 'active',
         representatives: { some: { representativeId: id } },
       },
     }),

@@ -68,7 +68,7 @@ export async function saveListingCreateDraftAction(input: {
     });
     const requestedChangeId = input.changeId?.trim() || null;
     const existingDraft = requestedChangeId
-      ? await prisma.listing.findFirst({ where: { id: requestedChangeId, status: 'PENDING' } })
+      ? await prisma.listing.findFirst({ where: { id: requestedChangeId, status: 'pending' } })
       : null;
     const existingCreationLog = requestedChangeId ? await getListingCreationDraft(requestedChangeId, actorId) : null;
     if (requestedChangeId && (!existingDraft || !existingCreationLog)) throw new Error('Property draft not found or unavailable.');
@@ -124,7 +124,7 @@ export async function getCurrentListingCreateDraftAction(changeId?: string | nul
     const actorId = await requireIdentity();
     const requestedChangeId = changeId?.trim() || null;
     const draft = requestedChangeId
-      ? await prisma.listing.findFirst({ where: { id: requestedChangeId, status: 'PENDING' } })
+      ? await prisma.listing.findFirst({ where: { id: requestedChangeId, status: 'pending' } })
       : null;
     const creationLog = draft ? await getListingCreationDraft(draft.id, actorId) : null;
 
@@ -137,7 +137,7 @@ export async function getCurrentListingCreateDraftAction(changeId?: string | nul
       success: true,
       changeId: draft.id,
       data: normalizedData,
-      status: draft.status === 'PENDING' ? 'creation_pending' : 'creation_draft',
+      status: draft.status === 'pending' ? 'creation_pending' : 'creation_draft',
       accountId: creationLog.accountId ?? '',
       modifiedOn: draft.updatedAt?.toISOString() ?? new Date().toISOString(),
       postingAgencyId: typeof normalizedData.postingAgencyId === 'string'
@@ -164,7 +164,7 @@ export async function getStagedListingCreationAction(slug: string): Promise<{
     const ownedListing = await prisma.listing.findFirst({
       where: {
         ...identity,
-        status: { in: ['AWAITING_CREATION', 'PENDING'] },
+        status: { in: ['drafting', 'pending'] },
         changes: { some: { OR: [{ accountId: actorId }, { createdById: actorId }], status: { in: ['creation_draft', 'creation_pending', 'creating'] }, isApproved: null } },
       },
       select: { id: true },
@@ -213,7 +213,7 @@ export async function dropStagedListingCreationAction(slug: string): Promise<{ s
     const ownedListing = await prisma.listing.findFirst({
       where: {
         ...identity,
-        status: { in: ['AWAITING_CREATION', 'PENDING'] },
+        status: { in: ['drafting', 'pending'] },
         changes: { some: { OR: [{ accountId: actorId }, { createdById: actorId }], status: { in: ['creation_draft', 'creation_pending', 'creating'] }, isApproved: null } },
       },
       select: { id: true },
@@ -662,7 +662,7 @@ export async function cancelListingChangeDraftAction(changeId: string): Promise<
     if (draft.status === 'deleting' && draft.propertyId) {
       await prisma.listing.update({
         where: { id: draft.propertyId },
-        data: { status: 'ACTIVE' },
+        data: { status: 'active' },
       });
     }
 
@@ -697,7 +697,7 @@ export async function getListingCreateDraftAction(propertyId: string): Promise<{
       prisma.listing.findUnique({ where: { id: propertyId }, select: { status: true } }),
       getListingCreationDraft(propertyId),
     ]);
-    if (listingDraft?.status === 'PENDING' && creationDraft?.data) {
+    if (listingDraft?.status === 'pending' && creationDraft?.data) {
       return {
         success: true,
         data: (creationDraft.data ?? {}) as Partial<CreateListingFormValues>,

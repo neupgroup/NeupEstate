@@ -43,7 +43,7 @@ export async function listPublicListingCollections(accountId: string) {
     include: {
       collection: {
         include: {
-          listings: { where: { listing: { status: 'ACTIVE' } }, select: { id: true } },
+          listings: { where: { listing: { status: 'active' } }, select: { id: true } },
         },
       },
     },
@@ -66,7 +66,7 @@ export async function getPublicListingCollectionById(collectionId: string) {
         select: { target: { select: { neupId: true } } },
       },
       listings: {
-        where: { listing: { status: 'ACTIVE' } },
+        where: { listing: { status: 'active' } },
         include: {
           listing: {
             select: { id: true, slug: true, title: true, location: true, media: true, priceListed: true, priceCurrency: true },
@@ -118,7 +118,7 @@ export async function getListingCollectionById(input: { id: string; accountId: s
 export async function listCreatedListingsForCollections(accountId: string) {
   const listings = await prisma.listing.findMany({
     where: {
-      status: 'ACTIVE',
+      status: 'active',
       changes: { some: { createdById: accountId, status: { in: ['approved', 'accepted'] } } },
     },
     select: { id: true, slug: true, title: true, location: true, media: true, priceListed: true, priceCurrency: true },
@@ -146,7 +146,7 @@ export async function addListingToCollection(input: { collectionId: string; acco
   if (!collection) return { error: 'Collection not found.', status: 404 as const };
   if (!await hasCollectionRole({ collectionId: input.collectionId, accountId: input.accountId, roles: ['owner', 'creator', 'modifier'] })) return { error: 'Forbidden.', status: 403 as const };
   if (!parsed) return { error: 'Provide a canonical listing slug.', status: 400 as const };
-  const listing = await prisma.listing.findFirst({ where: { id: parsed[2], slug: parsed[1], status: 'ACTIVE' }, select: { id: true } });
+  const listing = await prisma.listing.findFirst({ where: { id: parsed[2], slug: parsed[1], status: 'active' }, select: { id: true } });
   if (!listing) return { error: 'Active listing not found.', status: 404 as const };
   await prisma.listingCollectionProperty.upsert({
     where: { collectionId_listingId: { collectionId: collection.id, listingId: listing.id } },

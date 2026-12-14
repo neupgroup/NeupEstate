@@ -325,7 +325,7 @@ export interface Listing {
     isOwnerListing?: boolean;
     isFeatured?: boolean;
     isApproved?: boolean;
-    status?: 'AWAITING_CREATION' | 'AWAITING_DELETION' | 'PENDING' | 'ACTIVE' | 'SOLD';
+    status?: 'drafting' | 'pending' | 'active' | 'sold' | 'on_hold' | 'archieved' | 'inactive' | 'rejected' | 'deleted';
     soldOn?: string | null;
     createdAt?: string; // ISO 8601 date string
     updatedAt?: string; // ISO 8601 date string

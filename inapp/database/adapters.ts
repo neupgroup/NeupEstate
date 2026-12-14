@@ -35,11 +35,15 @@ export const PROPERTY_TYPE = {
 export type PropertyType = typeof PROPERTY_TYPE[keyof typeof PROPERTY_TYPE];
 
 export const PROPERTY_STATUS = {
-  AWAITING_CREATION: 'AWAITING_CREATION',
-  AWAITING_DELETION: 'AWAITING_DELETION',
-  PENDING: 'PENDING',
-  ACTIVE: 'ACTIVE',
-  SOLD: 'SOLD',
+  DRAFTING: 'drafting',
+  PENDING: 'pending',
+  ACTIVE: 'active',
+  SOLD: 'sold',
+  ON_HOLD: 'on_hold',
+  ARCHIEVED: 'archieved',
+  INACTIVE: 'inactive',
+  REJECTED: 'rejected',
+  DELETED: 'deleted',
 } as const;
 
 export type PropertyStatus = typeof PROPERTY_STATUS[keyof typeof PROPERTY_STATUS];
@@ -109,11 +113,22 @@ export function mapStatusToEnum(value?: string | null): PropertyStatus {
   switch (value?.trim().toLowerCase().replace(/[\s-]+/g, '_')) {
     case 'pendingcreation':
     case 'pending_creation':
-      return PROPERTY_STATUS.PENDING;
     case 'awaiting_creation':
-      return PROPERTY_STATUS.AWAITING_CREATION;
+    case 'drafting':
+      return PROPERTY_STATUS.DRAFTING;
     case 'awaiting_deletion':
-      return PROPERTY_STATUS.AWAITING_DELETION;
+      return PROPERTY_STATUS.PENDING;
+    case 'on_hold':
+      return PROPERTY_STATUS.ON_HOLD;
+    case 'archieved':
+    case 'archived':
+      return PROPERTY_STATUS.ARCHIEVED;
+    case 'inactive':
+      return PROPERTY_STATUS.INACTIVE;
+    case 'rejected':
+      return PROPERTY_STATUS.REJECTED;
+    case 'deleted':
+      return PROPERTY_STATUS.DELETED;
     case 'active':
     case 'approved':
     case 'live':
@@ -122,7 +137,6 @@ export function mapStatusToEnum(value?: string | null): PropertyStatus {
     case 'sold':
       return PROPERTY_STATUS.SOLD;
     case 'rented':
-    case 'archived':
       return PROPERTY_STATUS.SOLD;
     case 'pending':
       return PROPERTY_STATUS.PENDING;
@@ -133,14 +147,22 @@ export function mapStatusToEnum(value?: string | null): PropertyStatus {
 
 export function mapStatusFromEnum(value?: PropertyStatus | string | null): string {
   switch (value) {
-    case PROPERTY_STATUS.AWAITING_CREATION:
-      return 'Awaiting Creation';
-    case PROPERTY_STATUS.AWAITING_DELETION:
-      return 'Awaiting Deletion';
+    case PROPERTY_STATUS.DRAFTING:
+      return 'Drafting';
     case PROPERTY_STATUS.ACTIVE:
       return 'Active';
     case PROPERTY_STATUS.SOLD:
       return 'Sold';
+    case PROPERTY_STATUS.ON_HOLD:
+      return 'On Hold';
+    case PROPERTY_STATUS.ARCHIEVED:
+      return 'Archieved';
+    case PROPERTY_STATUS.INACTIVE:
+      return 'Inactive';
+    case PROPERTY_STATUS.REJECTED:
+      return 'Rejected';
+    case PROPERTY_STATUS.DELETED:
+      return 'Deleted';
     case PROPERTY_STATUS.PENDING:
     default:
       return 'Pending';

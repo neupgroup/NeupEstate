@@ -115,7 +115,7 @@ export async function reviewListingChangeAction(input: ReviewListingChangeInput)
         ];
         const listingId = request.propertyId ?? await createListingRecord(requestData as any);
         if (request.propertyId) {
-          await prisma.listing.update({ where: { id: listingId }, data: { status: 'AWAITING_CREATION' } });
+          await prisma.listing.update({ where: { id: listingId }, data: { status: 'drafting' } });
           await updateListingWithExtractedData(listingId, requestData as any);
           await approveRepresentativeUpdate(listingId, requestData);
           await approveListing(listingId);
@@ -160,10 +160,10 @@ export async function reviewListingChangeAction(input: ReviewListingChangeInput)
 
     await prisma.listingChange.update({ where: { id: request.id }, data: { isApproved: false, modifiedOn: new Date() } });
     if (isCreation && request.propertyId) {
-      await prisma.listing.update({ where: { id: request.propertyId }, data: { status: 'PENDING' } });
+      await prisma.listing.update({ where: { id: request.propertyId }, data: { status: 'pending' } });
     }
     if (request.status === 'deleting' && request.propertyId) {
-      await prisma.listing.update({ where: { id: request.propertyId }, data: { status: 'ACTIVE' } });
+      await prisma.listing.update({ where: { id: request.propertyId }, data: { status: 'active' } });
       revalidatePath('/manage/listings');
       revalidatePath(`/manage/listings/${request.propertyId}`);
     }
@@ -188,12 +188,12 @@ export async function logListingChange(input: ListingChangeRequestInput): Promis
 
 // Mark an existing listing approved and active.
 export async function approveListing(propertyId: string): Promise<void> {
-  await prisma.listing.update({ where: { id: propertyId }, data: { status: 'ACTIVE', isApproved: true } });
+  await prisma.listing.update({ where: { id: propertyId }, data: { status: 'active', isApproved: true } });
 }
 
 // Mark an existing listing as rejected and pending.
 export async function rejectListing(propertyId: string): Promise<void> {
-  await prisma.listing.update({ where: { id: propertyId }, data: { status: 'PENDING', isApproved: false } });
+  await prisma.listing.update({ where: { id: propertyId }, data: { status: 'pending', isApproved: false } });
 }
 
 // Soft-delete a listing and retain its row and change history.

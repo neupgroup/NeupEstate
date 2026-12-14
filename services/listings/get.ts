@@ -25,7 +25,7 @@ import { formatLocationWithParent, normalizeListingChangeStatus, type ListingDra
 export async function getListingById(id: string, opts: { includeInactive?: boolean } = {}): Promise<Listing | null> {
   try {
     const record = await prisma.listing.findUnique({ where: { id }, include: PROPERTY_INCLUDE });
-    if (!record || record.status === 'PENDING') return null;
+    if (!record || record.status === 'pending') return null;
     const [p] = await hydrateListingAccountLabels([mapRecord(record)]);
     return opts.includeInactive ? p : (p.isApproved ? p : null);
   } catch (e) { return null; }

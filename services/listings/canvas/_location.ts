@@ -122,7 +122,7 @@ export async function findNearbyLocations(latitude: number, longitude: number, d
              CASE WHEN listing."geoLocation" ~ '^-?[0-9]+(\\.[0-9]+)?,-?[0-9]+(\\.[0-9]+)?$' THEN split_part(listing."geoLocation", ',', 2)::double precision END AS longitude
       FROM "listings" AS listing
       WHERE listing.location IS NOT NULL
-        AND listing.status = 'ACTIVE'
+        AND listing.status = 'active'
         AND listing."isApproved" = true
         AND NOT EXISTS (
           SELECT 1 FROM "listings_logs" AS deletion_log

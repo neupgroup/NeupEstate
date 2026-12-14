@@ -121,9 +121,9 @@ export async function getCanvasListing(input: { slug: string; accountId: string 
     where: {
       ...identity,
       OR: [
-        { status: 'AWAITING_CREATION' },
+        { status: 'drafting' },
         {
-          status: 'PENDING',
+          status: 'pending',
         },
       ],
       changes: {

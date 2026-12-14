@@ -194,7 +194,7 @@ async function getAgencyReportData(agencyAccountId: string) {
 
   const propertyById = new Map(listings.map((property) => [property.id, property]));
   const newListings30 = listings.filter((property) => property.createdAt >= thirtyDaysAgo).length;
-  const activeListings = listings.filter((property) => property.status === 'ACTIVE').length;
+  const activeListings = listings.filter((property) => property.status === 'active').length;
   const approvedListings = listings.filter((property) => property.isApproved).length;
   const pendingListings = listings.filter((property) => !property.isApproved).length;
   const { usdRates } = await getDisplayConfiguration();
@@ -238,7 +238,7 @@ async function getAgencyReportData(agencyAccountId: string) {
     if (!agentSummary) continue;
 
     agentSummary.listings += 1;
-    if (property.status === 'ACTIVE') agentSummary.activeListings += 1;
+    if (property.status === 'active') agentSummary.activeListings += 1;
     if (property.createdAt >= thirtyDaysAgo) agentSummary.newListings30 += 1;
     if (!agentSummary.latestListingAt || property.createdAt > agentSummary.latestListingAt) {
       agentSummary.latestListingAt = property.createdAt;

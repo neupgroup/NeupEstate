@@ -14,11 +14,17 @@ import { DisplayListingPrice } from '@/components/display-preferences';
 
 function StatusBadge({ property }: { property: Listing }) {
     const s = property.status;
-    if (s === 'ACTIVE')   return <Badge variant="default"   className="shrink-0 text-[11px]"><CheckCircle className="mr-1 h-3 w-3" />Active</Badge>;
-    if (s === 'AWAITING_DELETION') return <Badge variant="secondary" className="shrink-0 text-[11px]"><Clock className="mr-1 h-3 w-3" />Awaiting Deletion</Badge>;
-    if (s === 'PENDING')  return <Badge variant="secondary" className="shrink-0 text-[11px]"><Clock       className="mr-1 h-3 w-3" />Pending</Badge>;
-    if (s === 'SOLD')     return <Badge variant="outline"   className="shrink-0 text-[11px] border-green-500 text-green-700"><Home className="mr-1 h-3 w-3" />Sold</Badge>;
-    return <Badge variant={property.isApproved ? 'default' : 'secondary'} className="shrink-0 text-[11px]">{property.isApproved ? 'Active' : 'Pending'}</Badge>;
+    if (s === 'active')   return <Badge variant="default"   className="shrink-0 text-[11px]"><CheckCircle className="mr-1 h-3 w-3" />Active</Badge>;
+    if (s === 'drafting') return <Badge variant="secondary" className="shrink-0 text-[11px]"><Clock className="mr-1 h-3 w-3" />Drafting</Badge>;
+    if (s === 'pending')  return <Badge variant="secondary" className="shrink-0 text-[11px]"><Clock       className="mr-1 h-3 w-3" />Pending</Badge>;
+    if (s === 'sold')     return <Badge variant="outline"   className="shrink-0 text-[11px] border-green-500 text-green-700"><Home className="mr-1 h-3 w-3" />Sold</Badge>;
+    const statusLabel = s === 'on_hold' ? 'On Hold'
+      : s === 'archieved' ? 'Archieved'
+      : s === 'inactive' ? 'Inactive'
+      : s === 'rejected' ? 'Rejected'
+      : s === 'deleted' ? 'Deleted'
+      : property.isApproved ? 'Active' : 'Pending';
+    return <Badge variant={s === 'rejected' || s === 'deleted' ? 'destructive' : 'secondary'} className="shrink-0 text-[11px]">{statusLabel}</Badge>;
 }
 
 /*

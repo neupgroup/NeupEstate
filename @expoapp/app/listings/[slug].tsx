@@ -312,7 +312,7 @@ export default function PropertyDetails() {
   const isPropertyOwner = Boolean(signedInAccountId && representatives.some((representative) =>
     String(representative.accountId ?? representative.id ?? '') === signedInAccountId && representative.type === 'owner',
   ));
-  const isActiveListing = String(property?.status ?? '').toUpperCase() === 'ACTIVE';
+  const isActiveListing = String(property?.status ?? '').toLowerCase() === 'active';
   const canManageListing = authenticated && (isListingOwner || isPropertyOwner);
   const showMoreActions = source === 'profile.properties.listed' || (canManageListing && isActiveListing);
   const showInactiveEditAction = canManageListing && !isActiveListing;

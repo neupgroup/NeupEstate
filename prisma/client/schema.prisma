@@ -41,11 +41,14 @@ enum ListingPriceBasis {
 }
 
 enum PropertyStatus {
-  AWAITING_CREATION
-  AWAITING_DELETION
-  PENDING
-  ACTIVE
-  SOLD
+  drafting
+  pending
+  active
+  sold
+  on_hold
+  archieved
+  inactive
+  rejected
   deleted
 }
 
@@ -151,7 +154,7 @@ model Listing {
   media           Json?              @default("[]")
   type            PropertyType?
   purpose         PropertyPurpose?
-  status          PropertyStatus     @default(PENDING)
+  status          PropertyStatus     @default(drafting)
   priceBasis      ListingPriceBasis?
   priceCurrency   String?            @db.VarChar(3)
   priceListed     Decimal?           @db.Decimal(22, 10)

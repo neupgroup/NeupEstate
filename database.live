@@ -269,7 +269,7 @@ Fields:
 > media: jsonb, default: '[]'::jsonb; array of {type, url, alt};
 > type: PropertyType;
 > purpose: PropertyPurpose;
-> status: enum(PENDING, ACTIVE, SOLD, AWAITING_CREATION, AWAITING_DELETION, deleted) NOT NULL, default: 'PENDING';
+> status: enum(drafting, pending, active, sold, on_hold, archieved, inactive, rejected, deleted) NOT NULL, default: 'drafting';
 > priceBasis: enum(total, perUnit, perMonth, perYear, perUnitPerMonth, perUnitPerYear);
 > priceCurrency: varchar(3), currency code;
 > priceListed: numeric(22,10);
@@ -428,7 +428,7 @@ Fields:
 > data: jsonb NOT NULL;
 > requested_by: text, references accounts.id ON DELETE SET NULL;
 > owner_id: text, references accounts.id ON DELETE SET NULL;
-> status: enum(initialized, creation_draft, creation_pending, creating, changing, deleting, approved, accepted, rejected) NOT NULL;
+> status: enum(drafting, pending, active, sold, on_hold, archieved, inactive, rejected, deleted) NOT NULL, default: 'drafting';
 > requested_on: timestamp(3) NOT NULL, default: CURRENT_TIMESTAMP;
 > responded_on: timestamp(3);
 > responded_by: text, references accounts.id ON DELETE SET NULL;

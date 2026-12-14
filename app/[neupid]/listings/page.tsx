@@ -27,7 +27,7 @@ export default async function PublicAccountListingsPage({
   if (!account) notFound();
 
   const accountListings = await getListingsByAccount(account.profile.id, 0, 100);
-  const listings = accountListings.filter((property) => property.status === 'ACTIVE');
+  const listings = accountListings.filter((property) => property.status === 'active');
 
   return (
     <main className="flex-1">
