@@ -32,7 +32,6 @@ import { getAuthenticatedAccount } from '@/services/auth/account';
 import { PERMISSIONS, type PermissionName } from '@/services/permission-names';;
 
 type ManageLayoutPermissionState = {
-  canDashboard: boolean;
   canAnalytics: boolean;
   canIntelListings: boolean;
   canListingView: boolean;
@@ -62,6 +61,21 @@ const PLATFORM_WIDE_PERMISSIONS = new Set<string>([
   PERMISSIONS.crm.lead.activityAdd,
 ]);
 
+const LEGACY_PERMISSION_ALIASES: Record<string, string> = {
+  'account.view': PERMISSIONS.manage.accountView,
+  'account.update': PERMISSIONS.manage.accountUpdate,
+  'account.update.delete': PERMISSIONS.manage.accountUpdateDelete,
+  'account.update.deactivate': PERMISSIONS.manage.accountUpdateDeactivate,
+  'analytics.view': PERMISSIONS.manage.analyticsView,
+  'manage.agent_map.view': PERMISSIONS.manage.agentMapView,
+  'manage.analytics.view': PERMISSIONS.manage.analyticsView,
+  'manage.intelligence.listings.view': PERMISSIONS.manage.intelligenceListingsView,
+  'manage.notification.view': PERMISSIONS.manage.notificationView,
+  'manage.locations.manage': PERMISSIONS.manage.locationsManage,
+  'manage.property_collection.self.view': PERMISSIONS.manage.propertyCollectionSelfView,
+  'manage.self.reviews.view': PERMISSIONS.manage.selfReviewsView,
+};
+
 function getCurrentAppId(): string {
   const appId = process.env.NEUP_APP_ID?.trim();
   if (!appId) {
@@ -78,7 +92,8 @@ function normalizePermissionName(permission: string, appId: string): string {
     ? trimmed.slice(appId.length + 1)
     : trimmed;
 
-  return withoutPrefix.replace(/-/g, '.');
+  const normalized = withoutPrefix.replace(/-/g, '.');
+  return LEGACY_PERMISSION_ALIASES[normalized] ?? normalized;
 }
 
 function coercePermissionList(value: unknown, appId: string): string[] {
@@ -186,7 +201,7 @@ export async function canShowManagePanelLink(): Promise<boolean> {
   const currentAccountPermissionSet = toPermissionSet(currentAccountPermissions);
 
   for (const permission of currentAppPermissionSet) {
-    if ((permission.startsWith('manage.') || permission.startsWith('root.')) && currentAccountPermissionSet.has(permission)) {
+    if ((permission.startsWith('estate.') || permission.startsWith('manage.') || permission.startsWith('root.')) && currentAccountPermissionSet.has(permission)) {
       return true;
     }
   }
@@ -199,7 +214,6 @@ export async function getManageLayoutPermissionState(): Promise<ManageLayoutPerm
   const has = (permission: string) => currentAccountPermissionSet.has(permission);
 
   return {
-    canDashboard: has(PERMISSIONS.manage.dashboardView),
     canAnalytics: has(PERMISSIONS.manage.analyticsView),
     canIntelListings: has(PERMISSIONS.manage.intelligenceListingsView),
     canListingView: has(PERMISSIONS.estate.listings.view),

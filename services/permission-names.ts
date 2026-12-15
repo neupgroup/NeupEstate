@@ -72,7 +72,6 @@ export const PERMISSIONS = {
     accountUpdateDeactivate: 'estate.account.update.deactivate',
     agentMapView: 'estate.agency.agent_map.view',
     analyticsView: 'estate.analytics.view',
-    dashboardView: 'estate.dashboard.view',
     intelligenceListingsView: 'estate.intelligence.listings.view',
     notificationView: 'estate.notification.view',
     locationsManage: 'estate.locations.manage',

@@ -11,7 +11,6 @@ export default async function ManageLayout({
   children: React.ReactNode;
 }) {
   const {
-    canDashboard,
     canAnalytics,
     canIntelListings,
     canListingView,
@@ -34,7 +33,6 @@ export default async function ManageLayout({
   );
 
   const permissions = {
-    '/manage': canDashboard,
     '/manage/analytics': canAnalytics,
     '/manage/intelligence': canIntelListings,
     '/manage/intelligence/listings': canIntelListings,

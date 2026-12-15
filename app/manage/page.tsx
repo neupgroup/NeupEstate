@@ -5,8 +5,7 @@ import { getAgencyAgentMapsByAgent } from "@/services/agencies/agent-maps/servic
 import { getAccountIdFromJWT } from "@/services/neupid/check-auth-web";
 import { Clock, DollarSign, CalendarCheck, Home } from "lucide-react";
 import { DailySchedule } from "@/components/manage/daily-schedule";
-import { requirePagePermission } from "@/services/permissions";
-import { PERMISSIONS } from '@/services/permission-names';;
+import { getManageLayoutPermissionState } from "@/services/permissions";
 import { AgencyInvitationsCard } from "@/components/manage/agency-invitations-card";
 
 // Read dashboard totals with database counts instead of hydrating every property and relation.
@@ -49,15 +48,17 @@ const StatCard = ({ title, value, icon, description }: { title: string, value: s
 }
 
 export default async function ManageDashboardPage() {
-    await requirePagePermission(PERMISSIONS.manage.dashboardView);
-    const accountIdPromise = getAccountIdFromJWT();
+    const permissions = await getManageLayoutPermissionState();
+    const canViewListings = permissions.canListingView || permissions.canRootListingsView;
     const [stats, invitations] = await Promise.all([
-        getStats(),
-        accountIdPromise.then(async (id) => id ? getAgencyAgentMapsByAgent(id) : []),
+        canViewListings ? getStats() : Promise.resolve(null),
+        permissions.canAgentMapView
+            ? getAccountIdFromJWT().then(async (id) => id ? getAgencyAgentMapsByAgent(id) : [])
+            : Promise.resolve([]),
     ]);
 
     const pendingInvitations = invitations.filter((link) => link.status === 'invited');
-    const agencyAccounts = pendingInvitations.length
+    const agencyAccounts = permissions.canAgentMapView && pendingInvitations.length
         ? await prisma.account.findMany({
             where: { id: { in: pendingInvitations.map((link) => link.agencyId) } },
             select: { id: true, displayName: true },
@@ -73,7 +74,7 @@ export default async function ManageDashboardPage() {
 
     return (
         <div className="space-y-8">
-            <section className="space-y-3">
+            {stats && <section className="space-y-3">
                 <div>
                     <h2 className="text-2xl font-semibold tracking-tight">At a glance</h2>
                     <p className="text-sm text-muted-foreground">
@@ -106,9 +107,9 @@ export default async function ManageDashboardPage() {
                         description="Properties awaiting your approval."
                     />
                 </div>
-            </section>
+            </section>}
 
-            <section className="space-y-3">
+            {permissions.canAgentMapView && <section className="space-y-3">
                 <div>
                     <h2 className="text-2xl font-semibold tracking-tight">Agency Invitations</h2>
                     <p className="text-sm text-muted-foreground">
@@ -116,9 +117,9 @@ export default async function ManageDashboardPage() {
                     </p>
                 </div>
                 <AgencyInvitationsCard invitations={invitationCards} />
-            </section>
+            </section>}
             
-            <section className="space-y-3">
+            {permissions.canLeadsHomeView && <section className="space-y-3">
                 <div>
                     <h2 className="text-2xl font-semibold tracking-tight">Schedule for the day</h2>
                     <p className="text-sm text-muted-foreground">
@@ -126,7 +127,10 @@ export default async function ManageDashboardPage() {
                     </p>
                 </div>
                 <DailySchedule />
-            </section>
+            </section>}
+            {!stats && !permissions.canAgentMapView && !permissions.canLeadsHomeView && (
+                <p className="text-sm text-muted-foreground">No dashboard sections are available for this account yet.</p>
+            )}
         </div>
     );
 }
