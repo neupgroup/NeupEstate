@@ -370,6 +370,7 @@ export async function saveLocation(context: CanvasContext, input: unknown) {
 
 // Validate and store a proposed location section on the pending listing change log.
 export async function requestLocationUpdate(context: CanvasContext, input: unknown) {
+  await requirePermission(PERMISSIONS.estate.listings.edit);
   const data = sectionData(input, 'location');
   const locationId = getLocationId(data);
   const location = await prisma.location.findFirst({
@@ -425,7 +426,7 @@ export async function requestLocationUpdate(context: CanvasContext, input: unkno
 
 // Approve and apply the location values stored on a pending change log.
 export async function approveLocationUpdate(changeId: string) {
-  await requirePermission(PERMISSIONS.estate.listing.approvalUpdate);
+  await requirePermission(PERMISSIONS.estate.listings.approvalUpdate);
   const reviewerId = await requireIdentity();
   const change = await prisma.listingChange.findFirst({
     where: { id: changeId, isApproved: null },
@@ -472,7 +473,7 @@ export async function approveLocationUpdate(changeId: string) {
 
 // Reject the location portion of a pending change without applying it.
 export async function rejectLocationUpdate(changeId: string) {
-  await requirePermission(PERMISSIONS.estate.listing.approvalUpdate);
+  await requirePermission(PERMISSIONS.estate.listings.approvalUpdate);
   const reviewerId = await requireIdentity();
   const change = await prisma.listingChange.findFirst({
     where: { id: changeId, isApproved: null },

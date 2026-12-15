@@ -3,12 +3,19 @@ import { getProbableLeads } from '@/services/leads/shared/probable-listings';
 import { getListingById } from '@/services/listings';
 import { ProbableLeadsFilters } from './probable-leads-filters';
 import { Link } from '@neup/components/ui/link';
+import { hasPermission } from '@/services/permissions';
+import { PERMISSIONS } from '@/services/permission-names';
 
 type SearchParams = { leadType?: string; priority?: string };
 
 // Show leads whose saved property requirements fit this listing, with query-string filters.
 export default async function ProbableLeadsPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<SearchParams> }) {
   const [{ id }, query] = await Promise.all([params, searchParams]);
+  const [canViewListing, canViewLeads] = await Promise.all([
+    hasPermission(PERMISSIONS.estate.listings.view),
+    hasPermission(PERMISSIONS.estate.listings.viewLeads),
+  ]);
+  if (!canViewListing || !canViewLeads) notFound();
   const listing = await getListingById(id, { includeInactive: true });
   if (!listing) notFound();
   const filters = { leadType: query.leadType || undefined, priority: query.priority || undefined };

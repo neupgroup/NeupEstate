@@ -707,27 +707,32 @@ so draft and review pages do not need to load the creation payload from logs.
 
 export async function ListingDetails({ id, review = false }: ListingDetailsProps) {
     const currentAccountId = await getCurrentAccountId();
-    const canApproveListing = await hasPermission(PERMISSIONS.estate.listing.approvalUpdate);
+    const canApproveListing = await hasPermission(PERMISSIONS.estate.listings.approvalUpdate);
+    const canViewListing = await hasPermission(PERMISSIONS.estate.listings.view);
+    if (!canViewListing) notFound();
     if (review && !canApproveListing) notFound();
-    const [canUpdateListing, canTransferListing] = await Promise.all([
-        hasPermission(PERMISSIONS.estate.listing.update),
-        hasPermission(PERMISSIONS.estate.listing.transfer),
+    const [canEditListing, canEditOwners, canEditRepresentatives, canTransferListing, canViewOwners, canViewListingLogs, canViewLeads] = await Promise.all([
+        hasPermission(PERMISSIONS.estate.listings.edit),
+        hasPermission(PERMISSIONS.estate.listings.editOwner),
+        hasPermission(PERMISSIONS.estate.listings.editRepresentatives),
+        hasPermission(PERMISSIONS.estate.listings.transfer),
+        hasPermission(PERMISSIONS.estate.listings.viewOwners),
+        hasPermission(PERMISSIONS.estate.listings.viewLog),
+        hasPermission(PERMISSIONS.estate.listings.viewLeads),
     ]);
-    const canEditOwnership = canUpdateListing && canTransferListing;
-    const listingDraft = await prisma.listing.findUnique({ where: { id }, select: { id: true, status: true, isApproved: true, createdAt: true, updatedAt: true } });
-    const creationDraftLog = await prisma.listingChange.findFirst({ where: { propertyId: id, status: { in: ['creation_draft', 'creation_pending', 'creating'] }, isApproved: null }, orderBy: { modifiedOn: 'desc' }, include: { account: { select: { id: true } } } });
-    const listingDraftData = creationDraftLog?.data && typeof creationDraftLog.data === 'object' && !Array.isArray(creationDraftLog.data)
-        ? creationDraftLog.data as Record<string, any>
+    const listingDraft = await prisma.listing.findUnique({ where: { id }, select: { id: true, status: true, isApproved: true, createdAt: true, updatedAt: true, details: true } });
+    const listingDraftData = listingDraft?.details && typeof listingDraft.details === 'object' && !Array.isArray(listingDraft.details)
+        ? listingDraft.details as Record<string, any>
         : null;
     const creationDraft = listingDraft && listingDraftData && listingDraft.status === 'pending'
         ? {
             id: listingDraft.id,
             propertyId: listingDraft.id,
-            accountId: creationDraftLog?.accountId,
+            accountId: listingDraftData.draftOwnerId ?? listingDraftData.createdForId ?? listingDraftData.createdById,
             status: 'creation_draft',
             isApproved: listingDraft.isApproved,
             data: listingDraftData,
-            modifiedOn: creationDraftLog?.modifiedOn ?? listingDraft.updatedAt ?? listingDraft.createdAt,
+            modifiedOn: listingDraft.updatedAt ?? listingDraft.createdAt,
             createdOn: listingDraft.createdAt,
             account: null,
         }
@@ -811,7 +816,6 @@ export async function ListingDetails({ id, review = false }: ListingDetailsProps
                 }]
                 : []
         : [];
-    const canViewListingLogs = await hasPermission(PERMISSIONS.root.propertyLog);
     const pricingCards = getPricingCards(property);
     const listedBy = getListedBySummary(property);
     const visibleDocuments = (property.documents ?? [])
@@ -888,7 +892,7 @@ export async function ListingDetails({ id, review = false }: ListingDetailsProps
                 )}
             </div>
 
-            {resolvedListing && !review && (
+            {resolvedListing && !review && canViewLeads && (
                 <div className="flex justify-end">
                     <LinkButton type="outlined" size="sm" href={`/manage/listings/${resolvedListing.id}/probable-leads`}>
                         View Probable Leads
@@ -1013,9 +1017,9 @@ export async function ListingDetails({ id, review = false }: ListingDetailsProps
                 </Section>
             )}
 
-            <Section title="Listed by" description="The listing source for this property." editHref={`${editUrl}?section=copy`}>
+            <Section title="Listed by" description="The listing source for this property." editHref={canEditRepresentatives ? `${editUrl}?section=representative` : undefined}>
                 <div className="space-y-4">
-                    {canEditOwnership && !isCreationDraftView ? (
+                    {canTransferListing && !isCreationDraftView ? (
                         <div className="flex justify-start">
                             <LinkButton type="outlined" size="sm" href={`/manage/listings/${property.id}/transfer`}>
                                 <ArrowLeftRight className="mr-2 h-4 w-4" />
@@ -1029,8 +1033,8 @@ export async function ListingDetails({ id, review = false }: ListingDetailsProps
                 </div>
             </Section>
 
-            {showOwnerInformation ? (
-                <Section title="Owner Information" description="Ownership details." editHref={canEditOwnership ? `${editUrl}?section=owners` : undefined}>
+            {showOwnerInformation && (canViewOwners || canEditOwners) ? (
+                <Section title="Owner Information" description="Ownership details." editHref={canEditOwners ? `${editUrl}?section=owners` : undefined}>
                     <div className="space-y-4">
                         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                             {property.owners?.length ? (
@@ -1064,10 +1068,10 @@ export async function ListingDetails({ id, review = false }: ListingDetailsProps
 
             <div className="flex justify-start">
                 <div className="flex flex-wrap gap-3">
-                    <LinkButton href={editUrl}>
+                    {canEditListing ? <LinkButton href={editUrl}>
                         <PenSquare className="mr-2 h-4 w-4" />
                         Edit Listing
-                    </LinkButton>
+                    </LinkButton> : null}
                     {resolvedListing && canViewListingLogs ? (
                         <LinkButton type="outlined" href={`/manage/listings/${resolvedListing.id}/logs`}>View Logs</LinkButton>
                     ) : null}

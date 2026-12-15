@@ -34,6 +34,7 @@ export async function getEarnings(context: CanvasContext) {
 
 // Validate earnings and store the requested values on the pending creation change log.
 export async function requestUpdateEarnings(context: CanvasContext, input: unknown) {
+  await requirePermission(PERMISSIONS.estate.listings.edit);
   const earnings = EarningsSchema.parse(getEarningsInput(input));
   const change = await prisma.listingChange.findFirst({
     where: {
@@ -68,7 +69,7 @@ export async function requestUpdateEarnings(context: CanvasContext, input: unkno
 
 // Approve and apply the earnings values stored on a pending change log.
 export async function approveUpdateEarnings(changeId: string) {
-  await requirePermission(PERMISSIONS.estate.listing.approvalUpdate);
+  await requirePermission(PERMISSIONS.estate.listings.approvalUpdate);
   const reviewerId = await requireIdentity();
   const change = await prisma.listingChange.findFirst({
     where: { id: changeId, isApproved: null },
@@ -111,7 +112,7 @@ export async function approveUpdateEarnings(changeId: string) {
 
 // Reject the earnings portion of a pending change without applying it.
 export async function rejectUpdateEarnings(changeId: string) {
-  await requirePermission(PERMISSIONS.estate.listing.approvalUpdate);
+  await requirePermission(PERMISSIONS.estate.listings.approvalUpdate);
   const reviewerId = await requireIdentity();
   const change = await prisma.listingChange.findFirst({
     where: { id: changeId, isApproved: null },

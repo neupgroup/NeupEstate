@@ -91,6 +91,7 @@ export async function saveSpacings(context: CanvasContext, input: unknown) {
 
 // Validate and save requested room counts and distance values to the pending change.
 export async function requestUpdateSpacings(context: CanvasContext, input: unknown) {
+  await requirePermission(PERMISSIONS.estate.listings.edit);
   const spacings = sectionData(input, 'spacings');
   validateRoomCounts(spacings);
   const change = await prisma.listingChange.findFirst({
@@ -112,7 +113,7 @@ export async function requestUpdateSpacings(context: CanvasContext, input: unkno
 
 // Approve and apply spacings stored on a pending change.
 export async function approveUpdateSpacings(changeId: string) {
-  await requirePermission(PERMISSIONS.estate.listing.approvalUpdate);
+  await requirePermission(PERMISSIONS.estate.listings.approvalUpdate);
   const reviewerId = await requireIdentity();
   const change = await prisma.listingChange.findFirst({
     where: { id: changeId, isApproved: null },
@@ -146,7 +147,7 @@ export async function approveUpdateSpacings(changeId: string) {
 
 // Reject spacings without changing the listing.
 export async function rejectUpdateSpacings(changeId: string) {
-  await requirePermission(PERMISSIONS.estate.listing.approvalUpdate);
+  await requirePermission(PERMISSIONS.estate.listings.approvalUpdate);
   const reviewerId = await requireIdentity();
   const change = await prisma.listingChange.findFirst({
     where: { id: changeId, isApproved: null },

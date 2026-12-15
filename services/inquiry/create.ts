@@ -37,13 +37,18 @@ export async function createInquiry(accountId: string | undefined, type: Inquiry
     if (isBridge && !bridgeData.phone?.trim() && !bridgeData.email?.trim()) throw new InquiryServiceError('Provide at least phone or email.', 400);
     const inquiry = await prisma.inquiry.create({
       data: {
+        type: 'property',
+        ownedBy: data.submittedBy ?? null,
         propertyId,
-        propertyTitle: property.title,
-        agentName: property.listingAgent || property.agency.name || null,
-        name: data.name?.trim() || 'Unknown',
-        email: data.email?.trim() || '',
-        phone: data.phone?.trim() || null,
-        question: (data.message ?? data.question)?.trim() || '',
+        details: {
+          propertyId,
+          propertyTitle: property.title,
+          agentName: property.listingAgent || property.agency.name || null,
+          name: data.name?.trim() || 'Unknown',
+          email: data.email?.trim() || '',
+          phone: data.phone?.trim() || null,
+          question: (data.message ?? data.question)?.trim() || '',
+        },
         status: 'new',
       },
     });

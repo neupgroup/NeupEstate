@@ -77,41 +77,15 @@ export async function getPaginatedListings(opts: {
     if (!opts.includeInactive) {
       where.status = PROPERTY_STATUS.ACTIVE;
       where.isApproved = true;
-      where.changes = { none: { isDeleted: true } };
     }
-    if (opts.excludeArchived && !filters.status) where.changes = { none: { isDeleted: true } };
+    if (opts.excludeArchived && !filters.status && opts.includeInactive) where.status = { not: PROPERTY_STATUS.DELETED };
     if (filters.id) where.id = filters.id;
     if (filters.ids?.length) where.id = { in: filters.ids };
     if (filters.status) where.status = mapStatusToEnum(filters.status);
     if (opts.statuses?.length) {
       const normalizedStatuses = [...new Set(opts.statuses.map((status) => status.trim().toLowerCase().replace(/[\s-]+/g, '_')))];
-      const statusValues = normalizedStatuses
-        .filter((status) => status !== 'rejected' && status !== 'draft' && status !== 'drafts')
-        .map((status) => mapStatusToEnum(status));
-      const statusConditions: any[] = [];
-      if (statusValues.length) statusConditions.push({ status: { in: [...new Set(statusValues)] } });
-
-      const exceptionalStatusQueries: Promise<Array<{ id: string }>>[] = [];
-      if (normalizedStatuses.includes('rejected')) {
-        exceptionalStatusQueries.push(prisma.$queryRaw<Array<{ id: string }>>`
-          SELECT "id" FROM "property" WHERE "status"::text = 'REJECTED'
-        `);
-      }
-      if (normalizedStatuses.includes('draft') || normalizedStatuses.includes('drafts')) {
-        exceptionalStatusQueries.push(prisma.$queryRaw<Array<{ id: string }>>`
-          SELECT "id" FROM "property" WHERE "status"::text IN ('DRAFT', 'DRAFTS')
-        `);
-      }
-      if (exceptionalStatusQueries.length) {
-        const exceptionalRows = (await Promise.all(exceptionalStatusQueries)).flat();
-        const exceptionalIds = exceptionalRows.map((row) => row.id);
-        if (exceptionalIds.length) statusConditions.push({ id: { in: exceptionalIds } });
-      }
-
-      if (normalizedStatuses.includes('draft') || normalizedStatuses.includes('drafts')) {
-        statusConditions.push({ status: PROPERTY_STATUS.PENDING, changes: { some: { status: 'creation_draft', isApproved: null } } });
-      }
-      andClauses.push({ OR: statusConditions.length ? statusConditions : [{ id: { in: [] } }] });
+      const requestedStatuses = normalizedStatuses.map((status) => mapStatusToEnum(status === 'draft' || status === 'drafts' ? 'drafting' : status));
+      andClauses.push({ status: { in: [...new Set(requestedStatuses)] } });
     }
     const agencyAccountTypes = ['brand', 'brand.agency', 'subbrand', 'subbrand.agency'];
     if (filters.isOwnerListing === true) {
@@ -226,13 +200,13 @@ export async function getListingDrafts(accountId: string): Promise<ListingDraftS
   try {
     const [creationDrafts, changeDrafts] = await Promise.all([
       prisma.listingChange.findMany({
-        where: { OR: [{ accountId }, { createdById: accountId }], status: 'creation_draft', isApproved: null },
-        orderBy: { modifiedOn: 'desc' },
+        where: { accountId, status: 'creation_draft' },
+        orderBy: { createdOn: 'desc' },
         include: { property: { select: { id: true, slug: true, title: true, type: true, updatedAt: true, locationRecord: { select: { title: true, parent: { select: { title: true } } } } } } },
       }),
       prisma.listingChange.findMany({
-        where: { accountId, isApproved: null, status: { in: ['changing', 'deleting'] } },
-        orderBy: { modifiedOn: 'desc' },
+        where: { accountId, status: { in: ['changing', 'deleting'] } },
+        orderBy: { createdOn: 'desc' },
         include: { property: { select: { id: true, slug: true, title: true, type: true, locationRecord: { select: { title: true, parent: { select: { title: true } } } } } } },
       }),
     ]);
@@ -258,7 +232,7 @@ export async function getListingDrafts(accountId: string): Promise<ListingDraftS
         location: String(data.location || locationParts.join(', ') || formatLocationWithParent(draft.property?.locationRecord) || ''),
         category: String(data.category || (draft.property?.type ? mapTypeFromEnum(draft.property.type) : '') || ''),
         status: 'creation_draft' as const,
-        modifiedOn: draft.modifiedOn.toISOString(),
+        modifiedOn: draft.createdOn.toISOString(),
       };
     });
 
@@ -277,7 +251,7 @@ export async function getListingDrafts(accountId: string): Promise<ListingDraftS
         location: String(data.location || locationParts.join(', ') || formatLocationWithParent(draft.property?.locationRecord) || ''),
         category: String(data.category || (draft.property?.type ? mapTypeFromEnum(draft.property.type) : '') || ''),
         status: normalizeListingChangeStatus(draft.status) as ListingDraftSummary['status'],
-        modifiedOn: draft.modifiedOn.toISOString(),
+        modifiedOn: draft.createdOn.toISOString(),
       };
     });
     return [...creationSummaries, ...changeSummaries].sort((first, second) => second.modifiedOn.localeCompare(first.modifiedOn));
@@ -295,7 +269,7 @@ export async function getListingDrafts(accountId: string): Promise<ListingDraftS
  */
 export async function getFeaturedListings(limit = 4): Promise<Listing[]> {
   try {
-    const publicListingWhere = { status: PROPERTY_STATUS.ACTIVE, isApproved: true, changes: { none: { isDeleted: true } } };
+    const publicListingWhere = { status: PROPERTY_STATUS.ACTIVE, isApproved: true };
     const records = await prisma.listing.findMany({ where: { ...publicListingWhere, isFeatured: true }, orderBy: { updatedAt: 'desc' }, take: limit, include: PROPERTY_INCLUDE });
     if (records.length > 0) return hydrateListingAccountLabels(records.map(mapRecord));
     const fallback = await prisma.listing.findMany({ where: publicListingWhere, orderBy: { updatedAt: 'desc' }, take: limit, include: PROPERTY_INCLUDE });
@@ -316,7 +290,6 @@ export async function getRecentListings(limit = 4): Promise<Listing[]> {
       where: {
         status: PROPERTY_STATUS.ACTIVE,
         isApproved: true,
-        changes: { none: { isDeleted: true } },
       },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: Math.max(0, limit),
@@ -425,15 +398,14 @@ export async function getAwaitingReviewItems(
 
     const reviewStatuses: ListingLogStatus[] = ['creation_pending', 'changing', 'deleting', 'creating'];
     const reviewChangeWhere = {
-      isApproved: null,
       status: { in: reviewStatuses },
-      ...(opts.includeAll ? {} : opts.accountId ? { OR: [{ accountId: opts.accountId }, { createdById: opts.accountId }] } : {}),
+      ...(opts.includeAll ? {} : opts.accountId ? { accountId: opts.accountId } : {}),
     };
 
     const pendingListings = opts.includeAll ? await getPendingListings(limit) : [];
     const drafts = await prisma.listingChange.findMany({
       where: reviewChangeWhere,
-      orderBy: { modifiedOn: 'desc' },
+      orderBy: { createdOn: 'desc' },
       take: limit,
       include: {
         property: {
@@ -469,7 +441,7 @@ export async function getAwaitingReviewItems(
         category: String(data.category || ''),
         kind: 'draft' as const,
         status: normalizeListingChangeStatus(draft.status),
-        modifiedOn: draft.modifiedOn.toISOString(),
+        modifiedOn: draft.createdOn.toISOString(),
       };
     });
 
@@ -554,7 +526,7 @@ async function listAccountListings(
   try {
     if (collection === 'saved') {
       const saved = await prisma.listingsSaved.findMany({
-        where: { accountId, property: { isApproved: true, changes: { none: { isDeleted: true } } } },
+        where: { accountId, property: { isApproved: true, status: { not: PROPERTY_STATUS.DELETED } } },
         orderBy: { savedAt: 'desc' },
         distinct: ['propertyId'],
         skip: page.offset,
@@ -576,7 +548,7 @@ async function listAccountListings(
       ? { representatives: { some: { representativeId: accountId, role: { in: representativeRoles } } } }
       : { representatives: { some: { representativeId: accountId } } };
     const where: any = { ...relation };
-    if (collection !== 'listed') where.changes = { none: { isDeleted: true } };
+    if (collection !== 'listed') where.status = { not: PROPERTY_STATUS.DELETED };
     if (collection === 'owned') {
       where.OR = [
         relation,
@@ -587,7 +559,7 @@ async function listAccountListings(
     if (collection === 'beingWorked') {
       where.OR = [
         relation,
-        { changes: { some: { accountId, isApproved: null, status: { in: ['changing', 'deleting'] } } } },
+        { changes: { some: { accountId, status: { in: ['changing', 'deleting'] } } } },
       ];
       delete where.representatives;
     }

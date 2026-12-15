@@ -26,6 +26,7 @@ import { PricingDetailsSection } from "@/components/manage/property-form-section
 import { LocationDetailsSection } from "@/components/manage/property-form-sections/location-details-section";
 import { ListingPhotosSection } from "@/components/manage/property-form-sections/property-photos-section";
 import { TitleDescriptionSection } from "@/components/manage/property-form-sections/title-description-section";
+import { OwnerInfoSection } from "@/components/manage/property-form-sections/owner-info-section";
 import { cn } from "@neup/core/utils";
 import { evaluateAgencyCustomization } from "@/inapp/agency-customization/evaluate-agency-customization";
 
@@ -158,7 +159,9 @@ interface ProgressiveListingSectionsProps {
         canChange?: boolean;
     } | null;
     allowSectionJumping?: boolean;
-    canEditOwnership?: boolean;
+    canEditListing?: boolean;
+    canEditOwners?: boolean;
+    canEditRepresentatives?: boolean;
     listingAgentOptions?: Array<{ id: string; name: string; imageUrl?: string | null; agencyId?: string | null; agencyName?: string | null }>;
 }
 
@@ -178,7 +181,9 @@ export function ProgressiveListingSections({
     listingContext,
     postingProfile,
     allowSectionJumping = true,
-    canEditOwnership = true,
+    canEditListing = true,
+    canEditOwners = true,
+    canEditRepresentatives = true,
     listingAgentOptions = [],
 }: ProgressiveListingSectionsProps) {
     const router = useRouter();
@@ -257,6 +262,22 @@ export function ProgressiveListingSections({
             render: () => <PricingDetailsSection control={form.control} fieldChangeNotes={fieldChangeNotes} />,
         },
         {
+            id: "owners",
+            section: "owners",
+            title: "Edit Listing Owners",
+            description: "Add or update the clients who own this property.",
+            fields: ["owners"],
+            render: () => (
+                <OwnerInfoSection
+                    control={form.control as unknown as import("react-hook-form").Control<CreateListingFormValues>}
+                    setValue={form.setValue as unknown as import("react-hook-form").UseFormSetValue<CreateListingFormValues>}
+                    users={[]}
+                    formErrors={form.formState.errors}
+                    fieldChangeNotes={fieldChangeNotes}
+                />
+            ),
+        },
+        {
             id: "representative",
             section: "representative",
             title: "Edit Listing Representatives",
@@ -268,7 +289,7 @@ export function ProgressiveListingSections({
                     fieldChangeNotes={fieldChangeNotes}
                     listingContext={listingContext}
                     postingProfile={postingProfile}
-                    canEditListingContext={canEditOwnership}
+                    canEditListingContext={canEditRepresentatives}
                     listingAgentOptions={listingAgentOptions}
                     showListingProfile
                     showPublishingCopy={false}
@@ -290,7 +311,7 @@ export function ProgressiveListingSections({
                     fieldChangeNotes={fieldChangeNotes}
                     listingContext={listingContext}
                     postingProfile={postingProfile}
-                    canEditListingContext={canEditOwnership}
+                    canEditListingContext={canEditRepresentatives}
                     listingAgentOptions={listingAgentOptions}
                     showListingProfile={false}
                     showPublishingCopy
@@ -298,7 +319,11 @@ export function ProgressiveListingSections({
                 />
             ),
         },
-    ]), [canEditOwnership, category, fieldChangeNotes, form.control, isEditForm, listingAgentOptions, listingContext, lockBasics, postingProfile, previousImages]);
+    ]).filter((step) => {
+        if (step.id === "owners") return canEditOwners;
+        if (step.id === "representative") return canEditRepresentatives;
+        return canEditListing;
+    }), [canEditListing, canEditOwners, canEditRepresentatives, category, fieldChangeNotes, form.control, form.formState.errors, form.setValue, isEditForm, listingAgentOptions, listingContext, lockBasics, postingProfile, previousImages]);
 
     useEffect(() => {
         if (errorStepIndex === null) return;

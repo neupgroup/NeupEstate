@@ -34,10 +34,18 @@ export function registerListingUpdateTool(server: McpServer, actorAccountId: str
     try {
       const parsedSlug = parseListingSlugId(slug);
       if (!parsedSlug) return toolError('Provide the canonical listing slug--id identifier.');
-      await requirePermission(PERMISSIONS.estate.listing.update);
       const parsed = propertyUpdateSchema.safeParse(data);
       if (!parsed.success) {
         return toolError(JSON.stringify({ error: 'Invalid property update.', details: parsed.error.flatten().fieldErrors }));
+      }
+      const payload = parsed.data as Record<string, unknown>;
+      const requiresOwnerEdit = Object.prototype.hasOwnProperty.call(payload, 'owners');
+      const requiresRepresentativeEdit = ['listingAgent', 'listingAgentAccountId', 'agency', 'isOwnerListing']
+        .some((key) => Object.prototype.hasOwnProperty.call(payload, key));
+      if (requiresOwnerEdit) await requirePermission(PERMISSIONS.estate.listings.editOwner);
+      if (requiresRepresentativeEdit) await requirePermission(PERMISSIONS.estate.listings.editRepresentatives);
+      if (Object.keys(payload).some((key) => !['owners', 'listingAgent', 'listingAgentAccountId', 'agency', 'isOwnerListing'].includes(key)) || Object.keys(payload).length === 0) {
+        await requirePermission(PERMISSIONS.estate.listings.edit);
       }
 
       const property = await prisma.listing.findFirst({

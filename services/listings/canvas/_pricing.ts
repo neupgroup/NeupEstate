@@ -119,6 +119,7 @@ export async function savePricing(context: CanvasContext, input: unknown) {
 
 // Validate and store requested pricing values on the caller's pending change log.
 export async function requestPricingUpdate(context: CanvasContext, input: unknown) {
+  await requirePermission(PERMISSIONS.estate.listings.edit);
   const pricing = getPricingInput(input);
   validatePricing(pricing);
   const change = await prisma.listingChange.findFirst({
@@ -158,7 +159,7 @@ export async function requestPricingUpdate(context: CanvasContext, input: unknow
 
 // Approve and apply the pricing values stored on a pending change log.
 export async function approvePricingUpdate(changeId: string) {
-  await requirePermission(PERMISSIONS.estate.listing.approvalUpdate);
+  await requirePermission(PERMISSIONS.estate.listings.approvalUpdate);
   const reviewerId = await requireIdentity();
   const change = await prisma.listingChange.findFirst({
     where: { id: changeId, isApproved: null },
@@ -194,7 +195,7 @@ export async function approvePricingUpdate(changeId: string) {
 
 // Reject the pricing portion of a pending change without applying it.
 export async function rejectPricingUpdate(changeId: string) {
-  await requirePermission(PERMISSIONS.estate.listing.approvalUpdate);
+  await requirePermission(PERMISSIONS.estate.listings.approvalUpdate);
   const reviewerId = await requireIdentity();
   const change = await prisma.listingChange.findFirst({
     where: { id: changeId, isApproved: null },

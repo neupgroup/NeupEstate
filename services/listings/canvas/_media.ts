@@ -189,6 +189,7 @@ export async function updateMedia(listingId: string, input: unknown): Promise<Li
 
 // Store the proposed media list on the caller's listing creation change log.
 export async function requestMediaUpdate(context: CanvasContext, input: unknown) {
+  await requirePermission(PERMISSIONS.estate.listings.edit);
   const media = normalizeMediaItems(input);
   const change = await prisma.listingChange.findFirst({
     where: {
@@ -218,7 +219,7 @@ export async function requestMediaUpdate(context: CanvasContext, input: unknown)
 
 // Approve the media portion of a pending creation change and apply its URL diff.
 export async function approveMediaUpdate(changeId: string) {
-  await requirePermission(PERMISSIONS.estate.listing.approvalUpdate);
+  await requirePermission(PERMISSIONS.estate.listings.approvalUpdate);
   const reviewerId = await requireIdentity();
   const change = await prisma.listingChange.findFirst({
     where: { id: changeId, isApproved: null },
@@ -249,7 +250,7 @@ export async function approveMediaUpdate(changeId: string) {
 
 // Reject the media portion of a pending creation change without changing saved media.
 export async function rejectMediaUpdate(changeId: string) {
-  await requirePermission(PERMISSIONS.estate.listing.approvalUpdate);
+  await requirePermission(PERMISSIONS.estate.listings.approvalUpdate);
   const reviewerId = await requireIdentity();
   const change = await prisma.listingChange.findFirst({
     where: { id: changeId, isApproved: null },

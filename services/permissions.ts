@@ -36,6 +36,14 @@ type ManageLayoutPermissionState = {
   canAnalytics: boolean;
   canIntelListings: boolean;
   canListingView: boolean;
+  canListingCreate: boolean;
+  canListingViewOwners: boolean;
+  canListingViewLeads: boolean;
+  canListingViewLog: boolean;
+  canListingEdit: boolean;
+  canListingEditOwners: boolean;
+  canListingEditRepresentatives: boolean;
+  canListingTransfer: boolean;
   canRootListingsView: boolean;
   canCollectionView: boolean;
   canAccountsView: boolean;
@@ -194,7 +202,15 @@ export async function getManageLayoutPermissionState(): Promise<ManageLayoutPerm
     canDashboard: has(PERMISSIONS.manage.dashboardView),
     canAnalytics: has(PERMISSIONS.manage.analyticsView),
     canIntelListings: has(PERMISSIONS.manage.intelligenceListingsView),
-    canListingView: has(PERMISSIONS.estate.listing.view),
+    canListingView: has(PERMISSIONS.estate.listings.view),
+    canListingCreate: has(PERMISSIONS.estate.listings.create),
+    canListingViewOwners: has(PERMISSIONS.estate.listings.viewOwners),
+    canListingViewLeads: has(PERMISSIONS.estate.listings.viewLeads),
+    canListingViewLog: has(PERMISSIONS.estate.listings.viewLog),
+    canListingEdit: has(PERMISSIONS.estate.listings.edit),
+    canListingEditOwners: has(PERMISSIONS.estate.listings.editOwner),
+    canListingEditRepresentatives: has(PERMISSIONS.estate.listings.editRepresentatives),
+    canListingTransfer: has(PERMISSIONS.estate.listings.transfer),
     canRootListingsView: has(PERMISSIONS.root.listingsView),
     canCollectionView: has(PERMISSIONS.manage.propertyCollectionSelfView),
     canAccountsView: has(PERMISSIONS.manage.accountView),

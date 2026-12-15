@@ -17,12 +17,16 @@ estate.property.view
 estate.property.convert.toListing
 estate.property.duplicate
 
-estate.listing.save
-estate.listing.create
-estate.listing.update
+estate.listings.create
+estate.listings.view
+estate.listings.view_owners
+estate.listings.view_leads
+estate.listings.view_log
+estate.listings.edit
+estate.listings.edit_owner
+estate.listings.edit_representatives
+estate.listings.transfer
 estate.listing.drop
-estate.listing.transfer
-estate.listing.view
 estate.listing.duplicate
 estate.listing.approval.view
 estate.listing.approval.update

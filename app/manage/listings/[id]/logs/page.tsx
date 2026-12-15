@@ -463,9 +463,9 @@ function valuesEqual(left: unknown, right: unknown): boolean {
 
 export default async function ListingLogsPage({ params }: PageProps) {
   const { id } = await params;
-  const canViewLogs = await hasPermission(PERMISSIONS.root.propertyLog);
+  const canViewLogs = await hasPermission(PERMISSIONS.estate.listings.viewLog);
   if (!canViewLogs) notFound();
-  const canApproveListing = await hasPermission(PERMISSIONS.estate.listing.approvalUpdate);
+  const canApproveListing = await hasPermission(PERMISSIONS.estate.listings.approvalUpdate);
 
   const property = await getListingById(id, { includeInactive: true });
   if (!property) notFound();

@@ -21,7 +21,7 @@ import { approveMediaUpdate, getCoverImage, getCoverMedia, listMedia, rejectMedi
 import { requestUpdateOwners, saveOwner } from './_owner';
 import { approvePricingUpdate, getPricing, rejectPricingUpdate, requestPricingUpdate, savePricing } from './_pricing';
 import { approvePublishingUpdate, rejectPublishingUpdate, requestPublishingUpdate, savePublishing } from './_publishing';
-import { requestRepresentativeUpdate, saveRepresentative } from './_representative';
+import { requestRepresentativeUpdate, saveCreationRepresentatives, saveRepresentative } from './_representative';
 import {
   approveAddRoadAccess,
   approveDropRoadAccess,
@@ -126,13 +126,6 @@ export async function getCanvasListing(input: { slug: string; accountId: string 
           status: 'pending',
         },
       ],
-      changes: {
-        some: {
-          OR: [{ accountId: input.accountId }, { createdById: input.accountId }],
-          status: { in: ['creation_draft', 'creation_pending', 'creating'] },
-          isApproved: null,
-        },
-      },
     },
     select: { id: true },
   });
@@ -144,18 +137,7 @@ export async function getCanvasListing(input: { slug: string; accountId: string 
     });
   }
 
-  const creationChange = await prisma.listingChange.findFirst({
-    where: {
-      propertyId: listing.id,
-      OR: [{ accountId: input.accountId }, { createdById: input.accountId }],
-      status: { in: ['creation_draft', 'creation_pending', 'creating'] },
-      isApproved: null,
-    },
-    orderBy: { modifiedOn: 'desc' },
-    select: { accountId: true },
-  });
-
-  return { ...listing, accountId: creationChange?.accountId ?? input.accountId };
+  return { ...listing, accountId: input.accountId };
 }
 
 // Route one supported section to its section-owned validation and persistence logic.
@@ -299,6 +281,7 @@ export { savePublishing, requestPublishingUpdate, approvePublishingUpdate, rejec
 export { saveSpacings, requestUpdateSpacings, approveUpdateSpacings, rejectUpdateSpacings } from './_spacings';
 export {
   saveRepresentative,
+  saveCreationRepresentatives,
   approveRepresentativeAddition,
   approveRepresentativeDrop,
   approveRepresentativeUpdate,

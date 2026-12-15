@@ -2,6 +2,8 @@ import { prisma } from '@neup/core/database/prisma';
 import type { Prisma } from '@/prisma/client';
 import type { CanvasContext } from './_shared';
 import { requestListingChange } from '@/services/listings/review';
+import { requirePermission } from '@/services/permissions';
+import { PERMISSIONS } from '@/services/permission-names';
 
 type Role = 'listingOwner' | 'listingParty' | 'listingSubParty' | 'propertyOwner';
 type Representative = {
@@ -104,8 +106,8 @@ export async function saveRepresentative(context: CanvasContext, input: unknown)
   validateRepresentativeCounts(representatives);
   await validateRepresentativeAccounts(representatives);
   const change = await prisma.listingChange.findFirst({
-    where: { propertyId: context.listingId, accountId: context.accountId, status: { in: ['creation_draft', 'creation_pending', 'creating'] }, isApproved: null },
-    orderBy: { modifiedOn: 'desc' },
+    where: { propertyId: context.listingId, status: { in: ['creation_draft', 'creation_pending', 'creating'] } },
+    orderBy: { createdOn: 'desc' },
     select: { id: true, data: true },
   });
   if (!change) throw Object.assign(new Error('Pending listing creation change was not found.'), { code: 'change_not_found', status: 404 });
@@ -124,7 +126,7 @@ export async function saveRepresentative(context: CanvasContext, input: unknown)
     });
     await transaction.listingChange.update({
       where: { id: change.id },
-      data: { data: { ...data, representatives } as Prisma.InputJsonValue, modifiedOn: new Date() },
+      data: { data: { ...data, representatives } as Prisma.InputJsonValue },
     });
   });
 
@@ -136,6 +138,7 @@ export async function saveRepresentative(context: CanvasContext, input: unknown)
 
 // Write initial owner and party assignments as a separate informational listing log.
 export async function logInitializedRepresentatives(context: CanvasContext, input: unknown) {
+  await requirePermission(PERMISSIONS.estate.listings.create);
   const representatives = addDefaultRepresentatives(context, parseRepresentatives(input))
     .filter((item) => item.role === 'listingOwner' || item.role === 'listingParty');
   validateRepresentativeCounts(representatives);
@@ -146,7 +149,6 @@ export async function logInitializedRepresentatives(context: CanvasContext, inpu
       propertyId: context.listingId,
       accountId: context.accountId,
       status: 'initialized',
-      isApproved: null,
       data: { representatives } as Prisma.InputJsonValue,
     },
   });
@@ -154,6 +156,7 @@ export async function logInitializedRepresentatives(context: CanvasContext, inpu
 
 // Store representative edits to an existing approved listing as a reviewable change request.
 export async function requestRepresentativeUpdate(context: CanvasContext, input: unknown) {
+  await requirePermission(PERMISSIONS.estate.listings.editRepresentatives);
   const representatives = addDefaultRepresentatives(context, parseRepresentatives(input));
   validateRepresentativeCounts(representatives);
   await validateRepresentativeAccounts(representatives);
@@ -162,6 +165,29 @@ export async function requestRepresentativeUpdate(context: CanvasContext, input:
     accountId: context.accountId,
     data: { representatives },
   });
+}
+
+// Replace representative assignments for a creation draft after its caller has authorized creation.
+export async function saveCreationRepresentatives(context: CanvasContext, input: unknown) {
+  await requirePermission(PERMISSIONS.estate.listings.create);
+  const representatives = addDefaultRepresentatives(context, parseRepresentatives(input));
+  validateRepresentativeCounts(representatives);
+  await validateRepresentativeAccounts(representatives);
+  const change = await prisma.listingChange.findFirst({
+    where: { propertyId: context.listingId, status: { in: ['creation_draft', 'creation_pending', 'creating'] } },
+    orderBy: { createdOn: 'desc' },
+    select: { id: true, data: true },
+  });
+  if (!change) throw Object.assign(new Error('Pending listing creation change was not found.'), { code: 'change_not_found', status: 404 });
+  const data = change.data && typeof change.data === 'object' && !Array.isArray(change.data) ? change.data as Record<string, unknown> : {};
+  await prisma.$transaction(async (transaction) => {
+    await transaction.listingsRepresentatives.deleteMany({ where: { listingId: context.listingId, role: { in: allRepresentativeRoles } } });
+    await transaction.listingsRepresentatives.createMany({
+      data: representatives.map((representative) => ({ listingId: context.listingId, representativeId: representative.accountId, role: representative.role, status: null })),
+    });
+    await transaction.listingChange.update({ where: { id: change.id }, data: { data: { ...data, representatives } as Prisma.InputJsonValue } });
+  });
+  return { listingId: context.listingId, representatives };
 }
 
 type DraftRepresentativeRole = 'listingOwner' | 'listingParty';
@@ -316,11 +342,13 @@ async function addSingleRepresentative(
 
 // Add the listing owner when no listing owner is assigned yet.
 export async function addListingOwner(context: CanvasContext, accountId: string) {
+  await requirePermission(PERMISSIONS.estate.listings.editRepresentatives);
   return addSingleRepresentative(context, accountId, 'listingOwner');
 }
 
 // Replace the one listing owner while preserving other representative roles.
 export async function updateListingOwner(context: CanvasContext, accountId: string) {
+  await requirePermission(PERMISSIONS.estate.listings.editRepresentatives);
   await validateRepresentativeAccount(accountId);
 
   const representative = await prisma.$transaction(async (transaction) => {
@@ -344,6 +372,7 @@ export async function updateListingOwner(context: CanvasContext, accountId: stri
 
 // Replace the one listing party while preserving other representative roles.
 export async function updateListingParty(context: CanvasContext, accountId: string) {
+  await requirePermission(PERMISSIONS.estate.listings.editRepresentatives);
   await validateRepresentativeAccount(accountId);
 
   const representative = await prisma.$transaction(async (transaction) => {
@@ -367,21 +396,25 @@ export async function updateListingParty(context: CanvasContext, accountId: stri
 
 // Add a listing subparty without limiting the number assigned to the listing.
 export async function addListingSubParty(context: CanvasContext, accountId: string) {
+  await requirePermission(PERMISSIONS.estate.listings.editRepresentatives);
   return addMultipleRepresentative(context, accountId, 'listingSubParty');
 }
 
 // Add a property owner representative without limiting the number assigned.
 export async function addPropertyOwner(context: CanvasContext, accountId: string) {
+  await requirePermission(PERMISSIONS.estate.listings.editRepresentatives);
   return addMultipleRepresentative(context, accountId, 'propertyOwner');
 }
 
 // Delete one listing subparty representative by account ID.
 export async function dropListingSubParty(context: CanvasContext, accountId: string) {
+  await requirePermission(PERMISSIONS.estate.listings.editRepresentatives);
   return dropMultipleRepresentative(context, accountId, 'listingSubParty');
 }
 
 // Delete one property owner representative by account ID.
 export async function dropPropertyOwner(context: CanvasContext, accountId: string) {
+  await requirePermission(PERMISSIONS.estate.listings.editRepresentatives);
   return dropMultipleRepresentative(context, accountId, 'propertyOwner');
 }
 

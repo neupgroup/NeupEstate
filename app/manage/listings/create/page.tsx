@@ -451,7 +451,6 @@ export default function CreateListingPage() {
                         canDropCreationDraft={Boolean(stagedListingSlug)}
                         onDropCreationDraft={handleDropCreationDraft}
                         allowSectionJumping
-                        canEditOwnership
                         listingContext={listingContext}
                         postingProfile={accountId && effectivePostingProfileId ? {
                             name: postingProfileName || effectivePostingProfileId,

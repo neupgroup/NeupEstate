@@ -163,6 +163,7 @@ export async function saveSpecifics(context: CanvasContext, input: unknown) {
 
 // Split a complete specifics section into the field-specific update requests.
 export async function requestUpdateSpecifics(context: CanvasContext, input: unknown) {
+  await requirePermission(PERMISSIONS.estate.listings.edit);
   const data = sectionData(input, 'specifics');
   const listing = await prisma.listing.findUnique({ where: { id: context.listingId }, select: { type: true } });
   if (!listing?.type) throw Object.assign(new Error('Save listing basics before specifics.'), { code: 'missing_basics', status: 400 });
@@ -241,6 +242,7 @@ type SpecificsField = 'subType' | 'propertyArea' | 'landArea';
 
 // Store one requested specifics value on the caller's pending creation change log.
 async function requestSpecificsField(context: CanvasContext, field: SpecificsField, value: unknown) {
+  await requirePermission(PERMISSIONS.estate.listings.edit);
   const change = await prisma.listingChange.findFirst({
     where: {
       propertyId: context.listingId,
@@ -270,7 +272,7 @@ async function requestSpecificsField(context: CanvasContext, field: SpecificsFie
 
 // Apply one requested specifics value after the reviewer permission check.
 async function approveSpecificsField(changeId: string, field: SpecificsField) {
-  await requirePermission(PERMISSIONS.estate.listing.approvalUpdate);
+  await requirePermission(PERMISSIONS.estate.listings.approvalUpdate);
   const reviewerId = await requireIdentity();
   const change = await prisma.listingChange.findFirst({
     where: { id: changeId, isApproved: null },
@@ -307,7 +309,7 @@ async function approveSpecificsField(changeId: string, field: SpecificsField) {
 
 // Reject one requested specifics value without applying it to the listing.
 async function rejectSpecificsField(changeId: string, field: SpecificsField) {
-  await requirePermission(PERMISSIONS.estate.listing.approvalUpdate);
+  await requirePermission(PERMISSIONS.estate.listings.approvalUpdate);
   const reviewerId = await requireIdentity();
   const change = await prisma.listingChange.findFirst({
     where: { id: changeId, isApproved: null },

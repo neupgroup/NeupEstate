@@ -95,6 +95,7 @@ export async function saveRoadAccess(context: CanvasContext, input: unknown) {
 
 // Compare the requested road list with saved rows and request only additions or drops.
 export async function requestUpdateRoadAccess(context: CanvasContext, input: unknown) {
+  await requirePermission(PERMISSIONS.estate.listings.edit);
   const requestedRows = getRoadAccessEntries(input)
     .map((entry) => normalizeRoadAccessEntry(context, entry))
     .filter((row) => row.width != null || row.type != null || row.directionFromProperty != null);
@@ -123,6 +124,7 @@ export async function requestUpdateRoadAccess(context: CanvasContext, input: unk
 
 // Request a road access addition and keep it pending on the listing change log.
 export async function requestAddRoadAccess(context: CanvasContext, input: unknown) {
+  await requirePermission(PERMISSIONS.estate.listings.edit);
   const row = normalizeRoadAccessEntry(context, input);
   if (row.width == null && row.type == null && row.directionFromProperty == null) {
     throw Object.assign(new Error('Provide at least one road access value.'), { code: 'invalid_road_access', status: 400 });
@@ -132,6 +134,7 @@ export async function requestAddRoadAccess(context: CanvasContext, input: unknow
 
 // Request removal of a saved road access row and keep it pending on the change log.
 export async function requestDropRoadAccess(context: CanvasContext, roadAccessId: string) {
+  await requirePermission(PERMISSIONS.estate.listings.edit);
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(roadAccessId)) {
     throw Object.assign(new Error('Provide a valid road access identifier.'), { code: 'invalid_road_access_id', status: 400 });
   }
@@ -195,7 +198,7 @@ async function requestRoadAccessOperation(
 
 // Approve and apply one road access operation from a pending change log.
 async function approveRoadAccessOperation(changeId: string, operationId: string, action: 'add' | 'drop') {
-  await requirePermission(PERMISSIONS.estate.listing.approvalUpdate);
+  await requirePermission(PERMISSIONS.estate.listings.approvalUpdate);
   const reviewerId = await requireIdentity();
   const change = await prisma.listingChange.findFirst({
     where: { id: changeId, isApproved: null },
@@ -245,7 +248,7 @@ async function approveRoadAccessOperation(changeId: string, operationId: string,
 
 // Reject one pending road access operation without changing the road access rows.
 async function rejectRoadAccessOperation(changeId: string, operationId: string, action: 'add' | 'drop') {
-  await requirePermission(PERMISSIONS.estate.listing.approvalUpdate);
+  await requirePermission(PERMISSIONS.estate.listings.approvalUpdate);
   const reviewerId = await requireIdentity();
   const change = await prisma.listingChange.findFirst({
     where: { id: changeId, isApproved: null },

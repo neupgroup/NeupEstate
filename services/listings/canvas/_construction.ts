@@ -152,6 +152,7 @@ export async function saveConstruction(context: CanvasContext, input: unknown) {
 
 // Validate construction precision and save the requested values to the draft change log.
 export async function requestConstructionUpdate(context: CanvasContext, input: unknown) {
+  await requirePermission(PERMISSIONS.estate.listings.edit);
   const data = sectionData(input, 'construction');
   const construction: Record<string, unknown> = {};
 
@@ -213,7 +214,7 @@ export async function requestConstructionUpdate(context: CanvasContext, input: u
 
 // Approve and apply the construction values stored on a pending change log.
 export async function approveConstructionUpdate(changeId: string) {
-  await requirePermission(PERMISSIONS.estate.listing.approvalUpdate);
+  await requirePermission(PERMISSIONS.estate.listings.approvalUpdate);
   const reviewerId = await requireIdentity();
   const change = await prisma.listingChange.findFirst({
     where: { id: changeId, isApproved: null },
@@ -253,7 +254,7 @@ export async function approveConstructionUpdate(changeId: string) {
 
 // Reject the construction portion of a pending change without applying it.
 export async function rejectConstructionUpdate(changeId: string) {
-  await requirePermission(PERMISSIONS.estate.listing.approvalUpdate);
+  await requirePermission(PERMISSIONS.estate.listings.approvalUpdate);
   const reviewerId = await requireIdentity();
   const change = await prisma.listingChange.findFirst({
     where: { id: changeId, isApproved: null },
@@ -291,6 +292,7 @@ export async function rejectConstructionUpdate(changeId: string) {
 
 // Request a construction start date while retaining its declared precision.
 export async function requestUpdateConstructionStart(context: CanvasContext, type: DatePrecision, value: string | number | null) {
+  await requirePermission(PERMISSIONS.estate.listings.edit);
   const result = await requestConstructionUpdate(context, { startedOn: value, startedOnType: type });
   const change = await prisma.listingChange.findUnique({ where: { id: result.changeId }, select: { data: true } });
   const data = change?.data && typeof change.data === 'object' && !Array.isArray(change.data)
@@ -305,6 +307,7 @@ export async function requestUpdateConstructionStart(context: CanvasContext, typ
 
 // Request a construction end date while retaining its declared precision.
 export async function requestUpdateConstructionEnd(context: CanvasContext, type: DatePrecision, value: string | number | null) {
+  await requirePermission(PERMISSIONS.estate.listings.edit);
   const result = await requestConstructionUpdate(context, { endedOn: value, endedOnType: type });
   const change = await prisma.listingChange.findUnique({ where: { id: result.changeId }, select: { data: true } });
   const data = change?.data && typeof change.data === 'object' && !Array.isArray(change.data)
@@ -339,6 +342,7 @@ export async function rejectUpdateConstructionEnd(changeId: string) {
 
 // Split a construction section into separate start and end date requests.
 export async function requestUpdateConstruction(context: CanvasContext, input: unknown) {
+  await requirePermission(PERMISSIONS.estate.listings.edit);
   const data = sectionData(input, 'construction');
   const requests: unknown[] = [];
   if (Object.hasOwn(data, 'startedOn')) {
@@ -366,7 +370,7 @@ async function approveConstructionDate(
   typeKey: 'startedOnType' | 'endedOnType',
   approvalKey: 'constructionStartApproved' | 'constructionEndApproved',
 ) {
-  await requirePermission(PERMISSIONS.estate.listing.approvalUpdate);
+  await requirePermission(PERMISSIONS.estate.listings.approvalUpdate);
   const reviewerId = await requireIdentity();
   const change = await prisma.listingChange.findFirst({
     where: { id: changeId, isApproved: null },
@@ -405,7 +409,7 @@ async function rejectConstructionDate(
   valueKey: 'startedOn' | 'endedOn',
   rejectedKey: 'constructionStartRejected' | 'constructionEndRejected',
 ) {
-  await requirePermission(PERMISSIONS.estate.listing.approvalUpdate);
+  await requirePermission(PERMISSIONS.estate.listings.approvalUpdate);
   const reviewerId = await requireIdentity();
   const change = await prisma.listingChange.findFirst({
     where: { id: changeId, isApproved: null },

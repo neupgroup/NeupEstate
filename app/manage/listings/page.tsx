@@ -17,6 +17,7 @@ import { getIdentity } from "@/services/neupid/get-identity";
 import { getAgencyAgentMapsByAgent } from "@/services/agencies/agent-maps/service";
 import { hasPermission } from "@/services/permissions";
 import { notFound } from "next/navigation";
+import { resolveListingCreateContext } from '@/services/listings/create/context';
 
 const PROPERTIES_PER_PAGE = 10;
 const CREATION_DRAFT_STATUSES = new Set(['creation_draft', 'creation_pending']);
@@ -40,16 +41,16 @@ function ListingCreationCard() {
 }
 
 // Mirrors the database-backed listing results while retaining the create action.
-function ListingsResultsLoading() {
+async function ListingsResultsLoading() {
+  const canCreateListing = await hasPermission(PERMISSIONS.estate.listings.create);
+  return ListingsResultsLoadingWithCreate(canCreateListing);
+}
+
+function ListingsResultsLoadingWithCreate(canCreateListing: boolean) {
   return (
     <div className="space-y-6" aria-label="Loading listings" aria-busy="true">
-      <div className="flex gap-2">
-        <Skeleton className="h-9 w-36 rounded-full" />
-        <Skeleton className="h-9 w-36 rounded-full" />
-      </div>
-      <Skeleton className="h-4 w-32" />
       <CardGroup padding="0px">
-        <ListingCreationCard />
+        {canCreateListing && <ListingCreationCard />}
         {Array.from({ length: 6 }, (_, index) => (
           <CardGroupItem key={index} className="overflow-hidden p-0">
             <div className="flex items-center gap-4 px-5 py-4">
@@ -124,13 +125,48 @@ export default function ManageListingsPage({
           </div>
         </div>
       }>
-        <AdminListingSearch />
+        <ListingSearchControls searchParams={searchParams} />
       </Suspense>
       <Suspense fallback={<ListingsResultsLoading />}>
         <ManageListingsContent searchParams={searchParams} />
       </Suspense>
     </div>
   );
+}
+
+// Build permission-aware scope tokens for the current working profile.
+async function ListingSearchControls({
+  searchParams,
+}: {
+  searchParams?: Promise<Record<string, string | undefined>>;
+}) {
+  await checkAuthenticationForWeb();
+  const identity = await getIdentity();
+  const params = await searchParams ?? {};
+  const canViewOwnListings = await hasPermission(PERMISSIONS.estate.listings.view);
+  const canViewAllListings = await hasPermission(PERMISSIONS.root.listingsView);
+  const scopeTokens: { label: string; params: Record<string, string> }[] = [];
+
+  if (identity.authenticated && (canViewOwnListings || canViewAllListings)) {
+    const workingContext = await resolveListingCreateContext({
+      actorAccountId: identity.account.accountId,
+      requestedWorkingProfileId: params.workingProfile,
+    });
+    if (workingContext.effectiveProfileId !== identity.account.accountId) {
+      scopeTokens.push({
+        label: workingContext.profileType === 'agency' ? 'Agency listings' : 'Working account listings',
+        params: workingContext.profileType === 'agency'
+          ? { brand: workingContext.effectiveProfileId }
+          : { account: workingContext.effectiveProfileId },
+      });
+    }
+  }
+
+  if (canViewAllListings) {
+    scopeTokens.push({ label: 'All properties', params: { scope: 'all' } });
+  }
+
+  return <AdminListingSearch scopeTokens={scopeTokens} />;
 }
 
 // Loads permissions, filters, drafts, counts, and listing rows for the results area.
@@ -143,21 +179,16 @@ async function ManageListingsContent({
   const identity = await getIdentity();
   const currentAccountId = identity.authenticated ? identity.account.accountId : null;
   const sp = await searchParams ?? {};
-  const canViewOwnListings = await hasPermission(PERMISSIONS.estate.listing.view);
+  const canViewOwnListings = await hasPermission(PERMISSIONS.estate.listings.view);
   const canViewAllListings = await hasPermission(PERMISSIONS.root.listingsView);
-  const canViewAllAwaitingReviews = await hasPermission(PERMISSIONS.estate.listing.approvalView);
+  const canCreateListing = await hasPermission(PERMISSIONS.estate.listings.create);
+  const canViewAllAwaitingReviews = await hasPermission(PERMISSIONS.estate.listings.approvalView);
+  const workingContext = currentAccountId
+    ? await resolveListingCreateContext({ actorAccountId: currentAccountId, requestedWorkingProfileId: sp.workingProfile })
+    : null;
 
   const isAllListingsView = sp.scope === 'all';
   if (isAllListingsView && !canViewAllListings) notFound();
-  const scopeHref = (scope: 'account' | 'all') => {
-    const params = new URLSearchParams();
-    for (const [key, value] of Object.entries(sp)) {
-      if (value !== undefined && key !== 'page' && key !== 'scope') params.set(key, value);
-    }
-    params.set('scope', scope);
-    return `/manage/listings?${params.toString()}`;
-  };
-
   const currentPage   = Number(sp.page) || 1;
   const query         = sp.q        || '';
   const statusParam   = sp.status   || '';
@@ -237,14 +268,14 @@ async function ManageListingsContent({
     : canUseGlobalListingScope
       ? (brandParam ? [brandParam] : undefined)
       : brandParam
-        ? (agencyIds.includes(brandParam) ? [brandParam] : ['__no_results__'])
+        ? (agencyIds.includes(brandParam) || (workingContext?.profileType === 'agency' && workingContext.effectiveProfileId === brandParam) ? [brandParam] : ['__no_results__'])
         : agencyIds;
   const scopedAgentAccountId = hasConflictingScopeParams
     ? '__no_results__'
     : canUseGlobalListingScope
       ? accountParam || undefined
       : accountParam
-        ? (accountParam === currentAccountId ? accountParam : '__no_results__')
+        ? (accountParam === currentAccountId || (workingContext?.profileType === 'individual' && workingContext.effectiveProfileId === accountParam) ? accountParam : '__no_results__')
         : currentAccountId ?? undefined;
   const awaitingItems = shouldIncludeAwaitingReviewFeed
     ? await getAwaitingReviewItems(500, {
@@ -335,39 +366,15 @@ async function ManageListingsContent({
       : isDefaultFeed
         ? paginatedListings.totalCount + defaultFeedDraftRows.length - defaultFeedDraftListingIds.size
         : paginatedListings.totalCount;
-  const countLabel = totalCount === 1 ? 'property' : 'properties';
   const totalPages = Math.ceil(totalCount / PROPERTIES_PER_PAGE);
   const defaultPageItems = filteredListings;
   const hasAnyRows = defaultPageItems.length > 0;
 
   return (
     <div className="space-y-6">
-      <div>
-        <p className="text-sm text-muted-foreground mt-1">
-          {hasFilters || query || isCreationDraftsView || isChangeDraftsView || statusParam === 'pending' || isActiveView
-            ? `Found ${totalCount} ${countLabel}${statusParam === 'pending' ? ' awaiting review' : ''}`
-            : `${totalCount} ${countLabel} total`}
-        </p>
-      </div>
-
-      {canViewAllListings && (
-        <nav aria-label="Property scope" className="flex gap-2">
-          {(['account', 'all'] as const).map((scope) => (
-            <Link
-              key={scope}
-              href={scopeHref(scope)}
-              aria-current={(scope === 'all') === isAllListingsView ? 'page' : undefined}
-              className={`rounded-full border px-4 py-2 text-sm ${(scope === 'all') === isAllListingsView ? 'bg-primary text-primary-foreground' : 'hover:bg-muted'}`}
-            >
-              {scope === 'all' ? 'All properties' : 'Account properties'}
-            </Link>
-          ))}
-        </nav>
-      )}
-
       {/* List */}
       <CardGroup padding="0px">
-        <ListingCreationCard />
+        {canCreateListing && <ListingCreationCard />}
 
         {/* Property rows */}
         {draftRows.length > 0 && (

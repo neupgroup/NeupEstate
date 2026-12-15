@@ -190,7 +190,9 @@ export default function EditListingPage() {
     const { toast } = useToast();
     const [isSaving, startSaveTransition] = useTransition();
     const [accountId, setAccountId] = useState<string | null>(null);
-    const [canEditOwnership, setCanEditOwnership] = useState(false);
+    const [canEditListing, setCanEditListing] = useState(false);
+    const [canEditOwners, setCanEditOwners] = useState(false);
+    const [canEditRepresentatives, setCanEditRepresentatives] = useState(false);
     const [listingAgentOptions, setListingAgentOptions] = useState<Array<{ id: string; name: string; imageUrl: string | null; agencyId: string | null; agencyName: string | null }>>([]);
     const [changeContext, setChangeContext] = useState<{
         currentUserChange?: {
@@ -537,7 +539,15 @@ export default function EditListingPage() {
                 getListingEditCapabilitiesAction(),
             ]);
             if (resolvedAccountId) setAccountId(resolvedAccountId);
-            setCanEditOwnership(capabilities.success ? capabilities.canEditOwnership : false);
+            setCanEditListing(capabilities.canEditListing);
+            setCanEditOwners(capabilities.canEditOwners);
+            setCanEditRepresentatives(capabilities.canEditRepresentatives);
+
+            if (!capabilities.success) {
+                toast({ name: "default", convey: "danger", title: "Access denied", description: "You do not have permission to edit this listing." });
+                router.push(appendCurrentProjectParamV1(`/manage/listings/${propertyId}`));
+                return;
+            }
 
             if (!propertyData) {
                 const draftResult = await getCurrentListingCreateDraftAction(propertyId);
@@ -667,7 +677,7 @@ export default function EditListingPage() {
     }, [propertyId, router, toast, form]);
 
     useEffect(() => {
-        if (!property || !canEditOwnership) {
+        if (!property || !canEditRepresentatives) {
             setListingAgentOptions([]);
             return;
         }
@@ -686,7 +696,7 @@ export default function EditListingPage() {
         }
 
         loadListingAgents();
-    }, [canEditOwnership, property]);
+    }, [canEditRepresentatives, property]);
 
     async function onSubmit(values: UpdateListingFormValues) {
         if (!property) return;
@@ -1007,7 +1017,9 @@ export default function EditListingPage() {
                         previousImages={baseValues?.images}
                         listingContext={listingContext}
                         postingProfile={postingProfile}
-                        canEditOwnership={canEditOwnership}
+                        canEditListing={canEditListing}
+                        canEditOwners={canEditOwners}
+                        canEditRepresentatives={canEditRepresentatives}
                         listingAgentOptions={listingAgentOptions}
                     />
                 </form>

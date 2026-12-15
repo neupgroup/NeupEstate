@@ -23,6 +23,19 @@ export type DeleteListingContext = { actorAccountId: string };
 
 // Create or update a pending change request for an approved listing.
 export async function requestListingChange(input: ListingChangeRequestInput): Promise<{ requestId: string }> {
+  const dataKeys = Object.keys(input.data);
+  const requiredPermissions = new Set<string>();
+  if (dataKeys.some((key) => key === 'owners' || key === 'owner')) requiredPermissions.add(PERMISSIONS.estate.listings.editOwner);
+  if (dataKeys.some((key) => ['representatives', 'listingAgentAccountId', 'listingAgent', 'listingOwner', 'listingParty'].includes(key))) {
+    requiredPermissions.add(PERMISSIONS.estate.listings.editRepresentatives);
+  }
+  if (dataKeys.some((key) => ['agency', 'postingAgencyId', 'workingProfileId', 'createdForId', 'transferToId'].includes(key))) {
+    requiredPermissions.add(PERMISSIONS.estate.listings.transfer);
+  }
+  if (dataKeys.some((key) => !['owners', 'owner', 'representatives', 'listingAgentAccountId', 'listingAgent', 'listingOwner', 'listingParty', 'agency', 'postingAgencyId', 'workingProfileId', 'createdForId', 'transferToId'].includes(key)) || dataKeys.length === 0) {
+    requiredPermissions.add(PERMISSIONS.estate.listings.edit);
+  }
+  for (const permission of requiredPermissions) await requirePermission(permission);
   const parsedSlug = parseListingSlugId(input.slug);
   const listing = parsedSlug
     ? await prisma.listing.findFirst({ where: { id: parsedSlug.id, slug: parsedSlug.slug }, select: { id: true, isApproved: true } })
@@ -73,7 +86,7 @@ export async function createListingLog(input: {
 // Approve or reject a pending creation, update, or soft deletion request.
 export async function reviewListingChangeAction(input: ReviewListingChangeInput): Promise<{ success: boolean; error?: string; propertyId?: string | null }> {
   try {
-    await requirePermission(PERMISSIONS.estate.listing.approvalUpdate);
+    await requirePermission(PERMISSIONS.estate.listings.approvalUpdate);
     const accountId = await requireIdentity();
     let request = await prisma.listingChange.findFirst({
       where: { id: input.changeId, ...(input.propertyId ? { propertyId: input.propertyId } : {}), isApproved: null, status: { not: 'initialized' } },
@@ -202,7 +215,7 @@ export async function rejectListing(propertyId: string): Promise<void> {
 // Create a deletion request; approval applies the deleted status separately.
 export async function deleteListing(input: DeleteListingInput, context: DeleteListingContext): Promise<void> {
   if (!context.actorAccountId.trim()) throw new Error('Authenticated account is required.');
-  await requirePermission(PERMISSIONS.estate.listing.drop);
+  await requirePermission(PERMISSIONS.estate.listings.drop);
   const parsedSlug = parseListingSlugId(input.slug);
   const listing = parsedSlug
     ? await prisma.listing.findFirst({ where: { id: parsedSlug.id, slug: parsedSlug.slug }, select: { id: true, status: true } })
@@ -255,7 +268,7 @@ export async function approveListingAction(propertyId: string) {
 // Delete a listing after checking the caller's listing-drop permission.
 export async function deleteListingAction(propertyId: string) {
   try {
-    await requirePermission(PERMISSIONS.estate.listing.drop);
+    await requirePermission(PERMISSIONS.estate.listings.drop);
     const actorAccountId = await requireIdentity();
     const property = await getListingById(propertyId, { includeInactive: true });
     if (!property) throw new Error('Property not found.');
@@ -270,7 +283,7 @@ export async function deleteListingAction(propertyId: string) {
 // Create or refresh a pending listing deletion request.
 export async function requestListingDeletionAction(propertyId: string) {
   try {
-    await requirePermission(PERMISSIONS.estate.listing.drop);
+    await requirePermission(PERMISSIONS.estate.listings.drop);
     const accountId = await requireIdentity();
     const existing = await prisma.listingChange.findFirst({ where: { propertyId, accountId, status: 'deleting' }, orderBy: { createdOn: 'desc' }, select: { id: true, data: true } });
     const data = existing?.data && typeof existing.data === 'object' && !Array.isArray(existing.data) ? normalizeListingChangeData(existing.data as Record<string, any>) : {};

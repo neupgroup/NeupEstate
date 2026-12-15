@@ -89,6 +89,12 @@ async function validateOwnerClients(context: CanvasContext, ownerIds: string[]) 
 
 // Validate owner clients and replace the listing's owner relationships.
 export async function saveOwner(context: CanvasContext, input: unknown) {
+  await requirePermission(PERMISSIONS.estate.listings.editOwner);
+  return persistOwnerList(context, input);
+}
+
+// Validate and apply owner relations for an already authorized listing operation.
+async function persistOwnerList(context: CanvasContext, input: unknown) {
   const owners = parseOwners(input);
   const ownerIds = owners.map((owner) => owner.ownerClientId);
   await validateOwnerClients(context, ownerIds);
@@ -120,6 +126,7 @@ export async function replacePropertyOwnersByListingId(
   listingId: string,
   owners: CreateListingInput['owners'] = [],
 ) {
+  await requirePermission(PERMISSIONS.estate.listings.create);
   const normalizedOwners = (Array.isArray(owners) ? owners : []).filter(
     (owner) => typeof owner.ownerClientId === 'string' && owner.ownerClientId.trim(),
   );
@@ -145,6 +152,7 @@ export async function addOwner(
   ownerClientId: string,
   isPrimaryOwner = false,
 ) {
+  await requirePermission(PERMISSIONS.estate.listings.editOwner);
   return saveSingleOwner(slug, accountId, ownerClientId, isPrimaryOwner);
 }
 
@@ -155,6 +163,7 @@ export async function updateOwner(
   ownerClientId: string,
   isPrimaryOwner: boolean,
 ) {
+  await requirePermission(PERMISSIONS.estate.listings.editOwner);
   const listing = await findOwnedListing(slug, accountId);
   if (!listing) return listingError('listing_not_found', 'Listing was not found.');
 
@@ -183,6 +192,7 @@ export async function updateOwner(
 
 // Remove an owner client from the listing after confirming account ownership.
 export async function dropOwner(slug: string, accountId: string, ownerClientId: string) {
+  await requirePermission(PERMISSIONS.estate.listings.editOwner);
   const listing = await findOwnedListing(slug, accountId);
   if (!listing) return listingError('listing_not_found', 'Listing was not found.');
 
@@ -200,6 +210,7 @@ export async function dropOwner(slug: string, accountId: string, ownerClientId: 
 
 // List owner clients linked to a listing owned by the current account.
 export async function getOwners(slug: string, accountId: string) {
+  await requirePermission(PERMISSIONS.estate.listings.viewOwners);
   const listing = await findOwnedListing(slug, accountId);
   if (!listing) return listingError('listing_not_found', 'Listing was not found.');
 
@@ -214,6 +225,7 @@ export async function getOwners(slug: string, accountId: string) {
 
 // List the owner records for a listing canvas context, preferring its current pending draft.
 export async function listOwners(context: CanvasContext) {
+  await requirePermission(PERMISSIONS.estate.listings.viewOwners);
   const change = await prisma.listingChange.findFirst({
     where: {
       propertyId: context.listingId,
@@ -241,6 +253,7 @@ export async function listOwners(context: CanvasContext) {
 
 // Add an owner to the draft owner list and save the proposed list on its change log.
 export async function requestOwnerAddition(context: CanvasContext, input: unknown) {
+  await requirePermission(PERMISSIONS.estate.listings.editOwner);
   const owner = OwnerSchema.parse(getSingleOwnerInput(input));
   const owners = await getDraftOwnerList(context);
   if (owners.some((entry) => entry.ownerClientId === owner.ownerClientId)) {
@@ -253,6 +266,7 @@ export async function requestOwnerAddition(context: CanvasContext, input: unknow
 
 // Remove an owner from the draft owner list and save the proposed list on its change log.
 export async function requestOwnerDrop(context: CanvasContext, input: string | { ownerClientId: string }) {
+  await requirePermission(PERMISSIONS.estate.listings.editOwner);
   const ownerClientId = typeof input === 'string' ? input : input.ownerClientId;
   const owners = await getDraftOwnerList(context);
   const nextOwners = owners.filter((owner) => owner.ownerClientId !== ownerClientId);
@@ -264,6 +278,7 @@ export async function requestOwnerDrop(context: CanvasContext, input: string | {
 
 // Update an owner entry in the draft owner list and save the proposed list on its change log.
 export async function requestOwnerUpdate(context: CanvasContext, input: unknown) {
+  await requirePermission(PERMISSIONS.estate.listings.editOwner);
   const owner = OwnerSchema.parse(getSingleOwnerInput(input));
   const owners = await getDraftOwnerList(context);
   const existingIndex = owners.findIndex((entry) => entry.ownerClientId === owner.ownerClientId);
@@ -281,6 +296,7 @@ export async function requestOwnerUpdate(context: CanvasContext, input: unknown)
 
 // Request a complete replacement owner list from a full listing payload.
 export async function requestUpdateOwners(context: CanvasContext, input: unknown) {
+  await requirePermission(PERMISSIONS.estate.listings.editOwner);
   const owners = parseOwners(input);
   await validateOwnerClients(context, owners.map((owner) => owner.ownerClientId));
   return saveDraftOwnerList(context, owners);
@@ -288,7 +304,7 @@ export async function requestUpdateOwners(context: CanvasContext, input: unknown
 
 // Apply the owner list from a pending change log to the listing.
 export async function approveOwnerUpdate(changeId: string) {
-  await requirePermission(PERMISSIONS.estate.listing.approvalUpdate);
+  await requirePermission(PERMISSIONS.estate.listings.approvalUpdate);
   const reviewerId = await requireIdentity();
   const change = await prisma.listingChange.findFirst({
     where: { id: changeId, isApproved: null },
@@ -307,7 +323,7 @@ export async function approveOwnerUpdate(changeId: string) {
   const context = { listingId: change.propertyId, accountId: change.accountId ?? reviewerId };
   const owners = parseOwners(data.owners);
   await validateOwnerClients(context, owners.map((owner) => owner.ownerClientId));
-  await saveOwner(context, { owners });
+  await persistOwnerList(context, { owners });
   await prisma.listingChange.update({
     where: { id: change.id },
     data: {
@@ -323,7 +339,7 @@ export async function approveOwnerUpdate(changeId: string) {
 
 // Reject the owner list on a pending change log without applying it.
 export async function rejectOwnerUpdate(changeId: string) {
-  await requirePermission(PERMISSIONS.estate.listing.approvalUpdate);
+  await requirePermission(PERMISSIONS.estate.listings.approvalUpdate);
   const reviewerId = await requireIdentity();
   const change = await prisma.listingChange.findFirst({
     where: { id: changeId, isApproved: null },

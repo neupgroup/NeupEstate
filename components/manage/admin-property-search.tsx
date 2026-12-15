@@ -19,6 +19,11 @@ const QUICK_FILTERS: { label: string; params: Record<string, string> }[] = [
     { label: "Owner",           params: { sellerType: "owner" } },
 ];
 
+type ListingScopeToken = {
+    label: string;
+    params: Record<string, string>;
+};
+
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 function isQuickFilterActive(
@@ -26,6 +31,22 @@ function isQuickFilterActive(
     searchParams: URLSearchParams
 ): boolean {
     return Object.entries(params).every(([k, v]) => searchParams.get(k) === v);
+}
+
+// Toggles one quick-filter value while preserving the other active filters.
+function toggleQuickFilter(
+    params: Record<string, string>,
+    searchParams: URLSearchParams,
+    query: string,
+): string {
+    const nextParams = new URLSearchParams(searchParams.toString());
+    nextParams.delete('page');
+    if (query.trim()) nextParams.set('q', query.trim());
+    for (const [key, value] of Object.entries(params)) {
+        if (nextParams.get(key) === value) nextParams.delete(key);
+        else nextParams.set(key, value);
+    }
+    return nextParams.toString();
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -45,7 +66,7 @@ link.
 ::private end
 ::end
 */
-export function AdminListingSearch() {
+export function AdminListingSearch({ scopeTokens = [] }: { scopeTokens?: ListingScopeToken[] }) {
     const router = useRouter();
     const searchParams = useSearchParams();
     const pathname = usePathname();
@@ -72,6 +93,8 @@ export function AdminListingSearch() {
         if (account) params.set('account', account);
         const scope = searchParams.get('scope');
         if (scope) params.set('scope', scope);
+        const workingProfile = searchParams.get('workingProfile');
+        if (workingProfile) params.set('workingProfile', workingProfile);
     }
 
     function buildParams(overrides: Record<string, string | undefined> = {}): string {
@@ -124,15 +147,29 @@ export function AdminListingSearch() {
     }
 
     function applyQuickFilter(params: Record<string, string>) {
-        const p = new URLSearchParams();
-        preserveScopedParams(p);
-        if (query.trim()) p.set('q', query.trim());
-        Object.entries(params).forEach(([k, v]) => p.set(k, v));
-        // Sync local state
-        if (params.status)  setStatus(params.status);
-        if (params.purpose) setPurpose(params.purpose);
-        if (params.sellerType) setSellerType(params.sellerType);
-        navigate(p.toString());
+        const nextParams = new URLSearchParams(toggleQuickFilter(params, searchParams, query));
+        setStatus(nextParams.get('status') || '');
+        setPurpose(nextParams.get('purpose') || '');
+        setSellerType(nextParams.get('sellerType') || '');
+        setFromAgency(nextParams.get('fromAgency') || '');
+        setListingType(nextParams.get('propertyType') || '');
+        navigate(nextParams.toString());
+    }
+
+    function applyScopeToken(params: Record<string, string>) {
+        const alreadyActive = Object.entries(params).every(([key, value]) => searchParams.get(key) === value);
+        const nextParams = new URLSearchParams(searchParams.toString());
+        nextParams.delete('page');
+        nextParams.delete('scope');
+        nextParams.delete('brand');
+        nextParams.delete('account');
+        if (query.trim()) nextParams.set('q', query.trim());
+        if (alreadyActive) {
+            for (const key of Object.keys(params)) nextParams.delete(key);
+        } else {
+            for (const [key, value] of Object.entries(params)) nextParams.set(key, value);
+        }
+        navigate(nextParams.toString());
     }
 
     function applyAdvanced() {
@@ -162,7 +199,7 @@ export function AdminListingSearch() {
 
                     <Input
                         placeholder="Search properties…"
-                        className="w-full pl-10 pr-20"
+                        className="w-full border-slate-200 bg-white pl-10 pr-20 text-slate-900 placeholder:text-slate-500 dark:border-slate-200 dark:bg-white dark:text-slate-900 dark:placeholder:text-slate-500"
                         value={query}
                         onChange={e => setQuery(e.target.value)}
                     />
@@ -200,6 +237,25 @@ export function AdminListingSearch() {
 
             {/* Quick filters — always visible below search */}
             <div className="flex items-center gap-1.5 flex-wrap">
+                {scopeTokens.map((token) => {
+                    const active = Object.entries(token.params).every(([key, value]) => searchParams.get(key) === value);
+                    return (
+                        <button
+                            key={token.label}
+                            type="button"
+                            aria-pressed={active}
+                            onClick={() => applyScopeToken(token.params)}
+                            className={cn(
+                                "px-3 py-1 rounded-full text-xs font-medium border transition-colors",
+                                active
+                                    ? "border-primary bg-white text-primary dark:bg-white"
+                                    : "border-slate-200 bg-white text-slate-700 hover:border-primary hover:text-primary dark:border-slate-200 dark:bg-white dark:text-slate-700"
+                            )}
+                        >
+                            {token.label}
+                        </button>
+                    );
+                })}
                 {QUICK_FILTERS.map(f => {
                     const active = isQuickFilterActive(f.params, searchParams);
                     return (
@@ -210,8 +266,8 @@ export function AdminListingSearch() {
                             className={cn(
                                 "px-3 py-1 rounded-full text-xs font-medium border transition-colors",
                                 active
-                                    ? "bg-primary text-primary-foreground border-primary"
-                                    : "bg-background text-muted-foreground border-border hover:border-primary hover:text-primary"
+                                    ? "border-primary bg-white text-primary dark:bg-white"
+                                    : "border-slate-200 bg-white text-slate-700 hover:border-primary hover:text-primary dark:border-slate-200 dark:bg-white dark:text-slate-700"
                             )}
                         >
                             {f.label}
@@ -222,7 +278,7 @@ export function AdminListingSearch() {
                     <button
                         type="button"
                         onClick={handleClear}
-                        className="px-3 py-1 rounded-full text-xs font-medium border border-border text-muted-foreground hover:text-destructive hover:border-destructive transition-colors"
+                        className="px-3 py-1 rounded-full border border-slate-200 bg-white text-xs font-medium text-slate-700 transition-colors hover:border-destructive hover:text-destructive dark:border-slate-200 dark:bg-white dark:text-slate-700"
                     >
                         Clear all
                     </button>

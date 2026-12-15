@@ -61,6 +61,7 @@ export async function saveListingCreateDraftAction(input: {
   data: Record<string, any>;
 }): Promise<{ success: boolean; changeId?: string; propertyId?: string | null; error?: string }> {
   try {
+    await requirePermission(PERMISSIONS.estate.listings.create);
     const actorId = await requireIdentity();
     const postingContext = await resolveListingCreateContext({
       actorAccountId: actorId,
@@ -70,7 +71,7 @@ export async function saveListingCreateDraftAction(input: {
     const existingDraft = requestedChangeId
       ? await prisma.listing.findFirst({ where: { id: requestedChangeId, status: 'pending' } })
       : null;
-    const existingCreationLog = requestedChangeId ? await getListingCreationDraft(requestedChangeId, actorId) : null;
+    const existingCreationLog = requestedChangeId ? await getListingCreationDraft(requestedChangeId) : null;
     if (requestedChangeId && (!existingDraft || !existingCreationLog)) throw new Error('Property draft not found or unavailable.');
 
     const normalizedExistingData = existingDraft
@@ -126,7 +127,7 @@ export async function getCurrentListingCreateDraftAction(changeId?: string | nul
     const draft = requestedChangeId
       ? await prisma.listing.findFirst({ where: { id: requestedChangeId, status: 'pending' } })
       : null;
-    const creationLog = draft ? await getListingCreationDraft(draft.id, actorId) : null;
+    const creationLog = draft ? await getListingCreationDraft(draft.id) : null;
 
     if (!draft || !creationLog) {
       return { success: true };
@@ -165,14 +166,13 @@ export async function getStagedListingCreationAction(slug: string): Promise<{
       where: {
         ...identity,
         status: { in: ['drafting', 'pending'] },
-        changes: { some: { OR: [{ accountId: actorId }, { createdById: actorId }], status: { in: ['creation_draft', 'creation_pending', 'creating'] }, isApproved: null } },
       },
       select: { id: true },
     });
     if (!ownedListing) return { success: false, error: 'The listing draft was not found or is not available to this account.' };
     const listing = await getListingBySlug(slug.trim(), { includeInactive: true });
     if (!listing) return { success: false, error: 'The listing draft could not be loaded.' };
-    const creationDraft = await getListingCreationDraft(ownedListing.id, actorId);
+    const creationDraft = await getListingCreationDraft(ownedListing.id);
     const storedDetails = listing.details && typeof listing.details === 'object' && !Array.isArray(listing.details)
       ? listing.details as Record<string, unknown>
       : {};
@@ -214,13 +214,12 @@ export async function dropStagedListingCreationAction(slug: string): Promise<{ s
       where: {
         ...identity,
         status: { in: ['drafting', 'pending'] },
-        changes: { some: { OR: [{ accountId: actorId }, { createdById: actorId }], status: { in: ['creation_draft', 'creation_pending', 'creating'] }, isApproved: null } },
       },
       select: { id: true, status: true },
     });
     if (!ownedListing) return { success: false, error: 'The listing draft was not found or is not available to this account.' };
     if (ownedListing.status === 'drafting') {
-      await requirePermission(PERMISSIONS.estate.listing.drop);
+      await requirePermission(PERMISSIONS.estate.listings.drop);
       await prisma.listing.update({ where: { id: ownedListing.id }, data: { status: 'deleted' } });
     } else {
       await deleteListingService({ slug: slug.trim() }, { actorAccountId: actorId });
@@ -246,12 +245,20 @@ export async function saveListingChangeDraftAction(input: {
   isApproved?: boolean | null;
 }): Promise<{ success: boolean; changeId?: string; error?: string }> {
   try {
-    await requirePermission(PERMISSIONS.estate.listing.update);
-    if ('owners' in input.data || 'listingAgentAccountId' in input.data || 'listingAgent' in input.data) {
-      const canTransferOwnership = await hasPermission(PERMISSIONS.estate.listing.transfer);
-      if (!canTransferOwnership) {
-        return { success: false, error: 'You do not have permission to edit listing ownership details.' };
-      }
+    const hasAny = (...keys: string[]) => keys.some((key) => Object.prototype.hasOwnProperty.call(input.data, key));
+    if (hasAny('owners', 'owner')) await requirePermission(PERMISSIONS.estate.listings.editOwner);
+    if (hasAny('representatives', 'representative', 'listingAgentAccountId', 'listingAgent', 'listingOwner', 'listingParty')) {
+      await requirePermission(PERMISSIONS.estate.listings.editRepresentatives);
+    }
+    if (hasAny('agency', 'postingAgencyId', 'listingAgentAccountId', 'workingProfileId', 'createdForId', 'transferToId')) {
+      await requirePermission(PERMISSIONS.estate.listings.transfer);
+    }
+    const nonOwnershipData = Object.keys(input.data).some((key) => ![
+      'owners', 'owner', 'representatives', 'representative', 'listingAgentAccountId', 'listingAgent', 'listingOwner', 'listingParty',
+      'agency', 'postingAgencyId', 'workingProfileId', 'createdForId', 'transferToId',
+    ].includes(key));
+    if (nonOwnershipData || !Object.keys(input.data).length) {
+      await requirePermission(PERMISSIONS.estate.listings.edit);
     }
     const actorId = await requireIdentity();
     const existingDraft = await prisma.listingChange.findFirst({
@@ -267,7 +274,7 @@ export async function saveListingChangeDraftAction(input: {
     const normalizedInputData = normalizeListingChangeData(input.data);
     const listing = await prisma.listing.findUnique({ where: { id: input.propertyId }, select: { isApproved: true } });
     if (listing?.isApproved) {
-      for (const field of ['purpose', 'category', 'type', 'types', 'basics']) {
+      for (const field of ['purpose', 'category', 'type', 'types', 'basics', 'owners', 'owner', 'representatives', 'representative', 'listingAgentAccountId', 'listingAgent', 'listingOwner', 'listingParty', 'agency', 'postingAgencyId', 'workingProfileId', 'createdForId', 'transferToId']) {
         delete normalizedInputData[field];
         delete normalizedExistingData[field];
       }
@@ -324,20 +331,16 @@ export async function saveListingChangeDraftAction(input: {
  */
 export async function getListingEditCapabilitiesAction(): Promise<{
   success: boolean;
-  canEditOwnership: boolean;
+  canEditListing: boolean;
+  canEditOwners: boolean;
+  canEditRepresentatives: boolean;
 }> {
-  try {
-    await requirePermission(PERMISSIONS.estate.listing.update);
-    return {
-      success: true,
-      canEditOwnership: await hasPermission(PERMISSIONS.estate.listing.transfer),
-    };
-  } catch (error) {
-    return {
-      success: false,
-      canEditOwnership: false,
-    };
-  }
+  const [canEditListing, canEditOwners, canEditRepresentatives] = await Promise.all([
+    hasPermission(PERMISSIONS.estate.listings.edit),
+    hasPermission(PERMISSIONS.estate.listings.editOwner),
+    hasPermission(PERMISSIONS.estate.listings.editRepresentatives),
+  ]);
+  return { success: canEditListing || canEditOwners || canEditRepresentatives, canEditListing, canEditOwners, canEditRepresentatives };
 }
 
 
@@ -355,13 +358,8 @@ export async function getListingAgentOptionsAction(input: {
   agents: Array<{ id: string; name: string; imageUrl: string | null; agencyId: string | null; agencyName: string | null }>;
 }> {
   try {
-    await requirePermission(PERMISSIONS.estate.listing.update);
+    await requirePermission(PERMISSIONS.estate.listings.editRepresentatives);
     const actorId = await requireIdentity();
-    const canEditOwnership = await hasPermission(PERMISSIONS.estate.listing.transfer);
-
-    if (!canEditOwnership) {
-      return { success: true, agents: [] };
-    }
 
     const accounts = await getAccounts();
     const accountById = new Map(accounts.map((account) => [account.id, account]));
@@ -479,9 +477,10 @@ export async function getListingChangeDraftAction(changeId: string): Promise<{
   try {
     const draft = await prisma.listingChange.findUnique({ where: { id: changeId } });
     if (!draft) return { success: false, error: 'Draft not found.' };
-    await requirePermission(
-      PERMISSIONS.estate.listing.update,
-    );
+    const data = normalizeListingChangeData((draft.data ?? {}) as Record<string, any>);
+    const requiredPermissions = getListingChangePermissions(data);
+    const allowed = await Promise.all(requiredPermissions.map((permission) => hasPermission(permission)));
+    if (!allowed.some(Boolean)) throw new Error('You do not have permission to access this listing change.');
 
     if (draft.isApproved !== null) {
       return {
@@ -495,7 +494,7 @@ export async function getListingChangeDraftAction(changeId: string): Promise<{
 
     return {
       success: true,
-      data: normalizeListingChangeData(draft.data as Record<string, any>),
+      data,
       status: draft.status,
       isApproved: draft.isApproved,
       propertyId: draft.propertyId,
@@ -532,8 +531,8 @@ export async function getListingChangeContextAction(propertyId: string): Promise
   error?: string;
 }> {
   try {
-    const canUpdate = await hasPermission(PERMISSIONS.estate.listing.update);
-    const canDelete = await hasPermission(PERMISSIONS.estate.listing.drop);
+    const canUpdate = await hasAnyListingEditPermission();
+    const canDelete = await hasPermission(PERMISSIONS.estate.listings.drop);
     if (!canUpdate && !canDelete) {
       throw new Error('You do not have permission to access property change context.');
     }
@@ -632,6 +631,7 @@ export async function cancelListingChangeDraftAction(changeId: string): Promise<
         id: true,
         propertyId: true,
         status: true,
+        data: true,
       },
     });
 
@@ -643,7 +643,7 @@ export async function cancelListingChangeDraftAction(changeId: string): Promise<
           status: { in: ['creation_draft', 'creation_pending', 'creating'] },
           isApproved: null,
         },
-        select: { id: true, propertyId: true, status: true },
+        select: { id: true, propertyId: true, status: true, data: true },
       });
     }
 
@@ -652,16 +652,19 @@ export async function cancelListingChangeDraftAction(changeId: string): Promise<
     }
 
     if (draft.status === 'deleting') {
-      await requirePermission(PERMISSIONS.estate.listing.drop);
+      await requirePermission(PERMISSIONS.estate.listings.drop);
     } else {
-      await requirePermission(PERMISSIONS.estate.listing.update);
+      const draftData = normalizeListingChangeData((draft.data ?? {}) as Record<string, any>);
+      const requiredPermissions = getListingChangePermissions(draftData);
+      const allowed = await Promise.all(requiredPermissions.map((permission) => hasPermission(permission)));
+      if (!allowed.some(Boolean)) throw new Error('You do not have permission to cancel this listing change.');
     }
 
     if ((draft.status === 'creation_draft' || draft.status === 'creation_pending' || draft.status === 'creating') && draft.propertyId) {
       const property = await getListingById(draft.propertyId, { includeInactive: true });
       if (!property) return { success: false, error: 'Property not found.' };
       if (property.status === 'drafting') {
-        await requirePermission(PERMISSIONS.estate.listing.drop);
+        await requirePermission(PERMISSIONS.estate.listings.drop);
         await prisma.listing.update({ where: { id: property.id }, data: { status: 'deleted' } });
       } else {
         await deleteListingService({ slug: `${property.slug}--${property.id}` }, { actorAccountId: accountId });
@@ -742,6 +745,7 @@ export async function createListingAction(
   workingProfileId?: string | null,
 ): Promise<{ success: boolean; error?: string | null; propertyId?: string | null; changeId?: string | null }> {
   try {
+    await requirePermission(PERMISSIONS.estate.listings.create);
     const actorId = await requireIdentity();
     const draft = changeId?.trim()
       ? await editUncreatedListingDraftRequest({
@@ -819,7 +823,14 @@ export async function updateListingAction(
   data: UpdateListingFormValues
 ): Promise<{ success: boolean; error?: string | null; }> {
   try {
-    await requirePermission(PERMISSIONS.estate.listing.update);
+    const rawData = data as Record<string, unknown>;
+    const requiredPermissions = getListingChangePermissions({
+      ...rawData,
+      representatives: rawData.listingAgentAccountId !== undefined || rawData.listingOwner !== undefined || rawData.agency !== undefined
+        ? rawData.representatives ?? []
+        : undefined,
+    });
+    for (const permission of requiredPermissions) await requirePermission(permission);
     await requireIdentity();
     const validatedData = UpdateListingSchema.parse(data);
 
@@ -876,6 +887,38 @@ export async function updateListingAction(
     }
     return { success: false, error: "An unexpected server error occurred." };
   }
+}
+
+// Map listing form fields to the permission required for their edits.
+function getListingChangePermissions(data: Record<string, unknown>) {
+  const keys = Object.keys(data);
+  const permissions = new Set<string>();
+  if (keys.some((key) => ['owners', 'owner'].includes(key))) permissions.add(PERMISSIONS.estate.listings.editOwner);
+  if (keys.some((key) => ['representatives', 'representative', 'listingAgentAccountId', 'listingAgent', 'listingOwner', 'listingParty'].includes(key))) {
+    permissions.add(PERMISSIONS.estate.listings.editRepresentatives);
+  }
+  if (keys.some((key) => ['agency', 'postingAgencyId', 'workingProfileId', 'createdForId', 'transferToId'].includes(key))) {
+    permissions.add(PERMISSIONS.estate.listings.transfer);
+  }
+  if (keys.some((key) => ![
+    'owners', 'owner', 'representatives', 'representative', 'listingAgentAccountId', 'listingAgent', 'listingOwner', 'listingParty',
+    'agency', 'postingAgencyId', 'workingProfileId', 'createdForId', 'transferToId',
+  ].includes(key)) || keys.length === 0) {
+    permissions.add(PERMISSIONS.estate.listings.edit);
+  }
+  return Array.from(permissions);
+}
+
+// Check whether the current account can edit at least one listing section.
+async function hasAnyListingEditPermission() {
+  const permissions = [
+    PERMISSIONS.estate.listings.edit,
+    PERMISSIONS.estate.listings.editOwner,
+    PERMISSIONS.estate.listings.editRepresentatives,
+    PERMISSIONS.estate.listings.transfer,
+  ];
+  const allowed = await Promise.all(permissions.map((permission) => hasPermission(permission)));
+  return allowed.some(Boolean);
 }
 
 

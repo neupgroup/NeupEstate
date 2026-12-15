@@ -59,6 +59,7 @@ export async function savePublishing(context: CanvasContext, input: unknown) {
 
 // Store validated publishing settings on the caller's pending listing change.
 export async function requestPublishingUpdate(context: CanvasContext, input: unknown) {
+  await requirePermission(PERMISSIONS.estate.listings.edit);
   const values = getPublishingValues(sectionData(input, 'publishing'));
   if (!Object.keys(values).length) {
     throw Object.assign(new Error('Provide at least one publishing setting.'), { code: 'invalid_publishing', status: 400 });
@@ -82,7 +83,7 @@ export async function requestPublishingUpdate(context: CanvasContext, input: unk
 
 // Approve and apply publishing settings stored on a pending change.
 export async function approvePublishingUpdate(changeId: string) {
-  await requirePermission(PERMISSIONS.estate.listing.approvalUpdate);
+  await requirePermission(PERMISSIONS.estate.listings.approvalUpdate);
   const reviewerId = await requireIdentity();
   const change = await prisma.listingChange.findFirst({
     where: { id: changeId, isApproved: null },
@@ -116,7 +117,7 @@ export async function approvePublishingUpdate(changeId: string) {
 
 // Reject publishing settings without changing the listing.
 export async function rejectPublishingUpdate(changeId: string) {
-  await requirePermission(PERMISSIONS.estate.listing.approvalUpdate);
+  await requirePermission(PERMISSIONS.estate.listings.approvalUpdate);
   const reviewerId = await requireIdentity();
   const change = await prisma.listingChange.findFirst({
     where: { id: changeId, isApproved: null },

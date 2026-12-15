@@ -35,11 +35,8 @@ the required permissions.
 */
 export default async function TransferListingPage({ params }: PageProps) {
   await requireAuth();
-  const [canUpdate, canTransfer] = await Promise.all([
-    hasPermission(PERMISSIONS.estate.listing.update),
-    hasPermission(PERMISSIONS.estate.listing.transfer),
-  ]);
-  if (!canUpdate || !canTransfer) notFound();
+  const canTransfer = await hasPermission(PERMISSIONS.estate.listings.transfer);
+  if (!canTransfer) notFound();
 
   const { id } = await params;
   const property = await getListingById(id, { includeInactive: true });
