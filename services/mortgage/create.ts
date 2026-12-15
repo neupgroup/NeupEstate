@@ -5,17 +5,21 @@ import type { CreateMortgageRequestFormValues } from '@/types';
 
 export async function createMortgageRequest(data: CreateMortgageRequestFormValues): Promise<string> {
   try {
-    const request = await prisma.mortgageRequest.create({
+    const request = await prisma.inquiry.create({
       data: {
-        name: data.name,
-        email: data.email,
-        phone: data.phone,
-        address: data.address,
-        age: data.age,
-        income: data.income,
-        moreDetails: data.moreDetails,
-        contactMethods: data.contactMethods,
+        type: 'mortgage_request',
         status: 'new',
+        ownedBy: data.submittedBy ?? null,
+        details: {
+          name: data.name,
+          email: data.email,
+          phone: data.phone,
+          question: data.moreDetails ?? null,
+          address: data.address,
+          age: data.age,
+          income: data.income,
+          contactMethods: data.contactMethods,
+        },
       },
       select: { id: true },
     });

@@ -2,44 +2,30 @@
 'use server';
 
 import { prisma } from '@neup/core/database/prisma';
-import type { SalesRequest, CreateSalesRequestFormValues } from '@/types';
+import type { CreateSalesRequestFormValues } from '@/types';
 
 
 export async function createSalesRequest(data: CreateSalesRequestFormValues): Promise<string> {
 
     try {
-        const request = await prisma.salesRequest.create({
+        const request = await prisma.inquiry.create({
             data: {
-                name: data.name,
-                email: data.email,
-                phone: data.phone,
-                propertyLocation: data.propertyLocation,
-                propertyType: data.propertyType,
-                remarks: data.remarks,
+                type: 'sales_request',
                 status: 'new',
+                ownedBy: data.submittedBy ?? null,
+                details: {
+                    name: data.name,
+                    email: data.email,
+                    phone: data.phone,
+                    question: data.remarks ?? null,
+                    propertyLocation: data.propertyLocation,
+                    propertyType: data.propertyType,
+                },
             },
+            select: { id: true },
         });
         return request.id;
     } catch (error) {
         throw new Error('Failed to submit sales request.');
-    }
-}
-
-export async function getSalesRequests({ limit = 20, offset = 0 }: { limit?: number; offset?: number } = {}): Promise<SalesRequest[]> {
-
-    try {
-        const requests = await prisma.salesRequest.findMany({
-            orderBy: { createdAt: 'desc' },
-            take: limit,
-            skip: offset,
-        });
-        return requests.map(r => ({
-            ...r,
-            remarks: r.remarks ?? undefined,
-            status: r.status as SalesRequest['status'],
-            createdAt: r.createdAt.toISOString(),
-        }));
-    } catch (error) {
-        return [];
     }
 }

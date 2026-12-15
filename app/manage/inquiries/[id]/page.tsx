@@ -6,6 +6,17 @@ import { RelativeTime } from '@/components/manage/relative-time';
 import { Badge } from '@neup/components/ui/badge';
 import { Link } from '@neup/components/ui/link';
 
+const inquiryTypeLabels: Record<string, string> = {
+    property: 'Property inquiry', bridge: 'Property inquiry', property_request: 'Property request',
+    sales_request: 'Sales request', visit_request: 'Visit request', mortgage_request: 'Mortgage request',
+};
+
+function formatDetailValue(value: unknown): string {
+    if (Array.isArray(value)) return value.map(String).join(', ');
+    if (typeof value === 'boolean') return value ? 'Yes' : 'No';
+    return String(value);
+}
+
 // Shows the full message and contact details for one listing inquiry.
 export default async function InquiryDetailPage({ params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;
@@ -28,11 +39,14 @@ export default async function InquiryDetailPage({ params }: { params: Promise<{ 
                         <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                             <Clock3 className="h-4 w-4" />
                             <span>Received <RelativeTime timestamp={inquiry.createdAt} /></span>
+                            <Badge variant="outline">{inquiryTypeLabels[inquiry.type] ?? inquiry.type.replaceAll('_', ' ')}</Badge>
                             <Badge variant={inquiry.status === 'new' ? 'default' : 'secondary'}>{inquiry.status}</Badge>
                         </div>
                     </div>
                 </div>
-                <InquiryStatusUpdater inquiryId={inquiry.id} currentStatus={inquiry.status} />
+                {['new', 'replied', 'closed'].includes(inquiry.status) && (
+                    <InquiryStatusUpdater inquiryId={inquiry.id} currentStatus={inquiry.status as 'new' | 'replied' | 'closed'} />
+                )}
             </header>
 
             <section className="space-y-3" aria-labelledby="inquiry-message">
@@ -61,8 +75,18 @@ export default async function InquiryDetailPage({ params }: { params: Promise<{ 
                     <h2 id="inquiry-listing" className="text-lg font-semibold">Related listing</h2>
                     <div className="flex items-center gap-3 rounded-2xl bg-card p-5 text-card-foreground sm:p-6">
                         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"><Building2 className="h-5 w-5" /></span>
-                        <Link href={`/manage/listings/${inquiry.propertyId}/edit`} className="min-w-0 break-words font-medium hover:text-primary hover:underline">{inquiry.propertyTitle}</Link>
+                        {inquiry.propertyId ? <Link href={`/manage/listings/${inquiry.propertyId}/edit`} className="min-w-0 break-words font-medium hover:text-primary hover:underline">{inquiry.propertyTitle}</Link> : <span className="min-w-0 break-words font-medium">{inquiry.propertyTitle}</span>}
                     </div>
+                </section>
+            )}
+            {Object.entries(inquiry.details).filter(([key, value]) => value !== null && value !== undefined && !['propertyId', 'propertyTitle', 'agentName', 'name', 'email', 'phone', 'question'].includes(key)).length > 0 && (
+                <section className="space-y-3" aria-labelledby="request-details">
+                    <h2 id="request-details" className="text-lg font-semibold">Request details</h2>
+                    <dl className="grid gap-4 rounded-2xl bg-card p-5 text-sm sm:grid-cols-2 sm:p-6">
+                        {Object.entries(inquiry.details)
+                            .filter(([key, value]) => value !== null && value !== undefined && !['propertyId', 'propertyTitle', 'agentName', 'name', 'email', 'phone', 'question'].includes(key))
+                            .map(([key, value]) => <div key={key} className="min-w-0"><dt className="mb-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">{key.replaceAll(/([A-Z])/g, ' $1').replaceAll('_', ' ')}</dt><dd className="break-words">{formatDetailValue(value)}</dd></div>)}
+                    </dl>
                 </section>
             )}
         </div>

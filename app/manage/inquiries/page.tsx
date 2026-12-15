@@ -4,6 +4,16 @@ import { CardGroup, CardGroupItem } from '@/components/ui/card-group';
 import { AlertCircle, UserRound } from 'lucide-react';
 import { Link } from '@neup/components/ui/link';
 import { RelativeTime } from '@/components/manage/relative-time';
+import { Badge } from '@neup/components/ui/badge';
+
+const inquiryTypeLabels: Record<string, string> = {
+    property: 'Property inquiry',
+    bridge: 'Property inquiry',
+    property_request: 'Property request',
+    sales_request: 'Sales request',
+    visit_request: 'Visit request',
+    mortgage_request: 'Mortgage request',
+};
 
 // Renders inquiry details in grouped cards that adapt to narrow screens.
 export default async function InquiriesPage() {
@@ -12,7 +22,7 @@ export default async function InquiriesPage() {
     return (
         <div className="space-y-6">
             <div>
-                <h1 className="text-2xl font-semibold tracking-tight">Listing Inquiries</h1>
+                <h1 className="text-2xl font-semibold tracking-tight">Inquiries and requests</h1>
                 <p className="mt-1 text-sm text-muted-foreground">
                     {inquiries.length} {inquiries.length === 1 ? 'inquiry' : 'inquiries'} received. Newest first.
                 </p>
@@ -32,13 +42,12 @@ export default async function InquiriesPage() {
                                     <div className="min-w-0 flex-1 space-y-1">
                                         <p className="line-clamp-2 text-sm leading-snug">
                                             <span className="font-medium">{inquiry.name}</span>
-                                            <span className="text-muted-foreground">{' wrote '}</span>
-                                            <span>{inquiry.question}</span>
+                                            <span className="text-muted-foreground">{' · '}</span>
+                                            <span>{inquiry.question || inquiry.propertyTitle || inquiryTypeLabels[inquiry.type] || 'Request submitted'}</span>
                                         </p>
                                         <p className="truncate text-sm leading-snug text-muted-foreground">
-                                            <span>on </span>
-                                            <span>{inquiry.propertyTitle || 'an inquiry'}</span>
-                                            <span>, </span>
+                                            <Badge variant="secondary" className="mr-2">{inquiryTypeLabels[inquiry.type] ?? inquiry.type.replaceAll('_', ' ')}</Badge>
+                                            {inquiry.propertyTitle ? <span>{inquiry.propertyTitle}{', '}</span> : null}
                                             <RelativeTime timestamp={inquiry.createdAt} />
                                         </p>
                                     </div>
@@ -51,7 +60,7 @@ export default async function InquiriesPage() {
                 <Alert>
                     <AlertCircle className="h-4 w-4" />
                     <AlertTitle>No Inquiries Found</AlertTitle>
-                    <AlertDescription>No users have submitted questions about listings yet.</AlertDescription>
+                    <AlertDescription>No inquiries or requests have been submitted yet.</AlertDescription>
                 </Alert>
             )}
         </div>

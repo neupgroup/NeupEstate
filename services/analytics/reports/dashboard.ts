@@ -303,10 +303,6 @@ async function buildNativeScopeSummary(
   const totals = makeEmptyTotals();
   const accountFilter = buildAccountFilter(context);
   const propertyFilter = buildListingFilter(context);
-  const visitOrFilters = [
-    propertyFilter ? { propertyId: propertyFilter } : null,
-    accountFilter ? { agentId: accountFilter } : null,
-  ].filter((filter): filter is NonNullable<typeof filter> => Boolean(filter));
   const [activities, propertyViews, savedListings, clientLinks, leads, inquiries, visits, listings] = await Promise.all([
     getActivities(context, from, to),
     prisma.listingsView.findMany({
@@ -343,9 +339,9 @@ async function buildNativeScopeSummary(
       },
       select: { createdAt: true },
     }),
-    prisma.visitRequest.findMany({
+    prisma.inquiry.findMany({
       where: {
-        ...(visitOrFilters.length ? { OR: visitOrFilters } : {}),
+        type: 'visit_request',
         createdAt: { gte: from, lt: to },
       },
       select: { createdAt: true },

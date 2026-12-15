@@ -25,7 +25,7 @@ export async function createListingRequestAction(data: CreateListingRequestFormV
     const actorId = await requireIdentity();
     const validatedData = CreateListingRequestSchema.parse({ ...data, submittedBy: actorId });
     await createListingRequest(validatedData);
-    revalidatePath('/manage/requests');
+    revalidatePath('/manage/inquiries');
     return { success: true };
   } catch (error: any) {
     if (error instanceof z.ZodError) return { success: false, error: error.message };
@@ -38,7 +38,7 @@ export async function createSalesRequestAction(data: CreateSalesRequestFormValue
     const actorId = await requireIdentity();
     const validatedData = CreateSalesRequestSchema.parse({ ...data, submittedBy: actorId });
     await createSalesRequest(validatedData);
-    revalidatePath('/manage/sales-requests');
+    revalidatePath('/manage/inquiries');
     return { success: true };
   } catch (error: any) {
     if (error instanceof z.ZodError) return { success: false, error: error.message };
@@ -52,7 +52,7 @@ export async function createMortgageRequestAction(data: CreateMortgageRequestFor
     const actorId = await requireIdentity();
     const validatedData = CreateMortgageRequestSchema.parse({ ...data, submittedBy: actorId });
     await createMortgageRequest(validatedData);
-    revalidatePath('/manage/mortgage-requests');
+    revalidatePath('/manage/inquiries');
     return { success: true };
   } catch (error: any) {
     if (error instanceof z.ZodError) return { success: false, error: error.message };

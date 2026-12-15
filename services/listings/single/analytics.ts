@@ -67,8 +67,8 @@ export async function getListingAnalytics(
   const [views, saves, inquiries, visitRequests, shares] = await Promise.all([
     prisma.listingsView.count({ where: { propertyId: listing.id, viewedAt: { gte: range.from, lt: range.toExclusive } } }),
     prisma.listingsSaved.count({ where: { propertyId: listing.id, savedAt: { gte: range.from, lt: range.toExclusive } } }),
-    prisma.inquiry.count({ where: { propertyId: listing.id, createdAt: { gte: range.from, lt: range.toExclusive } } }),
-    prisma.visitRequest.count({ where: { propertyId: listing.id, createdAt: { gte: range.from, lt: range.toExclusive } } }),
+    prisma.inquiry.count({ where: { type: 'property', propertyId: listing.id, createdAt: { gte: range.from, lt: range.toExclusive } } }),
+    prisma.inquiry.count({ where: { type: 'visit_request', propertyId: listing.id, createdAt: { gte: range.from, lt: range.toExclusive } } }),
     prisma.activity.count({ where: { title: 'property.share', details: { path: ['propertyId'], equals: listing.id }, activityOn: { gte: range.from, lt: range.toExclusive } } }),
   ]);
 

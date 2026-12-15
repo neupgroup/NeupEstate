@@ -17,15 +17,18 @@ export type CreateInquiryFormValues = z.infer<typeof CreateInquirySchema>;
 
 export interface Inquiry {
   id: string;
-  propertyId: string;
-  propertyTitle: string; // denormalized for easy display
-  agentName?: string; // denormalized
+  type: 'property' | 'bridge' | 'property_request' | 'sales_request' | 'visit_request' | 'mortgage_request' | string;
+  propertyId?: string;
+  propertyTitle?: string;
+  agentName?: string;
   name: string;
   email: string;
   phone?: string;
   question: string;
+  details: Record<string, unknown>;
+  ownedBy?: string;
   submittedBy?: string; // Verified accountId
   createdAt: string; // ISO string
-  status: InquiryStatus;
+  status: string;
 }
 

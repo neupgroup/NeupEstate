@@ -1,6 +1,5 @@
 import type { ComponentType } from "react";
 import {
-  Banknote,
   BarChart2,
   Bell,
   Bookmark,
@@ -9,10 +8,8 @@ import {
   Eye,
   FileBarChart,
   FileQuestion,
-  FileSearch,
   Flame,
   Home,
-  Landmark,
   LayoutDashboard,
   LifeBuoy,
   Lightbulb,
@@ -66,10 +63,6 @@ export const manageNav: ManageNavItem[] = [
   { type: "heading", label: "CRM" },
   { type: "link", href: "/manage/inquiries", label: "Inquiries", icon: FileQuestion },
   { type: "link", href: "/manage/saved", label: "Saved Properties", icon: Bookmark },
-  { type: "link", href: "/manage/requests", label: "Property Requests", icon: FileSearch },
-  { type: "link", href: "/manage/sales-requests", label: "Sales Request", icon: Landmark },
-  { type: "link", href: "/manage/visit-requests", label: "Visit Request", icon: CalendarCheck },
-  { type: "link", href: "/manage/mortgage-requests", label: "Mortgage Request", icon: Banknote },
   { type: "link", href: "https://neupgroup.com/sites/contact", label: "Contact", icon: Contact, external: true },
   { type: "heading", label: "About" },
   { type: "link", href: "/manage/reviews", label: "Reviews", icon: Star },

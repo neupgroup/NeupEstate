@@ -45,17 +45,34 @@ export function registerVisitRequestTools(server: McpToolServer, actorAccountId:
   }, async ({ limit, offset }) => {
     try {
       await requirePermission(PERMISSIONS.estate.listings.view);
-      const where = { agentId: actorAccountId };
+      const where = {
+        type: 'visit_request',
+        details: { path: ['agentId'], equals: actorAccountId },
+      };
       const [requests, total] = await Promise.all([
-        prisma.visitRequest.findMany({ where, orderBy: { createdAt: 'desc' }, skip: offset, take: limit }),
-        prisma.visitRequest.count({ where }),
+        prisma.inquiry.findMany({ where, orderBy: { createdAt: 'desc' }, skip: offset, take: limit }),
+        prisma.inquiry.count({ where }),
       ]);
-      const data = requests.map(({ preferredDate, preferredTime, createdAt, ...request }) => ({
-        ...request,
-        preferred_date: preferredDate,
-        preferred_time: preferredTime ?? undefined,
-        createdAt: createdAt.toISOString(),
-      }));
+      const data = requests.map((request) => {
+        const details = request.details && typeof request.details === 'object' && !Array.isArray(request.details)
+          ? request.details as Record<string, unknown>
+          : {};
+        return {
+          id: request.id,
+          type: request.type,
+          status: request.status,
+          propertyId: request.propertyId,
+          name: String(details.name ?? 'Unknown'),
+          email: String(details.email ?? ''),
+          phone: typeof details.phone === 'string' ? details.phone : undefined,
+          propertyTitle: typeof details.propertyTitle === 'string' ? details.propertyTitle : undefined,
+          agentId: typeof details.agentId === 'string' ? details.agentId : undefined,
+          agentName: typeof details.agentName === 'string' ? details.agentName : undefined,
+          preferred_date: typeof details.preferredDate === 'string' ? details.preferredDate : undefined,
+          preferred_time: typeof details.preferredTime === 'string' ? details.preferredTime : undefined,
+          createdAt: request.createdAt.toISOString(),
+        };
+      });
       return mcpSuccess({ data, pagination: { limit, offset, total, hasMore: offset + data.length < total } }, format);
     } catch (error) { return mcpError(error, 'Failed to list visit requests.'); }
   });

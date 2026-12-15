@@ -141,36 +141,41 @@ async function getAgencyReportData(agencyAccountId: string) {
   ] = propertyIds.length
     ? await Promise.all([
         prisma.inquiry.findMany({
-          where: { propertyId: { in: propertyIds } },
+          where: { type: 'property', propertyId: { in: propertyIds } },
           select: {
             id: true,
             propertyId: true,
-            propertyTitle: true,
-            name: true,
+            details: true,
             status: true,
             createdAt: true,
           },
           orderBy: { createdAt: 'desc' },
         }),
-        prisma.visitRequest.findMany({
+        prisma.inquiry.findMany({
           where: {
+            type: 'visit_request',
             OR: [
               { propertyId: { in: propertyIds } },
-              { agentId: { in: memberIds } },
+              ...memberIds.map((agentId) => ({ details: { path: ['agentId'], equals: agentId } })),
             ],
           },
-          select: {
-            id: true,
-            propertyId: true,
-            propertyTitle: true,
-            agentId: true,
-            agentName: true,
-            name: true,
-            status: true,
-            createdAt: true,
-          },
+          select: { id: true, propertyId: true, details: true, status: true, createdAt: true },
           orderBy: { createdAt: 'desc' },
-        }),
+        }).then((rows) => rows.map((request) => {
+          const details = request.details && typeof request.details === 'object' && !Array.isArray(request.details)
+            ? request.details as Record<string, unknown>
+            : {};
+          return {
+            id: request.id,
+            propertyId: request.propertyId ?? String(details.propertyId ?? ''),
+            propertyTitle: String(details.propertyTitle ?? 'Visit request'),
+            agentId: String(details.agentId ?? ''),
+            agentName: String(details.agentName ?? ''),
+            name: String(details.name ?? 'Unknown'),
+            status: request.status,
+            createdAt: request.createdAt,
+          };
+        })),
         prisma.listingsView.count({
           where: { propertyId: { in: propertyIds } },
         }),
@@ -246,6 +251,7 @@ async function getAgencyReportData(agencyAccountId: string) {
   }
 
   for (const inquiry of inquiries) {
+    if (!inquiry.propertyId) continue;
     const property = propertyById.get(inquiry.propertyId);
     const listingOwnerId = property?.representatives[0]?.representativeId;
     if (!listingOwnerId) continue;
@@ -280,21 +286,26 @@ async function getAgencyReportData(agencyAccountId: string) {
       createdAt: property.createdAt,
       href: `/manage/listings/${property.id}`,
     })),
-    ...inquiries.slice(0, 4).map((inquiry) => ({
-      id: `inquiry-${inquiry.id}`,
-      kind: 'inquiry' as const,
-      title: inquiry.propertyTitle,
-      meta: `${inquiry.name} submitted an inquiry`,
-      createdAt: inquiry.createdAt,
-      href: '/manage/inquiries',
-    })),
+    ...inquiries.slice(0, 4).map((inquiry) => {
+      const details = inquiry.details && typeof inquiry.details === 'object' && !Array.isArray(inquiry.details)
+        ? inquiry.details as Record<string, unknown>
+        : {};
+      return {
+        id: `inquiry-${inquiry.id}`,
+        kind: 'inquiry' as const,
+        title: String(details.propertyTitle ?? 'Property inquiry'),
+        meta: `${String(details.name ?? 'Someone')} submitted an inquiry`,
+        createdAt: inquiry.createdAt,
+        href: '/manage/inquiries',
+      };
+    }),
     ...visits.slice(0, 4).map((visit) => ({
       id: `visit-${visit.id}`,
       kind: 'visit' as const,
       title: visit.propertyTitle,
       meta: `${visit.name} requested a visit with ${memberNameMap.get(visit.agentId) ?? visit.agentName}`,
       createdAt: visit.createdAt,
-      href: '/manage/visit-requests',
+      href: '/manage/inquiries',
     })),
   ]
     .sort((left, right) => right.createdAt.getTime() - left.createdAt.getTime())

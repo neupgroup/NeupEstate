@@ -2,10 +2,9 @@
 'use server';
 
 import { prisma } from '@neup/core/database/prisma';
-import type { VisitRequest, CreateVisitRequestFormValues } from '@/types';
+import type { CreateVisitRequestFormValues } from '@/types';
 import { getListingBySlug } from '../../get';
 import { getAgentById } from '@/services/agents/agent/service';
-import { getListingSlugId } from '@/services/listings/slug';
 
 
 export async function createVisitRequest(data: CreateVisitRequestFormValues): Promise<string> {
@@ -23,47 +22,28 @@ export async function createVisitRequest(data: CreateVisitRequestFormValues): Pr
             throw new Error(`Agent with ID ${(property as any).listingAgent} not found.`);
         }
 
-        const request = await prisma.visitRequest.create({
+        const request = await prisma.inquiry.create({
             data: {
-                propertyId: property.id,
-                propertyTitle: property.title,
-                agentId: agent.id,
-                agentName: agent.name,
-                name: data.name,
-                email: data.email,
-                phone: data.phone,
-                preferredDate: data.preferred_date,
-                preferredTime: data.preferred_time,
+                type: 'visit_request',
                 status: 'new',
+                ownedBy: data.submittedBy ?? null,
+                propertyId: property.id,
+                details: {
+                    propertyId: property.id,
+                    propertyTitle: property.title,
+                    agentId: agent.id,
+                    agentName: agent.name,
+                    name: data.name,
+                    email: data.email,
+                    phone: data.phone ?? null,
+                    question: null,
+                    preferredDate: data.preferred_date,
+                    preferredTime: data.preferred_time ?? null,
+                },
             },
         });
         return request.id;
     } catch (error) {
         throw new Error('Failed to submit visit request.');
-    }
-}
-
-export async function getVisitRequests({ limit = 20, offset = 0 }: { limit?: number; offset?: number } = {}): Promise<VisitRequest[]> {
-
-    try {
-        const requests = await prisma.visitRequest.findMany({
-            orderBy: { createdAt: 'desc' },
-            take: limit,
-            skip: offset,
-        });
-        const listingIds = [...new Set(requests.map((request) => request.propertyId))];
-        const listings = listingIds.length ? await prisma.listing.findMany({ where: { id: { in: listingIds } }, select: { id: true, slug: true } }) : [];
-        const slugById = new Map(listings.map((listing) => [listing.id, getListingSlugId(listing)]));
-        return requests.map(({ propertyId, preferredDate, preferredTime, createdAt, ...request }) => ({
-            ...request,
-            ...(slugById.has(propertyId) ? { slug: slugById.get(propertyId) } : {}),
-            phone: request.phone ?? undefined,
-            preferred_date: preferredDate,
-            preferred_time: preferredTime ?? undefined,
-            status: request.status as VisitRequest['status'],
-            createdAt: createdAt.toISOString(),
-        }));
-    } catch (error) {
-        return [];
     }
 }

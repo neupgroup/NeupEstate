@@ -10,19 +10,24 @@ export async function listInquiriesForAccount(accountId: string) {
   if (listingIds.length === 0) return [];
 
   const inquiries = await prisma.inquiry.findMany({
-    where: { propertyId: { in: listingIds } },
+    where: { propertyId: { in: listingIds }, type: 'property' },
     orderBy: { createdAt: 'desc' },
     take: 100,
   });
-  return inquiries.map((inquiry) => ({
-    id: inquiry.id,
-    propertyId: inquiry.propertyId,
-    propertyTitle: inquiry.propertyTitle,
-    name: inquiry.name,
-    email: inquiry.email,
-    phone: inquiry.phone,
-    question: inquiry.question,
-    status: inquiry.status,
-    createdAt: inquiry.createdAt.toISOString(),
-  }));
+  return inquiries.map((inquiry) => {
+    const details = inquiry.details && typeof inquiry.details === 'object' && !Array.isArray(inquiry.details)
+      ? inquiry.details as Record<string, unknown>
+      : {};
+    return {
+      id: inquiry.id,
+      propertyId: inquiry.propertyId ?? String(details.propertyId ?? ''),
+      propertyTitle: String(details.propertyTitle ?? ''),
+      name: String(details.name ?? 'Unknown'),
+      email: String(details.email ?? ''),
+      phone: typeof details.phone === 'string' ? details.phone : undefined,
+      question: String(details.question ?? ''),
+      status: inquiry.status,
+      createdAt: inquiry.createdAt.toISOString(),
+    };
+  });
 }
