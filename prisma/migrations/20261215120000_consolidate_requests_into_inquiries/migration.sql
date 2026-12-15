@@ -18,9 +18,9 @@ DELETE FROM "requirements" WHERE "requestStatus" IS NOT NULL;
 INSERT INTO "inquiries" ("id","type","status","details","created_at")
 SELECT "id",'mortgage_request',"status",jsonb_strip_nulls(jsonb_build_object('name',"name",'email',"email",'phone',"phone",'question',"moreDetails",'address',"address",'age',"age",'income',"income",'contactMethods',"contactMethods")),"createdAt" FROM "mortgage_requests";
 INSERT INTO "inquiries" ("id","type","status","details","created_at")
-SELECT "id",'sales_request',"status",jsonb_strip_nulls(jsonb_build_object('name',"name",'email',"email",'phone',"phone",'question',"remarks",'propertyLocation',"propertyLocation",'propertyType',"propertyType')),"createdAt" FROM "sales_requests";
+SELECT "id",'sales_request',"status",jsonb_strip_nulls(jsonb_build_object('name',"name",'email',"email",'phone',"phone",'question',"remarks",'propertyLocation',"propertyLocation",'propertyType',"propertyType")),"createdAt" FROM "sales_requests";
 INSERT INTO "inquiries" ("id","type","status","property_id","details","created_at")
-SELECT "id",'visit_request',"status",NULLIF("propertyId",'')::uuid,jsonb_strip_nulls(jsonb_build_object('name',"name",'email',"email",'phone',"phone",'question',NULL,'propertyTitle',"propertyTitle",'agentId',"agentId",'agentName',"agentName",'preferredDate',"preferredDate",'preferredTime',"preferredTime')),"createdAt" FROM "visit_requests";
+SELECT "id",'visit_request',"status",NULLIF("propertyId",'')::uuid,jsonb_strip_nulls(jsonb_build_object('name',"name",'email',"email",'phone',"phone",'question',NULL,'propertyTitle',"propertyTitle",'agentId',"agentId",'agentName',"agentName",'preferredDate',"preferredDate",'preferredTime',"preferredTime")),"createdAt" FROM "visit_requests";
 DROP TABLE "mortgage_requests";
 DROP TABLE "sales_requests";
 DROP TABLE "visit_requests";
