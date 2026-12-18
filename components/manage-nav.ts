@@ -7,6 +7,7 @@ import {
   Contact,
   Eye,
   FileBarChart,
+  FileSearch,
   FileQuestion,
   Flame,
   Home,

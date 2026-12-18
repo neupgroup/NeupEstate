@@ -1,4 +1,3 @@
-'use server';
 import { prisma } from '@neup/core/database/prisma';
 import type { Inquiry } from '@/types';
 

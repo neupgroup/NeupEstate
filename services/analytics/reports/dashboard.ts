@@ -260,7 +260,7 @@ async function getListingIdsForAccounts(accountIds: string[], agencyId?: string)
 
   const listings = await prisma.listing.findMany({
     where: {
-      changes: { none: { isDeleted: true } },
+      status: { not: 'deleted' },
       OR: ownershipFilters,
     },
     select: { id: true },
@@ -348,7 +348,7 @@ async function buildNativeScopeSummary(
     }),
     prisma.listing.findMany({
       where: {
-        changes: { none: { isDeleted: true } },
+        status: { not: 'deleted' },
         id: propertyFilter,
         createdAt: { gte: from, lt: to },
       },
@@ -418,7 +418,7 @@ async function buildApiScopeSummary(
     scope === 'app.custom.via.api'
       ? prisma.listing.findMany({
           where: {
-            changes: { none: { isDeleted: true } },
+            status: { not: 'deleted' },
             id: propertyFilter,
             createdAt: { gte: from, lt: to },
           },
