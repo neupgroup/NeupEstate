@@ -7,7 +7,7 @@ import { getAccountProfileByNeupId } from '@/services/accounts/profile';
 import { getListingsByAccount } from '@/services/listings/list';
 import { getRequirementByUserId } from '@/services/requirements/get';
 import { getAgencyAgentAccountsByAgency } from '@/services/agencies/agent-maps/service';
-import { Building2, MessageSquare, Phone, UserRound, Users } from 'lucide-react';
+import { MessageSquare, Phone } from 'lucide-react';
 import { WhatsAppIcon } from '@/components/icons';
 import { DisplayCurrency } from '@/components/display-preferences';
 
@@ -44,40 +44,33 @@ export default async function PublicAccountProfilePage({
   ]);
   const listings = accountListings.filter((property) => property.status === 'active');
   const requirements = accountRequirements ?? [];
+  const profileDescription = profile.bio?.trim() || (isAgency
+    ? 'Explore this agency’s team and properties.'
+    : isAgent
+      ? 'Connect with this real estate agent and explore their available properties.'
+      : 'Explore properties represented by this Neup.Estate member.');
 
   return (
-    <main className="flex-1">
+    <main className="public-profile-sections flex-1">
       <section className="bg-background">
-        <div className="mx-auto grid w-full max-w-[1440px] gap-10 px-4 py-14 sm:px-6 md:px-8 lg:grid-cols-[1fr_1fr] lg:items-center lg:py-20">
-          <div className="max-w-2xl">
-            <div className="flex items-center gap-5">
+        <div className="mx-auto w-full max-w-[1440px] px-4 py-12 sm:px-6 md:px-8 lg:py-16">
+          <div className="max-w-4xl">
+            <div className="flex items-center gap-5 sm:gap-7">
               <SafeImage
                 src={profile.image || ''}
-                alt={`${profile.name} profile`}
+                alt={`${profile.name} logo`}
                 width={96}
                 height={96}
-                className="h-20 w-20 rounded-2xl border border-border bg-card object-cover shadow-sm sm:h-24 sm:w-24"
+                className="h-20 w-20 shrink-0 rounded-2xl border border-border bg-card object-contain p-2 shadow-sm sm:h-24 sm:w-24"
               />
-              <div>
-                <p className="mb-2 inline-flex items-center gap-2 rounded-full border border-primary/15 bg-primary/5 px-3 py-1.5 text-sm font-medium text-primary">
-                  {isAgency ? <Building2 className="h-4 w-4" /> : isAgent ? <Users className="h-4 w-4" /> : <UserRound className="h-4 w-4" />}
-                  {isAgency ? 'Real estate agency' : isAgent ? 'Real estate agent' : 'Neup.Estate member'}
+              <div className="min-w-0">
+                <h1 className="truncate text-3xl font-headline font-semibold tracking-tight sm:text-4xl">{profile.name}</h1>
+                <p className="mt-1 text-base text-muted-foreground">
+                  @{profile.neupid}<span className="mx-2" aria-hidden="true">·</span>{isAgency ? 'Agency' : isAgent ? 'Agent' : 'Developer'}
                 </p>
-                <p className="text-sm text-muted-foreground">@{profile.neupid}</p>
               </div>
             </div>
-            <h1 className="mt-7 text-4xl font-headline font-semibold tracking-tight sm:text-5xl">{profile.name}</h1>
-            {profile.bio ? (
-              <p className="mt-5 max-w-xl whitespace-pre-line text-lg leading-8 text-muted-foreground">{profile.bio}</p>
-            ) : (
-              <p className="mt-5 max-w-xl text-lg leading-8 text-muted-foreground">
-                {isAgent
-                  ? 'Connect with this real estate agent and explore their available properties.'
-                  : isAgency
-                    ? 'Explore this agency’s team and properties.'
-                    : 'Explore properties represented by this Neup.Estate member.'}
-              </p>
-            )}
+            <p className="mt-6 max-w-3xl whitespace-pre-line text-lg leading-8 text-muted-foreground">{profileDescription}</p>
             <div className="mt-8 flex flex-wrap items-center gap-4">
               {account.contact.email ? (
                 <a
@@ -143,26 +136,11 @@ export default async function PublicAccountProfilePage({
               )}
             </div>
           </div>
-          <div className="relative min-h-[300px] overflow-hidden rounded-3xl border border-primary/10 bg-muted shadow-lg sm:min-h-[410px]">
-            <SafeImage
-              src={profile.cover || ''}
-              alt={`Property cover for ${profile.name}`}
-              fill
-              priority
-              sizes="(min-width: 1024px) 50vw, 100vw"
-              className="object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent" />
-            <div className="absolute inset-x-0 bottom-0 p-6 text-white sm:p-8">
-              <p className="text-sm font-medium text-white/80">Neup.Estate public profile</p>
-              <p className="mt-2 text-2xl font-semibold sm:text-3xl">A profile for people and property.</p>
-            </div>
-          </div>
         </div>
       </section>
 
       {requirements.length > 0 && (
-        <section aria-labelledby="profile-requirements-heading" className="bg-card py-12 lg:py-16">
+        <section aria-labelledby="profile-requirements-heading" className="py-12 lg:py-16">
           <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 md:px-8">
             <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
               <div>
@@ -192,7 +170,7 @@ export default async function PublicAccountProfilePage({
       )}
 
       {isAgent && account.agencies.length > 0 && (
-        <section aria-labelledby="agency-membership-heading" className="border-y border-border/60 bg-card py-10">
+        <section aria-labelledby="agency-membership-heading" className="border-y border-border/60 py-10">
           <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 md:px-8">
             <h2 id="agency-membership-heading" className="text-2xl font-headline font-bold">Agency affiliation</h2>
             <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -217,7 +195,7 @@ export default async function PublicAccountProfilePage({
       )}
 
       {isAgency && agencyAgents.length > 0 && (
-        <section aria-labelledby="agency-agents-heading" className="border-y border-border/60 bg-card py-12 lg:py-16">
+        <section aria-labelledby="agency-agents-heading" className="border-y border-border/60 py-12 lg:py-16">
           <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 md:px-8">
             <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
               <div>
@@ -248,7 +226,7 @@ export default async function PublicAccountProfilePage({
       )}
 
       {listings.length > 0 && (
-        <section id="profile-properties" className="bg-muted/20 py-12 lg:py-16">
+        <section id="profile-properties" className="py-12 lg:py-16">
           <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6 md:px-8">
             <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
               <div>

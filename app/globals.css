@@ -455,6 +455,14 @@ body {
   background-color: var(--background-even);
 }
 
+.public-profile-sections > section:nth-of-type(odd) {
+  background-color: var(--background-odd);
+}
+
+.public-profile-sections > section:nth-of-type(even) {
+  background-color: var(--background-even);
+}
+
 /* Shared sidebar sizing and stacking beneath the header. */
 :root {
   --site-header-height: 4rem;
