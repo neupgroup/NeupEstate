@@ -26,7 +26,7 @@ export interface ListingDraftSummary {
   title: string;
   location?: string;
   category?: string;
-  status: 'creation_draft' | 'creation_pending' | 'changing' | 'deleting';
+  status: 'creating' | 'pending';
   modifiedOn: string;
 }
 
@@ -49,8 +49,8 @@ export interface AwaitingReviewItem {
  * Callers should provide the typed values described by the signature; transport-specific parsing and response handling remain outside this service.
  */
 export function normalizeListingChangeStatus(status: string | null | undefined): ListingDraftSummary['status'] | string {
-  if (status === 'creating') return 'creation_draft';
-  return status || 'creation_draft';
+  if (status === 'creating' || status === 'created') return status;
+  return status || 'creating';
 }
 
 export type BridgeListingField = string;

@@ -20,8 +20,8 @@ import { notFound } from "next/navigation";
 import { resolveListingCreateContext } from '@/services/listings/create/context';
 
 const PROPERTIES_PER_PAGE = 10;
-const CREATION_DRAFT_STATUSES = new Set(['creation_draft', 'creation_pending']);
-const CHANGE_DRAFT_STATUSES = new Set(['changing', 'deleting']);
+const CREATION_DRAFT_STATUSES = new Set(['creating']);
+const CHANGE_DRAFT_STATUSES = new Set(['pending']);
 
 // Keeps the listing creation action visible in both loading and loaded card groups.
 function ListingCreationCard() {
@@ -287,14 +287,14 @@ async function ManageListingsContent({
     ? Array.from(new Set(awaitingItems.map((item) => item.propertyId).filter((id): id is string => Boolean(id))))
     : [];
   const awaitingDraftRows = awaitingItems
-    .filter((item) => item.kind === 'draft' && (!item.propertyId || item.status === 'creation_pending' || item.status === 'creation_draft'))
+    .filter((item) => item.kind === 'draft' && (!item.propertyId || item.status === 'creating' || item.status === 'creating'))
     .map((item) => ({
       id: item.id,
       propertyId: item.propertyId,
       title: item.title,
       location: item.location,
       category: item.category,
-      status: item.status as 'creation_draft' | 'creation_pending' | 'changing' | 'deleting',
+      status: item.status as 'creating' | 'pending',
       modifiedOn: item.modifiedOn,
     }));
   if (statusParam === 'pending') {
@@ -312,13 +312,13 @@ async function ManageListingsContent({
         agencyIds: hasConflictingScopeParams ? undefined : accountParam ? undefined : scopedAgencyIds,
       });
   const listings = paginatedListings.listings;
-  const draftKindsByListingId = new Map<string, 'creation_draft' | 'creation_pending' | 'changing' | 'deleting'>();
+  const draftKindsByListingId = new Map<string, 'creating' | 'pending'>();
   for (const draft of userDrafts) {
     if (draft.propertyId) draftKindsByListingId.set(draft.propertyId, draft.status);
   }
   for (const item of awaitingItems) {
     if (item.propertyId && item.status) {
-      draftKindsByListingId.set(item.propertyId, item.status as 'creation_draft' | 'creation_pending' | 'changing' | 'deleting');
+      draftKindsByListingId.set(item.propertyId, item.status as 'creating' | 'pending');
     }
   }
   const defaultFeedDraftRows = isDefaultFeed
@@ -387,7 +387,7 @@ async function ManageListingsContent({
                   title: draft.title,
                   location: draft.location,
                   category: draft.category,
-                  status: (draft.status as 'creation_draft' | 'creation_pending' | 'changing' | 'deleting') ?? 'creation_draft',
+                  status: (draft.status as 'creating' | 'pending') ?? 'creating',
                   modifiedOn: draft.modifiedOn ?? new Date().toISOString(),
                 }}
               />

@@ -175,10 +175,10 @@ async function requestRoadAccessOperation(
     where: {
       propertyId: context.listingId,
       accountId: context.accountId,
-      isApproved: null,
-      status: { in: ['creation_draft', 'creation_pending', 'creating'] },
+      requestType: 'creation',
+      status: 'creating',
     },
-    orderBy: { modifiedOn: 'desc' },
+    orderBy: { createdOn: 'desc' },
     select: { id: true, data: true },
   });
   if (!change) throw Object.assign(new Error('Pending listing creation change was not found.'), { code: 'change_not_found', status: 404 });
@@ -190,7 +190,6 @@ async function requestRoadAccessOperation(
     where: { id: change.id },
     data: {
       data: { ...data, roadAccessOperations: [...operations, operation] } as Prisma.InputJsonValue,
-      modifiedOn: new Date(),
     },
   });
   return { listingId: context.listingId, changeId: change.id, ...operation };
@@ -201,7 +200,7 @@ async function approveRoadAccessOperation(changeId: string, operationId: string,
   await requirePermission(PERMISSIONS.estate.listings.approvalUpdate);
   const reviewerId = await requireIdentity();
   const change = await prisma.listingChange.findFirst({
-    where: { id: changeId, isApproved: null },
+    where: { id: changeId, status: 'pending', requestType: 'update' },
     select: { id: true, propertyId: true, data: true },
   });
   if (!change) throw Object.assign(new Error('Pending road access change was not found.'), { code: 'change_not_found', status: 404 });
@@ -240,7 +239,6 @@ async function approveRoadAccessOperation(changeId: string, operationId: string,
       data: { ...data, roadAccessOperations: operations } as Prisma.InputJsonValue,
       approvedBy: reviewerId,
       approvedOn: new Date(),
-      modifiedOn: new Date(),
     },
   });
   return { listingId: change.propertyId, changeId: change.id, operationId, action, approved: true };
@@ -251,7 +249,7 @@ async function rejectRoadAccessOperation(changeId: string, operationId: string, 
   await requirePermission(PERMISSIONS.estate.listings.approvalUpdate);
   const reviewerId = await requireIdentity();
   const change = await prisma.listingChange.findFirst({
-    where: { id: changeId, isApproved: null },
+    where: { id: changeId, status: 'pending', requestType: 'update' },
     select: { id: true, propertyId: true, data: true },
   });
   if (!change) throw Object.assign(new Error('Pending road access change was not found.'), { code: 'change_not_found', status: 404 });
@@ -270,7 +268,6 @@ async function rejectRoadAccessOperation(changeId: string, operationId: string, 
       data: { ...data, roadAccessOperations: operations } as Prisma.InputJsonValue,
       approvedBy: reviewerId,
       approvedOn: new Date(),
-      modifiedOn: new Date(),
     },
   });
   return { listingId: change.propertyId, changeId: change.id, operationId, action, rejected: true };

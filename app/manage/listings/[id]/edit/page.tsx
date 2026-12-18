@@ -200,13 +200,13 @@ export default function EditListingPage() {
             status: string;
             isApproved: boolean | null;
             data: Record<string, any>;
-            modifiedOn: string;
+            createdOn: string;
             accountId: string;
         } | null;
         recentActivity?: {
             hasCurrentUserChangeInLast7Days: boolean;
             hasOtherUserChangeInLast7Days: boolean;
-            latestOutcome?: 'accepted' | 'declined' | 'pending' | null;
+            latestOutcome?: 'approved' | 'rejected' | 'pending' | null;
             latestOutcomeAt?: string | null;
             latestOutcomeMessage?: string | null;
         };
@@ -214,8 +214,8 @@ export default function EditListingPage() {
 
     const { rule: agencyRule } = useAgencyCustomization(accountId, 'property');
     const activeWorkingProfileId = searchParams.get('workingProfile')?.trim() || null;
-    const isCreateDraftFlow = changeContext?.currentUserChange?.status === 'creation_draft'
-        || changeContext?.currentUserChange?.status === 'creation_pending'
+    const isCreateDraftFlow = changeContext?.currentUserChange?.status === 'creating'
+        || changeContext?.currentUserChange?.status === 'creating'
         || changeContext?.currentUserChange?.status === 'creating';
 
     function getSectionForErrorPath(path: string): string {
@@ -563,17 +563,17 @@ export default function EditListingPage() {
                     setChangeContext({
                         currentUserChange: {
                             id: draftResult.changeId,
-                            status: draftResult.status ?? 'creation_draft',
+                            status: draftResult.status ?? 'creating',
                             isApproved: null,
                             data: draftValues as Record<string, any>,
-                            modifiedOn: draftResult.modifiedOn ?? new Date().toISOString(),
+                            createdOn: draftResult.createdOn ?? new Date().toISOString(),
                             accountId: draftResult.accountId ?? resolvedAccountId ?? '',
                         },
                         recentActivity: {
                             hasCurrentUserChangeInLast7Days: true,
                             hasOtherUserChangeInLast7Days: false,
                             latestOutcome: 'pending',
-                            latestOutcomeAt: draftResult.modifiedOn ?? null,
+                            latestOutcomeAt: draftResult.createdOn ?? null,
                             latestOutcomeMessage: 'Your changes are awaiting review.',
                         },
                     });
@@ -741,7 +741,7 @@ export default function EditListingPage() {
 
             const result = await saveListingChangeDraftAction({
                 propertyId: property.id,
-                status: 'changing',
+                status: 'pending',
                 data,
             });
 
@@ -795,7 +795,7 @@ export default function EditListingPage() {
             })
             : await saveListingChangeDraftAction({
                 propertyId: property.id,
-                status: 'changing',
+                status: 'pending',
                 data,
             });
 
@@ -815,17 +815,17 @@ export default function EditListingPage() {
                     ...current.currentUserChange,
                     id: result.changeId!,
                     status: isCreateDraftFlow
-                        ? current.currentUserChange.status === 'creation_pending'
-                            ? 'creation_pending'
-                            : 'creation_draft'
-                        : 'changing',
+                        ? current.currentUserChange.status === 'creating'
+                            ? 'creating'
+                            : 'creating'
+                        : 'pending',
                     data,
                 } : {
                     id: result.changeId!,
-                    status: isCreateDraftFlow ? 'creation_draft' : 'changing',
+                    status: isCreateDraftFlow ? 'creating' : 'pending',
                     isApproved: null,
                     data,
-                    modifiedOn: new Date().toISOString(),
+                    createdOn: new Date().toISOString(),
                     accountId: accountId || '',
                 },
             }) : current);
@@ -1010,7 +1010,7 @@ export default function EditListingPage() {
                         submitLabel={isSaving ? 'Requesting Review...' : 'Request Review'}
                         agencyRule={agencyRule}
                         onSectionAdvance={handleSectionAdvance}
-                        canDropCreationDraft={changeContext?.currentUserChange?.status === 'creation_draft'}
+                        canDropCreationDraft={changeContext?.currentUserChange?.status === 'creating'}
                         onDropCreationDraft={handleDropCreationDraft}
                         fieldChangeNotes={fieldChangeNotes}
                         previousAmenities={baseValues?.amenities}

@@ -115,7 +115,7 @@ function formatBasisLabel(basis?: string) {
 
 // ─── Row ──────────────────────────────────────────────────────────────────────
 
-export function AdminListingRow({ property, draftKind }: { property: Listing; draftKind?: 'creation_draft' | 'creation_pending' | 'changing' | 'deleting' }) {
+export function AdminListingRow({ property, draftKind }: { property: Listing; draftKind?: 'creating' | 'created' | 'pending' }) {
     const byline = getListingByline(property);
     const hiddenPriceLabel = getHiddenPriceLabel(property);
     const priceBasis = formatBasisLabel(property.price.basis ?? undefined);
@@ -161,7 +161,7 @@ export function AdminListingDraftRow({
         title: string;
         location?: string;
         category?: string;
-        status: 'creation_draft' | 'creation_pending' | 'changing' | 'deleting';
+        status: 'creating' | 'created' | 'pending';
         modifiedOn: string;
     };
 }) {
@@ -181,16 +181,16 @@ export function AdminListingDraftRow({
         month: 'short',
         day: 'numeric',
     });
-    const href = draft.status === 'creation_draft'
+    const href = draft.status === 'creating'
         ? `/manage/listings/create?slug=${encodeURIComponent(draft.slug || `--${draft.propertyId || draft.id}`)}`
         : draft.propertyId
             ? `/manage/listings/${draft.propertyId}`
             : `/manage/listings/${draft.id}`;
-    const badgeLabel = draft.status === 'creation_draft'
+    const badgeLabel = draft.status === 'creating'
         ? 'Incomplete'
-        : draft.status === 'creation_pending'
+        : draft.status === 'created'
             ? 'Pending Creation'
-        : draft.status === 'deleting'
+        : draft.status === 'pending'
             ? 'Pending Deletion'
             : 'Pending Changes';
 
@@ -220,10 +220,10 @@ export function AdminListingDraftRow({
     );
 }
 
-export function DraftIndicator({ kind, isActive }: { kind: 'creation_draft' | 'creation_pending' | 'changing' | 'deleting'; isActive?: boolean }) {
-    const label = kind === 'creation_draft'
+export function DraftIndicator({ kind, isActive }: { kind: 'creating' | 'created' | 'pending'; isActive?: boolean }) {
+    const label = kind === 'creating'
         ? 'Drafts'
-        : kind === 'creation_pending'
+        : kind === 'created'
         ? 'Drafts'
         : isActive
             ? 'Also in Drafts'

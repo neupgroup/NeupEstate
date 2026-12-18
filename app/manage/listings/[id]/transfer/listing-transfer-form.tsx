@@ -89,7 +89,7 @@ export function ListingTransferForm({
     startTransition(async () => {
       const result = await saveListingChangeDraftAction({
         propertyId,
-        status: "changing",
+        status: "pending",
         data: {
           agency: selectedAgencyId,
           listingAgentAccountId: selectedAgentId ?? "",

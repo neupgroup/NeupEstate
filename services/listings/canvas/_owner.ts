@@ -230,10 +230,10 @@ export async function listOwners(context: CanvasContext) {
     where: {
       propertyId: context.listingId,
       accountId: context.accountId,
-      status: { in: ['creation_draft', 'creation_pending', 'creating'] },
-      isApproved: null,
+      requestType: 'creation',
+      status: 'creating',
     },
-    orderBy: { modifiedOn: 'desc' },
+    orderBy: { createdOn: 'desc' },
     select: { data: true },
   });
   const draftData = change?.data && typeof change.data === 'object' && !Array.isArray(change.data)
@@ -307,7 +307,7 @@ export async function approveOwnerUpdate(changeId: string) {
   await requirePermission(PERMISSIONS.estate.listings.approvalUpdate);
   const reviewerId = await requireIdentity();
   const change = await prisma.listingChange.findFirst({
-    where: { id: changeId, isApproved: null },
+    where: { id: changeId, status: 'pending', requestType: 'update' },
     select: { id: true, propertyId: true, accountId: true, data: true },
   });
   if (!change) {
@@ -330,7 +330,6 @@ export async function approveOwnerUpdate(changeId: string) {
       data: { ...data, ownersApproved: true, ownersRejected: false } as Prisma.InputJsonValue,
       approvedBy: reviewerId,
       approvedOn: new Date(),
-      modifiedOn: new Date(),
     },
   });
 
@@ -342,7 +341,7 @@ export async function rejectOwnerUpdate(changeId: string) {
   await requirePermission(PERMISSIONS.estate.listings.approvalUpdate);
   const reviewerId = await requireIdentity();
   const change = await prisma.listingChange.findFirst({
-    where: { id: changeId, isApproved: null },
+    where: { id: changeId, status: 'pending', requestType: 'update' },
     select: { id: true, propertyId: true, data: true },
   });
   if (!change) {
@@ -361,7 +360,6 @@ export async function rejectOwnerUpdate(changeId: string) {
       data: { ...data, ownersApproved: false, ownersRejected: true } as Prisma.InputJsonValue,
       approvedBy: reviewerId,
       approvedOn: new Date(),
-      modifiedOn: new Date(),
     },
   });
 
@@ -401,7 +399,6 @@ async function saveDraftOwnerList(context: CanvasContext, owners: ReturnType<typ
     where: { id: change.id },
     data: {
       data: { ...data, owners, ownersApproved: false } as Prisma.InputJsonValue,
-      modifiedOn: new Date(),
     },
   });
   return { listingId: context.listingId, changeId: change.id, owners };
@@ -413,10 +410,10 @@ async function findPendingOwnerChange(context: CanvasContext) {
     where: {
       propertyId: context.listingId,
       accountId: context.accountId,
-      status: { in: ['creation_draft', 'creation_pending', 'creating'] },
-      isApproved: null,
+      requestType: 'creation',
+      status: 'creating',
     },
-    orderBy: { modifiedOn: 'desc' },
+    orderBy: { createdOn: 'desc' },
     select: { id: true, data: true },
   });
   if (!change) {

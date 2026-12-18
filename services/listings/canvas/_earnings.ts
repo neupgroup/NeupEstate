@@ -40,10 +40,10 @@ export async function requestUpdateEarnings(context: CanvasContext, input: unkno
     where: {
       propertyId: context.listingId,
       accountId: context.accountId,
-      isApproved: null,
-      status: { in: ['creation_draft', 'creation_pending', 'creating'] },
+      requestType: 'creation',
+      status: 'creating',
     },
-    orderBy: { modifiedOn: 'desc' },
+    orderBy: { createdOn: 'desc' },
     select: { id: true, data: true },
   });
   if (!change) {
@@ -60,7 +60,6 @@ export async function requestUpdateEarnings(context: CanvasContext, input: unkno
     where: { id: change.id },
     data: {
       data: { ...data, earnings, earningsApproved: false } as Prisma.InputJsonValue,
-      modifiedOn: new Date(),
     },
   });
 
@@ -72,7 +71,7 @@ export async function approveUpdateEarnings(changeId: string) {
   await requirePermission(PERMISSIONS.estate.listings.approvalUpdate);
   const reviewerId = await requireIdentity();
   const change = await prisma.listingChange.findFirst({
-    where: { id: changeId, isApproved: null },
+    where: { id: changeId, status: 'pending', requestType: 'update' },
     select: { id: true, propertyId: true, data: true },
   });
   if (!change) {
@@ -103,7 +102,6 @@ export async function approveUpdateEarnings(changeId: string) {
       data: { ...data, earningsApproved: true, earningsRejected: false } as Prisma.InputJsonValue,
       approvedBy: reviewerId,
       approvedOn: new Date(),
-      modifiedOn: new Date(),
     },
   });
 
@@ -115,7 +113,7 @@ export async function rejectUpdateEarnings(changeId: string) {
   await requirePermission(PERMISSIONS.estate.listings.approvalUpdate);
   const reviewerId = await requireIdentity();
   const change = await prisma.listingChange.findFirst({
-    where: { id: changeId, isApproved: null },
+    where: { id: changeId, status: 'pending', requestType: 'update' },
     select: { id: true, propertyId: true, data: true },
   });
   if (!change) {
@@ -138,10 +136,9 @@ export async function rejectUpdateEarnings(changeId: string) {
   await prisma.listingChange.update({
     where: { id: change.id },
     data: {
-      data: { ...data, earningsApproved: false, earningsRejected: true } as Prisma.InputJsonValue,
+      status: 'rejected',
       approvedBy: reviewerId,
       approvedOn: new Date(),
-      modifiedOn: new Date(),
     },
   });
 

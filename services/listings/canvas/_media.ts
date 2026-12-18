@@ -195,10 +195,10 @@ export async function requestMediaUpdate(context: CanvasContext, input: unknown)
     where: {
       propertyId: context.listingId,
       accountId: context.accountId,
-      isApproved: null,
-      status: { in: ['creation_draft', 'creation_pending', 'creating'] },
+      requestType: 'creation',
+      status: 'creating',
     },
-    orderBy: { modifiedOn: 'desc' },
+    orderBy: { createdOn: 'desc' },
     select: { id: true, data: true },
   });
   if (!change) throw Object.assign(new Error('Pending listing creation change was not found.'), { code: 'change_not_found', status: 404 });
@@ -210,7 +210,6 @@ export async function requestMediaUpdate(context: CanvasContext, input: unknown)
     where: { id: change.id },
     data: {
       data: { ...data, images: media, mediaApproved: false } as Prisma.InputJsonValue,
-      modifiedOn: new Date(),
     },
   });
 
@@ -222,7 +221,7 @@ export async function approveMediaUpdate(changeId: string) {
   await requirePermission(PERMISSIONS.estate.listings.approvalUpdate);
   const reviewerId = await requireIdentity();
   const change = await prisma.listingChange.findFirst({
-    where: { id: changeId, isApproved: null },
+    where: { id: changeId, status: 'pending', requestType: 'update' },
     select: { id: true, propertyId: true, data: true },
   });
   if (!change) throw Object.assign(new Error('Pending media change was not found.'), { code: 'change_not_found', status: 404 });
@@ -241,7 +240,6 @@ export async function approveMediaUpdate(changeId: string) {
       data: { ...data, images: media, mediaApproved: true } as Prisma.InputJsonValue,
       approvedBy: reviewerId,
       approvedOn: new Date(),
-      modifiedOn: new Date(),
     },
   });
 
@@ -253,7 +251,7 @@ export async function rejectMediaUpdate(changeId: string) {
   await requirePermission(PERMISSIONS.estate.listings.approvalUpdate);
   const reviewerId = await requireIdentity();
   const change = await prisma.listingChange.findFirst({
-    where: { id: changeId, isApproved: null },
+    where: { id: changeId, status: 'pending', requestType: 'update' },
     select: { id: true, propertyId: true, data: true },
   });
   if (!change) throw Object.assign(new Error('Pending media change was not found.'), { code: 'change_not_found', status: 404 });
@@ -271,7 +269,6 @@ export async function rejectMediaUpdate(changeId: string) {
       data: { ...data, mediaApproved: false, mediaRejected: true } as Prisma.InputJsonValue,
       approvedBy: reviewerId,
       approvedOn: new Date(),
-      modifiedOn: new Date(),
     },
   });
 

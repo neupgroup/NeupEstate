@@ -153,7 +153,8 @@ export function HeaderV1({
 
   return (
     <>
-      <SharedHeader className="bg-background shadow-lg">
+      <div className="[&>header]:!bg-background [&>header]:shadow-lg">
+      <SharedHeader>
           <div className="flex-1 justify-start flex">
             <Link href="/home" className="flex items-center gap-2">
               <img src="https://cdn.neupgroup.com/neupestate/logo.png" alt="Neup.Estate Logo" className="h-9 w-9 object-contain" />
@@ -192,6 +193,7 @@ export function HeaderV1({
             </Button>
           </div>
       </SharedHeader>
+      </div>
 
       <div
         className={cn(

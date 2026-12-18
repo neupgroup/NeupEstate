@@ -62,10 +62,9 @@ export async function getListingReviewRequests(propertyId: string): Promise<Arra
   propertyId?: string;
   accountId: string;
   status: string;
-  isApproved: boolean | null;
+  requestType: string;
   data: Record<string, any>;
   createdOn: string;
-  modifiedOn: string;
   account?: {
     displayName?: string | null;
     neupId?: string | null;
@@ -75,10 +74,9 @@ export async function getListingReviewRequests(propertyId: string): Promise<Arra
     const rows = await prisma.listingChange.findMany({
       where: {
         propertyId,
-        isApproved: null,
-        status: { not: 'initialized' },
+        status: { in: ['creating', 'pending'] },
       },
-      orderBy: { modifiedOn: 'desc' },
+      orderBy: { createdOn: 'desc' },
       include: {
         account: {
           select: {
@@ -94,10 +92,9 @@ export async function getListingReviewRequests(propertyId: string): Promise<Arra
       propertyId: row.propertyId ?? undefined,
       accountId: row.accountId ?? '',
       status: row.status,
-      isApproved: row.isApproved,
+      requestType: row.requestType,
       data: row.data as Record<string, any>,
       createdOn: row.createdOn.toISOString(),
-      modifiedOn: row.modifiedOn.toISOString(),
       account: row.account ? {
         displayName: row.account.displayName,
         neupId: row.account.neupId,

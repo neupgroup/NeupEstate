@@ -119,7 +119,7 @@ export async function listCreatedListingsForCollections(accountId: string) {
   const listings = await prisma.listing.findMany({
     where: {
       status: 'active',
-      changes: { some: { createdById: accountId, status: { in: ['approved', 'accepted'] } } },
+      changes: { some: { accountId, status: { in: ['approved', 'created'] } } },
     },
     select: { id: true, slug: true, title: true, location: true, media: true, priceListed: true, priceCurrency: true },
     orderBy: { createdAt: 'desc' },

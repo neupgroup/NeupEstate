@@ -31,11 +31,7 @@ import {
   mapListingToCreateFormValues,
 } from '@/services/listings/action-helpers';
 
-type ListingChangeDraftStatus =
-  | 'creation_draft'
-  | 'creation_pending'
-  | 'changing'
-  | 'deleting';
+type ListingChangeDraftStatus = 'creating' | 'pending';
 
 /*
 ::neup.documentation::property-create-draft-actions
@@ -116,7 +112,7 @@ export async function getCurrentListingCreateDraftAction(changeId?: string | nul
   data?: Record<string, any>;
   status?: string;
   accountId?: string;
-  modifiedOn?: string;
+  createdOn?: string;
   postingAgencyId?: string | null;
   propertyId?: string | null;
   error?: string;
@@ -138,9 +134,9 @@ export async function getCurrentListingCreateDraftAction(changeId?: string | nul
       success: true,
       changeId: draft.id,
       data: normalizedData,
-      status: draft.status === 'pending' ? 'creation_pending' : 'creation_draft',
+      status: draft.status === 'pending' ? 'creating' : 'creating',
       accountId: creationLog.accountId ?? '',
-      modifiedOn: draft.updatedAt?.toISOString() ?? new Date().toISOString(),
+      createdOn: creationLog.createdOn.toISOString(),
       postingAgencyId: typeof normalizedData.postingAgencyId === 'string'
         ? normalizedData.postingAgencyId
         : null,
@@ -265,9 +261,10 @@ export async function saveListingChangeDraftAction(input: {
       where: {
         propertyId: input.propertyId,
         accountId: actorId,
-        isApproved: null,
+        requestType: { in: ['creation', 'update', 'deletion'] },
+        status: { in: ['creating', 'pending'] },
       },
-      orderBy: { modifiedOn: 'desc' },
+      orderBy: { createdOn: 'desc' },
     });
 
     const normalizedExistingData = existingDraft ? normalizeListingChangeData((existingDraft.data ?? {}) as Record<string, any>) : {};
@@ -279,7 +276,7 @@ export async function saveListingChangeDraftAction(input: {
         delete normalizedExistingData[field];
       }
     }
-    if (input.status === 'changing' && Object.keys(normalizedInputData).length === 0) {
+    if (input.status === 'pending' && Object.keys(normalizedInputData).length === 0) {
       if (existingDraft && Object.keys(normalizedExistingData).length === 0) {
         await prisma.listingChange.delete({ where: { id: existingDraft.id } });
         revalidatePath(`/manage/listings/${input.propertyId}`);
@@ -292,7 +289,7 @@ export async function saveListingChangeDraftAction(input: {
     const mergedData = existingDraft
       ? deepMergeJson(normalizedExistingData, normalizedInputData)
       : normalizedInputData;
-    if (input.status === 'changing' && Object.keys(mergedData).length === 0) {
+    if (input.status === 'pending' && Object.keys(mergedData).length === 0) {
       if (existingDraft) {
         await prisma.listingChange.delete({ where: { id: existingDraft.id } });
         revalidatePath(`/manage/listings/${input.propertyId}`);
@@ -304,9 +301,9 @@ export async function saveListingChangeDraftAction(input: {
       propertyId: input.propertyId,
       accountId: actorId,
       status: input.status,
-      isApproved: input.isApproved ?? existingDraft?.isApproved ?? null,
+      requestType: input.status === 'creating' ? 'creation' as const : 'update' as const,
       data: mergedData,
-      modifiedOn: new Date(),
+       
     };
 
     const draft = existingDraft
@@ -482,12 +479,12 @@ export async function getListingChangeDraftAction(changeId: string): Promise<{
     const allowed = await Promise.all(requiredPermissions.map((permission) => hasPermission(permission)));
     if (!allowed.some(Boolean)) throw new Error('You do not have permission to access this listing change.');
 
-    if (draft.isApproved !== null) {
+    if (!['creating', 'pending'].includes(draft.status)) {
       return {
         success: true,
         data: undefined,
         status: draft.status,
-        isApproved: draft.isApproved,
+        isApproved: draft.status === 'approved' || draft.status === 'created',
         propertyId: draft.propertyId,
       };
     }
@@ -496,7 +493,7 @@ export async function getListingChangeDraftAction(changeId: string): Promise<{
       success: true,
       data,
       status: draft.status,
-      isApproved: draft.isApproved,
+      isApproved: draft.status === 'approved' || draft.status === 'created',
       propertyId: draft.propertyId,
     };
   } catch (e: any) {
@@ -518,13 +515,13 @@ export async function getListingChangeContextAction(propertyId: string): Promise
     status: string;
     isApproved: boolean | null;
     data: Record<string, any>;
-    modifiedOn: string;
+    createdOn: string;
     accountId: string;
   } | null;
   recentActivity?: {
     hasCurrentUserChangeInLast7Days: boolean;
     hasOtherUserChangeInLast7Days: boolean;
-    latestOutcome?: 'accepted' | 'declined' | 'pending' | null;
+    latestOutcome?: 'approved' | 'rejected' | 'pending' | null;
     latestOutcomeAt?: string | null;
     latestOutcomeMessage?: string | null;
   };
@@ -545,40 +542,40 @@ export async function getListingChangeContextAction(propertyId: string): Promise
         where: {
           propertyId,
           accountId,
-          isApproved: null,
+          status: { in: ['creating', 'pending'] },
         },
-        orderBy: { modifiedOn: 'desc' },
+        orderBy: { createdOn: 'desc' },
       }),
       prisma.listingChange.count({
         where: {
           propertyId,
           accountId,
-          modifiedOn: { gte: sevenDaysAgo },
+          createdOn: { gte: sevenDaysAgo },
         },
       }),
       prisma.listingChange.count({
         where: {
           propertyId,
           accountId: { not: accountId },
-          modifiedOn: { gte: sevenDaysAgo },
+          createdOn: { gte: sevenDaysAgo },
         },
       }),
       prisma.listingChange.findFirst({
         where: {
           propertyId,
           accountId,
-          isApproved: { not: null },
-          modifiedOn: { gte: sevenDaysAgo },
+          status: { in: ['approved', 'rejected', 'created'] },
+          createdOn: { gte: sevenDaysAgo },
         },
-        orderBy: { modifiedOn: 'desc' },
+        orderBy: { createdOn: 'desc' },
       }),
     ]);
 
     const latestOutcome = latestOutcomeChange
-      ? latestOutcomeChange.isApproved
-        ? 'accepted'
-        : 'declined'
-      : currentUserChange && currentUserChange.isApproved === null
+      ? latestOutcomeChange.status === 'approved' || latestOutcomeChange.status === 'created'
+        ? 'approved'
+        : 'rejected'
+      : currentUserChange && ['creating', 'pending'].includes(currentUserChange.status)
         ? 'pending'
         : null;
 
@@ -587,20 +584,20 @@ export async function getListingChangeContextAction(propertyId: string): Promise
       currentUserChange: currentUserChange ? {
         id: currentUserChange.id,
         status: currentUserChange.status,
-        isApproved: currentUserChange.isApproved,
+        isApproved: currentUserChange.status === 'approved' || currentUserChange.status === 'created',
         data: normalizeListingChangeData(currentUserChange.data as Record<string, any>),
-        modifiedOn: currentUserChange.modifiedOn.toISOString(),
+        createdOn: currentUserChange.createdOn.toISOString(),
         accountId: currentUserChange.accountId ?? '',
       } : null,
       recentActivity: {
         hasCurrentUserChangeInLast7Days: currentUserRecentChanges > 0,
         hasOtherUserChangeInLast7Days: otherRecentChanges > 0,
         latestOutcome,
-        latestOutcomeAt: latestOutcomeChange?.modifiedOn?.toISOString?.() || null,
-        latestOutcomeMessage: latestOutcome === 'accepted'
-          ? 'Your changes have been accepted.'
-          : latestOutcome === 'declined'
-            ? 'Your changes have been declined.'
+        latestOutcomeAt: latestOutcomeChange?.createdOn?.toISOString?.() || null,
+        latestOutcomeMessage: latestOutcome === 'approved'
+          ? 'Your changes have been approved.'
+          : latestOutcome === 'rejected'
+            ? 'Your changes have been rejected.'
             : latestOutcome === 'pending'
               ? 'Your changes are awaiting review.'
               : null,
@@ -625,12 +622,13 @@ export async function cancelListingChangeDraftAction(changeId: string): Promise<
       where: {
         id: changeId,
         accountId,
-        isApproved: null,
+        status: { in: ['creating', 'pending'] },
       },
       select: {
         id: true,
         propertyId: true,
         status: true,
+        requestType: true,
         data: true,
       },
     });
@@ -640,10 +638,10 @@ export async function cancelListingChangeDraftAction(changeId: string): Promise<
         where: {
           propertyId: changeId,
           accountId,
-          status: { in: ['creation_draft', 'creation_pending', 'creating'] },
-          isApproved: null,
+          requestType: 'creation',
+          status: 'creating',
         },
-        select: { id: true, propertyId: true, status: true, data: true },
+        select: { id: true, propertyId: true, status: true, requestType: true, data: true },
       });
     }
 
@@ -651,7 +649,7 @@ export async function cancelListingChangeDraftAction(changeId: string): Promise<
       return { success: false, error: 'Pending request not found.' };
     }
 
-    if (draft.status === 'deleting') {
+    if (draft.status === 'pending') {
       await requirePermission(PERMISSIONS.estate.listings.drop);
     } else {
       const draftData = normalizeListingChangeData((draft.data ?? {}) as Record<string, any>);
@@ -660,7 +658,7 @@ export async function cancelListingChangeDraftAction(changeId: string): Promise<
       if (!allowed.some(Boolean)) throw new Error('You do not have permission to cancel this listing change.');
     }
 
-    if ((draft.status === 'creation_draft' || draft.status === 'creation_pending' || draft.status === 'creating') && draft.propertyId) {
+    if ((draft.requestType === 'creation' && draft.status === 'creating') && draft.propertyId) {
       const property = await getListingById(draft.propertyId, { includeInactive: true });
       if (!property) return { success: false, error: 'Property not found.' };
       if (property.status === 'drafting') {
@@ -672,7 +670,7 @@ export async function cancelListingChangeDraftAction(changeId: string): Promise<
       return { success: true };
     }
 
-    if (draft.status === 'deleting' && draft.propertyId) {
+    if (draft.status === 'pending' && draft.propertyId) {
       await prisma.listing.update({
         where: { id: draft.propertyId },
         data: { status: 'active' },

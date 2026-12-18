@@ -5,9 +5,8 @@ import { listingSlugWhere, parseListingSlugId } from '@/services/listings/slug';
 export type ListingChangeLogEntry = {
   id: string;
   status: string;
-  isApproved: boolean | null;
+  requestType: string;
   createdOn: Date;
-  modifiedOn: Date;
   approvedOn: Date | null;
   requestedBy: string | null;
   fields: string[];
@@ -33,19 +32,18 @@ export async function listListingChangeLog(slug: string): Promise<ListingChangeL
   if (!listing || listing.id !== listingId) return null;
 
   const changes = await prisma.listingChange.findMany({
-    where: { propertyId: listing.id, isDeleted: false },
-    orderBy: [{ modifiedOn: 'desc' }, { createdOn: 'desc' }],
+    where: { propertyId: listing.id },
+    orderBy: { createdOn: 'desc' },
     select: {
-      id: true, status: true, isApproved: true, createdOn: true, modifiedOn: true, approvedOn: true,
+      id: true, status: true, requestType: true, createdOn: true, approvedOn: true,
       data: true, account: { select: { displayName: true } },
     },
   });
   return changes.map((change) => ({
     id: change.id,
     status: change.status,
-    isApproved: change.isApproved,
+    requestType: change.requestType,
     createdOn: change.createdOn,
-    modifiedOn: change.modifiedOn,
     approvedOn: change.approvedOn,
     requestedBy: change.account?.displayName ?? null,
     fields: changeFields(change.data),

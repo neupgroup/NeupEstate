@@ -344,6 +344,7 @@ exports.Prisma.ListingChangeScalarFieldEnum = {
   ownerId: 'ownerId',
   data: 'data',
   status: 'status',
+  requestType: 'requestType',
   createdOn: 'createdOn',
   approvedBy: 'approvedBy',
   approvedOn: 'approvedOn'
@@ -515,50 +516,6 @@ exports.Prisma.UserPreferenceScalarFieldEnum = {
   totalTimeSpentInSeconds: 'totalTimeSpentInSeconds'
 };
 
-exports.Prisma.MortgageRequestScalarFieldEnum = {
-  id: 'id',
-  name: 'name',
-  email: 'email',
-  phone: 'phone',
-  address: 'address',
-  age: 'age',
-  income: 'income',
-  moreDetails: 'moreDetails',
-  contactMethods: 'contactMethods',
-  status: 'status',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
-};
-
-exports.Prisma.SalesRequestScalarFieldEnum = {
-  id: 'id',
-  name: 'name',
-  email: 'email',
-  phone: 'phone',
-  propertyLocation: 'propertyLocation',
-  propertyType: 'propertyType',
-  remarks: 'remarks',
-  status: 'status',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
-};
-
-exports.Prisma.VisitRequestScalarFieldEnum = {
-  id: 'id',
-  propertyId: 'propertyId',
-  propertyTitle: 'propertyTitle',
-  agentId: 'agentId',
-  agentName: 'agentName',
-  name: 'name',
-  email: 'email',
-  phone: 'phone',
-  preferredDate: 'preferredDate',
-  preferredTime: 'preferredTime',
-  status: 'status',
-  createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
-};
-
 exports.Prisma.SitemapEntryScalarFieldEnum = {
   id: 'id',
   url: 'url',
@@ -571,14 +528,11 @@ exports.Prisma.SitemapEntryScalarFieldEnum = {
 
 exports.Prisma.InquiryScalarFieldEnum = {
   id: 'id',
-  propertyId: 'propertyId',
-  propertyTitle: 'propertyTitle',
-  agentName: 'agentName',
-  name: 'name',
-  email: 'email',
-  phone: 'phone',
-  question: 'question',
+  type: 'type',
   status: 'status',
+  ownedBy: 'ownedBy',
+  propertyId: 'propertyId',
+  details: 'details',
   createdAt: 'createdAt'
 };
 
@@ -799,14 +753,19 @@ exports.PropertyRepresentativeRole = exports.$Enums.PropertyRepresentativeRole =
 
 exports.ListingLogStatus = exports.$Enums.ListingLogStatus = {
   initialized: 'initialized',
-  creation_draft: 'creation_draft',
-  creation_pending: 'creation_pending',
   creating: 'creating',
-  changing: 'changing',
-  deleting: 'deleting',
+  created: 'created',
+  pending: 'pending',
   approved: 'approved',
-  accepted: 'accepted',
   rejected: 'rejected'
+};
+
+exports.ListingChangeType = exports.$Enums.ListingChangeType = {
+  initialized: 'initialized',
+  creation: 'creation',
+  update: 'update',
+  deletion: 'deletion',
+  snapshot: 'snapshot'
 };
 
 exports.LeadType = exports.$Enums.LeadType = {
@@ -870,9 +829,6 @@ exports.Prisma.ModelName = {
   LeadsAssigned: 'LeadsAssigned',
   LeadsActivity: 'LeadsActivity',
   UserPreference: 'UserPreference',
-  MortgageRequest: 'MortgageRequest',
-  SalesRequest: 'SalesRequest',
-  VisitRequest: 'VisitRequest',
   SitemapEntry: 'SitemapEntry',
   Inquiry: 'Inquiry',
   AuthzRole: 'AuthzRole',

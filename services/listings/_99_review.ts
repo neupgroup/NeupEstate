@@ -21,8 +21,8 @@ export async function reviewListingDeletionRequest(slug: string, approve: boolea
   const parsed = parseListingSlugId(slug);
   if (!parsed) return { success: false, error: 'Invalid listing slug.' };
   const request = await prisma.listingChange.findFirst({
-    where: { propertyId: parsed.id, status: 'deleting', isApproved: null },
-    orderBy: { modifiedOn: 'desc' },
+    where: { propertyId: parsed.id, requestType: 'deletion', status: 'pending' },
+    orderBy: { createdOn: 'desc' },
     select: { id: true },
   });
   if (!request) return { success: false, error: 'Pending deletion request not found.' };

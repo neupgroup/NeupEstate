@@ -203,15 +203,12 @@ Fields:
 Table: inquiries, Model: Inquiry
 Fields:
 > id: uuid PK, NOT NULL, default: gen_random_uuid();
-> propertyId: text NOT NULL;
-> propertyTitle: text NOT NULL;
-> agentName: text;
-> name: text NOT NULL;
-> email: text NOT NULL;
-> phone: text;
-> question: text NOT NULL;
+> type: text NOT NULL;
 > status: text NOT NULL, default: 'new'::text;
-> createdAt: timestamp(3) NOT NULL, default: CURRENT_TIMESTAMP;
+> owned_by: text references accounts.id ON DELETE SET NULL;
+> property_id: uuid;
+> details: jsonb NOT NULL;
+> created_at: timestamp(3) NOT NULL, default: CURRENT_TIMESTAMP;
 
 Table: intelligence_alerts, Model: IntelligenceAlert
 Fields:
@@ -428,7 +425,8 @@ Fields:
 > data: jsonb NOT NULL;
 > requested_by: text, references accounts.id ON DELETE SET NULL;
 > owner_id: text, references accounts.id ON DELETE SET NULL;
-> status: enum(drafting, pending, active, sold, on_hold, archieved, inactive, rejected, deleted) NOT NULL, default: 'drafting';
+> status: enum(initialized, creating, created, pending, approved, rejected) NOT NULL, default: 'creating';
+> request_type: enum(initialized, creation, update, deletion, snapshot) NOT NULL, default: 'update';
 > requested_on: timestamp(3) NOT NULL, default: CURRENT_TIMESTAMP;
 > responded_on: timestamp(3);
 > responded_by: text, references accounts.id ON DELETE SET NULL;

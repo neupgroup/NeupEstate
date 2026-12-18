@@ -729,10 +729,10 @@ export async function ListingDetails({ id, review = false }: ListingDetailsProps
             id: listingDraft.id,
             propertyId: listingDraft.id,
             accountId: listingDraftData.draftOwnerId ?? listingDraftData.createdForId ?? listingDraftData.createdById,
-            status: 'creation_draft',
+            status: 'creating',
+            requestType: 'creation',
             isApproved: listingDraft.isApproved,
             data: listingDraftData,
-            modifiedOn: listingDraft.updatedAt ?? listingDraft.createdAt,
             createdOn: listingDraft.createdAt,
             account: null,
         }
@@ -770,7 +770,7 @@ export async function ListingDetails({ id, review = false }: ListingDetailsProps
                 status: creationDraft.status,
                 isApproved: creationDraft.isApproved,
                 data: creationDraft.data as Record<string, any>,
-                modifiedOn: creationDraft.modifiedOn.toISOString(),
+                createdOn: creationDraft.createdOn.toISOString(),
                 accountId: creationDraft.accountId ?? '',
             }
             : null;
@@ -808,10 +808,10 @@ export async function ListingDetails({ id, review = false }: ListingDetailsProps
                     propertyId: creationDraft.propertyId ?? undefined,
                     accountId: creationDraft.accountId ?? '',
                     status: creationDraft.status,
+                    requestType: 'creation',
                     isApproved: creationDraft.isApproved,
                     data: creationDraft.data as Record<string, any>,
                     createdOn: creationDraft.createdOn.toISOString(),
-                    modifiedOn: creationDraft.modifiedOn.toISOString(),
                     account: null,
                 }]
                 : []

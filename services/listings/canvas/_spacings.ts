@@ -95,8 +95,8 @@ export async function requestUpdateSpacings(context: CanvasContext, input: unkno
   const spacings = sectionData(input, 'spacings');
   validateRoomCounts(spacings);
   const change = await prisma.listingChange.findFirst({
-    where: { propertyId: context.listingId, accountId: context.accountId, status: { in: ['creation_draft', 'creation_pending', 'creating'] }, isApproved: null },
-    orderBy: { modifiedOn: 'desc' },
+    where: { propertyId: context.listingId, accountId: context.accountId, requestType: 'creation', status: 'creating' },
+    orderBy: { createdOn: 'desc' },
     select: { id: true, data: true },
   });
   if (!change) throw Object.assign(new Error('Pending listing creation change was not found.'), { code: 'change_not_found', status: 404 });
@@ -106,7 +106,7 @@ export async function requestUpdateSpacings(context: CanvasContext, input: unkno
     : {};
   await prisma.listingChange.update({
     where: { id: change.id },
-    data: { data: { ...data, spacings: { ...current, ...spacings }, spacingsApproved: false } as Prisma.InputJsonValue, modifiedOn: new Date() },
+    data: { data: { ...data, spacings: { ...current, ...spacings }, spacingsApproved: false } as Prisma.InputJsonValue },
   });
   return { listingId: context.listingId, changeId: change.id, spacings: { ...current, ...spacings } };
 }
@@ -116,7 +116,7 @@ export async function approveUpdateSpacings(changeId: string) {
   await requirePermission(PERMISSIONS.estate.listings.approvalUpdate);
   const reviewerId = await requireIdentity();
   const change = await prisma.listingChange.findFirst({
-    where: { id: changeId, isApproved: null },
+    where: { id: changeId, status: 'pending', requestType: 'update' },
     select: { id: true, propertyId: true, accountId: true, data: true },
   });
   if (!change) {
@@ -139,7 +139,6 @@ export async function approveUpdateSpacings(changeId: string) {
       data: { ...data, spacingsApproved: true, spacingsRejected: false } as Prisma.InputJsonValue,
       approvedBy: reviewerId,
       approvedOn: new Date(),
-      modifiedOn: new Date(),
     },
   });
   return { listingId: change.propertyId, changeId: change.id, spacings, approved: true };
@@ -150,7 +149,7 @@ export async function rejectUpdateSpacings(changeId: string) {
   await requirePermission(PERMISSIONS.estate.listings.approvalUpdate);
   const reviewerId = await requireIdentity();
   const change = await prisma.listingChange.findFirst({
-    where: { id: changeId, isApproved: null },
+    where: { id: changeId, status: 'pending', requestType: 'update' },
     select: { id: true, propertyId: true, data: true },
   });
   if (!change) {
@@ -171,7 +170,6 @@ export async function rejectUpdateSpacings(changeId: string) {
       data: { ...data, spacingsApproved: false, spacingsRejected: true } as Prisma.InputJsonValue,
       approvedBy: reviewerId,
       approvedOn: new Date(),
-      modifiedOn: new Date(),
     },
   });
   return { listingId: change.propertyId, changeId: change.id, rejected: true };

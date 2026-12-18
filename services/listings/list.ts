@@ -10,6 +10,7 @@ Read-side property listing, search, queue, and bridge query services.
 
 import { prisma } from '@neup/core/database/prisma';
 import type { ListingLogStatus } from '@/prisma/client';
+import type { ListingChangeType } from '@/prisma/client';
 import type { Listing, ListingFilters } from '@/types';
 import { mapPurposeToEnum, mapStatusToEnum, mapTypeFromEnum, mapTypeToEnum } from '@/inapp/database/adapters';
 import {
@@ -200,12 +201,12 @@ export async function getListingDrafts(accountId: string): Promise<ListingDraftS
   try {
     const [creationDrafts, changeDrafts] = await Promise.all([
       prisma.listingChange.findMany({
-        where: { accountId, status: 'creation_draft' },
+        where: { accountId, requestType: 'creation', status: 'creating' },
         orderBy: { createdOn: 'desc' },
         include: { property: { select: { id: true, slug: true, title: true, type: true, updatedAt: true, locationRecord: { select: { title: true, parent: { select: { title: true } } } } } } },
       }),
       prisma.listingChange.findMany({
-        where: { accountId, status: { in: ['changing', 'deleting'] } },
+        where: { accountId, requestType: { in: ['update', 'deletion'] }, status: 'pending' },
         orderBy: { createdOn: 'desc' },
         include: { property: { select: { id: true, slug: true, title: true, type: true, locationRecord: { select: { title: true, parent: { select: { title: true } } } } } } },
       }),
@@ -231,7 +232,7 @@ export async function getListingDrafts(accountId: string): Promise<ListingDraftS
         title: String(data.title || draft.property?.title || 'Unfinished property draft'),
         location: String(data.location || locationParts.join(', ') || formatLocationWithParent(draft.property?.locationRecord) || ''),
         category: String(data.category || (draft.property?.type ? mapTypeFromEnum(draft.property.type) : '') || ''),
-        status: 'creation_draft' as const,
+        status: 'creating' as const,
         modifiedOn: draft.createdOn.toISOString(),
       };
     });
@@ -369,7 +370,7 @@ export async function getPendingListings(limit = 50): Promise<Listing[]> {
       where: {
         OR: [
           { status: PROPERTY_STATUS.DRAFTING },
-          { status: PROPERTY_STATUS.PENDING, changes: { none: { status: { in: ['creation_draft', 'creation_pending', 'creating'] } } } },
+          { status: PROPERTY_STATUS.PENDING, changes: { none: { requestType: 'creation', status: 'creating' } } },
         ],
       },
       orderBy: { updatedAt: 'desc' },
@@ -396,9 +397,10 @@ export async function getAwaitingReviewItems(
       return [];
     }
 
-    const reviewStatuses: ListingLogStatus[] = ['creation_pending', 'changing', 'deleting', 'creating'];
+    const reviewStatuses: ListingLogStatus[] = ['creating', 'pending'];
     const reviewChangeWhere = {
       status: { in: reviewStatuses },
+      requestType: { in: ['creation', 'update', 'deletion'] as ListingChangeType[] },
       ...(opts.includeAll ? {} : opts.accountId ? { accountId: opts.accountId } : {}),
     };
 
@@ -446,7 +448,7 @@ export async function getAwaitingReviewItems(
     });
 
     const creationReviewPropertyIds = new Set(draftItems
-      .filter((item) => item.status === 'creation_pending')
+      .filter((item) => item.status === 'creating')
       .map((item) => item.propertyId)
       .filter((propertyId): propertyId is string => Boolean(propertyId)));
     const propertyItems: AwaitingReviewItem[] = pendingListings
@@ -559,7 +561,7 @@ async function listAccountListings(
     if (collection === 'beingWorked') {
       where.OR = [
         relation,
-        { changes: { some: { accountId, status: { in: ['changing', 'deleting'] } } } },
+        { changes: { some: { accountId, status: { in: ['pending', 'pending'] } } } },
       ];
       delete where.representatives;
     }

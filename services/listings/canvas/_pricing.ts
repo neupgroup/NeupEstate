@@ -126,10 +126,10 @@ export async function requestPricingUpdate(context: CanvasContext, input: unknow
     where: {
       propertyId: context.listingId,
       accountId: context.accountId,
-      isApproved: null,
-      status: { in: ['creation_draft', 'creation_pending', 'creating'] },
+      requestType: 'creation',
+      status: 'creating',
     },
-    orderBy: { modifiedOn: 'desc' },
+    orderBy: { createdOn: 'desc' },
     select: { id: true, data: true },
   });
   if (!change) {
@@ -150,7 +150,6 @@ export async function requestPricingUpdate(context: CanvasContext, input: unknow
     where: { id: change.id },
     data: {
       data: { ...data, pricing: nextPricing, pricingApproved: false } as Prisma.InputJsonValue,
-      modifiedOn: new Date(),
     },
   });
 
@@ -162,7 +161,7 @@ export async function approvePricingUpdate(changeId: string) {
   await requirePermission(PERMISSIONS.estate.listings.approvalUpdate);
   const reviewerId = await requireIdentity();
   const change = await prisma.listingChange.findFirst({
-    where: { id: changeId, isApproved: null },
+    where: { id: changeId, status: 'pending', requestType: 'update' },
     select: { id: true, propertyId: true, accountId: true, data: true },
   });
   if (!change) {
@@ -186,7 +185,6 @@ export async function approvePricingUpdate(changeId: string) {
       data: { ...data, pricingApproved: true, pricingRejected: false } as Prisma.InputJsonValue,
       approvedBy: reviewerId,
       approvedOn: new Date(),
-      modifiedOn: new Date(),
     },
   });
 
@@ -198,7 +196,7 @@ export async function rejectPricingUpdate(changeId: string) {
   await requirePermission(PERMISSIONS.estate.listings.approvalUpdate);
   const reviewerId = await requireIdentity();
   const change = await prisma.listingChange.findFirst({
-    where: { id: changeId, isApproved: null },
+    where: { id: changeId, status: 'pending', requestType: 'update' },
     select: { id: true, propertyId: true, data: true },
   });
   if (!change) {
@@ -220,7 +218,6 @@ export async function rejectPricingUpdate(changeId: string) {
       data: { ...data, pricingApproved: false, pricingRejected: true } as Prisma.InputJsonValue,
       approvedBy: reviewerId,
       approvedOn: new Date(),
-      modifiedOn: new Date(),
     },
   });
 

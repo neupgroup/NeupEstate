@@ -177,10 +177,10 @@ export async function requestConstructionUpdate(context: CanvasContext, input: u
     where: {
       propertyId: context.listingId,
       accountId: context.accountId,
-      isApproved: null,
-      status: { in: ['creation_draft', 'creation_pending', 'creating'] },
+      requestType: 'creation',
+      status: 'creating',
     },
-    orderBy: { modifiedOn: 'desc' },
+    orderBy: { createdOn: 'desc' },
     select: { id: true, data: true },
   });
   if (!change) {
@@ -205,7 +205,6 @@ export async function requestConstructionUpdate(context: CanvasContext, input: u
         construction: { ...existingConstruction, ...construction },
         constructionApproved: false,
       } as Prisma.InputJsonValue,
-      modifiedOn: new Date(),
     },
   });
 
@@ -217,7 +216,7 @@ export async function approveConstructionUpdate(changeId: string) {
   await requirePermission(PERMISSIONS.estate.listings.approvalUpdate);
   const reviewerId = await requireIdentity();
   const change = await prisma.listingChange.findFirst({
-    where: { id: changeId, isApproved: null },
+    where: { id: changeId, status: 'pending', requestType: 'update' },
     select: { id: true, propertyId: true, accountId: true, data: true },
   });
   if (!change) {
@@ -245,7 +244,6 @@ export async function approveConstructionUpdate(changeId: string) {
       data: { ...data, constructionApproved: true, constructionRejected: false } as Prisma.InputJsonValue,
       approvedBy: reviewerId,
       approvedOn: new Date(),
-      modifiedOn: new Date(),
     },
   });
 
@@ -257,7 +255,7 @@ export async function rejectConstructionUpdate(changeId: string) {
   await requirePermission(PERMISSIONS.estate.listings.approvalUpdate);
   const reviewerId = await requireIdentity();
   const change = await prisma.listingChange.findFirst({
-    where: { id: changeId, isApproved: null },
+    where: { id: changeId, status: 'pending', requestType: 'update' },
     select: { id: true, propertyId: true, data: true },
   });
   if (!change) {
@@ -283,7 +281,6 @@ export async function rejectConstructionUpdate(changeId: string) {
       data: { ...data, constructionApproved: false, constructionRejected: true } as Prisma.InputJsonValue,
       approvedBy: reviewerId,
       approvedOn: new Date(),
-      modifiedOn: new Date(),
     },
   });
 
@@ -373,7 +370,7 @@ async function approveConstructionDate(
   await requirePermission(PERMISSIONS.estate.listings.approvalUpdate);
   const reviewerId = await requireIdentity();
   const change = await prisma.listingChange.findFirst({
-    where: { id: changeId, isApproved: null },
+    where: { id: changeId, status: 'pending', requestType: 'update' },
     select: { id: true, propertyId: true, accountId: true, data: true },
   });
   if (!change) throw Object.assign(new Error('Pending construction change was not found.'), { code: 'change_not_found', status: 404 });
@@ -397,7 +394,6 @@ async function approveConstructionDate(
       data: { ...data, [approvalKey]: true, [approvalKey.replace('Approved', 'Rejected')]: false } as Prisma.InputJsonValue,
       approvedBy: reviewerId,
       approvedOn: new Date(),
-      modifiedOn: new Date(),
     },
   });
   return { listingId: change.propertyId, changeId: change.id, approved: true };
@@ -412,7 +408,7 @@ async function rejectConstructionDate(
   await requirePermission(PERMISSIONS.estate.listings.approvalUpdate);
   const reviewerId = await requireIdentity();
   const change = await prisma.listingChange.findFirst({
-    where: { id: changeId, isApproved: null },
+    where: { id: changeId, status: 'pending', requestType: 'update' },
     select: { id: true, propertyId: true, data: true },
   });
   if (!change) throw Object.assign(new Error('Pending construction change was not found.'), { code: 'change_not_found', status: 404 });
@@ -432,7 +428,6 @@ async function rejectConstructionDate(
       data: { ...data, [rejectedKey]: true } as Prisma.InputJsonValue,
       approvedBy: reviewerId,
       approvedOn: new Date(),
-      modifiedOn: new Date(),
     },
   });
   return { listingId: change.propertyId, changeId: change.id, rejected: true };

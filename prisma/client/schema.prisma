@@ -67,14 +67,19 @@ enum PropertyRepresentativeRole {
 
 enum ListingLogStatus {
   initialized
-  creation_draft
-  creation_pending
   creating
-  changing
-  deleting
+  created
+  pending
   approved
-  accepted
   rejected
+}
+
+enum ListingChangeType {
+  initialized
+  creation
+  update
+  deletion
+  snapshot
 }
 
 model Location {
@@ -124,6 +129,7 @@ model Account {
   listingRepresentatives  ListingsRepresentatives[]
   collectionAccessRecords AccessCollection[]
   requirements            AccountRequirement[]
+  inquiries               Inquiry[]
 
   @@index([workingProfile])
   @@map("accounts")
@@ -460,18 +466,19 @@ model ListingsDocuments {
 }
 
 model ListingChange {
-  id         String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  propertyId String           @map("listing_id") @db.Uuid
-  accountId  String?          @map("requested_by")
-  ownerId    String?          @map("owner_id")
-  data       Json
-  status     ListingLogStatus
-  createdOn  DateTime         @default(now()) @map("requested_on")
-  approvedBy String?          @map("responded_by")
-  approvedOn DateTime?        @map("responded_on")
-  property   Listing          @relation(fields: [propertyId], references: [id], onDelete: Restrict)
-  account    Account?         @relation(fields: [accountId], references: [id], onDelete: SetNull)
-  owner      Account?         @relation("ListingChangeOwner", fields: [ownerId], references: [id], onDelete: SetNull)
+  id          String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  propertyId  String            @map("listing_id") @db.Uuid
+  accountId   String?           @map("requested_by")
+  ownerId     String?           @map("owner_id")
+  data        Json
+  status      ListingLogStatus  @default(creating)
+  requestType ListingChangeType @default(update) @map("request_type")
+  createdOn   DateTime          @default(now()) @map("requested_on")
+  approvedBy  String?           @map("responded_by")
+  approvedOn  DateTime?         @map("responded_on")
+  property    Listing           @relation(fields: [propertyId], references: [id], onDelete: Restrict)
+  account     Account?          @relation(fields: [accountId], references: [id], onDelete: SetNull)
+  owner       Account?          @relation("ListingChangeOwner", fields: [ownerId], references: [id], onDelete: SetNull)
 
   @@index([propertyId], map: "listings_logs_listing_id_idx")
   @@index([accountId], map: "listings_logs_requested_by_idx")
@@ -796,58 +803,6 @@ model UserPreference {
 // Requests
 // ============================================================================
 
-model MortgageRequest {
-  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  name           String
-  email          String
-  phone          String
-  address        String
-  age            Int
-  income         Int
-  moreDetails    String?
-  contactMethods String[] @default([])
-  status         String   @default("new")
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
-
-  @@map("mortgage_requests")
-}
-
-model SalesRequest {
-  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  name             String
-  email            String
-  phone            String
-  propertyLocation String
-  propertyType     String
-  remarks          String?
-  status           String   @default("new")
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
-
-  @@map("sales_requests")
-}
-
-model VisitRequest {
-  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  propertyId    String
-  propertyTitle String
-  agentId       String
-  agentName     String
-  name          String
-  email         String
-  phone         String?
-  preferredDate String
-  preferredTime String?
-  status        String   @default("new")
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
-
-  @@index([propertyId])
-  @@index([agentId])
-  @@map("visit_requests")
-}
-
 // ============================================================================
 // System / Misc (retained from existing DB)
 // ============================================================================
@@ -865,17 +820,17 @@ model SitemapEntry {
 }
 
 model Inquiry {
-  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  propertyId    String
-  propertyTitle String
-  agentName     String?
-  name          String
-  email         String
-  phone         String?
-  question      String
-  status        String   @default("new")
-  createdAt     DateTime @default(now())
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  type       String
+  status     String   @default("new")
+  ownedBy    String?  @map("owned_by")
+  propertyId String?  @map("property_id") @db.Uuid
+  details    Json     @db.JsonB
+  createdAt  DateTime @default(now()) @map("created_at")
+  account    Account? @relation(fields: [ownedBy], references: [id], onDelete: SetNull)
 
+  @@index([type, createdAt])
+  @@index([ownedBy])
   @@index([propertyId])
   @@map("inquiries")
 }

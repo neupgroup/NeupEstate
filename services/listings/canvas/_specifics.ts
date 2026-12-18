@@ -247,10 +247,10 @@ async function requestSpecificsField(context: CanvasContext, field: SpecificsFie
     where: {
       propertyId: context.listingId,
       accountId: context.accountId,
-      isApproved: null,
-      status: { in: ['creation_draft', 'creation_pending', 'creating'] },
+      requestType: 'creation',
+      status: 'creating',
     },
-    orderBy: { modifiedOn: 'desc' },
+    orderBy: { createdOn: 'desc' },
     select: { id: true, data: true },
   });
   if (!change) throw Object.assign(new Error('Pending listing creation change was not found.'), { code: 'change_not_found', status: 404 });
@@ -264,7 +264,6 @@ async function requestSpecificsField(context: CanvasContext, field: SpecificsFie
     where: { id: change.id },
     data: {
       data: { ...data, specificsChanges: { ...fields, [field]: value }, [`${field}Approved`]: false } as Prisma.InputJsonValue,
-      modifiedOn: new Date(),
     },
   });
   return { listingId: context.listingId, changeId: change.id, field, value };
@@ -275,7 +274,7 @@ async function approveSpecificsField(changeId: string, field: SpecificsField) {
   await requirePermission(PERMISSIONS.estate.listings.approvalUpdate);
   const reviewerId = await requireIdentity();
   const change = await prisma.listingChange.findFirst({
-    where: { id: changeId, isApproved: null },
+    where: { id: changeId, status: 'pending', requestType: 'update' },
     select: { id: true, propertyId: true, accountId: true, data: true },
   });
   if (!change) throw Object.assign(new Error('Pending specifics change was not found.'), { code: 'change_not_found', status: 404 });
@@ -301,7 +300,6 @@ async function approveSpecificsField(changeId: string, field: SpecificsField) {
       data: { ...data, [`${field}Approved`]: true, [`${field}Rejected`]: false } as Prisma.InputJsonValue,
       approvedBy: reviewerId,
       approvedOn: new Date(),
-      modifiedOn: new Date(),
     },
   });
   return { listingId: change.propertyId, changeId: change.id, field, value, approved: true };
@@ -312,7 +310,7 @@ async function rejectSpecificsField(changeId: string, field: SpecificsField) {
   await requirePermission(PERMISSIONS.estate.listings.approvalUpdate);
   const reviewerId = await requireIdentity();
   const change = await prisma.listingChange.findFirst({
-    where: { id: changeId, isApproved: null },
+    where: { id: changeId, status: 'pending', requestType: 'update' },
     select: { id: true, propertyId: true, data: true },
   });
   if (!change) throw Object.assign(new Error('Pending specifics change was not found.'), { code: 'change_not_found', status: 404 });
@@ -331,7 +329,6 @@ async function rejectSpecificsField(changeId: string, field: SpecificsField) {
       data: { ...data, [`${field}Approved`]: false, [`${field}Rejected`]: true } as Prisma.InputJsonValue,
       approvedBy: reviewerId,
       approvedOn: new Date(),
-      modifiedOn: new Date(),
     },
   });
   return { listingId: change.propertyId, changeId: change.id, field, rejected: true };

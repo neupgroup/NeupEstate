@@ -76,6 +76,7 @@ export async function createListing(
         propertyId: listing.id,
         accountId: partyId,
         status: 'initialized',
+        requestType: 'initialized',
         data: { purpose, type, nature },
       },
     });
@@ -84,6 +85,7 @@ export async function createListing(
         propertyId: listing.id,
         accountId: partyId,
         status: 'initialized',
+        requestType: 'initialized',
         data: {
           representatives: [
             { accountId: ownerId, role: 'listingOwner' },
@@ -102,7 +104,8 @@ export async function createListing(
       data: {
         propertyId: listing.id,
         accountId: partyId,
-        status: 'creation_draft',
+        status: 'creating',
+        requestType: 'creation',
         data: { purpose, category: type, types: nature },
       },
     });
@@ -185,6 +188,7 @@ async function createDefaultCreationLog(listingId: string, ownerId: string, form
       propertyId: listingId,
       accountId: ownerId,
       status: 'initialized',
+      requestType: 'initialized',
       data: jsonValue({ purpose: formData.purpose, type: category, nature }),
     },
   });
@@ -195,7 +199,8 @@ export async function getListingCreationDraft(listingId: string) {
   return prisma.listingChange.findFirst({
     where: {
       propertyId: listingId,
-      status: { in: ['creation_draft', 'creation_pending', 'creating'] },
+      requestType: 'creation',
+      status: 'creating',
     },
     orderBy: { createdOn: 'desc' },
   });
@@ -236,7 +241,8 @@ export async function saveListingCreationDraft(listingId: string, formData: Reco
   const existing = await getListingCreationDraft(listingId);
   const changeAuditData = {
     accountId: ownerId,
-    status: 'creation_draft' as const,
+    status: 'creating' as const,
+    requestType: 'creation' as const,
     data: jsonValue(data),
   };
   if (existing) {
@@ -349,7 +355,8 @@ export async function submitListingCreation(
     const reviewData = {
       accountId: postingContext.ownedById,
       propertyId: listing.id,
-      status: 'creation_pending' as const,
+      status: 'creating' as const,
+      requestType: 'creation' as const,
       data: toPrismaJsonValue(data),
     };
     return existingReviewRequest

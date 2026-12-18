@@ -65,8 +65,8 @@ export async function requestPublishingUpdate(context: CanvasContext, input: unk
     throw Object.assign(new Error('Provide at least one publishing setting.'), { code: 'invalid_publishing', status: 400 });
   }
   const change = await prisma.listingChange.findFirst({
-    where: { propertyId: context.listingId, accountId: context.accountId, status: { in: ['creation_draft', 'creation_pending', 'creating'] }, isApproved: null },
-    orderBy: { modifiedOn: 'desc' },
+    where: { propertyId: context.listingId, accountId: context.accountId, requestType: 'creation', status: 'creating' },
+    orderBy: { createdOn: 'desc' },
     select: { id: true, data: true },
   });
   if (!change) throw Object.assign(new Error('Pending listing creation change was not found.'), { code: 'change_not_found', status: 404 });
@@ -76,7 +76,7 @@ export async function requestPublishingUpdate(context: CanvasContext, input: unk
     : {};
   await prisma.listingChange.update({
     where: { id: change.id },
-    data: { data: { ...data, publishing: { ...publishing, ...values }, publishingApproved: false } as Prisma.InputJsonValue, modifiedOn: new Date() },
+    data: { data: { ...data, publishing: { ...publishing, ...values }, publishingApproved: false } as Prisma.InputJsonValue },
   });
   return { listingId: context.listingId, changeId: change.id, publishing: { ...publishing, ...values } };
 }
@@ -86,7 +86,7 @@ export async function approvePublishingUpdate(changeId: string) {
   await requirePermission(PERMISSIONS.estate.listings.approvalUpdate);
   const reviewerId = await requireIdentity();
   const change = await prisma.listingChange.findFirst({
-    where: { id: changeId, isApproved: null },
+    where: { id: changeId, status: 'pending', requestType: 'update' },
     select: { id: true, propertyId: true, accountId: true, data: true },
   });
   if (!change) {
@@ -109,7 +109,6 @@ export async function approvePublishingUpdate(changeId: string) {
       data: { ...data, publishingApproved: true, publishingRejected: false } as Prisma.InputJsonValue,
       approvedBy: reviewerId,
       approvedOn: new Date(),
-      modifiedOn: new Date(),
     },
   });
   return { listingId: change.propertyId, changeId: change.id, publishing, approved: true };
@@ -120,7 +119,7 @@ export async function rejectPublishingUpdate(changeId: string) {
   await requirePermission(PERMISSIONS.estate.listings.approvalUpdate);
   const reviewerId = await requireIdentity();
   const change = await prisma.listingChange.findFirst({
-    where: { id: changeId, isApproved: null },
+    where: { id: changeId, status: 'pending', requestType: 'update' },
     select: { id: true, propertyId: true, data: true },
   });
   if (!change) {
@@ -141,7 +140,6 @@ export async function rejectPublishingUpdate(changeId: string) {
       data: { ...data, publishingApproved: false, publishingRejected: true } as Prisma.InputJsonValue,
       approvedBy: reviewerId,
       approvedOn: new Date(),
-      modifiedOn: new Date(),
     },
   });
   return { listingId: change.propertyId, changeId: change.id, rejected: true };

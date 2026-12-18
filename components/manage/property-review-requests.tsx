@@ -15,8 +15,9 @@ type ReviewRequest = {
   propertyId?: string;
   accountId: string;
   status: string;
+  requestType: string;
   data: Record<string, any>;
-  modifiedOn: string;
+  createdOn: string;
   account?: { displayName?: string | null; neupId?: string | null } | null;
 };
 
@@ -107,7 +108,7 @@ export function ListingReviewRequests({
       toast({ name: "default", type: "solid", convey: "danger", title: "Review failed", description: result.error ?? "Could not approve request." });
     } else {
       toast({ name: "default", title: "Request approved" });
-      if (request.status === "deleting") {
+      if (request.requestType === "deletion") {
         router.push(appendCurrentProjectParamV1("/manage/listings"));
         return;
       }
@@ -142,9 +143,9 @@ export function ListingReviewRequests({
       {requests.map((request) => {
         const fields = Object.keys(request.data ?? {});
         const selected = selection[request.id] ?? fields;
-        const toneClass = request.status === "deleting"
+        const toneClass = request.requestType === "deletion"
           ? "border-red-200 bg-red-50 text-red-950"
-          : request.status === "creation_pending" || request.status === "creating"
+          : request.requestType === "creation"
             ? "border-blue-200 bg-blue-50 text-blue-950"
             : "border-slate-200 bg-slate-50 text-slate-950";
 
@@ -153,10 +154,10 @@ export function ListingReviewRequests({
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="space-y-1">
                 <div className="text-sm font-semibold">
-                  {request.status === "deleting" ? "Deletion request" : request.status === "creation_pending" || request.status === "creating" ? "Creation request" : "Change request"}
+                  {request.requestType === "deletion" ? "Deletion request" : request.requestType === "creation" ? "Creation request" : "Change request"}
                 </div>
                 <div className="text-xs text-current/70">
-                  Submitted by {request.account?.displayName || request.account?.neupId || request.accountId} on {new Date(request.modifiedOn).toLocaleString()}
+                  Submitted by {request.account?.displayName || request.account?.neupId || request.accountId} on {new Date(request.createdOn).toLocaleString()}
                 </div>
               </div>
               {canApprove && (

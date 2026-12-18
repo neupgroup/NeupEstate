@@ -67,14 +67,19 @@ enum PropertyRepresentativeRole {
 
 enum ListingLogStatus {
   initialized
-  creation_draft
-  creation_pending
   creating
-  changing
-  deleting
+  created
+  pending
   approved
-  accepted
   rejected
+}
+
+enum ListingChangeType {
+  initialized
+  creation
+  update
+  deletion
+  snapshot
 }
 
 model Location {
@@ -466,7 +471,8 @@ model ListingChange {
   accountId  String?  @map("requested_by")
   ownerId    String?  @map("owner_id")
   data       Json
-  status     ListingLogStatus
+  status     ListingLogStatus @default(creating)
+  requestType ListingChangeType @default(update) @map("request_type")
   createdOn  DateTime @default(now()) @map("requested_on")
   approvedBy String?  @map("responded_by")
   approvedOn DateTime? @map("responded_on")

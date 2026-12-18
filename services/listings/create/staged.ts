@@ -8,7 +8,7 @@ const nonCanvasSections = ['documents', 'listing-copy'] as const;
 // Save staged non-canvas fields inside the pending listing creation snapshot.
 async function saveCreationDraftSection(listingId: string, accountId: string, section: typeof nonCanvasSections[number], value: Record<string, unknown>) {
   const change = await prisma.listingChange.findFirst({
-    where: { propertyId: listingId, accountId, status: { in: ['creation_draft', 'creation_pending', 'creating'] } },
+    where: { propertyId: listingId, accountId, requestType: 'creation', status: 'creating' },
     orderBy: { createdOn: 'desc' },
     select: { id: true, data: true },
   });

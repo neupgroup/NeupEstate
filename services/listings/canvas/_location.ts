@@ -392,10 +392,10 @@ export async function requestLocationUpdate(context: CanvasContext, input: unkno
     where: {
       propertyId: context.listingId,
       accountId: context.accountId,
-      isApproved: null,
-      status: { in: ['creation_draft', 'creation_pending', 'creating'] },
+      requestType: 'creation',
+      status: 'creating',
     },
-    orderBy: { modifiedOn: 'desc' },
+    orderBy: { createdOn: 'desc' },
     select: { id: true, data: true },
   });
   if (!change) {
@@ -417,7 +417,6 @@ export async function requestLocationUpdate(context: CanvasContext, input: unkno
     where: { id: change.id },
     data: {
       data: { ...changeData, ...locationUpdate, locationApproved: false } as Prisma.InputJsonValue,
-      modifiedOn: new Date(),
     },
   });
 
@@ -429,7 +428,7 @@ export async function approveLocationUpdate(changeId: string) {
   await requirePermission(PERMISSIONS.estate.listings.approvalUpdate);
   const reviewerId = await requireIdentity();
   const change = await prisma.listingChange.findFirst({
-    where: { id: changeId, isApproved: null },
+    where: { id: changeId, status: 'pending', requestType: 'update' },
     select: { id: true, propertyId: true, accountId: true, data: true },
   });
   if (!change) {
@@ -464,7 +463,6 @@ export async function approveLocationUpdate(changeId: string) {
       data: { ...data, locationApproved: true, locationRejected: false } as Prisma.InputJsonValue,
       approvedBy: reviewerId,
       approvedOn: new Date(),
-      modifiedOn: new Date(),
     },
   });
 
@@ -476,7 +474,7 @@ export async function rejectLocationUpdate(changeId: string) {
   await requirePermission(PERMISSIONS.estate.listings.approvalUpdate);
   const reviewerId = await requireIdentity();
   const change = await prisma.listingChange.findFirst({
-    where: { id: changeId, isApproved: null },
+    where: { id: changeId, status: 'pending', requestType: 'update' },
     select: { id: true, propertyId: true, data: true },
   });
   if (!change) {
@@ -498,7 +496,6 @@ export async function rejectLocationUpdate(changeId: string) {
       data: { ...data, locationApproved: false, locationRejected: true } as Prisma.InputJsonValue,
       approvedBy: reviewerId,
       approvedOn: new Date(),
-      modifiedOn: new Date(),
     },
   });
 

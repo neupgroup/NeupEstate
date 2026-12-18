@@ -42,7 +42,7 @@ export async function getListing(input: GetListingInput): Promise<(Partial<Listi
         where: {
           propertyId: record.id,
           accountId,
-          status: { in: ['creation_draft', 'creation_pending', 'creating'] },
+          requestType: 'creation', status: 'creating',
         },
         orderBy: { createdOn: 'desc' },
         select: { data: true },

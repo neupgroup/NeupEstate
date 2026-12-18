@@ -106,7 +106,7 @@ export async function saveRepresentative(context: CanvasContext, input: unknown)
   validateRepresentativeCounts(representatives);
   await validateRepresentativeAccounts(representatives);
   const change = await prisma.listingChange.findFirst({
-    where: { propertyId: context.listingId, status: { in: ['creation_draft', 'creation_pending', 'creating'] } },
+    where: { propertyId: context.listingId, status: 'initialized', requestType: 'initialized' },
     orderBy: { createdOn: 'desc' },
     select: { id: true, data: true },
   });
@@ -149,6 +149,7 @@ export async function logInitializedRepresentatives(context: CanvasContext, inpu
       propertyId: context.listingId,
       accountId: context.accountId,
       status: 'initialized',
+      requestType: 'initialized',
       data: { representatives } as Prisma.InputJsonValue,
     },
   });
@@ -174,7 +175,7 @@ export async function saveCreationRepresentatives(context: CanvasContext, input:
   validateRepresentativeCounts(representatives);
   await validateRepresentativeAccounts(representatives);
   const change = await prisma.listingChange.findFirst({
-    where: { propertyId: context.listingId, status: { in: ['creation_draft', 'creation_pending', 'creating'] } },
+    where: { propertyId: context.listingId, status: 'initialized', requestType: 'initialized' },
     orderBy: { createdOn: 'desc' },
     select: { id: true, data: true },
   });
