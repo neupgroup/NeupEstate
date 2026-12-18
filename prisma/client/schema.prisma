@@ -105,31 +105,33 @@ model Location {
 // ============================================================================
 
 model Account {
-  id                      String                    @id // ssid from NeupID Silent SSO
-  neupId                  String?                   @unique @map("neupid")
-  accountType             String                    @map("type")
-  createdOn               DateTime                  @default(now()) @map("created_on")
-  accessedOn              DateTime                  @default(now()) @map("accessed_on")
-  displayName             String?                   @map("display_name") // denormalized from NeupID — set on first create
-  displayImage            String?                   @map("display_image") // denormalized from NeupID — set on first create
-  coverImage              String?                   @map("cover_image")
-  bio                     String?
-  workingProfile          String?                   @map("working_profile")
-  moreDetails             Json?                     @map("more_details") @db.JsonB
-  workingProfileAccount   Account?                  @relation("AccountWorkingProfile", fields: [workingProfile], references: [id], onDelete: SetNull)
-  workingProfileOf        Account[]                 @relation("AccountWorkingProfile")
-  agencyAgentMapAsAgency  AgencyAgentMap[]          @relation("AgencyAgentMapAgency")
-  agencyAgentMapAsAgent   AgencyAgentMap[]          @relation("AgencyAgentMapAgent")
-  baseLeadsBelongingTo    Lead[]                    @relation("BaseLeadBelongsTo")
-  ownedSharedLeads        LeadsAssigned[]           @relation("SharedLeadsOwner")
-  intelligenceMappings    IntelligenceMapping[]
-  intelligenceAlerts      IntelligenceAlert[]
-  propertyChanges         ListingChange[]
-  listingChangesForOwner  ListingChange[]           @relation("ListingChangeOwner")
-  listingRepresentatives  ListingsRepresentatives[]
-  collectionAccessRecords AccessCollection[]
-  requirements            AccountRequirement[]
-  inquiries               Inquiry[]
+  id                       String                    @id // ssid from NeupID Silent SSO
+  neupId                   String?                   @unique @map("neupid")
+  accountType              String                    @map("type")
+  createdOn                DateTime                  @default(now()) @map("created_on")
+  accessedOn               DateTime                  @default(now()) @map("accessed_on")
+  displayName              String?                   @map("display_name") // denormalized from NeupID — set on first create
+  displayImage             String?                   @map("display_image") // denormalized from NeupID — set on first create
+  coverImage               String?                   @map("cover_image")
+  bio                      String?
+  workingProfile           String?                   @map("working_profile")
+  moreDetails              Json?                     @map("more_details") @db.JsonB
+  workingProfileAccount    Account?                  @relation("AccountWorkingProfile", fields: [workingProfile], references: [id], onDelete: SetNull)
+  workingProfileOf         Account[]                 @relation("AccountWorkingProfile")
+  agencyAgentMapAsAgency   AgencyAgentMap[]          @relation("AgencyAgentMapAgency")
+  agencyAgentMapAsAgent    AgencyAgentMap[]          @relation("AgencyAgentMapAgent")
+  baseLeadsBelongingTo     Lead[]                    @relation("BaseLeadBelongsTo")
+  ownedSharedLeads         LeadsAssigned[]           @relation("SharedLeadsOwner")
+  intelligenceMappings     IntelligenceMapping[]
+  intelligenceAlerts       IntelligenceAlert[]
+  propertyChanges          ListingChange[]
+  listingChangesForOwner   ListingChange[]           @relation("ListingChangeOwner")
+  listingRepresentatives   ListingsRepresentatives[]
+  collectionAccessRecords  AccessCollection[]
+  requirements             AccountRequirement[]
+  inquiries                Inquiry[]
+  movementHistoryAsAccount MovementHistory[]         @relation("MovementHistoryAccount")
+  movementHistoryAsOwner   MovementHistory[]         @relation("MovementHistoryOwner")
 
   @@index([workingProfile])
   @@map("accounts")
@@ -145,6 +147,27 @@ model Activity {
 
   @@index([accountId])
   @@map("activity")
+}
+
+model MovementHistory {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  accountId      String   @map("account_id")
+  ownerId        String   @map("owner_id")
+  deviceId       String   @map("device_id") @db.Uuid
+  coordinates    String   @db.VarChar(24)
+  positionalInfo Json     @default("[]") @map("positional_info") @db.JsonB
+  activity       Json     @default("[]") @db.JsonB
+  deviceInfo     Json     @default("[]") @map("device_info") @db.JsonB
+  recordedAt     DateTime @map("recorded_at") @db.Timestamp(3)
+  receivedAt     DateTime @default(now()) @map("received_at") @db.Timestamp(3)
+  account        Account  @relation("MovementHistoryAccount", fields: [accountId], references: [id], onDelete: Cascade)
+  owner          Account  @relation("MovementHistoryOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@index([accountId], map: "movement_history_account_id_idx")
+  @@index([ownerId], map: "movement_history_owner_id_idx")
+  @@index([deviceId], map: "movement_history_device_id_idx")
+  @@index([recordedAt], map: "movement_history_recorded_at_idx")
+  @@map("movement_history")
 }
 
 // ============================================================================

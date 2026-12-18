@@ -628,3 +628,21 @@ Fields:
 > status: text NOT NULL, default: 'new'::text;
 > createdAt: timestamp(3) NOT NULL, default: CURRENT_TIMESTAMP;
 > updatedAt: timestamp(3) NOT NULL;
+
+Table: movement_history, Model: MovementHistory
+Fields:
+> id: uuid PK, NOT NULL, default: gen_random_uuid();
+> account_id: text NOT NULL, references accounts.id ON DELETE CASCADE;
+> owner_id: text NOT NULL, references accounts.id ON DELETE CASCADE;
+> device_id: uuid NOT NULL;
+> coordinates: varchar(24) NOT NULL;
+> positional_info: jsonb NOT NULL, default: '[]'::jsonb; stores accuracy, altitude, altitudeAccuracy, and heading;
+> activity: jsonb NOT NULL, default: '[]'::jsonb; stores type and speed;
+> device_info: jsonb NOT NULL, default: '[]'::jsonb; stores battery, connection, Wi-Fi, GPS, and mock-location details;
+> recorded_at: timestamp(3) NOT NULL;
+> received_at: timestamp(3) NOT NULL, default: CURRENT_TIMESTAMP;
+Indexes:
+> INDEX movement_history_account_id_idx(account_id);
+> INDEX movement_history_owner_id_idx(owner_id);
+> INDEX movement_history_device_id_idx(device_id);
+> INDEX movement_history_recorded_at_idx(recorded_at);

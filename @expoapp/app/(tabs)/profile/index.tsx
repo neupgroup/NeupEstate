@@ -18,7 +18,7 @@ import { useAppTheme } from '@/components/theme/AppThemeProvider';
 export default function Profile() {
   const { colors } = useAppTheme();
   const user = useUserInfo();
-  const { loading, error, retry } = useAuthSession();
+  const { loading, error, retry, profile: authProfile } = useAuthSession();
   const profile = getProfile(user);
   const authenticated = user.isAuthenticated;
   const [failedImage, setFailedImage] = useState<string | null>(null);
@@ -59,7 +59,10 @@ export default function Profile() {
         <CardGroupItem style={s.leadCard}><TouchableOpacity style={s.leadPressable} activeOpacity={0.8} onPress={() => router.push({ pathname: '/auth', params: { step: 'signout' } })}><View style={s.leadIcon}><BaseIcon name="exit" size={18} color="#173d35" /></View><View style={s.leadCopy}><Text name="title3">Sign Out</Text><Text name="regular" style={s.leadSubtitle}>Sign out of your NeupID account.</Text></View><BaseIcon name="arrow-left" rotation={180} size={15} color="#9aa6a2" /></TouchableOpacity></CardGroupItem>
       </CardGroup>
     </>}
-    <Text name="title2" style={s.sectionHeading}>App</Text><CardGroup style={s.leads}><CardGroupItem><TouchableOpacity style={s.leadPressable} activeOpacity={0.8} onPress={() => router.push('/settings')}><View style={s.leadIcon}><BaseIcon name="settings" size={18} color="#173d35" /></View><View style={s.leadCopy}><Text name="title3">Settings</Text><Text name="regular" style={s.leadSubtitle}>Manage your app preferences.</Text></View><BaseIcon name="arrow-left" rotation={180} size={15} color="#9aa6a2" /></TouchableOpacity></CardGroupItem></CardGroup>
+    <Text name="title2" style={s.sectionHeading}>App</Text><CardGroup style={s.leads}>
+      <CardGroupItem style={s.leadCard}><TouchableOpacity style={s.leadPressable} activeOpacity={0.8} onPress={() => router.push('/profile/activity')}><View style={s.leadIcon}><BaseIcon name="location" size={18} color="#173d35" /></View><View style={s.leadCopy}><Text name="title3">Activity</Text><Text name="regular" style={s.leadSubtitle}>Review location activity saved on this device.</Text></View><BaseIcon name="arrow-left" rotation={180} size={15} color="#9aa6a2" /></TouchableOpacity></CardGroupItem>
+      <CardGroupItem style={s.leadCard}><TouchableOpacity style={s.leadPressable} activeOpacity={0.8} onPress={() => router.push('/settings')}><View style={s.leadIcon}><BaseIcon name="settings" size={18} color="#173d35" /></View><View style={s.leadCopy}><Text name="title3">Settings</Text><Text name="regular" style={s.leadSubtitle}>Manage your app preferences.</Text></View><BaseIcon name="arrow-left" rotation={180} size={15} color="#9aa6a2" /></TouchableOpacity></CardGroupItem>
+    </CardGroup>
   </Animated.ScrollView></SafeAreaView>;
 }
 

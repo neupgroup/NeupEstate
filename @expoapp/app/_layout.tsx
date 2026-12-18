@@ -5,11 +5,14 @@ import { useEffect } from 'react';
 import { AuthSessionProvider } from '@neup/auth/AuthSessionProvider';
 import { AuthDatabaseSync } from '@neup/auth/AuthDatabaseSync';
 import { SignoutDataCleanup } from '@/components/SignoutDataCleanup';
+import { AutoMovementTracking } from '@/components/elements/auto-movement-tracking';
 import { initializeEstateDatabase } from '@neup/core/database/estate';
 import outfitFonts from '@base/fonts/outfitfonts';
 import { AppThemeProvider } from '@/components/theme/AppThemeProvider';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { NumberingSystemProvider } from '@/components/numbering/NumberingSystemProvider';
+import '@/services/movement-tracking';
+import { initializeMovementHistory } from '@/data/movement-history';
 
 import OutfitBold from '@base/fonts/outfit.bold.ttf';
 import OutfitMedium from '@base/fonts/outfit.medium.ttf';
@@ -28,6 +31,7 @@ export default function RootLayout() {
 
   useEffect(() => {
     initializeEstateDatabase();
+    initializeMovementHistory();
     if (fontsLoaded) {
       SplashScreen.hideAsync();
     }
@@ -42,6 +46,7 @@ export default function RootLayout() {
           <AuthSessionProvider successRoute="/(tabs)/home">
             <AuthDatabaseSync />
             <SignoutDataCleanup />
+            <AutoMovementTracking />
             <Stack screenOptions={{ headerShown: false }}>
               <Stack.Screen name="(tabs)" />
               <Stack.Screen name="onboarding" />

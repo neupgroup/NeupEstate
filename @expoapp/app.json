@@ -22,7 +22,11 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Allow $(PRODUCT_NAME) to access your location while using the app."
+          "locationWhenInUsePermission": "Allow $(PRODUCT_NAME) to save your movement history while you are working.",
+          "locationAlwaysAndWhenInUsePermission": "Allow $(PRODUCT_NAME) to save movement history while you are away from the app.",
+          "isIosBackgroundLocationEnabled": true,
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true
         }
       ],
       [

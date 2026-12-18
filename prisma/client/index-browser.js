@@ -153,6 +153,19 @@ exports.Prisma.ActivityScalarFieldEnum = {
   ipAddress: 'ipAddress'
 };
 
+exports.Prisma.MovementHistoryScalarFieldEnum = {
+  id: 'id',
+  accountId: 'accountId',
+  ownerId: 'ownerId',
+  deviceId: 'deviceId',
+  coordinates: 'coordinates',
+  positionalInfo: 'positionalInfo',
+  activity: 'activity',
+  deviceInfo: 'deviceInfo',
+  recordedAt: 'recordedAt',
+  receivedAt: 'receivedAt'
+};
+
 exports.Prisma.ListingScalarFieldEnum = {
   id: 'id',
   slug: 'slug',
@@ -792,6 +805,7 @@ exports.Prisma.ModelName = {
   Location: 'Location',
   Account: 'Account',
   Activity: 'Activity',
+  MovementHistory: 'MovementHistory',
   Listing: 'Listing',
   MarketingContent: 'MarketingContent',
   ListingFeature: 'ListingFeature',

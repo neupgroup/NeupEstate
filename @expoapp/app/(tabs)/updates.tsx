@@ -130,7 +130,7 @@ export default function Updates() {
   return <SafeAreaView style={[s.safe, { backgroundColor: colors['background--lvl1'] }]}>
     <StatusBar style={colors.background === '#101815' ? 'light' : 'dark'} />
     <HeaderFloating scrollY={scrollY} headerHeight={headerHeight}><Text name="title2" size={20} lineHeight={27}>Updates</Text></HeaderFloating>
-    <Animated.ScrollView contentContainerStyle={s.content} showsVerticalScrollIndicator={false} onScroll={handleScroll} scrollEventThrottle={16}>
+    <Animated.ScrollView style={[s.scroll, { backgroundColor: colors['background--lvl1'] }]} contentContainerStyle={[s.content, { backgroundColor: colors['background--lvl1'] }]} showsVerticalScrollIndicator={false} onScroll={handleScroll} scrollEventThrottle={16}>
       <HeaderStatic onHeightChange={setHeaderHeight} style={s.pageHeader}>
         <Text name="title">Updates</Text>
         <Text name="homeSubtitle" style={s.subtitle}>Stay up to date with your account activity.</Text>
@@ -217,7 +217,8 @@ function SkeletonSet() {
 
 const s = StyleSheet.create({
   safe: { flex: 1 },
-  content: { paddingHorizontal: theme.spacing.space20, paddingBottom: theme.spacing.space40 },
+  scroll: { flex: 1 },
+  content: { flexGrow: 1, paddingHorizontal: theme.spacing.space20, paddingBottom: theme.spacing.space20 },
   pageHeader: { marginHorizontal: -theme.spacing.space20, marginBottom: theme.spacing.space20 },
   subtitle: { marginTop: theme.spacing.headingDescriptionGap },
   muted: { color: '#70817c', fontSize: 14, marginTop: theme.spacing.space28 },

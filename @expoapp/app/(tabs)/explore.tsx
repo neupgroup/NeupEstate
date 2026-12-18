@@ -1,18 +1,19 @@
 import { AppPressable as TouchableOpacity } from '@/components/elements/touch-feedback';
 import { StatusBar } from 'expo-status-bar';
 import { Animated, Image, NativeScrollEvent, NativeSyntheticEvent, StyleSheet, View } from 'react-native';
-import { useRouter } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useRef, useState } from 'react';
 import { Text } from '@neup/components/ui/text';
 import theme from '@base/theme.json';
 import { BaseIcon } from '@/components/elements/base-icon';
 import { HeaderFloating, HeaderStatic } from '@neup/components/ui/header';
-import { logica } from '@neup/logica';
 import type { EstateLocation } from '@neup/logica/estate/locations';
 import { useAppTheme } from '@/components/theme/AppThemeProvider';
+import { listExploreLocations } from '@/services/locations/list-explore';
 
 type TrendingDestination = {
   id: string;
+  slug: string;
   name: string;
   count: string;
   image: string;
@@ -27,30 +28,36 @@ const destinationImages = [
 
 // Convert API location records into the compact cards used by Explore.
 function toTrendingDestinations(locations: EstateLocation[]): TrendingDestination[] {
-  return locations.map((location, index) => ({
-    id: String(location.id),
-    name: location.title,
-    count: location.parent?.title ?? 'Explore homes',
-    image: typeof location.image === 'string'
-      ? location.image
-      : typeof location.imageUrl === 'string'
-        ? location.imageUrl
-        : destinationImages[index % destinationImages.length],
-  }));
+  return locations.map((location, index) => {
+    const imageFields = location as EstateLocation & { image?: unknown; imageUrl?: unknown };
+    return {
+      id: String(location.id),
+      slug: location.slug || location.title.toLocaleLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
+      name: location.title,
+      count: location.parent?.title ?? 'Explore homes',
+      image: typeof imageFields.image === 'string'
+        ? imageFields.image
+        : typeof imageFields.imageUrl === 'string'
+          ? imageFields.imageUrl
+          : destinationImages[index % destinationImages.length],
+    };
+  });
 }
 
 // Load trending destination data from the estate locations API.
-function useTrendingDestinations() {
+function useTrendingDestinations(retryKey: number) {
   const [destinations, setDestinations] = useState<TrendingDestination[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
-  useEffect(() => {
+  useFocusEffect(useCallback(() => {
     let isCurrent = true;
+    setLoading(true);
+    setError(false);
 
     async function loadDestinations() {
       try {
-        const response = await logica.estate.locations.list({ limit: 10, offset: 0 });
+        const response = await listExploreLocations();
         if (!isCurrent) return;
         if (!response.ok || !response.body?.data) {
           setError(true);
@@ -66,7 +73,7 @@ function useTrendingDestinations() {
 
     void loadDestinations();
     return () => { isCurrent = false; };
-  }, []);
+  }, [retryKey]));
 
   return { destinations, loading, error };
 }
@@ -75,8 +82,9 @@ export default function Explore() {
   const { colors } = useAppTheme();
   const router = useRouter();
   const [headerHeight, setHeaderHeight] = useState(0);
+  const [retryKey, setRetryKey] = useState(0);
   const scrollY = useRef(new Animated.Value(0)).current;
-  const { destinations, loading, error } = useTrendingDestinations();
+  const { destinations, loading, error } = useTrendingDestinations(retryKey);
 
   // Keep the shared sticky header synchronized with Explore scrolling.
   function handleScroll(event: NativeSyntheticEvent<NativeScrollEvent>) {
@@ -91,9 +99,9 @@ export default function Explore() {
       <TouchableOpacity style={[s.search, { backgroundColor: colors['background-card'] }]} activeOpacity={0.8} onPress={() => router.push('/search')}><BaseIcon name="search" size={18} color={colors.text} style={s.searchIcon} /><Text name="explorePlaceholder">Search a city or neighborhood</Text></TouchableOpacity>
       <Text name="title2">Trending Destinations</Text><Text name="exploreSubtitle" style={s.trendingSubtitle}>Explore places worth calling home.</Text>
       {loading ? <View style={s.skeletonList}>{Array.from({ length: 3 }, (_, index) => <DestinationSkeletonCard key={index} />)}</View> : null}
-      {!loading && error ? <Text name="exploreSubtitle" style={s.stateMessage}>Destinations are unavailable right now.</Text> : null}
+      {!loading && error ? <TouchableOpacity accessibilityRole="button" onPress={() => setRetryKey((current) => current + 1)}><Text name="exploreSubtitle" style={s.stateMessage}>Destinations are unavailable right now. Tap to retry.</Text></TouchableOpacity> : null}
       {!loading && !error && destinations.length === 0 ? <Text name="exploreSubtitle" style={s.stateMessage}>No destinations to show yet.</Text> : null}
-      {destinations.map(destination => <TouchableOpacity style={s.card} key={destination.id} activeOpacity={0.9} accessibilityRole="button" accessibilityLabel={`View ${destination.name}`} onPress={() => router.push(`/locations/${encodeURIComponent(destination.name.toLocaleLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''))}--${encodeURIComponent(destination.id)}`)}><Image source={{ uri: destination.image }} style={s.image} /><View style={s.overlay}><Text name="explorePlaceName">{destination.name}</Text><View style={s.placeCount}><Text name="explorePlaceCount">{destination.count}</Text><BaseIcon name="arrow-left" rotation={180} size={14} color="#fff" /></View></View></TouchableOpacity>)}
+      {destinations.map(destination => <TouchableOpacity style={s.card} key={destination.id} activeOpacity={0.9} accessibilityRole="button" accessibilityLabel={`View ${destination.name}`} onPress={() => router.push(`/locations/${encodeURIComponent(destination.slug)}--${encodeURIComponent(destination.id)}`)}><Image source={{ uri: destination.image }} style={s.image} /><View style={s.overlay}><Text name="explorePlaceName">{destination.name}</Text><View style={s.placeCount}><Text name="explorePlaceCount">{destination.count}</Text><BaseIcon name="arrow-left" rotation={180} size={14} color="#fff" /></View></View></TouchableOpacity>)}
       <Text name="title2" style={s.browseHeading}>Browse by lifestyle</Text><View style={s.tags}>{['Quiet & calm', 'Walkable', 'Room to grow', 'Design lovers'].map(t => <TouchableOpacity style={s.tag} key={t}><Text name="exploreTag">{t}</Text></TouchableOpacity>)}</View>
     </Animated.ScrollView>
   </View>;

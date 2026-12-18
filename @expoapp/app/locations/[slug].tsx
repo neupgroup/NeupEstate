@@ -29,7 +29,8 @@ const sampleDesignCards = [
 function locationSlugMatches(location: EstateLocation, slug: string): boolean {
   const decoded = decodeURIComponent(slug).toLocaleLowerCase();
   const titleSlug = location.title.toLocaleLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-  return location.id === decoded || titleSlug === decoded || `${titleSlug}--${location.id}` === decoded;
+  const canonicalSlug = location.slug?.toLocaleLowerCase() || titleSlug;
+  return location.id === decoded || titleSlug === decoded || canonicalSlug === decoded || `${titleSlug}--${location.id}` === decoded || `${canonicalSlug}--${location.id}` === decoded;
 }
 
 // Load location details and its property listings for the detail page.
