@@ -25,7 +25,7 @@ export default async function RequestMortgagePage() {
     const showGuestBanner = me?.guest === true;
 
     return (
-        <main className="flex-1">
+        <main className="mortgage-sections flex-1">
             {showGuestBanner && <GuestSigninBanner variant="inline" />}
             <section className="bg-background">
                 <div className="container mx-auto grid gap-10 px-4 py-16 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:px-8 lg:py-24">
@@ -66,7 +66,7 @@ export default async function RequestMortgagePage() {
                 </div>
             </section>
 
-            <section aria-labelledby="bank-partners-heading" className="overflow-hidden border-y border-border/60 bg-card py-12 sm:py-16">
+            <section aria-labelledby="bank-partners-heading" className="overflow-hidden bg-muted/40 py-12 sm:py-16">
                 <div className="container mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="mx-auto max-w-3xl text-center">
                         <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">Financing connections</p>
@@ -94,7 +94,7 @@ export default async function RequestMortgagePage() {
                 </div>
             </section>
 
-            <section id="request-form" className="bg-muted/30 px-4 py-16 sm:px-6 lg:px-8">
+            <section id="request-form" className="bg-background px-4 py-16 sm:px-6 lg:px-8">
                 <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[0.75fr_1.25fr] lg:items-start">
                     <div className="lg:sticky lg:top-24">
                         <p className="text-sm font-semibold uppercase tracking-wider text-primary">Get started</p>

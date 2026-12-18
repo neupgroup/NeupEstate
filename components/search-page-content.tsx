@@ -111,7 +111,8 @@ export function SearchPageContent({ queryFromPath }: { queryFromPath: string }) 
   const totalPages = Math.ceil(totalCount / PROPERTIES_PER_PAGE);
 
   return (
-    <main className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 md:px-8">
+    <main className="w-full flex-1 bg-muted/40">
+      <div className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 md:px-8">
       <div className="grid items-start gap-8 md:grid-cols-[280px_minmax(0,1fr)] md:gap-0">
         <aside className="relative hidden pr-6 md:sticky md:top-20 md:block md:self-start lg:pr-8 before:absolute before:-right-px before:top-0 before:h-full before:w-px before:bg-border/70 before:content-['']">
           <SearchSidebar initialFilters={appliedFilters} />
@@ -195,6 +196,7 @@ export function SearchPageContent({ queryFromPath }: { queryFromPath: string }) 
               )}
             </div>
         </div>
+      </div>
       </div>
     </main>
   );

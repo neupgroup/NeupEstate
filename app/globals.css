@@ -247,6 +247,8 @@
     --danger-900: color-mix(in srgb, var(--danger) 90%, white);
     --danger-950: color-mix(in srgb, var(--danger) 95%, white);
     --background: var(--primary-50);
+    --background-odd: var(--background);
+    --background-even: var(--background--lvl1);
     --background--lvl1: var(--primary-100);
     --background--lvl2: var(--primary-200);
     --background-card: white;
@@ -307,6 +309,8 @@
     --danger-hover: color-mix(in srgb, var(--danger) 88%, white);
     --danger-press: color-mix(in srgb, var(--danger) 76%, white);
     --background: var(--primary-950);
+    --background-odd: var(--background);
+    --background-even: var(--background--lvl1);
     --background--lvl1: var(--primary-900);
     --background--lvl2: var(--primary-800);
     --background-card: var(--primary-900);
@@ -410,9 +414,45 @@ body {
   font-family: var(--font-outfit);
 }
 
-/* Alternate visible homepage sections using the active theme's muted surface. */
+/* Alternate homepage section surfaces using the active theme's background hierarchy. */
+.home-sections > section:nth-of-type(odd) {
+  background-color: var(--background-odd);
+}
+
 .home-sections > section:nth-of-type(even) {
-  background-color: color-mix(in srgb, var(--muted) 5%, var(--background));
+  background-color: var(--background-even);
+}
+
+.sell-sections > section:nth-of-type(odd) {
+  background-color: var(--background-odd);
+}
+
+.sell-sections > section:nth-of-type(even) {
+  background-color: var(--background-even);
+}
+
+.agencies-sections > section:nth-of-type(odd) {
+  background-color: var(--background-odd);
+}
+
+.agencies-sections > section:nth-of-type(even) {
+  background-color: var(--background-even);
+}
+
+.agents-sections > section:nth-of-type(odd) {
+  background-color: var(--background-odd);
+}
+
+.agents-sections > section:nth-of-type(even) {
+  background-color: var(--background-even);
+}
+
+.mortgage-sections > section:nth-of-type(odd) {
+  background-color: var(--background-odd);
+}
+
+.mortgage-sections > section:nth-of-type(even) {
+  background-color: var(--background-even);
 }
 
 /* Shared sidebar sizing and stacking beneath the header. */

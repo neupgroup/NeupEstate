@@ -82,7 +82,7 @@ export default async function LocationsPage({
         </div>
       </section>
 
-      <section className="container mx-auto px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+      <section className="container mx-auto bg-muted/40 px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
         <div className="mb-5 text-sm text-muted-foreground">
           Showing {locations.length} of {totalLocations} locations
         </div>

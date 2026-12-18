@@ -10,7 +10,7 @@ export default async function AgenciesPage() {
   const agencies = await getPublicAgencyAccounts({ limit: 100 });
 
   return (
-    <main className="flex-1">
+    <main className="agencies-sections flex-1">
       <section className="bg-background">
         <div className="container mx-auto grid gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1fr_1fr] lg:items-center lg:px-8 lg:py-20">
           <div className="max-w-2xl">
@@ -34,7 +34,7 @@ export default async function AgenciesPage() {
         </div>
       </section>
       
-      <section id="agency-listings" className="bg-muted/20 px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+      <section id="agency-listings" className="bg-muted/40 px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
        <div className="container mx-auto">
         <div className="mb-8">
           <h2 className="mt-2 text-3xl font-headline font-bold">Our Partner Agencies</h2>

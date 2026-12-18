@@ -6,7 +6,7 @@ export default async function SearchPage({ params }: { params: Promise<{ term: s
     const resolvedParams = await params;
     const queryFromPath = decodeURIComponent(resolvedParams.term);
     return (
-        <Suspense fallback={<div>Loading...</div>}>
+        <Suspense fallback={<main className="min-h-[50vh] bg-muted/40 px-4 py-8 text-muted-foreground">Loading search results...</main>}>
             <SearchPageContent queryFromPath={queryFromPath} />
         </Suspense>
     )

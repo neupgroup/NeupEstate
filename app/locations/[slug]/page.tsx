@@ -94,7 +94,7 @@ export default async function LocationListingsPage({
         </div>
       </section>
 
-      <section className="container mx-auto px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
+      <section className="container mx-auto bg-muted/40 px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
         {pageResults.listings.length ? (
           <>
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">

@@ -49,7 +49,7 @@ export default async function SellPage() {
     ];
 
     return (
-        <main className="flex-1">
+        <main className="sell-sections flex-1">
             <section className="bg-background">
                 <div className="container mx-auto grid gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1fr_1fr] lg:items-center lg:px-8 lg:py-20">
                     <div className="max-w-2xl">
@@ -87,7 +87,7 @@ export default async function SellPage() {
                 </div>
             </section>
 
-            <section aria-labelledby="marketplace-stats-heading" className="overflow-hidden border-y border-border/60 bg-card py-12 sm:py-16">
+            <section aria-labelledby="marketplace-stats-heading" className="overflow-hidden border-y border-border/60 bg-muted/40 py-12 sm:py-16">
                 <div className="mx-auto max-w-7xl">
                     <div className="mx-auto mb-8 max-w-2xl text-center">
                         <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary">A connected marketplace</p>
@@ -115,7 +115,7 @@ export default async function SellPage() {
                 </div>
             </section>
 
-            <section id="sales-request" className="bg-muted/30 px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
+            <section id="sales-request" className="bg-background px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
                 <Card className="mx-auto max-w-3xl bg-card text-card-foreground shadow-sm">
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2">
