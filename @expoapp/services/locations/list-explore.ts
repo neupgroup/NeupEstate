@@ -11,12 +11,14 @@ export type ExploreLocation = {
   imageUrl?: unknown;
 };
 
-// Load active location records used by the Explore destination cards.
-export function listExploreLocations() {
+type TrendingLocationsResponse = { data?: Array<{ timespan: string; locations: ExploreLocation[] }>; success?: boolean; error?: unknown };
+
+// Load locations with the most listings created during a recent time window.
+export function listTrendingExploreLocations(timespan: '1d' | '10d' | '20d' | '100d' = '10d') {
   const apiBase = (process.env.EXPO_PUBLIC_API_BASE_URL || DEFAULT_API_BASE_URL).replace(/\/$/, '');
-  return runApi<{ data?: ExploreLocation[]; success?: boolean; error?: unknown }>({
+  return runApi<TrendingLocationsResponse>({
     baseUrl: new URL(apiBase).origin,
-    path: `${apiBase}/bridge/api.v1/locations`,
-    query: { status: 'active', limit: 10, full: true },
+    path: `${apiBase}/bridge/api.v1/locations/trending`,
+    query: { timespan },
   });
 }

@@ -8,7 +8,7 @@ import theme from '@base/theme.json';
 import { BaseIcon } from '@/components/elements/base-icon';
 import { HeaderFloating, HeaderStatic } from '@neup/components/ui/header';
 import { useAppTheme } from '@neup/core/theme/AppThemeProvider';
-import { listExploreLocations, type ExploreLocation } from '@/services/locations/list-explore';
+import { listTrendingExploreLocations, type ExploreLocation } from '@/services/locations/list-explore';
 
 type TrendingDestination = {
   id: string;
@@ -55,13 +55,14 @@ function useTrendingDestinations(retryKey: number) {
 
     async function loadDestinations() {
       try {
-        const response = await listExploreLocations();
+        const response = await listTrendingExploreLocations('10d');
         if (!isCurrent) return;
-        if (!response.ok || !response.body?.data) {
+        const locations = response.body?.data?.find((result) => result.timespan === '10d')?.locations;
+        if (!response.ok || !locations) {
           setError(true);
           return;
         }
-        setDestinations(toTrendingDestinations(response.body.data));
+        setDestinations(toTrendingDestinations(locations));
       } catch {
         if (isCurrent) setError(true);
       } finally {
