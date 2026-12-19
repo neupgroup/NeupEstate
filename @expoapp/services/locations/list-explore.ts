@@ -7,18 +7,18 @@ export type ExploreLocation = {
   slug?: string | null;
   title: string;
   parent?: { title?: string | null } | null;
+  images?: unknown;
   image?: unknown;
   imageUrl?: unknown;
 };
 
-type TrendingLocationsResponse = { data?: Array<{ timespan: string; locations: ExploreLocation[] }>; success?: boolean; error?: unknown };
+type MostListedLocationsResponse = { data?: ExploreLocation[]; pagination?: { limit: number; offset: number; total: number; hasMore: boolean }; success?: boolean; error?: unknown };
 
-// Load locations with the most listings created during a recent time window.
-export function listTrendingExploreLocations(timespan: '1d' | '10d' | '20d' | '100d' = '10d') {
+// Load locations ranked by their total listing counts.
+export function listMostListedExploreLocations() {
   const apiBase = (process.env.EXPO_PUBLIC_API_BASE_URL || DEFAULT_API_BASE_URL).replace(/\/$/, '');
-  return runApi<TrendingLocationsResponse>({
+  return runApi<MostListedLocationsResponse>({
     baseUrl: new URL(apiBase).origin,
-    path: `${apiBase}/bridge/api.v1/locations/trending`,
-    query: { timespan },
+    path: `${apiBase}/bridge/api.v1/locations/most-listed`,
   });
 }

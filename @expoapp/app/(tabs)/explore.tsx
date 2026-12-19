@@ -8,7 +8,7 @@ import theme from '@base/theme.json';
 import { BaseIcon } from '@/components/elements/base-icon';
 import { HeaderFloating, HeaderStatic } from '@neup/components/ui/header';
 import { useAppTheme } from '@neup/core/theme/AppThemeProvider';
-import { listTrendingExploreLocations, type ExploreLocation } from '@/services/locations/list-explore';
+import { listMostListedExploreLocations, type ExploreLocation } from '@/services/locations/list-explore';
 
 type TrendingDestination = {
   id: string;
@@ -25,6 +25,23 @@ const destinationImages = [
   'https://images.unsplash.com/photo-1494526585095-c41746248156?w=800&q=85',
 ];
 
+// Read a usable image URL from the JSON image values stored on a location.
+function getLocationImageUrl(value: unknown): string | null {
+  if (typeof value === 'string' && value.trim()) return value;
+  if (Array.isArray(value)) {
+    for (const image of value) {
+      const imageUrl = getLocationImageUrl(image);
+      if (imageUrl) return imageUrl;
+    }
+    return null;
+  }
+  if (value && typeof value === 'object') {
+    const image = value as Record<string, unknown>;
+    return getLocationImageUrl(image.url ?? image.uri ?? image.src ?? image.resource ?? image.image);
+  }
+  return null;
+}
+
 // Convert API location records into the compact cards used by Explore.
 function toTrendingDestinations(locations: ExploreLocation[]): TrendingDestination[] {
   return locations.map((location, index) => {
@@ -33,17 +50,16 @@ function toTrendingDestinations(locations: ExploreLocation[]): TrendingDestinati
       slug: location.slug || location.title.toLocaleLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
       name: location.title,
       count: location.parent?.title ?? 'Explore homes',
-      image: typeof location.image === 'string'
-        ? location.image
-        : typeof location.imageUrl === 'string'
-          ? location.imageUrl
-          : destinationImages[index % destinationImages.length],
+      image: getLocationImageUrl(location.images)
+        ?? getLocationImageUrl(location.image)
+        ?? getLocationImageUrl(location.imageUrl)
+        ?? destinationImages[index % destinationImages.length],
     };
   });
 }
 
-// Load trending destination data from the estate locations API.
-function useTrendingDestinations(retryKey: number) {
+// Load most-listed destination data from the estate locations API.
+function useMostListedDestinations(retryKey: number) {
   const [destinations, setDestinations] = useState<TrendingDestination[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -55,9 +71,9 @@ function useTrendingDestinations(retryKey: number) {
 
     async function loadDestinations() {
       try {
-        const response = await listTrendingExploreLocations('10d');
+        const response = await listMostListedExploreLocations();
         if (!isCurrent) return;
-        const locations = response.body?.data?.find((result) => result.timespan === '10d')?.locations;
+        const locations = response.body?.data;
         if (!response.ok || !locations) {
           setError(true);
           return;
@@ -83,7 +99,7 @@ export default function Explore() {
   const [headerHeight, setHeaderHeight] = useState(0);
   const [retryKey, setRetryKey] = useState(0);
   const scrollY = useRef(new Animated.Value(0)).current;
-  const { destinations, loading, error } = useTrendingDestinations(retryKey);
+  const { destinations, loading, error } = useMostListedDestinations(retryKey);
 
   // Keep the shared sticky header synchronized with Explore scrolling.
   function handleScroll(event: NativeSyntheticEvent<NativeScrollEvent>) {

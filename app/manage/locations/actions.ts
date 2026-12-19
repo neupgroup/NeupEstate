@@ -47,6 +47,25 @@ export async function updateLocationAction(locationId: string, formData: FormDat
   revalidatePath('/manage/locations');
 }
 
+// Saves the uploaded image URLs for a location without changing its other fields.
+export async function updateLocationImagesAction(locationId: string, formData: FormData): Promise<void> {
+  await requirePermission(PERMISSIONS.manage.locationsManage);
+  const rawImages = formData.get('images');
+  if (typeof rawImages !== 'string') throw new Error('Location images are required.');
+  let parsedImages: unknown;
+  try {
+    parsedImages = JSON.parse(rawImages);
+  } catch {
+    throw new Error('Location images must be valid JSON.');
+  }
+  if (!Array.isArray(parsedImages) || !parsedImages.every((image) => typeof image === 'string' && image.trim().length > 0)) {
+    throw new Error('Location images must be a list of image URLs.');
+  }
+  await prisma.location.update({ where: { id: locationId }, data: { images: parsedImages } });
+  revalidatePath('/manage/locations');
+  revalidatePath(`/manage/locations/${locationId}`);
+}
+
 // Marks a location inactive without removing it or its descendants.
 export async function setLocationInactiveAction(locationId: string): Promise<void> {
   await requirePermission(PERMISSIONS.manage.locationsManage);

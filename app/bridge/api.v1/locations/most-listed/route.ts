@@ -24,6 +24,7 @@ const LOCATION_SELECT = {
   type: true,
   childOf: true,
   postalCode: true,
+  images: true,
   status: true,
   parent: { select: { id: true, title: true, slug: true, type: true } },
 } as const;
