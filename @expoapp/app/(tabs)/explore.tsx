@@ -7,9 +7,8 @@ import { Text } from '@neup/components/ui/text';
 import theme from '@base/theme.json';
 import { BaseIcon } from '@/components/elements/base-icon';
 import { HeaderFloating, HeaderStatic } from '@neup/components/ui/header';
-import type { EstateLocation } from '@neup/logica/estate/locations';
 import { useAppTheme } from '@neup/core/theme/AppThemeProvider';
-import { listExploreLocations } from '@/services/locations/list-explore';
+import { listExploreLocations, type ExploreLocation } from '@/services/locations/list-explore';
 
 type TrendingDestination = {
   id: string;
@@ -27,18 +26,17 @@ const destinationImages = [
 ];
 
 // Convert API location records into the compact cards used by Explore.
-function toTrendingDestinations(locations: EstateLocation[]): TrendingDestination[] {
+function toTrendingDestinations(locations: ExploreLocation[]): TrendingDestination[] {
   return locations.map((location, index) => {
-    const imageFields = location as EstateLocation & { image?: unknown; imageUrl?: unknown };
     return {
       id: String(location.id),
       slug: location.slug || location.title.toLocaleLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
       name: location.title,
       count: location.parent?.title ?? 'Explore homes',
-      image: typeof imageFields.image === 'string'
-        ? imageFields.image
-        : typeof imageFields.imageUrl === 'string'
-          ? imageFields.imageUrl
+      image: typeof location.image === 'string'
+        ? location.image
+        : typeof location.imageUrl === 'string'
+          ? location.imageUrl
           : destinationImages[index % destinationImages.length],
     };
   });

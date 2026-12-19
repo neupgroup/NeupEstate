@@ -5,7 +5,7 @@ import { Input } from '@neup/components/ui/input';
 import { Text } from '@neup/components/ui/text';
 import { BaseIcon } from '@/components/elements/base-icon';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { normalizeListing, searchListings } from '@/data/listings';
+import { normalizeListing, searchListingLocations, searchListings, type ListingLocationOption } from '@/data/listings';
 import { recordActivity } from '@neup/core/database/estate';
 import { HeaderFloating, HeaderStatic } from '@neup/components/ui/header';
 import theme from '@base/theme.json';
@@ -36,6 +36,8 @@ export default function Search() {
   const [term, setTerm] = useState('');
   const [submitted, setSubmitted] = useState('');
   const [locationFilter, setLocationFilter] = useState('');
+  const [locationOptions, setLocationOptions] = useState<ListingLocationOption[]>([]);
+  const [loadingLocations, setLoadingLocations] = useState(false);
   const [results, setResults] = useState<any[]>([]);
   const [totalCount, setTotalCount] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
@@ -59,6 +61,30 @@ export default function Search() {
     setTerm(location ?? '');
     setSubmitted('');
   }, [locationParam]);
+
+  // Find matching locations while the user types in the search field.
+  useEffect(() => {
+    const query = term.trim();
+    if (query.length < 2 || (locationFilter && query === locationFilter)) {
+      setLocationOptions([]);
+      setLoadingLocations(false);
+      return;
+    }
+
+    let isCurrent = true;
+    const timer = setTimeout(() => {
+      setLoadingLocations(true);
+      void searchListingLocations(query)
+        .then((locations) => { if (isCurrent) setLocationOptions(locations); })
+        .catch(() => { if (isCurrent) setLocationOptions([]); })
+        .finally(() => { if (isCurrent) setLoadingLocations(false); });
+    }, 250);
+
+    return () => {
+      isCurrent = false;
+      clearTimeout(timer);
+    };
+  }, [term, locationFilter]);
 
   // Keep the shared header animation synchronized with the search scroll position.
   function handleScroll(event: NativeSyntheticEvent<NativeScrollEvent>) {
@@ -130,7 +156,9 @@ export default function Search() {
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" onPress={() => router.back()} style={styles.staticBack}><BaseIcon name="arrow-left" size={18} color={colors.text} /><Text name="regular" color={colors.text} style={styles.backLabel}>Back</Text></TouchableOpacity>
           <Text name="title">{locationFilter ? `Homes in ${locationFilter}` : 'Search properties'}</Text>
           <Text name="regular" color={colors.muted} style={styles.description}>{locationFilter ? `Properties available in ${locationFilter}.` : 'Find a home that fits what you need.'}</Text>
-          <Input autoFocus value={term} onChangeText={(value) => { setTerm(value); if (locationFilter) setLocationFilter(''); }} onSubmitEditing={() => setSubmitted(term)} placeholder="City, neighborhood, or ZIP" placeholderTextColor={colors.muted} style={[styles.search, { backgroundColor: colors['background-card'], borderColor: colors.border, color: colors.text }]} returnKeyType="search" postIcon={<BaseIcon name="search" size={18} color={colors.accent} />} postAction={() => setSubmitted(term)} />
+          <Input autoFocus value={term} onChangeText={(value) => { setTerm(value); if (locationFilter) setLocationFilter(''); }} onSubmitEditing={() => { setLocationOptions([]); setSubmitted(term); }} placeholder="City, neighborhood, or ZIP" placeholderTextColor={colors.muted} style={[styles.search, { backgroundColor: colors['background-card'], borderColor: colors.border, color: colors.text }]} returnKeyType="search" postIcon={<BaseIcon name="search" size={18} color={colors.accent} />} postAction={() => { setLocationOptions([]); setSubmitted(term); }} />
+          {locationOptions.length > 0 ? <View style={[styles.locationOptions, { backgroundColor: colors['background-card'], borderColor: colors.border }]}>{locationOptions.map((location) => <TouchableOpacity key={location.id} accessibilityRole="button" onPress={() => { setLocationOptions([]); setSubmitted(''); setTerm(location.title); setLocationFilter(location.title); }} style={styles.locationOption}><BaseIcon name="location" size={16} color={colors.accent} /><View style={styles.locationOptionCopy}><Text name="regular" color={colors.text}>{location.title}</Text>{location.parent?.title ? <Text name="caption" color={colors.muted}>{location.parent.title}</Text> : null}</View></TouchableOpacity>)}</View> : null}
+          {loadingLocations ? <ActivityIndicator color={colors.accent} style={styles.locationLoading} /> : null}
           {!loading && (submitted || locationFilter) && <Text name="caption" color={colors.muted} style={styles.resultLabel}>{totalCount ?? results.length} result{(totalCount ?? results.length) === 1 ? '' : 's'} for {locationFilter || submitted.trim().charAt(0).toUpperCase() + submitted.trim().slice(1)}</Text>}
         </HeaderStatic>
         {loading && <ActivityIndicator color={colors.accent} style={styles.status} />}
@@ -142,4 +170,4 @@ export default function Search() {
   </View>;
 }
 
-const styles = StyleSheet.create({ page: { flex: 1 }, compactHeaderSpacing: { marginBottom: -theme.spacing.space10 }, floatingHeaderContent: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space2 }, floatingBack: { width: 24, height: 44, justifyContent: 'center' }, staticBack: { minHeight: 44, alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space6 }, backLabel: {}, description: { marginTop: theme.spacing.headingDescriptionGap }, search: { marginHorizontal: 0, marginTop: theme.spacing.space8, marginBottom: 0, height: 52, borderRadius: 14, borderWidth: 1 }, searchIcon: { fontSize: 25 }, resultLabel: { marginTop: theme.spacing.space2 }, status: { marginTop: theme.spacing.space10 }, content: { paddingBottom: theme.spacing.space35 }, card: { borderWidth: 1, borderRadius: 16, overflow: 'hidden', marginHorizontal: theme.spacing.space20, marginBottom: theme.spacing.space14, flexDirection: 'row', padding: theme.spacing.space10 }, image: { width: 110, height: 110, borderRadius: 11 }, info: { flex: 1, padding: theme.spacing.space12 }, name: { marginTop: theme.spacing.space7 } });
+const styles = StyleSheet.create({ page: { flex: 1 }, compactHeaderSpacing: { marginBottom: -theme.spacing.space10 }, floatingHeaderContent: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space2 }, floatingBack: { width: 24, height: 44, justifyContent: 'center' }, staticBack: { minHeight: 44, alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space6 }, backLabel: {}, description: { marginTop: theme.spacing.headingDescriptionGap }, search: { marginHorizontal: 0, marginTop: theme.spacing.space8, marginBottom: 0, height: 52, borderRadius: 14, borderWidth: 1 }, locationOptions: { marginTop: theme.spacing.space6, borderWidth: 1, borderRadius: 14, overflow: 'hidden' }, locationOption: { minHeight: 52, paddingHorizontal: theme.spacing.space12, paddingVertical: theme.spacing.space8, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space10 }, locationOptionCopy: { flex: 1 }, locationLoading: { marginTop: theme.spacing.space8 }, searchIcon: { fontSize: 25 }, resultLabel: { marginTop: theme.spacing.space2 }, status: { marginTop: theme.spacing.space10 }, content: { paddingBottom: theme.spacing.space35 }, card: { borderWidth: 1, borderRadius: 16, overflow: 'hidden', marginHorizontal: theme.spacing.space20, marginBottom: theme.spacing.space14, flexDirection: 'row', padding: theme.spacing.space10 }, image: { width: 110, height: 110, borderRadius: 11 }, info: { flex: 1, padding: theme.spacing.space12 }, name: { marginTop: theme.spacing.space7 } });

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Animated, RefreshControl, StyleSheet, View } from 'react-native';
+import { Animated, LayoutAnimation, RefreshControl, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useUserInfo } from '@neup/auth/auth';
 import { useAuthSession } from '@neup/auth/AuthSessionProvider';
@@ -14,6 +14,8 @@ import { CardGroupItem, CardGroupVirtualItem } from '@/components/elements/card-
 import { HeaderFloating, HeaderStatic } from '@neup/components/ui/header';
 import { AppPressable as TouchableOpacity } from '@/components/elements/touch-feedback';
 import { BaseIcon } from '@/components/elements/base-icon';
+import { BackgroundLocationPrompt } from '@/components/elements/background-location-prompt';
+import { RefreshStatusCard, waitForRefreshStatusMinimum } from '@/components/elements/refresh-status-card';
 
 const PAGE_SIZE = 15;
 
@@ -43,6 +45,7 @@ export default function SavedPropertiesPage() {
   const offset = useRef(0);
   const hasMore = useRef(true);
   const requestActive = useRef(false);
+  const refreshStartedAt = useRef<number | null>(null);
 
   // Load or refresh one page of the account's saved properties.
   const load = useCallback(async (refresh = false) => {
@@ -56,20 +59,28 @@ export default function SavedPropertiesPage() {
     if (!refresh && !hasMore.current) return;
     requestActive.current = true;
     const requestOffset = refresh ? 0 : offset.current;
-    if (refresh) setRefreshing(true);
+    if (refresh) {
+      refreshStartedAt.current = Date.now();
+      setRefreshing(true);
+    }
     else if (requestOffset > 0) setLoadingMore(true);
     else setLoading(true);
     setError(null);
     try {
       const page = await getSavedListings({ limit: PAGE_SIZE, offset: requestOffset });
-      setProperties((current) => refresh || requestOffset === 0 ? page.listings : [...current, ...page.listings]);
+      setProperties((current) => {
+        if (refresh && JSON.stringify(current) !== JSON.stringify(page.listings)) LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+        return refresh || requestOffset === 0 ? page.listings : [...current, ...page.listings];
+      });
       offset.current = page.nextOffset;
       hasMore.current = page.hasMore;
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : 'Unable to load saved properties.');
     } finally {
+      if (refresh) await waitForRefreshStatusMinimum(refreshStartedAt.current);
       setLoading(false);
       setRefreshing(false);
+      refreshStartedAt.current = null;
       setLoadingMore(false);
       requestActive.current = false;
     }
@@ -102,19 +113,23 @@ export default function SavedPropertiesPage() {
         data={properties}
         keyExtractor={(property) => property.id}
         contentContainerStyle={[styles.list, properties.length === 0 && styles.emptyList]}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void load(true)} />}
+        refreshControl={<RefreshControl refreshing={false} onRefresh={() => void load(true)} />}
         onEndReached={loadMore}
         onEndReachedThreshold={0.45}
         onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: false })}
         scrollEventThrottle={16}
-        ListHeaderComponent={<HeaderStatic onHeightChange={setHeaderHeight} style={styles.listHeader}>
+        ListHeaderComponent={<>
+        <HeaderStatic onHeightChange={setHeaderHeight} style={styles.listHeader}>
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" onPress={() => router.back()} style={styles.staticBack}>
             <BaseIcon name="arrow-left" size={18} color={colors.text} />
             <Text name="regular" style={{ color: colors.text }}>Back</Text>
           </TouchableOpacity>
           <Text name="title" style={styles.title}>Saved properties</Text>
           <Text name="regular" style={styles.subtitle}>Your shortlist, all in one place</Text>
-        </HeaderStatic>}
+        </HeaderStatic>
+        <BackgroundLocationPrompt accountId={accountId} itemCount={properties.length} />
+        {refreshing && properties.length > 0 ? <RefreshStatusCard message="Loading new listings." /> : null}
+        </>}
         ListEmptyComponent={!accountId && !accountLoading
           ? <View style={styles.statusCardInset}><SignInPromptCard title="Sign In/Up to view saved properties." description="Sign In/Up to manage your properties and saved homes." /></View>
           : loading

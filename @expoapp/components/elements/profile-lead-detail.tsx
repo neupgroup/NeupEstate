@@ -16,6 +16,7 @@ import { HeaderFloating, HeaderStatic } from '@neup/components/ui/header';
 import { getRememberedProfileLead, type ProfileLeadRecord } from '@/components/elements/profile-lead-cache';
 import theme from '@base/theme.json';
 import { SignInPromptCard } from '@/components/elements/sign-in-prompt-card';
+import { useAppTheme } from '@neup/core/theme/AppThemeProvider';
 
 type LeadScope = 'shared' | 'base';
 type ActivityType = EstateLeadActivityInput['activityType'];
@@ -131,6 +132,7 @@ function propertyLocation(property: PropertyOption): string | undefined {
 }
 
 function LeadActivities({ leadId, scope }: { leadId: string; scope: LeadScope }) {
+  const { colors, isDark } = useAppTheme();
   const [activities, setActivities] = useState<LeadActivity[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -241,63 +243,63 @@ function LeadActivities({ leadId, scope }: { leadId: string; scope: LeadScope })
 
   return <View style={styles.activitySection}>
     <View style={styles.activityHeader}>
-      <Text name="title3" style={styles.sectionTitle}>Activities</Text>
-      {scope === 'shared' ? <Button variant="solid" size="sm" onPress={() => { setError(null); setShowForm(true); }}><Text name="caption" style={styles.actionText}>Create activity</Text></Button> : null}
+      <Text name="title3" color={colors.text} style={styles.sectionTitle}>Activities</Text>
+      {scope === 'shared' ? <Button variant="solid" size="sm" onPress={() => { setError(null); setShowForm(true); }}><Text name="caption" color={colors['primary--foreground']} style={styles.actionText}>Create activity</Text></Button> : null}
     </View>
-    {loading ? <ActivityIndicator color="#173d35" style={styles.activityLoader} /> : activities.length === 0 ? <Text name="regular" style={styles.activityEmpty}>No activities yet.</Text> : activities.map((activity, index) => {
+    {loading ? <ActivityIndicator color={colors.accent} style={styles.activityLoader} /> : activities.length === 0 ? <Text name="regular" color={colors.muted} style={styles.activityEmpty}>No activities yet.</Text> : activities.map((activity, index) => {
       const details = activity.data ?? activity;
-      return <View key={String(activity.id ?? index)} style={styles.activityCard}>
-        <View style={styles.activityCardHeader}><Text name="title3" style={styles.activityType}>{formatActivityType(details.activityType)}</Text><Text name="caption" style={styles.activityDate}>{formatDateWithAge(activity.activityOn) ?? ''}</Text></View>
-        {details.followUpMethod ? <Text name="caption" style={styles.activityMeta}>{formatActivityType(details.followUpMethod)}</Text> : null}
-        {details.propertyTitle ? <Text name="caption" style={styles.activityMeta}>{details.propertyTitle}</Text> : null}
-        {activity.lead ? <Text name="caption" style={styles.activityMeta}>From {formatActivityType(activity.lead.type)} lead · {activity.lead.id}</Text> : null}
-        {details.remarks ? <Text name="regular" style={styles.activityRemarks}>{details.remarks}</Text> : null}
-        {activity.activityBy ? <Text name="caption" style={styles.activityMeta}>By {activity.activityBy}</Text> : null}
+      return <View key={String(activity.id ?? index)} style={[styles.activityCard, { backgroundColor: colors['background-card'], borderColor: colors.border }]}>
+        <View style={styles.activityCardHeader}><Text name="title3" color={colors.text} style={styles.activityType}>{formatActivityType(details.activityType)}</Text><Text name="caption" color={colors.muted} style={styles.activityDate}>{formatDateWithAge(activity.activityOn) ?? ''}</Text></View>
+        {details.followUpMethod ? <Text name="caption" color={colors.muted} style={styles.activityMeta}>{formatActivityType(details.followUpMethod)}</Text> : null}
+        {details.propertyTitle ? <Text name="caption" color={colors.muted} style={styles.activityMeta}>{details.propertyTitle}</Text> : null}
+        {activity.lead ? <Text name="caption" color={colors.muted} style={styles.activityMeta}>From {formatActivityType(activity.lead.type)} lead · {activity.lead.id}</Text> : null}
+        {details.remarks ? <Text name="regular" color={colors.text} style={styles.activityRemarks}>{details.remarks}</Text> : null}
+        {activity.activityBy ? <Text name="caption" color={colors.muted} style={styles.activityMeta}>By {activity.activityBy}</Text> : null}
       </View>;
     })}
-    {error ? <Text name="caption" style={styles.activityError}>{error}</Text> : null}
+    {error ? <Text name="caption" color={colors.danger} style={styles.activityError}>{error}</Text> : null}
     <Modal visible={showForm && scope === 'shared'} transparent animationType="slide" onRequestClose={() => setShowForm(false)}>
-      <View style={styles.modalBackdrop}>
-        <View style={styles.modalCard}>
+      <View style={[styles.modalBackdrop, { backgroundColor: isDark ? 'rgba(0,0,0,0.65)' : 'rgba(0,0,0,0.35)' }]}>
+        <View style={[styles.modalCard, { backgroundColor: colors['background-card'] }]}>
           <ScrollView keyboardShouldPersistTaps="handled">
-            <Text name="title2" style={styles.modalTitle}>Create activity</Text>
-            <Text name="caption" style={styles.formLabel}>Activity type</Text>
-            <View style={styles.choiceRow}>{ACTIVITY_TYPES.map((type) => <Button key={type} size="sm" variant={activityType === type ? 'tinted' : 'outlined'} onPress={() => setActivityType(type)}><Text name="caption" style={styles.choiceText}>{formatActivityType(type)}</Text></Button>)}</View>
+            <Text name="title2" color={colors.text} style={styles.modalTitle}>Create activity</Text>
+            <Text name="caption" color={colors.muted} style={styles.formLabel}>Activity type</Text>
+            <View style={styles.choiceRow}>{ACTIVITY_TYPES.map((type) => <Button key={type} size="sm" variant={activityType === type ? 'tinted' : 'outlined'} onPress={() => setActivityType(type)}><Text name="caption" color={colors.text} style={styles.choiceText}>{formatActivityType(type)}</Text></Button>)}</View>
             {activityType === 'follow_up' ? <>
-              <Text name="caption" style={styles.formLabel}>Follow-up method</Text>
-              <View style={styles.choiceRow}>{FOLLOW_UP_METHODS.map((method) => <Button key={method} size="sm" variant={followUpMethod === method ? 'tinted' : 'outlined'} onPress={() => setFollowUpMethod(method)}><Text name="caption" style={styles.choiceText}>{formatActivityType(method)}</Text></Button>)}</View>
+              <Text name="caption" color={colors.muted} style={styles.formLabel}>Follow-up method</Text>
+              <View style={styles.choiceRow}>{FOLLOW_UP_METHODS.map((method) => <Button key={method} size="sm" variant={followUpMethod === method ? 'tinted' : 'outlined'} onPress={() => setFollowUpMethod(method)}><Text name="caption" color={colors.text} style={styles.choiceText}>{formatActivityType(method)}</Text></Button>)}</View>
             </> : null}
-            <Text name="caption" style={styles.formLabel}>When did this activity happen?</Text>
+            <Text name="caption" color={colors.muted} style={styles.formLabel}>When did this activity happen?</Text>
             <View style={styles.dateTimeRow}>
               <Input value={activityDate} onChangeText={setActivityDate} placeholder="YYYY-MM-DD" keyboardType="numbers-and-punctuation" autoCapitalize="none" style={styles.dateInput} />
               <Input value={activityTime} onChangeText={setActivityTime} placeholder="HH:MM" keyboardType="numbers-and-punctuation" autoCapitalize="none" style={styles.timeInput} />
             </View>
-            <Text name="caption" style={styles.formLabel}>Select a property (optional)</Text>
+            <Text name="caption" color={colors.muted} style={styles.formLabel}>Select a property (optional)</Text>
             <Button variant="outlined" alignment="left" style={styles.propertySelectButton} onPress={() => {
               const opening = !propertyPickerOpen;
               setPropertyPickerOpen(opening);
               if (opening && properties.length === 0) void loadProperties(true);
             }}>
-              <Text name="regular" style={styles.propertySelectText}>{selectedProperty ? propertyTitle(selectedProperty) : 'Choose a property'}</Text>
+              <Text name="regular" color={colors.text} style={styles.propertySelectText}>{selectedProperty ? propertyTitle(selectedProperty) : 'Choose a property'}</Text>
             </Button>
-            {selectedProperty && propertyLocation(selectedProperty) ? <Text name="caption" style={styles.propertyLocation}>{propertyLocation(selectedProperty)}</Text> : null}
-            {propertyPickerOpen ? <View style={styles.propertyPicker}>
+            {selectedProperty && propertyLocation(selectedProperty) ? <Text name="caption" color={colors.muted} style={styles.propertyLocation}>{propertyLocation(selectedProperty)}</Text> : null}
+            {propertyPickerOpen ? <View style={[styles.propertyPicker, { backgroundColor: colors['background--lvl1'], borderColor: colors.border }]}>
               <Input value={propertySearch} onChangeText={setPropertySearch} placeholder="Search properties" style={styles.propertySearch} />
-              <Button variant="text" alignment="left" size="sm" onPress={() => { setSelectedProperty(null); setPropertyPickerOpen(false); }}><Text name="caption" style={styles.clearProperty}>No property</Text></Button>
-              {propertyError ? <Text name="caption" style={styles.activityError}>{propertyError}</Text> : null}
-              {loadingProperties && properties.length === 0 ? <ActivityIndicator color="#173d35" style={styles.activityLoader} /> : null}
+              <Button variant="text" alignment="left" size="sm" onPress={() => { setSelectedProperty(null); setPropertyPickerOpen(false); }}><Text name="caption" color={colors.accent} style={styles.clearProperty}>No property</Text></Button>
+              {propertyError ? <Text name="caption" color={colors.danger} style={styles.activityError}>{propertyError}</Text> : null}
+              {loadingProperties && properties.length === 0 ? <ActivityIndicator color={colors.accent} style={styles.activityLoader} /> : null}
               {properties.filter((property) => `${propertyTitle(property)} ${propertyLocation(property) ?? ''}`.toLocaleLowerCase().includes(propertySearch.trim().toLocaleLowerCase())).map((property) => <Button key={property.id} variant={selectedProperty?.id === property.id ? 'tinted' : 'plain'} alignment="left" style={styles.propertyOption} onPress={() => { setSelectedProperty(property); setPropertyPickerOpen(false); }}>
-                <View><Text name="regular" style={styles.propertySelectText}>{propertyTitle(property)}</Text>{propertyLocation(property) ? <Text name="caption" style={styles.propertyLocation}>{propertyLocation(property)}</Text> : null}</View>
+                <View><Text name="regular" color={colors.text} style={styles.propertySelectText}>{propertyTitle(property)}</Text>{propertyLocation(property) ? <Text name="caption" color={colors.muted} style={styles.propertyLocation}>{propertyLocation(property)}</Text> : null}</View>
               </Button>)}
-              {loadingProperties && properties.length > 0 ? <ActivityIndicator color="#173d35" style={styles.activityLoader} /> : null}
-              {!loadingProperties && propertiesHaveMore ? <Button variant="text" size="sm" onPress={() => void loadProperties()}><Text name="caption" style={styles.clearProperty}>Load more properties</Text></Button> : null}
-              {!loadingProperties && properties.length === 0 && !propertyError ? <Text name="caption" style={styles.activityEmpty}>No properties available.</Text> : null}
+              {loadingProperties && properties.length > 0 ? <ActivityIndicator color={colors.accent} style={styles.activityLoader} /> : null}
+              {!loadingProperties && propertiesHaveMore ? <Button variant="text" size="sm" onPress={() => void loadProperties()}><Text name="caption" color={colors.accent} style={styles.clearProperty}>Load more properties</Text></Button> : null}
+              {!loadingProperties && properties.length === 0 && !propertyError ? <Text name="caption" color={colors.muted} style={styles.activityEmpty}>No properties available.</Text> : null}
             </View> : null}
-            <Text name="caption" style={styles.formLabel}>Remarks</Text>
+            <Text name="caption" color={colors.muted} style={styles.formLabel}>Remarks</Text>
             <Input value={remarks} onChangeText={setRemarks} placeholder="Add activity notes" multiline textAlignVertical="top" style={styles.remarksInput} />
             <View style={styles.modalActions}>
-              <Button variant="outlined" style={styles.modalButton} disabled={saving} onPress={() => setShowForm(false)}><Text name="caption" style={styles.choiceText}>Cancel</Text></Button>
-              <Button variant="solid" style={styles.modalButton} loading={saving} onPress={() => void createActivity()}><Text name="caption" style={styles.actionText}>{saving ? 'Saving…' : 'Save activity'}</Text></Button>
+              <Button variant="outlined" style={styles.modalButton} disabled={saving} onPress={() => setShowForm(false)}><Text name="caption" color={colors.text} style={styles.choiceText}>Cancel</Text></Button>
+              <Button variant="solid" style={styles.modalButton} loading={saving} onPress={() => void createActivity()}><Text name="caption" color={colors['primary--foreground']} style={styles.actionText}>{saving ? 'Saving…' : 'Save activity'}</Text></Button>
             </View>
           </ScrollView>
         </View>
@@ -350,6 +352,7 @@ function detailRows(lead: ProfileLeadRecord, numberingSystem: NumberingSystem) {
 }
 
 export function ProfileLeadDetail({ scope, id }: { scope: LeadScope; id: string }) {
+  const { colors } = useAppTheme();
   const { numberingSystem } = useNumberingSystem();
   const router = useRouter();
   const { token, authenticated } = useAuthSession();
@@ -391,24 +394,24 @@ export function ProfileLeadDetail({ scope, id }: { scope: LeadScope; id: string 
 
   const headerTitle = lead ? leadName(lead) : 'Lead details';
 
-  return <View style={styles.page}>
-    <HeaderFloating scrollY={scrollY} headerHeight={headerHeight}>
+  return <View style={[styles.page, { backgroundColor: colors.background }]}>
+    <HeaderFloating scrollY={scrollY} headerHeight={headerHeight} style={{ backgroundColor: colors.background, borderBottomColor: colors.border }}>
       <View style={styles.floatingHeaderContent}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={() => router.back()} style={styles.floatingBackButton}><BaseIcon name="arrow-left-bold" size={20} color="#173d35" /></Pressable>
-        <Text name="title2" size={20} lineHeight={27} numberOfLines={1}>{headerTitle}</Text>
+        <Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={() => router.back()} style={styles.floatingBackButton}><BaseIcon name="arrow-left-bold" size={20} color={colors.text} /></Pressable>
+        <Text name="title2" color={colors.text} size={20} lineHeight={27} numberOfLines={1}>{headerTitle}</Text>
       </View>
     </HeaderFloating>
     <Animated.ScrollView contentContainerStyle={styles.content} onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: false })} scrollEventThrottle={16}>
       <HeaderStatic onHeightChange={setHeaderHeight} style={styles.leadHeader}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={() => router.back()} style={styles.backButton}><BaseIcon name="arrow-left" size={18} color="#173d35" /><Text name="regular" style={styles.backLabel}>Back</Text></Pressable>
-        <Text name="title" style={styles.title}>{headerTitle}</Text>
-        <Text name="regular" style={styles.subtitle}>Lead details</Text>
+        <Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={() => router.back()} style={styles.backButton}><BaseIcon name="arrow-left" size={18} color={colors.text} /><Text name="regular" color={colors.text} style={styles.backLabel}>Back</Text></Pressable>
+        <Text name="title" color={colors.text} style={styles.title}>{headerTitle}</Text>
+        <Text name="regular" color={colors.muted} style={styles.subtitle}>Lead details</Text>
       </HeaderStatic>
-      {authLoading ? <ActivityIndicator color="#173d35" style={styles.center} /> : !user.isAuthenticated
+      {authLoading ? <ActivityIndicator color={colors.accent} style={styles.center} /> : !user.isAuthenticated
         ? <SignInPromptCard title="Sign In/Up to view this lead." description="Sign In/Up to stay updated with your shared leads." />
-        : loading ? <ActivityIndicator color="#173d35" style={styles.center} /> : error || !lead ? <Text name="regular" style={styles.message}>{error ?? 'Lead not found.'}</Text> : <View style={styles.detailsContent}>
-        <View style={styles.card}>
-          {rows.map(([label, value]) => <View key={label} style={styles.row}><Text name="caption" style={styles.label}>{label}</Text><Text name="regular" style={styles.value}>{value}</Text></View>)}
+        : loading ? <ActivityIndicator color={colors.accent} style={styles.center} /> : error || !lead ? <Text name="regular" color={colors.muted} style={styles.message}>{error ?? 'Lead not found.'}</Text> : <View style={styles.detailsContent}>
+        <View style={[styles.card, { backgroundColor: colors['background-card'], borderColor: colors.border }]}>
+          {rows.map(([label, value]) => <View key={label} style={[styles.row, { borderBottomColor: colors.border }]}><Text name="caption" color={colors.muted} style={styles.label}>{label}</Text><Text name="regular" color={colors.text} style={styles.value}>{value}</Text></View>)}
         </View>
         <Button variant="outlined" style={styles.talkToNiaButton} onPress={async () => {
           try {
@@ -426,7 +429,7 @@ export function ProfileLeadDetail({ scope, id }: { scope: LeadScope; id: string 
               : 'We could not start a conversation. Please try again.';
             Alert.alert('Nia is unavailable', message);
           }
-        }}><Text name="title3" style={styles.talkToNiaText}>Talk to Nia about this Lead</Text></Button>
+        }}><Text name="title3" color={colors.accent} style={styles.talkToNiaText}>Talk to Nia about this Lead</Text></Button>
         <LeadActivities leadId={String(lead.id ?? lead.leadId ?? lead._id ?? id)} scope={scope} />
       </View>}
     </Animated.ScrollView>
@@ -434,54 +437,54 @@ export function ProfileLeadDetail({ scope, id }: { scope: LeadScope; id: string 
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: '#fff' },
+  page: { flex: 1 },
   content: { paddingBottom: theme.spacing.space40 },
   leadHeader: { paddingBottom: theme.spacing.space8 },
   backButton: { alignSelf: 'flex-start', minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space6 },
-  backLabel: { color: '#173d35' },
+  backLabel: {},
   floatingHeaderContent: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space2 },
   floatingBackButton: { width: 24, height: 44, justifyContent: 'center' },
   center: { marginTop: theme.spacing.space40 },
-  title: { color: '#173d35' },
-  subtitle: { color: '#71817b', marginTop: 0 },
+  title: {},
+  subtitle: { marginTop: 0 },
   detailsContent: { paddingHorizontal: theme.spacing.space20 },
   talkToNiaButton: { marginTop: theme.spacing.space16 },
-  talkToNiaText: { color: '#173d35' },
-  card: { backgroundColor: '#fff', borderWidth: 1, borderColor: '#e0e8e3', borderRadius: 14, paddingHorizontal: theme.spacing.space16, marginTop: theme.spacing.space20 },
-  row: { flexDirection: 'row', gap: theme.spacing.space12, paddingVertical: theme.spacing.space13, borderBottomWidth: 1, borderBottomColor: '#edf1ee' },
-  label: { width: 100, color: '#8b9994' },
-  value: { flex: 1, color: '#40534c' },
-  message: { textAlign: 'center', color: '#71817b', marginTop: theme.spacing.space40 },
+  talkToNiaText: {},
+  card: { borderWidth: 1, borderRadius: 14, paddingHorizontal: theme.spacing.space16, marginTop: theme.spacing.space20 },
+  row: { flexDirection: 'row', gap: theme.spacing.space12, paddingVertical: theme.spacing.space13, borderBottomWidth: 1 },
+  label: { width: 100 },
+  value: { flex: 1 },
+  message: { textAlign: 'center', marginTop: theme.spacing.space40 },
   activitySection: { marginTop: theme.spacing.space24 },
   activityHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: theme.spacing.space12 },
-  sectionTitle: { color: '#173d35' },
-  actionText: { color: '#d8f36a' },
+  sectionTitle: {},
+  actionText: {},
   activityLoader: { padding: theme.spacing.space16 },
-  activityEmpty: { color: '#71817b', paddingVertical: theme.spacing.space12 },
-  activityCard: { borderWidth: 1, borderColor: '#e0e8e3', borderRadius: 12, padding: theme.spacing.space13, marginBottom: theme.spacing.space10 },
+  activityEmpty: { paddingVertical: theme.spacing.space12 },
+  activityCard: { borderWidth: 1, borderRadius: 12, padding: theme.spacing.space13, marginBottom: theme.spacing.space10 },
   activityCardHeader: { flexDirection: 'row', justifyContent: 'space-between', gap: theme.spacing.space10, alignItems: 'flex-start' },
-  activityType: { color: '#173d35', textTransform: 'capitalize' },
-  activityDate: { color: '#8b9994', flexShrink: 1, textAlign: 'right' },
-  activityMeta: { color: '#71817b', marginTop: theme.spacing.space5, textTransform: 'capitalize' },
-  activityRemarks: { color: '#40534c', marginTop: theme.spacing.space8 },
-  activityError: { color: '#a3332a', marginTop: theme.spacing.space8 },
-  modalBackdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.35)' },
-  modalCard: { maxHeight: '90%', backgroundColor: '#fff', borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: theme.spacing.space20 },
-  modalTitle: { color: '#173d35', marginBottom: theme.spacing.space16 },
-  formLabel: { color: '#40534c', marginBottom: theme.spacing.space8, marginTop: theme.spacing.space10 },
+  activityType: { textTransform: 'capitalize' },
+  activityDate: { flexShrink: 1, textAlign: 'right' },
+  activityMeta: { marginTop: theme.spacing.space5, textTransform: 'capitalize' },
+  activityRemarks: { marginTop: theme.spacing.space8 },
+  activityError: { marginTop: theme.spacing.space8 },
+  modalBackdrop: { flex: 1, justifyContent: 'flex-end' },
+  modalCard: { maxHeight: '90%', borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: theme.spacing.space20 },
+  modalTitle: { marginBottom: theme.spacing.space16 },
+  formLabel: { marginBottom: theme.spacing.space8, marginTop: theme.spacing.space10 },
   choiceRow: { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space8 },
-  choiceText: { color: '#173d35', textTransform: 'capitalize' },
+  choiceText: { textTransform: 'capitalize' },
   formInput: { marginBottom: theme.spacing.space4 },
   dateTimeRow: { flexDirection: 'row', gap: theme.spacing.space8 },
   dateInput: { flex: 1.5 },
   timeInput: { flex: 1 },
   propertySelectButton: { justifyContent: 'flex-start' },
-  propertySelectText: { color: '#173d35' },
-  propertyLocation: { color: '#71817b', marginTop: theme.spacing.space4 },
-  propertyPicker: { borderWidth: 1, borderColor: '#e0e8e3', borderRadius: 12, padding: theme.spacing.space10, marginTop: theme.spacing.space8 },
+  propertySelectText: {},
+  propertyLocation: { marginTop: theme.spacing.space4 },
+  propertyPicker: { borderWidth: 1, borderRadius: 12, padding: theme.spacing.space10, marginTop: theme.spacing.space8 },
   propertySearch: { marginBottom: theme.spacing.space8 },
   propertyOption: { justifyContent: 'flex-start', marginBottom: theme.spacing.space4 },
-  clearProperty: { color: '#557d54' },
+  clearProperty: {},
   remarksInput: { minHeight: 96, alignItems: 'flex-start', paddingTop: theme.spacing.space10 },
   modalActions: { flexDirection: 'row', gap: theme.spacing.space10, marginTop: theme.spacing.space18 },
   modalButton: { flex: 1 },

@@ -113,17 +113,15 @@ export function ListingCard({
   const price = formatPropertyPrice(safeProperty.price, safeProperty.priceArea, safeProperty.priceAreaUnit, areaUnitPreference, numberingSystem);
 
   return (
-    <View style={[styles.card, { backgroundColor: colors['background-card'] }]}>
+    <TouchableOpacity
+      scaleContentOnPress
+      style={[styles.card, { backgroundColor: colors['background-card'] }]}
+      accessibilityRole="button"
+      accessibilityLabel={`View ${listingType.toLocaleLowerCase()} listing`}
+      onPress={onOpen}
+    >
       <View style={styles.imageContainer}>
-        <TouchableOpacity
-          style={styles.imageTouchable}
-          activeOpacity={0.9}
-          accessibilityRole="button"
-          accessibilityLabel={`View ${listingType.toLocaleLowerCase()} listing`}
-          onPress={onOpen}
-        >
-          {typeof safeProperty.image === 'string' && safeProperty.image ? <Image source={{ uri: safeProperty.image }} style={styles.image} /> : <View style={[styles.imagePlaceholder, { backgroundColor: colors['background--lvl2'] }]} />}
-        </TouchableOpacity>
+        {typeof safeProperty.image === 'string' && safeProperty.image ? <Image source={{ uri: safeProperty.image }} style={styles.image} /> : <View style={[styles.imagePlaceholder, { backgroundColor: colors['background--lvl2'] }]} />}
         <TouchableOpacity
           accessibilityRole="button"
           accessibilityLabel={isSaved ? 'Remove from saved listings' : 'Save listing'}
@@ -135,7 +133,7 @@ export function ListingCard({
           <BaseIcon name="love" size={16} color={isSaved ? '#c74e55' : colors.text} />
         </TouchableOpacity>
       </View>
-      <TouchableOpacity style={[styles.cardContent, { paddingHorizontal: theme.spacing.space16 }]} activeOpacity={0.85} onPress={onOpen}>
+      <View style={[styles.cardContent, { paddingHorizontal: theme.spacing.space16 }]}>
         <Text name="caption" color={colors.text} style={styles.listingTitle} numberOfLines={1} ellipsizeMode="tail">
           {listingType} for {purpose} from {location}
         </Text>
@@ -146,8 +144,8 @@ export function ListingCard({
           {area ? <View style={styles.propertyMetric}><BaseIcon name="area" size={16} color={colors.muted} /><Text name="caption" color={colors.muted} style={styles.metricValue}>{area}</Text></View> : null}
         </View>
         <Text name="title3" color={colors.accent} style={styles.listingPrice}>{price}</Text>
-      </TouchableOpacity>
-    </View>
+      </View>
+    </TouchableOpacity>
   );
 }
 

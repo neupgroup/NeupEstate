@@ -6,7 +6,7 @@ export type ThemePreference = 'Dark' | 'Light' | 'System';
 
 const palettes = {
   light: {
-    background: '#F5F7FB', 'background--lvl1': '#EEF2F8', 'background--lvl2': '#E3EAF4', 'background-card': '#FFFFFF', 'background-card--lvl1': '#F8FAFD', 'background-card--lvl2': '#F0F4FA', navigation: '#F1F3F7', text: '#172B4D', muted: '#718096', border: '#E3EAF4', subtle: '#EAF2FF',
+    background: '#EEEEEE', 'background--lvl1': '#E8E8E8', 'background--lvl2': '#E9EEF6', 'background-card': '#F9F9F9', 'background-card--lvl1': '#F8FAFD', 'background-card--lvl2': '#F0F4F9', 'background-card--active': '#E2E2E2', navigation: '#E8E8E8', navigationActive: '#1B1B1B', navigationActiveBackground: '#D4D4D4', text: '#172B4D', muted: '#718096', border: '#D8E1ED', subtle: '#EAF2FF',
     primary: '#2563EB', 'primary--foreground': '#FFFFFF', 'primary--hover': '#1D4ED8', 'primary--active': '#1E40AF', 'primary--subtle': '#EFF6FF', 'primary--subtle-hover': '#DBEAFE', 'primary--subtle-active': '#BFDBFE', 'primary--text': '#1E3A8A', 'primary--border': '#60A5FA',
     secondary: '#52525B', 'secondary--foreground': '#FFFFFF', 'secondary--hover': '#3F3F46', 'secondary--active': '#27272A', 'secondary--subtle': '#F4F4F5', 'secondary--subtle-hover': '#E4E4E7', 'secondary--subtle-active': '#D4D4D8', 'secondary--text': '#27272A', 'secondary--border': '#71717A',
     accent: '#2563EB', 'accent--foreground': '#FFFFFF', 'accent--hover': '#1D4ED8', 'accent--active': '#1E40AF', 'accent--subtle': '#EFF6FF', 'accent--subtle-hover': '#DBEAFE', 'accent--subtle-active': '#BFDBFE', 'accent--text': '#1E3A8A', 'accent--border': '#60A5FA',
@@ -17,7 +17,7 @@ const palettes = {
     disabled: '#E5E5E5', 'disabled--foreground': '#737373', 'disabled--border': '#D4D4D4', ring: '#525252', 'ring--offset': '#FFFFFF',
   },
   dark: {
-    background: '#101722', 'background--lvl1': '#192231', 'background--lvl2': '#29384F', 'background-card': '#192332', 'background-card--lvl1': '#202D40', 'background-card--lvl2': '#29384F', navigation: '#192231', text: '#EDF4FF', muted: '#A6B5C8', border: '#34445B', subtle: '#24344D',
+    background: '#131314', 'background--lvl1': '#1B1B1D', 'background--lvl2': '#282A2C', 'background-card': '#1E1F20', 'background-card--lvl1': '#282A2C', 'background-card--lvl2': '#333537', 'background-card--active': '#333537', navigation: '#131314', navigationActive: '#FFFFFF', navigationActiveBackground: '#282A2C', text: '#EDF4FF', muted: '#A6B5C8', border: '#34445B', subtle: '#24344D',
     primary: '#60A5FA', 'primary--foreground': '#0A0A0A', 'primary--hover': '#93C5FD', 'primary--active': '#BFDBFE', 'primary--subtle': '#172554', 'primary--subtle-hover': '#1E3A8A', 'primary--subtle-active': '#1E40AF', 'primary--text': '#DBEAFE', 'primary--border': '#3B82F6',
     secondary: '#D4D4D8', 'secondary--foreground': '#18181B', 'secondary--hover': '#E4E4E7', 'secondary--active': '#F4F4F5', 'secondary--subtle': '#27272A', 'secondary--subtle-hover': '#3F3F46', 'secondary--subtle-active': '#52525B', 'secondary--text': '#F4F4F5', 'secondary--border': '#A1A1AA',
     accent: '#60A5FA', 'accent--foreground': '#0A0A0A', 'accent--hover': '#93C5FD', 'accent--active': '#BFDBFE', 'accent--subtle': '#172554', 'accent--subtle-hover': '#1E3A8A', 'accent--subtle-active': '#1E40AF', 'accent--text': '#DBEAFE', 'accent--border': '#3B82F6',

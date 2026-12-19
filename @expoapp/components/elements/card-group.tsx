@@ -38,7 +38,7 @@ export function CardGroup({ children, style, outerRadius = 24, innerRadius = 6, 
       const isFirst = isDetached || index === 0 || detachedIndexes.includes(index - 1);
       const isLast = isDetached || index === items.length - 1 || detachedIndexes.includes(index + 1);
       const nextIsDetached = detachedIndexes.includes(index + 1);
-      const marginBottom = index === items.length - 1 ? 0 : isDetached || nextIsDetached ? separationGap : 0;
+      const marginBottom = index === items.length - 1 ? 0 : isDetached || nextIsDetached ? separationGap : gap;
       const key = isValidElement(child) && child.key != null ? String(child.key) : `card-group-item-${index}`;
       return <View key={key} style={[styles.itemWrapper, { marginBottom }]}>
         <CardGroupContext.Provider value={{ outerRadius, innerRadius, padding, surfaceColor: colors['background-card'], isFirst, isLast, isDetached, gap, separationGap, topRadius: isDetached || isFirst ? outerRadius : innerRadius, bottomRadius: isDetached || isLast ? outerRadius : innerRadius }}>{child}</CardGroupContext.Provider>
@@ -73,7 +73,7 @@ export function CardGroupVirtualItem({ children, index, count, style }: { childr
   const isFirst = index === 0;
   const isLast = index === count - 1;
   const gap = 4;
-  return <View style={[styles.itemWrapper, { marginBottom: isLast ? 0 : gap }]}>
+  return <View style={[styles.itemWrapper, { marginBottom: isLast ? 0 : gap }, style]}>
     <CardGroupContext.Provider value={{ outerRadius: 24, innerRadius: 6, padding: 16, surfaceColor: colors['background-card'], isFirst, isLast, isDetached: false, gap, separationGap: 12, topRadius: isFirst ? 24 : 6, bottomRadius: isLast ? 24 : 6 }}>{children}</CardGroupContext.Provider>
   </View>;
 }

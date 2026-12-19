@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, View, type PressableProps, Platform } from 'react-native';
+import { useAppTheme } from '@neup/core/theme/AppThemeProvider';
 
-type TouchFeedbackProps = PressableProps & { activeOpacity?: number };
+type TouchFeedbackProps = PressableProps & { activeOpacity?: number; scaleContentOnPress?: boolean };
 
-export function AppPressable({ activeOpacity = 0.9, style, android_ripple, onHoverIn, onHoverOut, children, ...props }: TouchFeedbackProps) {
+export function AppPressable({ activeOpacity = 0.9, scaleContentOnPress = false, style, android_ripple, onHoverIn, onHoverOut, children, ...props }: TouchFeedbackProps) {
+  const { colors } = useAppTheme();
   const [hovered, setHovered] = useState(false);
   return (
     <Pressable
@@ -14,20 +16,23 @@ export function AppPressable({ activeOpacity = 0.9, style, android_ripple, onHov
       style={(state) => [
         { overflow: 'hidden' },
         typeof style === 'function' ? style(state) : style,
-        Platform.OS === 'ios' && state.pressed
+        Platform.OS === 'ios' && state.pressed && !scaleContentOnPress
           ? { opacity: Math.min(activeOpacity, 0.94), transform: [{ scale: 0.985 }] }
           : null,
       ]}
     >
       {(state) => <>
-        {typeof children === 'function' ? children(state) : children}
-        {(hovered || (Platform.OS === 'ios' && state.pressed)) ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, state.pressed ? styles.pressedOverlay : styles.hoverOverlay]} /> : null}
+        {scaleContentOnPress ? (
+          <View style={state.pressed ? styles.scaledContent : undefined}>
+            {typeof children === 'function' ? children(state) : children}
+          </View>
+        ) : typeof children === 'function' ? children(state) : children}
+        {hovered || state.pressed ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: colors['background-card--active'], opacity: state.pressed ? 0.18 : 0.12 }]} /> : null}
       </>}
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  hoverOverlay: { backgroundColor: 'rgba(23, 61, 53, 0.10)' },
-  pressedOverlay: { backgroundColor: 'rgba(23, 61, 53, 0.16)' },
+  scaledContent: { transform: [{ scale: 0.985 }] },
 });

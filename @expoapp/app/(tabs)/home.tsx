@@ -1,6 +1,6 @@
 import { AppPressable as TouchableOpacity } from '@/components/elements/touch-feedback';
 import { StatusBar } from 'expo-status-bar';
-import { Animated, Image, NativeScrollEvent, NativeSyntheticEvent, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { Animated, Image, LayoutAnimation, NativeScrollEvent, NativeSyntheticEvent, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuthSession } from '@neup/auth/AuthSessionProvider';
@@ -19,6 +19,9 @@ import AppIcon from '@base/images/icon.png';
 import { HeaderFloating, HeaderStatic } from '@neup/components/ui/header';
 import { getAreaUnitPreference, type AreaUnitPreference } from '@base/area-units';
 import { useAppTheme } from '@neup/core/theme/AppThemeProvider';
+import * as Location from 'expo-location';
+import { BackgroundLocationPrompt } from '@/components/elements/background-location-prompt';
+import { waitForRefreshStatusMinimum } from '@/components/elements/refresh-status-card';
 
 const betweenSectionsGap = theme.spacing.betweenSections;
 
@@ -129,10 +132,14 @@ export default function Home() {
   const [hasMore, setHasMore] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [headerHeight, setHeaderHeight] = useState(0);
+  const [locationGranted, setLocationGranted] = useState(false);
+  const [locationRequesting, setLocationRequesting] = useState(false);
+  const [locationError, setLocationError] = useState<string | null>(null);
 
   const loadingMoreRef = useRef(false);
   const offsetRef = useRef(0);
   const hasMoreRef = useRef(true);
+  const refreshStartedAt = useRef<number | null>(null);
   const scrollY = useRef(new Animated.Value(0)).current;
 
   // Save or remove a listing and update its card heart after the API confirms the change.
@@ -169,6 +176,7 @@ const loadProperties = async (isRefresh = false) => {
       return;
     }
 
+    refreshStartedAt.current = Date.now();
     setRefreshing(true);
 
     offsetRef.current = 0;
@@ -249,7 +257,12 @@ const loadProperties = async (isRefresh = false) => {
     const nextOffset = requestOffset + listings.length;
 
     if (isRefresh) {
-      setProperties(liveHomes);
+      setProperties((current) => {
+        if (JSON.stringify(current) !== JSON.stringify(liveHomes)) {
+          LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+        }
+        return liveHomes;
+      });
     } else {
       setProperties((current) => {
         const existingIds = new Set(
@@ -287,8 +300,10 @@ const loadProperties = async (isRefresh = false) => {
   } catch (loadError) {
     setError(loadError instanceof Error ? loadError.message : 'Unable to load properties.');
   } finally {
+    if (isRefresh) await waitForRefreshStatusMinimum(refreshStartedAt.current);
     setLoading(false);
     setRefreshing(false);
+    refreshStartedAt.current = null;
     setLoadingMore(false);
 
     loadingMoreRef.current = false;
@@ -315,7 +330,30 @@ const loadProperties = async (isRefresh = false) => {
 
   useEffect(() => {
     void loadProperties();
+    void Location.getForegroundPermissionsAsync()
+      .then(({ status }) => setLocationGranted(status === 'granted'))
+      .catch(() => undefined);
   }, []);
+
+  // Request foreground location only after the nearby-properties card is tapped.
+  async function requestHomeLocation() {
+    if (locationRequesting) return;
+    setLocationRequesting(true);
+    setLocationError(null);
+    try {
+      const permission = await Location.requestForegroundPermissionsAsync();
+      if (permission.status !== 'granted') {
+        setLocationError('Location permission was not granted. You can enable it in your device settings.');
+        return;
+      }
+      setLocationGranted(true);
+      void Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }).catch(() => undefined);
+    } catch {
+      setLocationError('Unable to get your location. Please try again.');
+    } finally {
+      setLocationRequesting(false);
+    }
+  }
 
   useFocusEffect(useCallback(() => {
     let isActive = true;
@@ -340,7 +378,7 @@ const loadProperties = async (isRefresh = false) => {
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl
-            refreshing={refreshing}
+            refreshing={false}
             onRefresh={() => void loadProperties(true)}
             tintColor={colors.accent}
             colors={[colors.accent]}
@@ -367,7 +405,26 @@ const loadProperties = async (isRefresh = false) => {
           </Text>
         </View>
 
-        {(loading || refreshing) &&
+        {!locationGranted && (
+          <TouchableOpacity
+            onPress={() => void requestHomeLocation()}
+            accessibilityRole="button"
+            accessibilityLabel="Enable your location to view nearby properties"
+            style={[s.locationPrompt, { backgroundColor: colors['background--lvl1'], borderColor: colors.border }]}
+          >
+            <Text name="title3" color={colors.accent} style={s.locationPromptIcon}>⌖</Text>
+            <Text name="body" color={colors.text} style={s.locationPromptTitle}>
+              Enable your location to view nearby properties.
+            </Text>
+            <Text name="caption" color={colors.muted} style={s.locationPromptDescription}>
+              {locationRequesting ? 'Requesting your location…' : locationError ?? 'Tap to allow location access.'}
+            </Text>
+          </TouchableOpacity>
+        )}
+
+        <BackgroundLocationPrompt accountId={user.isAuthenticated ? user.account.id : null} itemCount={properties.length} variant="home" />
+
+        {loading && properties.length === 0 &&
           Array.from({ length: 3 }, (_, index) => (
             <PropertyCardSkeleton
               key={`property-skeleton-${index}`}
@@ -380,7 +437,7 @@ const loadProperties = async (isRefresh = false) => {
           </Text>
         )}
 
-        {!loading && !refreshing && properties.map((h) => (
+        {!loading && properties.map((h) => (
           <ListingCard
             key={h.id}
             property={h}
@@ -485,6 +542,32 @@ export const s = StyleSheet.create({
 
   listingsDescription: {
     marginTop: theme.spacing.space1,
+  },
+
+  locationPrompt: {
+    minHeight: 150,
+    marginBottom: theme.spacing.space18,
+    padding: theme.spacing.space20,
+    borderWidth: 1,
+    borderStyle: 'dashed',
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  locationPromptIcon: {
+    fontSize: 32,
+    lineHeight: 40,
+  },
+
+  locationPromptTitle: {
+    textAlign: 'center',
+    marginTop: theme.spacing.space8,
+  },
+
+  locationPromptDescription: {
+    textAlign: 'center',
+    marginTop: theme.spacing.space4,
   },
 
   section: {

@@ -5,10 +5,10 @@ export default function TabLayout() {
   const { colors } = useAppTheme();
   return (
     <NativeTabs
-      backgroundColor={colors['background--lvl1']}
-      iconColor={{ default: colors.muted, selected: colors.accent }}
+      backgroundColor={colors.navigation}
+      iconColor={{ default: colors.muted, selected: colors.navigationActive }}
       rippleColor={`${colors.accent}26`}
-      indicatorColor={colors.subtle}
+      indicatorColor={colors.navigationActiveBackground}
       labelVisibilityMode="labeled"
       labelStyle={{
         default: {
@@ -17,7 +17,7 @@ export default function TabLayout() {
           fontSize: 13,
         },
         selected: {
-          color: colors.accent,
+          color: colors.navigationActive,
           fontFamily: 'outfit.medium.ttf',
           fontSize: 13,
         },

@@ -127,10 +127,10 @@ export default function Updates() {
     scrollY.setValue(Math.max(0, event.nativeEvent.contentOffset.y));
   }
 
-  return <SafeAreaView style={[s.safe, { backgroundColor: colors['background--lvl1'] }]}>
+  return <SafeAreaView edges={['left', 'right', 'top']} style={[s.safe, { backgroundColor: colors.background }]}> 
     <StatusBar style={colors.background === '#101815' ? 'light' : 'dark'} />
     <HeaderFloating scrollY={scrollY} headerHeight={headerHeight}><Text name="title2" size={20} lineHeight={27}>Updates</Text></HeaderFloating>
-    <Animated.ScrollView style={[s.scroll, { backgroundColor: colors['background--lvl1'] }]} contentContainerStyle={[s.content, { backgroundColor: colors['background--lvl1'] }]} showsVerticalScrollIndicator={false} onScroll={handleScroll} scrollEventThrottle={16}>
+    <Animated.ScrollView style={[s.scroll, { backgroundColor: colors.background }]} contentContainerStyle={[s.content, { backgroundColor: colors.background }]} showsVerticalScrollIndicator={false} onScroll={handleScroll} scrollEventThrottle={16}>
       <HeaderStatic onHeightChange={setHeaderHeight} style={s.pageHeader}>
         <Text name="title">Updates</Text>
         <Text name="homeSubtitle" style={s.subtitle}>Stay up to date with your account activity.</Text>
@@ -211,7 +211,7 @@ function SkeletonSet({ colors }: { colors: ReturnType<typeof useAppTheme>['color
   return <View style={s.skeletonSet}>{[1, 2, 3].map((item) => <View key={item} style={[s.skeletonCard, { backgroundColor: colors['background-card'], borderColor: colors.border }]}>
     <View style={[s.skeletonTitle, { backgroundColor: colors['background--lvl2'] }]} />
     <View style={[s.skeletonLine, { backgroundColor: colors['background--lvl2'] }]} />
-    <View style={[s.skeletonShortLine, { backgroundColor: colors['background--lvl1'] }]} />
+    <View style={[s.skeletonShortLine, { backgroundColor: colors.background }]} />
   </View>)}</View>;
 }
 

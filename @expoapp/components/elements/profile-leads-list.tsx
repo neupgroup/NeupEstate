@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
-import { Animated, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
+import { Animated, LayoutAnimation, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import * as Location from 'expo-location';
 import { useAuthSession } from '@neup/auth/AuthSessionProvider';
@@ -14,6 +14,8 @@ import { rememberProfileLead } from '@/components/elements/profile-lead-cache';
 import { SignInPromptCard } from '@/components/elements/sign-in-prompt-card';
 import { CardGroupItem, CardGroupVirtualItem } from '@/components/elements/card-group';
 import { useAppTheme } from '@neup/core/theme/AppThemeProvider';
+import { BackgroundLocationPrompt } from '@/components/elements/background-location-prompt';
+import { RefreshStatusCard, waitForRefreshStatusMinimum } from '@/components/elements/refresh-status-card';
 
 type LeadKind = 'my' | 'team' | 'base';
 type Lead = Record<string, any>;
@@ -135,6 +137,7 @@ export function ProfileLeadsList({ kind }: { kind: LeadKind }) {
   const user = useUserInfo();
   const { loading: authLoading } = useAuthSession();
   const authenticated = user.isAuthenticated;
+  const accountId = authenticated ? user.account.id : null;
   const [leads, setLeads] = useState<Lead[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -146,6 +149,7 @@ export function ProfileLeadsList({ kind }: { kind: LeadKind }) {
   const offset = useRef(0);
   const hasMore = useRef(true);
   const activeRequest = useRef(false);
+  const refreshStartedAt = useRef<number | null>(null);
 
   const load = useCallback(async (refresh = false) => {
     if (activeRequest.current || authLoading) return;
@@ -161,6 +165,7 @@ export function ProfileLeadsList({ kind }: { kind: LeadKind }) {
     activeRequest.current = true;
     const requestOffset = refresh ? 0 : offset.current;
     if (refresh) {
+      refreshStartedAt.current = Date.now();
       setRefreshing(true);
       offset.current = 0;
       hasMore.current = true;
@@ -178,15 +183,22 @@ export function ProfileLeadsList({ kind }: { kind: LeadKind }) {
       const body = response.body as any;
       const rows = response.ok && body?.success !== false ? extractRows(body) : null;
       if (!rows) throw new Error(body?.error || `Unable to load ${pageInfo[kind].title.toLowerCase()}.`);
-      setLeads((current) => refresh || requestOffset === 0 ? rows : [...current, ...rows]);
+      setLeads((current) => {
+        if (refresh && JSON.stringify(current) !== JSON.stringify(rows)) {
+          LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+        }
+        return refresh || requestOffset === 0 ? rows : [...current, ...rows];
+      });
       const pagination = body?.pagination ?? body?.data?.pagination;
       offset.current = requestOffset + rows.length;
       hasMore.current = typeof pagination?.hasMore === 'boolean' ? pagination.hasMore : rows.length === PAGE_SIZE;
     } catch (loadError) {
       setError(loadError instanceof Error ? loadError.message : 'Unable to load leads.');
     } finally {
+      if (refresh) await waitForRefreshStatusMinimum(refreshStartedAt.current);
       setLoading(false);
       setRefreshing(false);
+      refreshStartedAt.current = null;
       setLoadingMore(false);
       activeRequest.current = false;
     }
@@ -217,11 +229,13 @@ export function ProfileLeadsList({ kind }: { kind: LeadKind }) {
         <Text name="regular" color={colors.muted} style={styles.subtitle}>{pageInfo[kind].subtitle}</Text>
         </HeaderStatic>
         {showSearch && <Input value={search} onChangeText={setSearch} placeholder="Search leads" placeholderTextColor={colors.muted} style={[styles.search, { backgroundColor: colors['background-card'], borderColor: colors.border, color: colors.text }]} postIcon={<BaseIcon name="search" size={18} color={colors.accent} />} />}
+        <BackgroundLocationPrompt accountId={accountId} itemCount={leads.length} />
+        {refreshing && leads.length > 0 ? <RefreshStatusCard message="Loading new leads." /> : null}
         {loading && leads.length === 0 && <View>{Array.from({ length: 3 }, (_, index) => <CardGroupVirtualItem key={index} index={index} count={3} style={styles.cardGroupInset}><LeadSkeletonCard /></CardGroupVirtualItem>)}</View>}
       </>}
       keyExtractor={(lead, index) => String(lead.id ?? lead.leadId ?? lead._id ?? index)}
       contentContainerStyle={[styles.list, leads.length === 0 && styles.emptyList]}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void load(true)} />}
+      refreshControl={<RefreshControl refreshing={false} onRefresh={() => void load(true)} />}
       onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: false })}
       scrollEventThrottle={16}
       onEndReached={() => { if (hasMore.current && !activeRequest.current) void load(false); }}
