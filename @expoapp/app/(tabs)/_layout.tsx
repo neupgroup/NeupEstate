@@ -1,23 +1,23 @@
 import { NativeTabs } from 'expo-router/native-tabs';
-import { useAppTheme } from '@/components/theme/AppThemeProvider';
+import { useAppTheme } from '@neup/core/theme/AppThemeProvider';
 
 export default function TabLayout() {
   const { colors } = useAppTheme();
   return (
     <NativeTabs
       backgroundColor={colors['background--lvl1']}
-      iconColor={{ default: '#52635d', selected: '#173d35' }}
-      rippleColor="#173d3526"
-      indicatorColor="#d8e6d1"
+      iconColor={{ default: colors.muted, selected: colors.accent }}
+      rippleColor={`${colors.accent}26`}
+      indicatorColor={colors.subtle}
       labelVisibilityMode="labeled"
       labelStyle={{
         default: {
-          color: '#70817c',
+          color: colors.muted,
           fontFamily: 'outfit.medium.ttf',
           fontSize: 13,
         },
         selected: {
-          color: '#173d35',
+          color: colors.accent,
           fontFamily: 'outfit.medium.ttf',
           fontSize: 13,
         },

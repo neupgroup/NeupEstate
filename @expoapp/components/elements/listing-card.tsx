@@ -5,7 +5,7 @@ import theme from '@base/theme.json';
 import { formatPropertyArea, formatPropertyPrice, propertyAreaInSquareMeters, type AreaUnitPreference } from '@base/area-units';
 import { useNumberingSystem } from '@/components/numbering/NumberingSystemProvider';
 import { Image, StyleSheet, View } from 'react-native';
-import { useAppTheme } from '@/components/theme/AppThemeProvider';
+import { useAppTheme } from '@neup/core/theme/AppThemeProvider';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 export type ListingCardProperty = {
@@ -85,11 +85,12 @@ function formatArea(value: unknown, preference: AreaUnitPreference, suppliedUnit
 
 // Draw a compact stove icon for the kitchen count in the property summary.
 function KitchenIcon() {
+  const { colors } = useAppTheme();
   return <Svg width={16} height={16} viewBox="0 0 24 24" fill="none" accessibilityLabel="Kitchen">
-    <Path d="M4 8h16v12H4zM6 4v2m4-2v2m4-2v2m4-2v2" stroke="#71817b" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
-    <Circle cx={8} cy={12} r={1.3} fill="#71817b" />
-    <Circle cx={12} cy={12} r={1.3} fill="#71817b" />
-    <Circle cx={16} cy={12} r={1.3} fill="#71817b" />
+    <Path d="M4 8h16v12H4zM6 4v2m4-2v2m4-2v2m4-2v2" stroke={colors.muted} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
+    <Circle cx={8} cy={12} r={1.3} fill={colors.muted} />
+    <Circle cx={12} cy={12} r={1.3} fill={colors.muted} />
+    <Circle cx={16} cy={12} r={1.3} fill={colors.muted} />
   </Svg>;
 }
 
@@ -121,7 +122,7 @@ export function ListingCard({
           accessibilityLabel={`View ${listingType.toLocaleLowerCase()} listing`}
           onPress={onOpen}
         >
-          {typeof safeProperty.image === 'string' && safeProperty.image ? <Image source={{ uri: safeProperty.image }} style={styles.image} /> : <View style={styles.imagePlaceholder} />}
+          {typeof safeProperty.image === 'string' && safeProperty.image ? <Image source={{ uri: safeProperty.image }} style={styles.image} /> : <View style={[styles.imagePlaceholder, { backgroundColor: colors['background--lvl2'] }]} />}
         </TouchableOpacity>
         <TouchableOpacity
           accessibilityRole="button"
@@ -129,22 +130,22 @@ export function ListingCard({
           accessibilityState={{ selected: isSaved, disabled: isSaving }}
           disabled={isSaving}
           onPress={onToggleSaved}
-          style={styles.saveButton}
+          style={[styles.saveButton, { backgroundColor: colors['background-card--lvl1'] }]}
         >
-          <BaseIcon name="love" size={16} color={isSaved ? '#c74e55' : '#173d35'} />
+          <BaseIcon name="love" size={16} color={isSaved ? '#c74e55' : colors.text} />
         </TouchableOpacity>
       </View>
       <TouchableOpacity style={[styles.cardContent, { paddingHorizontal: theme.spacing.space16 }]} activeOpacity={0.85} onPress={onOpen}>
-        <Text name="caption" style={styles.listingTitle} numberOfLines={1} ellipsizeMode="tail">
+        <Text name="caption" color={colors.text} style={styles.listingTitle} numberOfLines={1} ellipsizeMode="tail">
           {listingType} for {purpose} from {location}
         </Text>
         <View style={styles.listingSummary} accessibilityLabel={`${safeProperty.bedrooms || '0'} beds, ${safeProperty.kitchens || '0'} kitchens, ${safeProperty.bathrooms || '0'} baths${area ? `, ${area}` : ''}`}>
-          <View style={styles.propertyMetric}><BaseIcon name="bed" size={16} color="#71817b" /><Text name="caption" style={styles.metricValue}>{safeProperty.bedrooms || '0'}</Text></View>
-          <View style={styles.propertyMetric}><KitchenIcon /><Text name="caption" style={styles.metricValue}>{safeProperty.kitchens || '0'}</Text></View>
-          <View style={styles.propertyMetric}><BaseIcon name="bath" size={16} color="#71817b" /><Text name="caption" style={styles.metricValue}>{safeProperty.bathrooms || '0'}</Text></View>
-          {area ? <View style={styles.propertyMetric}><BaseIcon name="area" size={16} color="#71817b" /><Text name="caption" style={styles.metricValue}>{area}</Text></View> : null}
+          <View style={styles.propertyMetric}><BaseIcon name="bed" size={16} color={colors.muted} /><Text name="caption" color={colors.muted} style={styles.metricValue}>{safeProperty.bedrooms || '0'}</Text></View>
+          <View style={styles.propertyMetric}><KitchenIcon /><Text name="caption" color={colors.muted} style={styles.metricValue}>{safeProperty.kitchens || '0'}</Text></View>
+          <View style={styles.propertyMetric}><BaseIcon name="bath" size={16} color={colors.muted} /><Text name="caption" color={colors.muted} style={styles.metricValue}>{safeProperty.bathrooms || '0'}</Text></View>
+          {area ? <View style={styles.propertyMetric}><BaseIcon name="area" size={16} color={colors.muted} /><Text name="caption" color={colors.muted} style={styles.metricValue}>{area}</Text></View> : null}
         </View>
-        <Text name="title3" style={styles.listingPrice}>{price}</Text>
+        <Text name="title3" color={colors.accent} style={styles.listingPrice}>{price}</Text>
       </TouchableOpacity>
     </View>
   );
@@ -161,13 +162,11 @@ const styles = StyleSheet.create({
     marginTop: theme.spacing.space12,
   },
   listingTitle: {
-    color: '#263b35',
     fontWeight: '900',
     letterSpacing: 0.6,
     lineHeight: 20,
   },
   listingPrice: {
-    color: '#557d54',
     marginTop: theme.spacing.space8,
     lineHeight: 24,
   },
@@ -185,7 +184,6 @@ const styles = StyleSheet.create({
     gap: theme.spacing.space4,
   },
   metricValue: {
-    color: '#71817b',
     fontWeight: '600',
     lineHeight: 20,
   },
@@ -206,7 +204,6 @@ const styles = StyleSheet.create({
   imagePlaceholder: {
     width: '100%',
     height: 190,
-    backgroundColor: '#e8eee9',
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
   },

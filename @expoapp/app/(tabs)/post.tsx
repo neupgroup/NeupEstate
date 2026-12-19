@@ -6,16 +6,17 @@ import { useRef, useState } from 'react';
 
 import { Text } from '@neup/components/ui/text';
 import theme from '@base/theme.json';
-import { useAppTheme } from '@/components/theme/AppThemeProvider';
+import { useAppTheme } from '@neup/core/theme/AppThemeProvider';
 import { BaseIcon, type BaseIconName } from '@/components/elements/base-icon';
 import { HeaderFloating, HeaderStatic } from '@neup/components/ui/header';
 const headingDescriptionGap = theme.spacing.headingDescriptionGap;
 
 function PostCard({ icon, title, description, accent = false, first = false, last = false, onPress }: { icon: BaseIconName; title: string; description?: string; accent?: boolean; first?: boolean; last?: boolean; onPress?: () => void }) {
+  const { colors } = useAppTheme();
   return (
-    <TouchableOpacity onPress={onPress} activeOpacity={0.86} style={[styles.card, first && styles.firstCard, last && styles.lastCard, accent && styles.royaltyCard]}>
-      <View style={[styles.iconWrap, accent && styles.royaltyIconWrap]}><BaseIcon name={icon} size={24} color="#173d35" /></View>
-      <View style={styles.cardCopy}><View style={styles.titleRow}><Text name="title3" style={styles.cardTitle}>{title}</Text><BaseIcon name="arrow-left" rotation={180} size={16} color="#9aa6a2" /></View>{description ? <Text name="regular" style={styles.cardDescription}>{description}{accent ? <Text name="regular" color="#42604b"> Secured by Neup.Protect.</Text> : null}</Text> : null}</View>
+    <TouchableOpacity onPress={onPress} activeOpacity={0.86} style={[styles.card, { backgroundColor: colors['background-card'], borderColor: colors.border }, first && styles.firstCard, last && styles.lastCard, accent && styles.royaltyCard]}>
+      <View style={[styles.iconWrap, { backgroundColor: accent ? colors['accent--subtle'] : colors['primary--subtle'] }]}><BaseIcon name={icon} size={24} color={colors.accent} /></View>
+      <View style={styles.cardCopy}><View style={styles.titleRow}><Text name="title3" color={colors.text} style={styles.cardTitle}>{title}</Text><BaseIcon name="arrow-left" rotation={180} size={16} color={colors.muted} /></View>{description ? <Text name="regular" color={colors.muted} style={styles.cardDescription}>{description}{accent ? <Text name="regular" color={colors['accent--text']}> Secured by Neup.Protect.</Text> : null}</Text> : null}</View>
     </TouchableOpacity>
   );
 }
@@ -43,13 +44,13 @@ export default function Post() {
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: '#f5f7f5' },
+  page: { flex: 1 },
   header: { paddingHorizontal: theme.spacing.space20, paddingTop: theme.spacing.space20, paddingBottom: theme.spacing.space16, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space14 },
   content: { paddingHorizontal: theme.spacing.space20, paddingBottom: theme.spacing.space40 },
   intro: { marginHorizontal: -theme.spacing.space20, marginBottom: theme.spacing.space30 },
-  eyebrow: { color: '#78908a', fontSize: 11, fontWeight: '800', letterSpacing: 1.8, marginBottom: theme.spacing.space12 }, heading: { color: '#173d35', fontSize: 29, fontWeight: '800', lineHeight: 35, maxWidth: 320 },
-  subtitle: { color: '#70817c', fontSize: 14, lineHeight: 21, marginTop: headingDescriptionGap, maxWidth: 330 }, cards: { gap: 4 },
-  card: { minHeight: 116, borderRadius: 24, backgroundColor: '#fff', padding: theme.spacing.space16, flexDirection: 'row', alignItems: 'flex-start' }, firstCard: {}, lastCard: {}, royaltyCard: { backgroundColor: '#fff', minHeight: 154, marginTop: theme.spacing.space8 },
-  iconWrap: { width: 54, height: 54, borderRadius: 18, backgroundColor: '#f0f4e9', alignItems: 'center', justifyContent: 'center', marginRight: theme.spacing.space16 }, royaltyIconWrap: { backgroundColor: '#e7efcf' }, cardCopy: { flex: 1, alignItems: 'flex-start' }, titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', alignSelf: 'stretch' }, cardTitle: {}, cardDescription: { marginTop: theme.spacing.space1 }, secured: {},
+  eyebrow: { fontSize: 11, fontWeight: '800', letterSpacing: 1.8, marginBottom: theme.spacing.space12 }, heading: { fontSize: 29, fontWeight: '800', lineHeight: 35, maxWidth: 320 },
+  subtitle: { fontSize: 14, lineHeight: 21, marginTop: headingDescriptionGap, maxWidth: 330 }, cards: { gap: 4 },
+  card: { minHeight: 116, borderRadius: 24, borderWidth: 1, padding: theme.spacing.space16, flexDirection: 'row', alignItems: 'flex-start' }, firstCard: {}, lastCard: {}, royaltyCard: { minHeight: 154, marginTop: theme.spacing.space8 },
+  iconWrap: { width: 54, height: 54, borderRadius: 18, alignItems: 'center', justifyContent: 'center', marginRight: theme.spacing.space16 }, cardCopy: { flex: 1, alignItems: 'flex-start' }, titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', alignSelf: 'stretch' }, cardTitle: {}, cardDescription: { marginTop: theme.spacing.space1 }, secured: {},
   brand: { flexDirection: 'row', alignItems: 'center' },
 });

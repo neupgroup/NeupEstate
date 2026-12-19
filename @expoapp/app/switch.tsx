@@ -11,6 +11,7 @@ import { AppPressable as TouchableOpacity } from '@/components/elements/touch-fe
 import { PageHeader } from '@/components/elements/page-header';
 import { BaseIcon } from '@/components/elements/base-icon';
 import theme from '@base/theme.json';
+import { useAppTheme } from '@neup/core/theme/AppThemeProvider';
 
 const DEFAULT_API_BASE_URL = 'https://neupgroup.com/estate';
 
@@ -80,6 +81,7 @@ async function loadAccountProfileFallback(apiBase: ReturnType<typeof getApiBase>
 
 // Load the signed-in account and its agency profiles available for switching.
 export default function SwitchAccountPage() {
+  const { colors } = useAppTheme();
   const router = useRouter();
   const params = useLocalSearchParams<{ account?: string | string[] }>();
   const { token, authenticated, loading: authLoading } = useAuthSession();
@@ -159,16 +161,16 @@ export default function SwitchAccountPage() {
   const isSignedInAccountSelected = !selectedAccount || selectedAccount === signedInAccountId;
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
+    <SafeAreaView style={[styles.safe, { backgroundColor: colors.background }]} edges={['top']}>
       <StatusBar style="dark" />
       <ScrollView contentContainerStyle={styles.content}>
         <PageHeader onBack={() => router.back()} />
-        <Text name="title" style={styles.title}>Switch Account</Text>
-        <Text name="regular" style={styles.description}>Choose your account or an agency profile you can access.</Text>
+        <Text name="title" color={colors.text} style={styles.title}>Switch Account</Text>
+        <Text name="regular" color={colors.muted} style={styles.description}>Choose your account or an agency profile you can access.</Text>
 
         <View style={styles.section}>
-          <Text name="title2" style={styles.sectionTitle}>Signed-in Account</Text>
-          <Text name="regular" style={styles.sectionDescription}>The account currently logged in.</Text>
+          <Text name="title2" color={colors.text} style={styles.sectionTitle}>Signed-in Account</Text>
+          <Text name="regular" color={colors.muted} style={styles.sectionDescription}>The account currently logged in.</Text>
           {loading ? <AccountLoadingSkeleton /> : account ? (
             <AccountRow
               name={account.name || 'Signed-in account'}
@@ -182,8 +184,8 @@ export default function SwitchAccountPage() {
         </View>
 
         <View style={styles.section}>
-          <Text name="title2" style={styles.sectionTitle}>Agencies You Can Access</Text>
-          <Text name="regular" style={styles.sectionDescription}>Agency profiles available to this account.</Text>
+          <Text name="title2" color={colors.text} style={styles.sectionTitle}>Agencies You Can Access</Text>
+          <Text name="regular" color={colors.muted} style={styles.sectionDescription}>Agency profiles available to this account.</Text>
           {loading ? <AccountLoadingSkeleton /> : agencies.length ? agencies.map((agency) => (
             <AccountRow
               key={agency.id}
@@ -194,7 +196,7 @@ export default function SwitchAccountPage() {
               selected={selectedAccount === agency.id}
               onPress={() => selectAccount(agency.id)}
             />
-          )) : !error ? <Text name="regular" style={styles.empty}>No agency profiles are available.</Text> : null}
+          )) : !error ? <Text name="regular" color={colors.muted} style={styles.empty}>No agency profiles are available.</Text> : null}
         </View>
 
         {error ? <Text name="propertyError" style={styles.error}>{error}</Text> : null}
@@ -212,53 +214,54 @@ function AccountRow({ name, type, id, image, selected, onPress }: {
   selected: boolean;
   onPress: () => void;
 }) {
+  const { colors } = useAppTheme();
   return (
     <TouchableOpacity
       accessibilityRole="button"
       accessibilityState={{ selected }}
-      style={[styles.accountRow, selected && styles.selectedRow]}
+      style={[styles.accountRow, { backgroundColor: selected ? colors['accent--subtle'] : colors['background-card'], borderColor: selected ? colors.accent : colors.border }]}
       activeOpacity={0.8}
       onPress={onPress}
     >
-      <View style={styles.avatar}>
-        {image ? <Image source={{ uri: image }} style={styles.avatarImage} /> : <BaseIcon name="home" size={20} color="#71817b" />}
+      <View style={[styles.avatar, { backgroundColor: colors["background--lvl1"] }]}>
+        {image ? <Image source={{ uri: image }} style={styles.avatarImage} /> : <BaseIcon name="home" size={20} color={colors.muted} />}
       </View>
       <View style={styles.accountCopy}>
-        <Text name="title3" numberOfLines={1} style={styles.accountName}>{name}</Text>
-        <Text name="caption" numberOfLines={1} style={styles.accountMeta}>{type} · {id}</Text>
+        <Text name="title3" color={colors.text} numberOfLines={1} style={styles.accountName}>{name}</Text>
+        <Text name="caption" color={colors.muted} numberOfLines={1} style={styles.accountMeta}>{type} · {id}</Text>
       </View>
-      {selected ? <Text name="title3" style={styles.selectedMark}>✓</Text> : <BaseIcon name="arrow-left" rotation={180} size={16} color="#9aa6a2" />}
+      {selected ? <Text name="title3" color={colors.accent} style={styles.selectedMark}>✓</Text> : <BaseIcon name="arrow-left" rotation={180} size={16} color={colors.muted} />}
     </TouchableOpacity>
   );
 }
 
 // Show an account-shaped skeleton while account and profile requests are loading.
 function AccountLoadingSkeleton() {
-  return <View style={styles.accountSkeleton}><View style={styles.skeletonAvatar} /><View style={styles.skeletonCopy}><View style={styles.skeletonName} /><View style={styles.skeletonMeta} /></View><View style={styles.skeletonAction} /></View>;
+  const { colors } = useAppTheme();
+  return <View style={[styles.accountSkeleton, { backgroundColor: colors['background-card'], borderColor: colors.border }]}><View style={[styles.skeletonAvatar, { backgroundColor: colors['background--lvl2'] }]} /><View style={styles.skeletonCopy}><View style={[styles.skeletonName, { backgroundColor: colors['background--lvl2'] }]} /><View style={[styles.skeletonMeta, { backgroundColor: colors['background--lvl1'] }]} /></View><View style={[styles.skeletonAction, { backgroundColor: colors['background--lvl1'] }]} /></View>;
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#ffffff' },
+  safe: { flex: 1 },
   content: { paddingBottom: theme.spacing.space35 },
-  title: { marginHorizontal: theme.spacing.space20, color: '#173d35' },
-  description: { marginHorizontal: theme.spacing.space20, marginTop: theme.spacing.headingDescriptionGap, color: '#71817b' },
+  title: { marginHorizontal: theme.spacing.space20 },
+  description: { marginHorizontal: theme.spacing.space20, marginTop: theme.spacing.headingDescriptionGap },
   section: { marginHorizontal: theme.spacing.space20, marginTop: theme.spacing.space24 },
-  sectionTitle: { color: '#173d35' },
-  sectionDescription: { marginTop: theme.spacing.space4, marginBottom: theme.spacing.space10, color: '#71817b' },
-  accountRow: { minHeight: 76, marginBottom: theme.spacing.space8, paddingHorizontal: theme.spacing.space14, paddingVertical: theme.spacing.space12, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space12, backgroundColor: '#ffffff', borderWidth: 1, borderColor: '#e3ebe6', borderRadius: 16 },
-  selectedRow: { backgroundColor: '#f0f6ec', borderColor: '#b7c9ae' },
-  avatar: { width: 44, height: 44, borderRadius: 12, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: '#f0f3f1' },
+  sectionTitle: {},
+  sectionDescription: { marginTop: theme.spacing.space4, marginBottom: theme.spacing.space10 },
+  accountRow: { minHeight: 76, marginBottom: theme.spacing.space8, paddingHorizontal: theme.spacing.space14, paddingVertical: theme.spacing.space12, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space12, borderWidth: 1, borderRadius: 16 },
+  avatar: { width: 44, height: 44, borderRadius: 12, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   avatarImage: { width: '100%', height: '100%' },
   accountCopy: { flex: 1, minWidth: 0 },
-  accountName: { color: '#173d35' },
-  accountMeta: { marginTop: theme.spacing.space3, color: '#71817b' },
-  selectedMark: { color: '#35644d' },
-  accountSkeleton: { minHeight: 76, marginBottom: theme.spacing.space8, paddingHorizontal: theme.spacing.space14, paddingVertical: theme.spacing.space12, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space12, backgroundColor: '#ffffff', borderWidth: 1, borderColor: '#e3ebe6', borderRadius: 16 },
-  skeletonAvatar: { width: 44, height: 44, borderRadius: 12, backgroundColor: '#e8edeb' },
+  accountName: {},
+  accountMeta: { marginTop: theme.spacing.space3 },
+  selectedMark: {},
+  accountSkeleton: { minHeight: 76, marginBottom: theme.spacing.space8, paddingHorizontal: theme.spacing.space14, paddingVertical: theme.spacing.space12, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space12, borderWidth: 1, borderRadius: 16 },
+  skeletonAvatar: { width: 44, height: 44, borderRadius: 12 },
   skeletonCopy: { flex: 1, gap: theme.spacing.space8 },
-  skeletonName: { height: 13, width: '58%', borderRadius: 7, backgroundColor: '#e8edeb' },
-  skeletonMeta: { height: 10, width: '78%', borderRadius: 6, backgroundColor: '#f0f3f1' },
-  skeletonAction: { width: 18, height: 18, borderRadius: 9, backgroundColor: '#f0f3f1' },
-  empty: { paddingVertical: theme.spacing.space14, color: '#71817b' },
+  skeletonName: { height: 13, width: '58%', borderRadius: 7 },
+  skeletonMeta: { height: 10, width: '78%', borderRadius: 6 },
+  skeletonAction: { width: 18, height: 18, borderRadius: 9 },
+  empty: { paddingVertical: theme.spacing.space14 },
   error: { marginHorizontal: theme.spacing.space20, marginTop: theme.spacing.space20 },
 });

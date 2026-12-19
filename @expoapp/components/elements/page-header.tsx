@@ -3,7 +3,7 @@ import { BlurView } from 'expo-blur';
 import { AppPressable as TouchableOpacity } from '@/components/elements/touch-feedback';
 import { Text } from '@neup/components/ui/text';
 import { BaseIcon } from '@/components/elements/base-icon';
-import { useAppTheme } from '@/components/theme/AppThemeProvider';
+import { useAppTheme } from '@neup/core/theme/AppThemeProvider';
 import theme from '@base/theme.json';
 
 export function PageHeader({ onBack, backLabel = 'Back', compact = false }: { title?: string; onBack?: () => void; description?: string; backLabel?: string; compact?: boolean }) {

@@ -7,7 +7,7 @@ import { Text } from '@neup/components/ui/text';
 import { PageHeader } from '@/components/elements/page-header';
 import { ProfilePropertyCard } from '@/components/elements/profile-property-card';
 import theme from '@base/theme.json';
-import { useAppTheme } from '@/components/theme/AppThemeProvider';
+import { useAppTheme } from '@neup/core/theme/AppThemeProvider';
 import { listingPath } from '@/components/elements/listing-route';
 
 type RecentProperty = Record<string, any> & { id: string };

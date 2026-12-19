@@ -8,7 +8,7 @@ import { AppPressable as Pressable } from '@/components/elements/touch-feedback'
 import { BaseIcon } from '@/components/elements/base-icon';
 import { HeaderStatic } from '@neup/components/ui/header';
 import { getListing } from '@/data/listings';
-import { useAppTheme } from '@/components/theme/AppThemeProvider';
+import { useAppTheme } from '@neup/core/theme/AppThemeProvider';
 
 type Lead = Record<string, any>;
 

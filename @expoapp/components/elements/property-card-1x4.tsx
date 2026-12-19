@@ -6,7 +6,7 @@ import { Text } from '@neup/components/ui/text';
 import theme from '@base/theme.json';
 import { formatPropertyPrice, getAreaUnitPreference, type AreaUnitPreference } from '@base/area-units';
 import { useNumberingSystem } from '@/components/numbering/NumberingSystemProvider';
-import { useAppTheme } from '@/components/theme/AppThemeProvider';
+import { useAppTheme } from '@neup/core/theme/AppThemeProvider';
 import { CardGroupItem } from '@/components/elements/card-group';
 
 export type PropertyCard1x4Listing = Record<string, any> & { id: string };
@@ -40,11 +40,11 @@ export function PropertyCard1x4({ property, onPress }: { property: PropertyCard1
   return (
     <CardGroupItem style={styles.cardSurface}>
     <AppPressable accessibilityRole="button" activeOpacity={0.82} style={styles.card} onPress={onPress}>
-      {photo ? <Image source={{ uri: photo }} style={styles.image} resizeMode="cover" /> : <View style={[styles.image, styles.placeholder]} />}
+      {photo ? <Image source={{ uri: photo }} style={styles.image} resizeMode="cover" /> : <View style={[styles.image, { backgroundColor: colors['background--lvl1'] }]} />}
       <View style={[styles.details, { backgroundColor: colors['background-card'] }]}>
-        <Text name="title3" numberOfLines={2} style={styles.title}>{property.title || property.description || 'Property listing'}</Text>
-        <View style={styles.locationRow}><LocationIcon /><Text name="caption" numberOfLines={1} style={styles.location}>{propertyLocation(property.location)}</Text></View>
-        <Text name="caption" numberOfLines={1} style={styles.price}>{formatPropertyPrice(property.price, property.area ?? property.details?.house?.area ?? property.details?.apartment?.area ?? property.details?.land?.area, property.areaUnit ?? property.details?.areaUnit ?? property.details?.house?.areaUnit ?? property.details?.apartment?.areaUnit ?? property.details?.land?.areaUnit, areaPreference, numberingSystem)}</Text>
+        <Text name="title3" color={colors.text} numberOfLines={2} style={styles.title}>{property.title || property.description || 'Property listing'}</Text>
+        <View style={styles.locationRow}><LocationIcon /><Text name="caption" color={colors.muted} numberOfLines={1} style={styles.location}>{propertyLocation(property.location)}</Text></View>
+        <Text name="caption" color={colors['primary--text']} numberOfLines={1} style={styles.price}>{formatPropertyPrice(property.price, property.area ?? property.details?.house?.area ?? property.details?.apartment?.area ?? property.details?.land?.area, property.areaUnit ?? property.details?.areaUnit ?? property.details?.house?.areaUnit ?? property.details?.apartment?.areaUnit ?? property.details?.land?.areaUnit, areaPreference, numberingSystem)}</Text>
       </View>
     </AppPressable>
     </CardGroupItem>
@@ -60,17 +60,16 @@ export function PropertyCard1x4Skeleton() {
 const styles = StyleSheet.create({
   cardSurface: { padding: 0 },
   card: { flexDirection: 'row', alignItems: 'stretch' },
-  image: { width: 108, height: 108, backgroundColor: '#e7e7e7' },
-  placeholder: { backgroundColor: '#e8edeb' },
+  image: { width: 108, height: 108 },
   details: { flex: 1, justifyContent: 'center', padding: theme.spacing.space16 },
-  title: { color: '#27413a' },
+  title: {},
   locationRow: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space4, marginTop: theme.spacing.space6 },
-  location: { color: '#71817b', flex: 1 },
-  price: { color: '#173d35', fontWeight: '700', marginTop: theme.spacing.space6 },
+  location: { flex: 1 },
+  price: { fontWeight: '700', marginTop: theme.spacing.space6 },
   skeletonCard: { flexDirection: 'row', alignItems: 'stretch', marginBottom: 0, borderRadius: 24, overflow: 'hidden' },
-  skeletonImage: { width: 108, height: 108, borderTopLeftRadius: 24, borderBottomLeftRadius: 24, backgroundColor: '#e8edeb' },
+  skeletonImage: { width: 108, height: 108, borderTopLeftRadius: 24, borderBottomLeftRadius: 24 },
   skeletonDetails: { flex: 1, justifyContent: 'center', gap: theme.spacing.space10, padding: theme.spacing.space16, borderTopRightRadius: 24, borderBottomRightRadius: 24 },
-  skeletonTitle: { height: 14, width: '82%', borderRadius: 7, backgroundColor: '#e8edeb' },
-  skeletonLocation: { height: 10, width: '58%', borderRadius: 6, backgroundColor: '#f0f3f1' },
-  skeletonPrice: { height: 12, width: '42%', borderRadius: 6, backgroundColor: '#e8edeb' },
+  skeletonTitle: { height: 14, width: '82%', borderRadius: 7 },
+  skeletonLocation: { height: 10, width: '58%', borderRadius: 6 },
+  skeletonPrice: { height: 12, width: '42%', borderRadius: 6 },
 });

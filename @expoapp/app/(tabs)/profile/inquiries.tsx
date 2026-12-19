@@ -6,34 +6,36 @@ import { PageHeader } from '@/components/elements/page-header';
 import { BaseIcon } from '@/components/elements/base-icon';
 import { CardGroup, CardGroupItem } from '@/components/elements/card-group';
 import { Text } from '@neup/components/ui/text';
-import { useAppTheme } from '@/components/theme/AppThemeProvider';
+import { useAppTheme } from '@neup/core/theme/AppThemeProvider';
 import { getAccountInquiries } from '@/services/inquiries';
 import type { AccountInquiry } from '@/data/inquiries';
 
 // Display inquiry details in one grouped profile card.
 function InquiryCard({ inquiry }: { inquiry: AccountInquiry }) {
+  const { colors } = useAppTheme();
   return <CardGroupItem style={styles.inquiryCard}>
     <View style={styles.header}>
-      <View style={styles.icon}><BaseIcon name="comments" size={19} color="#557d54" /></View>
+      <View style={[styles.icon, { backgroundColor: colors['accent--subtle'] }]}><BaseIcon name="comments" size={19} color={colors.accent} /></View>
       <View style={styles.headerText}>
-        <Text name="title3" style={styles.propertyTitle}>{inquiry.propertyTitle || 'Property inquiry'}</Text>
-        <Text name="caption" style={styles.meta}>{inquiry.name} · {formatDate(inquiry.createdAt)}</Text>
+        <Text name="title3" color={colors.text} style={styles.propertyTitle}>{inquiry.propertyTitle || 'Property inquiry'}</Text>
+        <Text name="caption" color={colors.muted} style={styles.meta}>{inquiry.name} · {formatDate(inquiry.createdAt)}</Text>
       </View>
-      <Text name="caption" style={[styles.status, inquiry.status.toLowerCase() === 'new' ? styles.newStatus : styles.otherStatus]}>{inquiry.status}</Text>
+      <Text name="caption" style={[styles.status, inquiry.status.toLowerCase() === 'new' ? [styles.newStatus, { backgroundColor: colors['warning--subtle'], color: colors['warning--text'] }] : [styles.otherStatus, { backgroundColor: colors['success--subtle'], color: colors['success--text'] }]]}>{inquiry.status}</Text>
     </View>
-    <Text name="regular" style={styles.question}>{inquiry.question || 'No message provided.'}</Text>
+    <Text name="regular" color={colors.text} style={styles.question}>{inquiry.question || 'No message provided.'}</Text>
     <View style={styles.contactRow}>
-      {inquiry.email ? <Text name="caption" style={styles.contact}>{inquiry.email}</Text> : null}
-      {inquiry.phone ? <Text name="caption" style={styles.contact}>{inquiry.phone}</Text> : null}
+      {inquiry.email ? <Text name="caption" color={colors.accent} style={styles.contact}>{inquiry.email}</Text> : null}
+      {inquiry.phone ? <Text name="caption" color={colors.accent} style={styles.contact}>{inquiry.phone}</Text> : null}
     </View>
   </CardGroupItem>;
 }
 
 // Show inquiry row placeholders using the same layout as loaded inquiry cards.
 function InquirySkeleton() {
+  const { colors } = useAppTheme();
   return <CardGroupItem style={styles.inquiryCard}>
-    <View style={styles.header}><View style={styles.skeletonIcon} /><View style={styles.headerText}><View style={styles.skeletonTitle} /><View style={styles.skeletonMeta} /></View><View style={styles.skeletonStatus} /></View>
-    <View style={styles.skeletonQuestion} /><View style={styles.skeletonContact} />
+    <View style={styles.header}><View style={[styles.skeletonIcon, { backgroundColor: colors['background--lvl2'] }]} /><View style={styles.headerText}><View style={[styles.skeletonTitle, { backgroundColor: colors['background--lvl2'] }]} /><View style={[styles.skeletonMeta, { backgroundColor: colors['background--lvl1'] }]} /></View><View style={[styles.skeletonStatus, { backgroundColor: colors['background--lvl2'] }]} /></View>
+    <View style={[styles.skeletonQuestion, { backgroundColor: colors['background--lvl2'] }]} /><View style={[styles.skeletonContact, { backgroundColor: colors['background--lvl1'] }]} />
   </CardGroupItem>;
 }
 
@@ -69,16 +71,16 @@ export default function ProfileInquiries() {
 
   return <View style={[styles.page, { backgroundColor: colors.background }]}>
     <PageHeader onBack={() => router.back()} />
-    <Text name="title" style={styles.title}>Inquiries</Text>
-    <Text name="regular" style={styles.subtitle}>Messages received about properties you represent.</Text>
-    <ScrollView contentContainerStyle={styles.content} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refreshInquiries} tintColor="#557d54" />}>
-      {loading ? <CardGroup>{[0, 1, 2].map((item) => <InquirySkeleton key={item} />)}</CardGroup> : error ? <View style={styles.messageCard}>
-        <Text name="regular" style={styles.error}>{error}</Text>
+    <Text name="title" color={colors.text} style={styles.title}>Inquiries</Text>
+    <Text name="regular" color={colors.muted} style={styles.subtitle}>Messages received about properties you represent.</Text>
+    <ScrollView contentContainerStyle={styles.content} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refreshInquiries} tintColor={colors.accent} />}>
+      {loading ? <CardGroup>{[0, 1, 2].map((item) => <InquirySkeleton key={item} />)}</CardGroup> : error ? <View style={[styles.messageCard, { backgroundColor: colors['background-card'], borderColor: colors.border }]}>
+        <Text name="regular" color={colors.danger} style={styles.error}>{error}</Text>
         <Pressable accessibilityRole="button" onPress={() => { setLoading(true); void loadInquiries(); }} style={styles.retry}><Text name="title3">Try again</Text></Pressable>
-      </View> : inquiries.length ? <CardGroup>{inquiries.map((inquiry) => <InquiryCard key={inquiry.id} inquiry={inquiry} />)}</CardGroup> : <View style={styles.emptyCard}>
-        <View style={styles.icon}><BaseIcon name="comments" size={20} color="#557d54" /></View>
-        <Text name="title3" style={styles.propertyTitle}>No inquiries yet</Text>
-        <Text name="caption" style={styles.meta}>Inquiries for your listings will appear here.</Text>
+      </View> : inquiries.length ? <CardGroup>{inquiries.map((inquiry) => <InquiryCard key={inquiry.id} inquiry={inquiry} />)}</CardGroup> : <View style={[styles.emptyCard, { backgroundColor: colors['background-card'], borderColor: colors.border }]}>
+        <View style={[styles.icon, { backgroundColor: colors['accent--subtle'] }]}><BaseIcon name="comments" size={20} color={colors.accent} /></View>
+        <Text name="title3" color={colors.text} style={styles.propertyTitle}>No inquiries yet</Text>
+        <Text name="caption" color={colors.muted} style={styles.meta}>Inquiries for your listings will appear here.</Text>
       </View>}
     </ScrollView>
   </View>;
@@ -92,29 +94,29 @@ function formatDate(value: string): string {
 
 const styles = StyleSheet.create({
   page: { flex: 1 },
-  title: { color: '#173d35', marginHorizontal: 20 },
-  subtitle: { color: '#71817b', marginHorizontal: 20, marginTop: 6, lineHeight: 21 },
+  title: { marginHorizontal: 20 },
+  subtitle: { marginHorizontal: 20, marginTop: 6, lineHeight: 21 },
   content: { padding: 20, paddingBottom: 36 },
   inquiryCard: { padding: 16, gap: 12 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  icon: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#eff4e9', alignItems: 'center', justifyContent: 'center' },
+  icon: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   headerText: { flex: 1, gap: 4 },
-  propertyTitle: { color: '#173d35' },
-  meta: { color: '#70817c', lineHeight: 18 },
+  propertyTitle: {},
+  meta: { lineHeight: 18 },
   status: { overflow: 'hidden', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 4, textTransform: 'capitalize' },
-  newStatus: { backgroundColor: '#f6f0da', color: '#856b2a' },
-  otherStatus: { backgroundColor: '#e5f1e4', color: '#35644d' },
-  question: { color: '#29443d', lineHeight: 21 },
+  newStatus: {},
+  otherStatus: {},
+  question: { lineHeight: 21 },
   contactRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-  contact: { color: '#557d54' },
-  skeletonIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#e5ebe5' },
-  skeletonTitle: { width: '72%', height: 16, borderRadius: 8, backgroundColor: '#e5ebe5' },
-  skeletonMeta: { width: '56%', height: 12, borderRadius: 6, backgroundColor: '#e5ebe5' },
-  skeletonStatus: { width: 54, height: 24, borderRadius: 12, backgroundColor: '#e5ebe5' },
-  skeletonQuestion: { width: '92%', height: 15, borderRadius: 8, backgroundColor: '#e5ebe5' },
-  skeletonContact: { width: '48%', height: 12, borderRadius: 6, backgroundColor: '#e5ebe5' },
-  messageCard: { backgroundColor: '#fff', borderRadius: 24, padding: 18, gap: 14 },
-  error: { color: '#9b3e35' },
+  contact: {},
+  skeletonIcon: { width: 40, height: 40, borderRadius: 20 },
+  skeletonTitle: { width: '72%', height: 16, borderRadius: 8 },
+  skeletonMeta: { width: '56%', height: 12, borderRadius: 6 },
+  skeletonStatus: { width: 54, height: 24, borderRadius: 12 },
+  skeletonQuestion: { width: '92%', height: 15, borderRadius: 8 },
+  skeletonContact: { width: '48%', height: 12, borderRadius: 6 },
+  messageCard: { borderWidth: 1, borderRadius: 24, padding: 18, gap: 14 },
+  error: {},
   retry: { alignSelf: 'flex-start', paddingVertical: 8 },
-  emptyCard: { backgroundColor: '#fff', borderRadius: 24, padding: 20, gap: 10 },
+  emptyCard: { borderWidth: 1, borderRadius: 24, padding: 20, gap: 10 },
 });

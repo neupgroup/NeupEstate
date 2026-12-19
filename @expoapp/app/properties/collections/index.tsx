@@ -10,7 +10,7 @@ import { runApi } from '@neup/core/infrastructure/api';
 import { getAuthAccountToken } from '@neup/core/auth/session';
 import { CollectionLoadingCard } from '@/components/elements/collection-loading-card';
 import theme from '@base/theme.json';
-import { useAppTheme } from '@/components/theme/AppThemeProvider';
+import { useAppTheme } from '@neup/core/theme/AppThemeProvider';
 import { CardGroup, CardGroupItem } from '@/components/elements/card-group';
 
 const API_BASE_URL = 'https://neupgroup.com/estate';

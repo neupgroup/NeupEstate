@@ -12,6 +12,7 @@ import theme from '@base/theme.json';
 import { listingPath } from '@/components/elements/listing-route';
 import { formatPropertyPrice, getAreaUnitPreference, type AreaUnitPreference } from '@base/area-units';
 import { useNumberingSystem } from '@/components/numbering/NumberingSystemProvider';
+import { useAppTheme } from '@neup/core/theme/AppThemeProvider';
 
 const SEARCH_PAGE_SIZE = 15;
 
@@ -27,6 +28,7 @@ function propertyImage(item: any) {
 }
 
 export default function Search() {
+  const { colors } = useAppTheme();
   const router = useRouter();
   const { numberingSystem } = useNumberingSystem();
   const [areaUnitPreference, setAreaUnitPreference] = useState<AreaUnitPreference>('Aana system');
@@ -118,26 +120,26 @@ export default function Search() {
       .finally(() => setLoading(false));
   }, [submitted, locationFilter]);
 
-  return <View style={styles.page}>
+  return <View style={[styles.page, { backgroundColor: colors.background }]}>
     <HeaderFloating scrollY={scrollY} headerHeight={headerHeight}>
-      <View style={styles.floatingHeaderContent}><TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" onPress={() => router.back()} style={styles.floatingBack}><BaseIcon name="arrow-left-bold" size={20} color="#173d35" /></TouchableOpacity><Text name="title2" size={20} lineHeight={27} numberOfLines={1}>{headerTitle}</Text></View>
+      <View style={styles.floatingHeaderContent}><TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" onPress={() => router.back()} style={styles.floatingBack}><BaseIcon name="arrow-left-bold" size={20} color={colors.text} /></TouchableOpacity><Text name="title2" color={colors.text} size={20} lineHeight={27} numberOfLines={1}>{headerTitle}</Text></View>
     </HeaderFloating>
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" onScroll={handleScroll} scrollEventThrottle={100}>
         <HeaderStatic onHeightChange={setHeaderHeight} style={styles.compactHeaderSpacing}>
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" onPress={() => router.back()} style={styles.staticBack}><BaseIcon name="arrow-left" size={18} color="#173d35" /><Text name="regular" style={styles.backLabel}>Back</Text></TouchableOpacity>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Go back" onPress={() => router.back()} style={styles.staticBack}><BaseIcon name="arrow-left" size={18} color={colors.text} /><Text name="regular" color={colors.text} style={styles.backLabel}>Back</Text></TouchableOpacity>
           <Text name="title">{locationFilter ? `Homes in ${locationFilter}` : 'Search properties'}</Text>
-          <Text name="regular" style={styles.description}>{locationFilter ? `Properties available in ${locationFilter}.` : 'Find a home that fits what you need.'}</Text>
-          <Input autoFocus value={term} onChangeText={(value) => { setTerm(value); if (locationFilter) setLocationFilter(''); }} onSubmitEditing={() => setSubmitted(term)} placeholder="City, neighborhood, or ZIP" placeholderTextColor="#9aa6a2" style={styles.search} returnKeyType="search" postIcon={<BaseIcon name="search" size={18} color="#173d35" />} postAction={() => setSubmitted(term)} />
-          {!loading && (submitted || locationFilter) && <Text name="caption" style={styles.resultLabel}>{totalCount ?? results.length} result{(totalCount ?? results.length) === 1 ? '' : 's'} for {locationFilter || submitted.trim().charAt(0).toUpperCase() + submitted.trim().slice(1)}</Text>}
+          <Text name="regular" color={colors.muted} style={styles.description}>{locationFilter ? `Properties available in ${locationFilter}.` : 'Find a home that fits what you need.'}</Text>
+          <Input autoFocus value={term} onChangeText={(value) => { setTerm(value); if (locationFilter) setLocationFilter(''); }} onSubmitEditing={() => setSubmitted(term)} placeholder="City, neighborhood, or ZIP" placeholderTextColor={colors.muted} style={[styles.search, { backgroundColor: colors['background-card'], borderColor: colors.border, color: colors.text }]} returnKeyType="search" postIcon={<BaseIcon name="search" size={18} color={colors.accent} />} postAction={() => setSubmitted(term)} />
+          {!loading && (submitted || locationFilter) && <Text name="caption" color={colors.muted} style={styles.resultLabel}>{totalCount ?? results.length} result{(totalCount ?? results.length) === 1 ? '' : 's'} for {locationFilter || submitted.trim().charAt(0).toUpperCase() + submitted.trim().slice(1)}</Text>}
         </HeaderStatic>
-        {loading && <ActivityIndicator color="#557d54" style={styles.status} />}
+        {loading && <ActivityIndicator color={colors.accent} style={styles.status} />}
 
-        {results.map((item) => <TouchableOpacity key={String(item.id)} style={styles.card} onPress={() => router.push(listingPath(item))}>{propertyImage(item) ? <Image source={{ uri: propertyImage(item) }} style={styles.image} /> : <View style={[styles.image, styles.placeholder]} />}<View style={styles.info}><Text name="title2">{formatPropertyPrice(item.price, item.area ?? item.details?.house?.area ?? item.details?.apartment?.area ?? item.details?.land?.area, item.areaUnit ?? item.details?.areaUnit ?? item.details?.house?.areaUnit ?? item.details?.apartment?.areaUnit ?? item.details?.land?.areaUnit, areaUnitPreference, numberingSystem)}</Text><Text name="title2" color="#27413a" style={styles.name}>{item.title || item.description || 'Property listing'}</Text></View></TouchableOpacity>)}
-        {loadingMore && <ActivityIndicator color="#557d54" style={styles.status} />}
+        {results.map((item) => <TouchableOpacity key={String(item.id)} style={[styles.card, { backgroundColor: colors['background-card'], borderColor: colors.border }]} onPress={() => router.push(listingPath(item))}>{propertyImage(item) ? <Image source={{ uri: propertyImage(item) }} style={styles.image} /> : <View style={[styles.image, { backgroundColor: colors['background--lvl1'] }]} />}<View style={styles.info}><Text name="title2" color={colors['primary--text']}>{formatPropertyPrice(item.price, item.area ?? item.details?.house?.area ?? item.details?.apartment?.area ?? item.details?.land?.area, item.areaUnit ?? item.details?.areaUnit ?? item.details?.house?.areaUnit ?? item.details?.apartment?.areaUnit ?? item.details?.land?.areaUnit, areaUnitPreference, numberingSystem)}</Text><Text name="title2" color={colors.text} style={styles.name}>{item.title || item.description || 'Property listing'}</Text></View></TouchableOpacity>)}
+        {loadingMore && <ActivityIndicator color={colors.accent} style={styles.status} />}
       </ScrollView>
     </KeyboardAvoidingView>
   </View>;
 }
 
-const styles = StyleSheet.create({ page: { flex: 1, backgroundColor: '#ffffff' }, compactHeaderSpacing: { marginBottom: -theme.spacing.space10 }, floatingHeaderContent: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space2 }, floatingBack: { width: 24, height: 44, justifyContent: 'center' }, staticBack: { minHeight: 44, alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space6 }, backLabel: { color: '#173d35' }, description: { marginTop: theme.spacing.headingDescriptionGap, color: '#71817b' }, search: { marginHorizontal: 0, marginTop: theme.spacing.space8, marginBottom: 0, height: 52, borderRadius: 14 }, searchIcon: { color: '#557d54', fontSize: 25 }, resultLabel: { color: '#71817b', marginTop: theme.spacing.space2 }, status: { marginTop: theme.spacing.space10 }, content: { paddingBottom: theme.spacing.space35 }, card: { backgroundColor: '#fff', borderRadius: 16, overflow: 'hidden', marginHorizontal: theme.spacing.space20, marginBottom: theme.spacing.space14, flexDirection: 'row', padding: theme.spacing.space10 }, image: { width: 110, height: 110, borderRadius: 11 }, placeholder: { backgroundColor: '#dfe7e3' }, info: { flex: 1, padding: theme.spacing.space12 }, name: { marginTop: theme.spacing.space7 } });
+const styles = StyleSheet.create({ page: { flex: 1 }, compactHeaderSpacing: { marginBottom: -theme.spacing.space10 }, floatingHeaderContent: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space2 }, floatingBack: { width: 24, height: 44, justifyContent: 'center' }, staticBack: { minHeight: 44, alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space6 }, backLabel: {}, description: { marginTop: theme.spacing.headingDescriptionGap }, search: { marginHorizontal: 0, marginTop: theme.spacing.space8, marginBottom: 0, height: 52, borderRadius: 14, borderWidth: 1 }, searchIcon: { fontSize: 25 }, resultLabel: { marginTop: theme.spacing.space2 }, status: { marginTop: theme.spacing.space10 }, content: { paddingBottom: theme.spacing.space35 }, card: { borderWidth: 1, borderRadius: 16, overflow: 'hidden', marginHorizontal: theme.spacing.space20, marginBottom: theme.spacing.space14, flexDirection: 'row', padding: theme.spacing.space10 }, image: { width: 110, height: 110, borderRadius: 11 }, info: { flex: 1, padding: theme.spacing.space12 }, name: { marginTop: theme.spacing.space7 } });

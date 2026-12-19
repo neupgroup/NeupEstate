@@ -1,6 +1,6 @@
 import { AppPressable as TouchableOpacity } from '@/components/elements/touch-feedback';
 import { PageHeader } from '@/components/elements/page-header';
-import { useAppTheme } from '@/components/theme/AppThemeProvider';
+import { useAppTheme } from '@neup/core/theme/AppThemeProvider';
 import { estateDatabase } from '@neup/core/database/estate';
 import { Text } from '@neup/components/ui/text';
 import { useRouter } from 'expo-router';

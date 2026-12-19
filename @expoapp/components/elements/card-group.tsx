@@ -1,6 +1,6 @@
 import { Children, createContext, isValidElement, useContext, type ReactNode } from 'react';
 import { StyleSheet, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
-import { useAppTheme } from '@/components/theme/AppThemeProvider';
+import { useAppTheme } from '@neup/core/theme/AppThemeProvider';
 
 type CardGroupConfig = { outerRadius: number; innerRadius: number; padding: number; surfaceColor: string; isFirst: boolean; isLast: boolean; isDetached: boolean; gap: number; separationGap: number; topRadius: number; bottomRadius: number };
 const CardGroupContext = createContext<CardGroupConfig | null>(null);

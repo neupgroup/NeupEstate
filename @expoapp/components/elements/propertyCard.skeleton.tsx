@@ -1,18 +1,20 @@
 import { StyleSheet, View } from 'react-native';
 import theme from '@base/theme.json';
+import { useAppTheme } from '@neup/core/theme/AppThemeProvider';
 
 export function PropertyCardSkeleton() {
+  const { colors } = useAppTheme();
   return (
     <View style={styles.card} accessibilityLabel="Loading property">
       <View style={styles.imageContainer}>
-        <View style={styles.image} />
-        <View style={styles.saveButtonSkeleton} />
+        <View style={[styles.image, { backgroundColor: colors['background--lvl2'] }]} />
+        <View style={[styles.saveButtonSkeleton, { backgroundColor: colors['background-card--lvl1'] }]} />
       </View>
       <View style={styles.content}>
-        <View style={[styles.line, styles.title]} />
-        <View style={[styles.line, styles.titleShort]} />
-        <View style={[styles.line, styles.summary]} />
-        <View style={[styles.line, styles.price]} />
+        <View style={[styles.line, styles.title, { backgroundColor: colors['background--lvl2'] }]} />
+        <View style={[styles.line, styles.titleShort, { backgroundColor: colors['background--lvl2'] }]} />
+        <View style={[styles.line, styles.summary, { backgroundColor: colors['background--lvl1'] }]} />
+        <View style={[styles.line, styles.price, { backgroundColor: colors['background--lvl2'] }]} />
       </View>
     </View>
   );
@@ -20,17 +22,17 @@ export function PropertyCardSkeleton() {
 
 const styles = StyleSheet.create({
   card: {
-    marginBottom: theme.spacing.space32,
+    marginBottom: theme.spacing.space12,
   },
   imageContainer: {
     position: 'relative',
-    borderRadius: 16,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
     overflow: 'hidden',
   },
   image: {
     width: '100%',
     height: 190,
-    backgroundColor: '#e8eee9',
   },
   saveButtonSkeleton: {
     position: 'absolute',
@@ -39,14 +41,13 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: 'rgba(255,255,255,0.94)',
   },
   content: {
     marginTop: theme.spacing.space12,
+    paddingHorizontal: theme.spacing.space16,
   },
   line: {
     borderRadius: 5,
-    backgroundColor: '#e8edeb',
   },
   title: {
     width: '94%',

@@ -8,7 +8,7 @@ import { SignoutDataCleanup } from '@/components/SignoutDataCleanup';
 import { AutoMovementTracking } from '@/components/elements/auto-movement-tracking';
 import { initializeEstateDatabase } from '@neup/core/database/estate';
 import outfitFonts from '@base/fonts/outfitfonts';
-import { AppThemeProvider } from '@/components/theme/AppThemeProvider';
+import { AppThemeProvider } from '@neup/core/theme/AppThemeProvider';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { NumberingSystemProvider } from '@/components/numbering/NumberingSystemProvider';
 import '@/services/movement-tracking';

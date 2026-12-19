@@ -8,7 +8,7 @@ import { runApi } from '@neup/core/infrastructure/api';
 import { getErrorMessage } from '@neup/core/error-messages';
 import { useEffect, useRef, useState } from 'react';
 import theme from '@base/theme.json';
-import { useAppTheme } from '@/components/theme/AppThemeProvider';
+import { useAppTheme } from '@neup/core/theme/AppThemeProvider';
 import { BaseIcon, type BaseIconName } from '@/components/elements/base-icon';
 import { HeaderFloating, HeaderStatic } from '@neup/components/ui/header';
 import { SignInPromptCard } from '@/components/elements/sign-in-prompt-card';
@@ -135,26 +135,26 @@ export default function Updates() {
         <Text name="title">Updates</Text>
         <Text name="homeSubtitle" style={s.subtitle}>Stay up to date with your account activity.</Text>
       </HeaderStatic>
-      {loading && <SkeletonSet />}
+      {loading && <SkeletonSet colors={colors} />}
       {error && <Text name="propertyError" style={s.error}>{error}</Text>}
       {!accountLoading && !authenticated && <SignInPromptCard title="Sign In/Up to view updates." description="Sign In/Up to stay updated with your account." />}
-      {!loading && !error && authenticated && updates.length === 0 && <Text name="regular" style={s.muted}>You have no updates.</Text>}
+      {!loading && !error && authenticated && updates.length === 0 && <Text name="regular" color={colors.muted} style={s.muted}>You have no updates.</Text>}
       {groups.map(([day, items]) => <View key={day} style={s.cardSet}>
-        <Text name="caption" style={s.dayLabel}>{day}</Text>
+        <Text name="caption" color={colors.muted} style={s.dayLabel}>{day}</Text>
         <CardGroup>
           {items.map((update) => <CardGroupItem key={update.id} style={s.cardSurface}>
             <UpdateCardPressable update={update} onPress={() => void markAsRead(update)}>
               <View style={s.cardTopRow}>
-                <View style={[s.typeIcon, !update.read && s.unreadTypeIcon]}>
-                  <BaseIcon name={getUpdateIcon(update.type)} size={18} color="#35644d" />
+                <View style={[s.typeIcon, { backgroundColor: colors['accent--subtle'] }]}>
+                  <BaseIcon name={getUpdateIcon(update.type)} size={18} color={colors.accent} />
                 </View>
                 <View style={s.cardCopy}>
                   <View style={s.titleRow}>
-                    <Text name="title3" style={s.cardTitle}>{update.title}</Text>
-                    {!update.read && <View style={s.unreadDot} />}
+                    <Text name="title3" color={colors.text} style={s.cardTitle}>{update.title}</Text>
+                    {!update.read && <View style={[s.unreadDot, { backgroundColor: colors.accent }]} />}
                   </View>
-                  <Text name="medium" style={s.message}>{update.message}</Text>
-                  {update.detail && <Text name="requirementsCardSubtitle" style={s.detail}>{update.detail}</Text>}
+                  <Text name="medium" color={colors.text} style={s.message}>{update.message}</Text>
+                  {update.detail && <Text name="requirementsCardSubtitle" color={colors.muted} style={s.detail}>{update.detail}</Text>}
                 </View>
               </View>
             </UpdateCardPressable>
@@ -207,11 +207,11 @@ function groupByDay(items: Update[]) {
 }
 
 // Render placeholder cards while the account updates request is pending.
-function SkeletonSet() {
-  return <View style={s.skeletonSet}>{[1, 2, 3].map((item) => <View key={item} style={s.skeletonCard}>
-    <View style={s.skeletonTitle} />
-    <View style={s.skeletonLine} />
-    <View style={s.skeletonShortLine} />
+function SkeletonSet({ colors }: { colors: ReturnType<typeof useAppTheme>['colors'] }) {
+  return <View style={s.skeletonSet}>{[1, 2, 3].map((item) => <View key={item} style={[s.skeletonCard, { backgroundColor: colors['background-card'], borderColor: colors.border }]}>
+    <View style={[s.skeletonTitle, { backgroundColor: colors['background--lvl2'] }]} />
+    <View style={[s.skeletonLine, { backgroundColor: colors['background--lvl2'] }]} />
+    <View style={[s.skeletonShortLine, { backgroundColor: colors['background--lvl1'] }]} />
   </View>)}</View>;
 }
 
@@ -221,25 +221,24 @@ const s = StyleSheet.create({
   content: { flexGrow: 1, paddingHorizontal: theme.spacing.space20, paddingBottom: theme.spacing.space20 },
   pageHeader: { marginHorizontal: -theme.spacing.space20, marginBottom: theme.spacing.space20 },
   subtitle: { marginTop: theme.spacing.headingDescriptionGap },
-  muted: { color: '#70817c', fontSize: 14, marginTop: theme.spacing.space28 },
+  muted: { fontSize: 14, marginTop: theme.spacing.space28 },
   error: { color: '#a23b35', fontSize: 14, marginTop: theme.spacing.space20 },
   cardSet: { marginTop: theme.spacing.space16 },
-  dayLabel: { marginBottom: theme.spacing.space8, color: '#71817b' },
+  dayLabel: { marginBottom: theme.spacing.space8 },
   cardSurface: { padding: 0 },
   cardPressable: { width: '100%', alignSelf: 'stretch', padding: theme.spacing.space16, overflow: 'hidden' },
   cardTopRow: { flexDirection: 'row', alignItems: 'flex-start', gap: theme.spacing.space10 },
-  typeIcon: { width: 34, height: 34, borderRadius: 12, backgroundColor: '#f0f4f1', alignItems: 'center', justifyContent: 'center' },
-  unreadTypeIcon: { backgroundColor: '#e4efdf' },
+  typeIcon: { width: 34, height: 34, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   cardCopy: { flex: 1, alignSelf: 'flex-start' },
   titleRow: { flexDirection: 'row', alignItems: 'flex-start', gap: theme.spacing.space7 },
   cardTitle: { flex: 1 },
-  unreadDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#557d54' },
+  unreadDot: { width: 8, height: 8, borderRadius: 4 },
   message: { fontSize: 14, lineHeight: 19, marginTop: theme.spacing.space3 },
   detail: { fontSize: 12, lineHeight: 16, marginTop: theme.spacing.space3 },
   date: { fontSize: 11, marginTop: theme.spacing.space2 },
   skeletonSet: { marginTop: theme.spacing.space24 },
-  skeletonCard: { backgroundColor: '#edf2ee', borderRadius: 16, padding: theme.spacing.space12, marginBottom: theme.spacing.space8 },
-  skeletonTitle: { width: '48%', height: 16, borderRadius: 6, backgroundColor: '#dce7df' },
-  skeletonLine: { width: '88%', height: 12, borderRadius: 6, backgroundColor: '#dce7df', marginTop: theme.spacing.space14 },
-  skeletonShortLine: { width: '35%', height: 10, borderRadius: 5, backgroundColor: '#dce7df', marginTop: theme.spacing.space12 },
+  skeletonCard: { borderWidth: 1, borderRadius: 16, padding: theme.spacing.space12, marginBottom: theme.spacing.space8 },
+  skeletonTitle: { width: '48%', height: 16, borderRadius: 6 },
+  skeletonLine: { width: '88%', height: 12, borderRadius: 6, marginTop: theme.spacing.space14 },
+  skeletonShortLine: { width: '35%', height: 10, borderRadius: 5, marginTop: theme.spacing.space12 },
 });

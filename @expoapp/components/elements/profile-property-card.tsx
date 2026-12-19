@@ -7,7 +7,7 @@ import theme from '@base/theme.json';
 import { formatPropertyPrice } from '@base/area-units';
 import { getAreaUnitPreference, type AreaUnitPreference } from '@base/area-units';
 import { useNumberingSystem } from '@/components/numbering/NumberingSystemProvider';
-import { useAppTheme } from '@/components/theme/AppThemeProvider';
+import { useAppTheme } from '@neup/core/theme/AppThemeProvider';
 
 export type ProfileProperty = Record<string, any> & { id: string };
 
@@ -35,12 +35,12 @@ export function ProfilePropertyCard({ property, onPress }: { property: ProfilePr
   const photo = imageUri(Array.isArray(property.images) ? property.images[0] : property.image);
   useEffect(() => { void getAreaUnitPreference().then(setAreaPreference); }, []);
   return (
-    <AppPressable accessibilityRole="button" activeOpacity={0.82} style={[styles.card, { backgroundColor: colors['background-card'] }]} onPress={onPress}>
-      {photo ? <Image source={{ uri: photo }} style={styles.image} /> : <View style={[styles.image, styles.placeholder]} />}
+    <AppPressable accessibilityRole="button" activeOpacity={0.82} style={[styles.card, { backgroundColor: colors['background-card'], borderColor: colors.border }]} onPress={onPress}>
+      {photo ? <Image source={{ uri: photo }} style={styles.image} /> : <View style={[styles.image, { backgroundColor: colors['background--lvl1'] }]} />}
       <View style={[styles.details, { backgroundColor: colors['background-card'] }]}>
-        <Text name="title3" numberOfLines={2} style={styles.title}>{property.title || property.description || 'Property listing'}</Text>
-        <View style={styles.locationRow}><LocationIcon /><Text name="caption" numberOfLines={1} style={styles.location}>{propertyLocation(property.location)}</Text></View>
-        <Text name="caption" numberOfLines={1} style={styles.price}>{formatPropertyPrice(property.price, property.area ?? property.details?.house?.area ?? property.details?.apartment?.area ?? property.details?.land?.area, property.areaUnit ?? property.details?.areaUnit ?? property.details?.house?.areaUnit ?? property.details?.apartment?.areaUnit ?? property.details?.land?.areaUnit, areaPreference, numberingSystem)}</Text>
+        <Text name="title3" color={colors.text} numberOfLines={2} style={styles.title}>{property.title || property.description || 'Property listing'}</Text>
+        <View style={styles.locationRow}><LocationIcon /><Text name="caption" color={colors.muted} numberOfLines={1} style={styles.location}>{propertyLocation(property.location)}</Text></View>
+        <Text name="caption" color={colors['primary--text']} numberOfLines={1} style={styles.price}>{formatPropertyPrice(property.price, property.area ?? property.details?.house?.area ?? property.details?.apartment?.area ?? property.details?.land?.area, property.areaUnit ?? property.details?.areaUnit ?? property.details?.house?.areaUnit ?? property.details?.apartment?.areaUnit ?? property.details?.land?.areaUnit, areaPreference, numberingSystem)}</Text>
       </View>
     </AppPressable>
   );
@@ -48,22 +48,22 @@ export function ProfilePropertyCard({ property, onPress }: { property: ProfilePr
 
 // Show a property-card-shaped placeholder while saved property details load.
 export function ProfilePropertySkeletonCard() {
-  return <View style={styles.skeletonCard}><View style={styles.skeletonImage} /><View style={styles.skeletonDetails}><View style={styles.skeletonTitle} /><View style={styles.skeletonLocation} /><View style={styles.skeletonPrice} /></View></View>;
+  const { colors } = useAppTheme();
+  return <View style={[styles.skeletonCard, { backgroundColor: colors['background-card'], borderColor: colors.border }]}><View style={[styles.skeletonImage, { backgroundColor: colors['background--lvl2'] }]} /><View style={styles.skeletonDetails}><View style={[styles.skeletonTitle, { backgroundColor: colors['background--lvl2'] }]} /><View style={[styles.skeletonLocation, { backgroundColor: colors['background--lvl1'] }]} /><View style={[styles.skeletonPrice, { backgroundColor: colors['background--lvl2'] }]} /></View></View>;
 }
 
 const styles = StyleSheet.create({
-  card: { flexDirection: 'row', alignItems: 'stretch', marginBottom: theme.spacing.space12, borderRadius: 24, overflow: 'hidden' },
-  image: { width: 108, height: 108, borderTopLeftRadius: 24, borderBottomLeftRadius: 24, backgroundColor: '#e7e7e7' },
-  placeholder: { backgroundColor: '#e8edeb' },
+  card: { flexDirection: 'row', alignItems: 'stretch', marginBottom: theme.spacing.space12, borderWidth: 1, borderRadius: 24, overflow: 'hidden' },
+  image: { width: 108, height: 108, borderTopLeftRadius: 24, borderBottomLeftRadius: 24 },
   details: { flex: 1, justifyContent: 'center', padding: theme.spacing.space16, borderTopRightRadius: 24, borderBottomRightRadius: 24 },
-  title: { color: '#27413a' },
+  title: {},
   locationRow: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space4, marginTop: theme.spacing.space6 },
-  location: { color: '#71817b', flex: 1 },
-  price: { color: '#173d35', fontWeight: '700', marginTop: theme.spacing.space6 },
-  skeletonCard: { flexDirection: 'row', alignItems: 'stretch', marginBottom: theme.spacing.space12 },
-  skeletonImage: { width: 108, height: 108, borderTopLeftRadius: 12, borderBottomLeftRadius: 12, backgroundColor: '#e8edeb' },
-  skeletonDetails: { flex: 1, justifyContent: 'center', gap: theme.spacing.space10, padding: theme.spacing.space12, borderWidth: 1, borderColor: '#dfe6e2', borderTopRightRadius: 12, borderBottomRightRadius: 12 },
-  skeletonTitle: { height: 14, width: '82%', borderRadius: 7, backgroundColor: '#e8edeb' },
-  skeletonLocation: { height: 10, width: '58%', borderRadius: 6, backgroundColor: '#f0f3f1' },
-  skeletonPrice: { height: 12, width: '42%', borderRadius: 6, backgroundColor: '#e8edeb' },
+  location: { flex: 1 },
+  price: { fontWeight: '700', marginTop: theme.spacing.space6 },
+  skeletonCard: { flexDirection: 'row', alignItems: 'stretch', marginBottom: theme.spacing.space12, borderWidth: 1, borderRadius: 24, overflow: 'hidden' },
+  skeletonImage: { width: 108, height: 108, borderTopLeftRadius: 24, borderBottomLeftRadius: 24 },
+  skeletonDetails: { flex: 1, justifyContent: 'center', gap: theme.spacing.space10, padding: theme.spacing.space12, borderTopRightRadius: 24, borderBottomRightRadius: 24 },
+  skeletonTitle: { height: 14, width: '82%', borderRadius: 7 },
+  skeletonLocation: { height: 10, width: '58%', borderRadius: 6 },
+  skeletonPrice: { height: 12, width: '42%', borderRadius: 6 },
 });

@@ -18,7 +18,7 @@ import { listingPath } from '@/components/elements/listing-route';
 import AppIcon from '@base/images/icon.png';
 import { HeaderFloating, HeaderStatic } from '@neup/components/ui/header';
 import { getAreaUnitPreference, type AreaUnitPreference } from '@base/area-units';
-import { useAppTheme } from '@/components/theme/AppThemeProvider';
+import { useAppTheme } from '@neup/core/theme/AppThemeProvider';
 
 const betweenSectionsGap = theme.spacing.betweenSections;
 
@@ -114,7 +114,7 @@ function homeLocationText(value: unknown): string {
 const PAGE_SIZE = 10;
 
 export default function Home() {
-  const { colors } = useAppTheme();
+  const { colors, isDark } = useAppTheme();
   const router = useRouter();
   const user = useUserInfo();
   const welcomeCopy = getWelcomeCopy(user);
@@ -330,9 +330,9 @@ const loadProperties = async (isRefresh = false) => {
 
   return (
     <View style={[s.page, { backgroundColor: colors.background }]}>
-      <StatusBar style="dark" />
-      <HeaderFloating scrollY={scrollY} headerHeight={headerHeight}>
-        <View style={s.brand}><Image source={AppIcon} style={s.brandLogo} /><Text name="title2" size={20} lineHeight={27} style={s.brandText}>Neup.Estates</Text></View>
+      <StatusBar style={isDark ? 'light' : 'dark'} />
+      <HeaderFloating scrollY={scrollY} headerHeight={headerHeight} style={{ backgroundColor: colors['background--lvl1'], borderBottomColor: colors.border }}>
+        <View style={s.brand}><Image source={AppIcon} style={s.brandLogo} /><Text name="title2" size={20} lineHeight={27} color={colors.text}>Neup.Estates</Text></View>
       </HeaderFloating>
 
       <ScrollView
@@ -342,16 +342,16 @@ const loadProperties = async (isRefresh = false) => {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={() => void loadProperties(true)}
-            tintColor="#557d54"
-            colors={['#557d54']}
+            tintColor={colors.accent}
+            colors={[colors.accent]}
           />
         }
         onScroll={handleHomeScroll}
         scrollEventThrottle={100}
       >
-        <HeaderStatic onHeightChange={setHeaderHeight} style={s.homeHeader}>
-          <View style={[s.brand, s.staticBrand]}><Image source={AppIcon} style={s.brandLogo} /><Text name="title" style={s.brandText}>Hello {welcomeCopy.firstName}!</Text></View>
-          <Text name="exploreSubtitle" style={s.welcomeDescription}>{welcomeCopy.description}</Text>
+        <HeaderStatic onHeightChange={setHeaderHeight} style={[s.homeHeader, { backgroundColor: colors.background }]}>
+          <View style={[s.brand, s.staticBrand]}><Image source={AppIcon} style={s.brandLogo} /><Text name="title" color={colors.text}>Hello {welcomeCopy.firstName}!</Text></View>
+          <Text name="exploreSubtitle" color={colors.muted} style={s.welcomeDescription}>{welcomeCopy.description}</Text>
           <WelcomeBlock showGreeting={false} />
         </HeaderStatic>
         {accountError && <TouchableOpacity onPress={() => void retryAccount()} accessibilityRole="button"><Text name="propertyError">{accountError} Tap to retry your account.</Text></TouchableOpacity>}
@@ -359,10 +359,10 @@ const loadProperties = async (isRefresh = false) => {
         <RequirementsSection />
 
         <View style={s.listingsHeading}>
-          <Text name="title2">
+          <Text name="title2" color={colors.text}>
             Recent Listings
           </Text>
-          <Text name="caption" style={s.listingsDescription}>
+          <Text name="caption" color={colors.muted} style={s.listingsDescription}>
             Find the latest properties added to Neup.Estates.
           </Text>
         </View>
@@ -375,7 +375,7 @@ const loadProperties = async (isRefresh = false) => {
           ))}
 
         {error && !loading && !refreshing && (
-          <Text style={s.status}>
+          <Text style={s.status} color={colors.muted}>
             {error}
           </Text>
         )}
@@ -402,7 +402,7 @@ const loadProperties = async (isRefresh = false) => {
         {!hasMore &&
           properties.length > 0 &&
           !loading && (
-            <Text style={s.endText}>
+            <Text style={s.endText} color={colors.muted}>
               You've reached the end.
             </Text>
           )}
@@ -429,10 +429,6 @@ export const s = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 9,
-  },
-
-  brandText: {
-    color: '#173d35',
   },
 
   avatar: {
@@ -489,7 +485,6 @@ export const s = StyleSheet.create({
 
   listingsDescription: {
     marginTop: theme.spacing.space1,
-    color: '#81918b',
   },
 
   section: {
@@ -499,7 +494,6 @@ export const s = StyleSheet.create({
   },
 
   status: {
-    color: '#81918b',
     fontSize: 12,
     marginBottom: theme.spacing.space12,
   },

@@ -9,7 +9,7 @@ import { PropertyCard1x4, PropertyCard1x4Skeleton } from '@/components/elements/
 import { SignInPromptCard } from '@/components/elements/sign-in-prompt-card';
 import { listingPath } from '@/components/elements/listing-route';
 import theme from '@base/theme.json';
-import { useAppTheme } from '@/components/theme/AppThemeProvider';
+import { useAppTheme } from '@neup/core/theme/AppThemeProvider';
 import { CardGroupItem, CardGroupVirtualItem } from '@/components/elements/card-group';
 import { HeaderFloating, HeaderStatic } from '@neup/components/ui/header';
 import { AppPressable as TouchableOpacity } from '@/components/elements/touch-feedback';

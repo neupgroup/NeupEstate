@@ -63,6 +63,11 @@ example
 !/@neup/numberingSystem/LICENSE
 !/@neup/numberingSystem/README.md
 !/@neup/numberingSystem/package.json
+!/@neup/core/
+/@neup/core/*
+!/@neup/core/theme/
+/@neup/core/theme/*
+!/@neup/core/theme/AppThemeProvider.tsx
 !/@neup/numberingSystem/tsconfig.json
 !/@neup/numberingSystem/index.ts
 

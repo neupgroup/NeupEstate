@@ -13,7 +13,7 @@ import theme from '@base/theme.json';
 import { rememberProfileLead } from '@/components/elements/profile-lead-cache';
 import { SignInPromptCard } from '@/components/elements/sign-in-prompt-card';
 import { CardGroupItem, CardGroupVirtualItem } from '@/components/elements/card-group';
-import { useAppTheme } from '@/components/theme/AppThemeProvider';
+import { useAppTheme } from '@neup/core/theme/AppThemeProvider';
 
 type LeadKind = 'my' | 'team' | 'base';
 type Lead = Record<string, any>;
@@ -69,10 +69,10 @@ function leadPriority(lead: Lead): string {
 
 function priorityStyle(priority: string) {
   switch (priority.toLocaleLowerCase()) {
-    case 'hot': return styles.hotPriority;
-    case 'warm': return styles.warmPriority;
-    case 'cold': return styles.coldPriority;
-    default: return styles.priority;
+    case 'hot': return 'danger';
+    case 'warm': return 'warning';
+    case 'cold': return 'info';
+    default: return 'secondary';
   }
 }
 
@@ -102,15 +102,17 @@ function searchableText(lead: Lead): string {
 }
 
 function Meta({ label, value }: { label: string; value?: string }) {
+  const { colors } = useAppTheme();
   if (!value) return null;
-  return <View style={styles.meta}><Text name="caption" style={styles.metaLabel}>{label}</Text><Text name="regular" style={styles.metaValue}>{value}</Text></View>;
+  return <View style={styles.meta}><Text name="caption" color={colors.muted} style={styles.metaLabel}>{label}</Text><Text name="regular" color={colors.text} style={styles.metaValue}>{value}</Text></View>;
 }
 
 // Present empty and error messages with the same card treatment as lead rows.
 function LeadEmptyCard({ message }: { message: string }) {
+  const { colors } = useAppTheme();
   return <View style={styles.emptyStateInset}>
     <CardGroupVirtualItem index={0} count={1}>
-      <CardGroupItem style={styles.emptyCard}><Text name="regular" style={styles.emptyText}>{message}</Text></CardGroupItem>
+      <CardGroupItem style={styles.emptyCard}><Text name="regular" color={colors.muted} style={styles.emptyText}>{message}</Text></CardGroupItem>
     </CardGroupVirtualItem>
   </View>;
 }
@@ -202,19 +204,19 @@ export function ProfileLeadsList({ kind }: { kind: LeadKind }) {
   return <View style={[styles.page, { backgroundColor: colors.background }]}>
     <HeaderFloating scrollY={scrollY} headerHeight={headerHeight} style={{ backgroundColor: colors.background, borderBottomColor: colors.border }}>
       <View style={styles.floatingHeaderContent}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={() => router.back()} style={styles.floatingBackButton}><BaseIcon name="arrow-left-bold" size={20} color="#173d35" /></Pressable>
-        <Text name="title2" size={20} lineHeight={27} numberOfLines={1}>{pageInfo[kind].title}</Text>
+        <Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={() => router.back()} style={styles.floatingBackButton}><BaseIcon name="arrow-left-bold" size={20} color={colors.text} /></Pressable>
+        <Text name="title2" color={colors.text} size={20} lineHeight={27} numberOfLines={1}>{pageInfo[kind].title}</Text>
       </View>
     </HeaderFloating>
     <Animated.FlatList
       data={filteredLeads}
       ListHeaderComponent={<>
         <HeaderStatic onHeightChange={setHeaderHeight} style={styles.leadsHeader}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={() => router.back()} style={styles.backButton}><BaseIcon name="arrow-left" size={18} color="#173d35" /><Text name="regular" style={styles.backLabel}>Back</Text></Pressable>
-        <Text name="title" style={styles.title}>{pageInfo[kind].title}</Text>
-        <Text name="regular" style={styles.subtitle}>{pageInfo[kind].subtitle}</Text>
+        <Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={() => router.back()} style={styles.backButton}><BaseIcon name="arrow-left" size={18} color={colors.text} /><Text name="regular" color={colors.text} style={styles.backLabel}>Back</Text></Pressable>
+        <Text name="title" color={colors.text} style={styles.title}>{pageInfo[kind].title}</Text>
+        <Text name="regular" color={colors.muted} style={styles.subtitle}>{pageInfo[kind].subtitle}</Text>
         </HeaderStatic>
-        {showSearch && <Input value={search} onChangeText={setSearch} placeholder="Search leads" style={styles.search} postIcon={<BaseIcon name="search" size={18} color="#173d35" />} />}
+        {showSearch && <Input value={search} onChangeText={setSearch} placeholder="Search leads" placeholderTextColor={colors.muted} style={[styles.search, { backgroundColor: colors['background-card'], borderColor: colors.border, color: colors.text }]} postIcon={<BaseIcon name="search" size={18} color={colors.accent} />} />}
         {loading && leads.length === 0 && <View>{Array.from({ length: 3 }, (_, index) => <CardGroupVirtualItem key={index} index={index} count={3} style={styles.cardGroupInset}><LeadSkeletonCard /></CardGroupVirtualItem>)}</View>}
       </>}
       keyExtractor={(lead, index) => String(lead.id ?? lead.leadId ?? lead._id ?? index)}
@@ -239,8 +241,8 @@ export function ProfileLeadsList({ kind }: { kind: LeadKind }) {
           rememberProfileLead(scope, id, item);
           router.push(scope === 'base' ? `/profile/leads/base/${id}` : `/profile/leads/shared/${id}`);
         }}>
-        <View style={styles.cardHeader}><View style={styles.headingCopy}><Text name="title3" style={styles.name}>{leadTitle(item)}</Text><Text name="caption" style={styles.role}>{leadRole(item)}</Text></View><Text name="caption" style={styles.age}>{daysAgo(item)}</Text></View>
-        <View style={styles.badges}><Text name="caption" style={[styles.badge, priorityStyle(leadPriority(item))]}>Priority: {leadPriority(item)}</Text><Text name="caption" style={[styles.badge, styles.status]}>Status: {leadStatus(item)}</Text></View>
+        <View style={styles.cardHeader}><View style={styles.headingCopy}><Text name="title3" color={colors.text} style={styles.name}>{leadTitle(item)}</Text><Text name="caption" color={colors.muted} style={styles.role}>{leadRole(item)}</Text></View><Text name="caption" color={colors.muted} style={styles.age}>{daysAgo(item)}</Text></View>
+        <View style={styles.badges}>{(() => { const intent = priorityStyle(leadPriority(item)); return <Text name="caption" style={[styles.badge, { color: colors[`${intent}--text` as keyof typeof colors], backgroundColor: colors[`${intent}--subtle` as keyof typeof colors] }]}>Priority: {leadPriority(item)}</Text>; })()}<Text name="caption" style={[styles.badge, { color: colors['accent--text'], backgroundColor: colors['accent--subtle'] }]}>Status: {leadStatus(item)}</Text></View>
         <Meta label="Phone" value={firstText(item.phone, item.phoneNumber, item.contact?.phone)} />
         <Meta label="Email" value={firstText(item.email, item.contact?.email)} />
         <Meta label="Property" value={firstText(item.property?.title, item.propertyTitle, item.propertyName, item.propertyId)} />
@@ -251,14 +253,14 @@ export function ProfileLeadsList({ kind }: { kind: LeadKind }) {
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: '#ffffff' },
+  page: { flex: 1 },
   leadsHeader: { paddingHorizontal: theme.spacing.space20, paddingBottom: theme.spacing.space8 },
   floatingHeaderContent: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space2 },
   floatingBackButton: { width: 24, height: 44, justifyContent: 'center' },
   backButton: { alignSelf: 'flex-start', minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space6 },
-  backLabel: { color: '#173d35' },
-  title: { color: '#173d35' },
-  subtitle: { marginTop: 0, color: '#71817b' },
+  backLabel: {},
+  title: {},
+  subtitle: { marginTop: 0 },
   search: { marginTop: theme.spacing.space14, marginHorizontal: theme.spacing.space20, marginBottom: theme.spacing.space16, height: 48 },
   list: { paddingBottom: theme.spacing.space40 },
   cardGroupInset: { marginHorizontal: theme.spacing.space20, marginBottom: theme.spacing.space8 },
@@ -277,21 +279,21 @@ const styles = StyleSheet.create({
   emptyList: { flexGrow: 1 },
   emptyStateInset: { paddingHorizontal: theme.spacing.space20 },
   emptyCard: { paddingVertical: theme.spacing.space20 },
-  emptyText: { textAlign: 'center', color: '#71817b' },
+  emptyText: { textAlign: 'center' },
   card: { padding: theme.spacing.space16 },
   cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: theme.spacing.space12, marginBottom: theme.spacing.space9 },
   headingCopy: { flex: 1 },
-  name: { color: '#173d35' },
-  role: { color: '#71817b', marginTop: theme.spacing.space3 },
-  age: { color: '#8b9994' },
+  name: {},
+  role: { marginTop: theme.spacing.space3 },
+  age: {},
   badges: { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space7, marginBottom: theme.spacing.space8 },
   badge: { borderRadius: 999, overflow: 'hidden', paddingHorizontal: theme.spacing.space8, paddingVertical: theme.spacing.space4 },
-  priority: { color: '#557064', backgroundColor: '#eef2ef' },
-  hotPriority: { color: '#a3332a', backgroundColor: '#fde8e6' },
-  warmPriority: { color: '#8b5e13', backgroundColor: '#fff3d6' },
-  coldPriority: { color: '#356982', backgroundColor: '#e6f3f8' },
-  status: { color: '#42604b', backgroundColor: '#eaf2e3' },
+  priority: {},
+  hotPriority: {},
+  warmPriority: {},
+  coldPriority: {},
+  status: {},
   meta: { flexDirection: 'row', paddingVertical: theme.spacing.space4 },
-  metaLabel: { width: 72, color: '#8b9994' },
-  metaValue: { flex: 1, color: '#40534c' },
+  metaLabel: { width: 72 },
+  metaValue: { flex: 1 },
 });

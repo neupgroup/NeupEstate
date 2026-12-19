@@ -1,7 +1,7 @@
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import theme from '@base/theme.json';
 import { CardGroup, CardGroupItem } from '@/components/elements/card-group';
-import { useAppTheme } from '@/components/theme/AppThemeProvider';
+import { useAppTheme } from '@neup/core/theme/AppThemeProvider';
 
 // Render one title, metadata, and arrow placeholder matching a collection card.
 export function CollectionLoadingCard() {

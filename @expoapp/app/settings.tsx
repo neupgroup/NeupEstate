@@ -5,7 +5,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Text } from '@neup/components/ui/text';
 import * as SecureStore from 'expo-secure-store';
-import { useAppTheme, ThemePreference } from '@/components/theme/AppThemeProvider';
+import { useAppTheme, ThemePreference } from '@neup/core/theme/AppThemeProvider';
 import { PageHeader } from '@/components/elements/page-header';
 import theme from '@base/theme.json';
 const headingDescriptionGap = theme.spacing.headingDescriptionGap;
