@@ -127,6 +127,7 @@ exports.Prisma.LocationScalarFieldEnum = {
   type: 'type',
   childOf: 'childOf',
   postalCode: 'postalCode',
+  images: 'images',
   status: 'status'
 };
 

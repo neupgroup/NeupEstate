@@ -6,6 +6,7 @@ Fields:
 > type: text NOT NULL;
 > child_of: uuid references locations.id, ON DELETE SET NULL;
 > postal_code: text;
+> images: jsonb[] NOT NULL, default: ARRAY[]::jsonb[];
 > status: text NOT NULL, default: 'active';
 
 Table: _prisma_migrations, Model: no Prisma model

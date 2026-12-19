@@ -89,6 +89,7 @@ model Location {
   type       String
   childOf    String?    @db.Uuid @map("child_of")
   postalCode String?    @map("postal_code")
+  images     Json[]     @default([]) @db.JsonB
   status     String     @default("active")
   parent     Location?  @relation("LocationHierarchy", fields: [childOf], references: [id], onDelete: SetNull)
   children   Location[] @relation("LocationHierarchy")

@@ -1,0 +1,2 @@
+ALTER TABLE "locations"
+ADD COLUMN "images" JSONB[] NOT NULL DEFAULT ARRAY[]::JSONB[];
