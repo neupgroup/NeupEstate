@@ -26,10 +26,56 @@ const LOCATION_SELECT = {
   postalCode: true,
   images: true,
   status: true,
-  parent: { select: { id: true, title: true, slug: true, type: true } },
+  parent: { select: { id: true, title: true, slug: true, type: true, images: true } },
 } as const;
 
 type LocationUsage = { id: string; listingCount: number; total: number };
+type ExploreLocationRecord = {
+  id: string;
+  title: string;
+  slug: string | null;
+  type: string;
+  childOf: string | null;
+  postalCode: string | null;
+  images: unknown[];
+  status: string;
+  parent: { id: string; title: string; slug: string | null; type: string; images: unknown[] } | null;
+};
+
+// Return whether a stored image value contains a usable image URL.
+function hasImageUrl(value: unknown): boolean {
+  if (typeof value === 'string') return Boolean(value.trim());
+  if (Array.isArray(value)) return value.some(hasImageUrl);
+  if (!value || typeof value !== 'object') return false;
+  const image = value as Record<string, unknown>;
+  return hasImageUrl(image.url ?? image.uri ?? image.src ?? image.resource ?? image.image);
+}
+
+// Prefer an image from one-level-down child locations, then use the parent image.
+async function addNearbyImageFallbacks(locations: ExploreLocationRecord[]) {
+  const locationsWithoutImages = locations.filter((location) => !hasImageUrl(location.images));
+  if (!locationsWithoutImages.length) return locations;
+
+  const fallbackIds = locationsWithoutImages.map(({ id }) => id);
+  const children = await prisma.location.findMany({
+    where: { childOf: { in: fallbackIds }, status: 'active' },
+    select: { id: true, childOf: true, images: true },
+    orderBy: [{ title: 'asc' }, { id: 'asc' }],
+  });
+  const childImageByParentId = new Map<string, unknown>();
+  for (const child of children) {
+    if (child.childOf && !childImageByParentId.has(child.childOf) && hasImageUrl(child.images)) {
+      childImageByParentId.set(child.childOf, child.images);
+    }
+  }
+
+  return locations.map((location) => {
+    if (hasImageUrl(location.images)) return { ...location, imageUrl: location.images };
+    const childImage = childImageByParentId.get(location.id);
+    const parentImage = location.parent?.images;
+    return { ...location, imageUrl: hasImageUrl(childImage) ? childImage : hasImageUrl(parentImage) ? parentImage : null };
+  });
+}
 
 // Parse an optional non-negative integer query parameter.
 function readIntegerParameter(value: string | null, fallback: number): number | undefined {
@@ -78,10 +124,11 @@ export async function GET(request: NextRequest) {
         })
       : [];
     const locationsById = new Map(locations.map((location) => [location.id, location]));
-    const data = usages.flatMap(({ id }) => {
+    const rankedLocations = usages.flatMap(({ id }) => {
       const location = locationsById.get(id);
       return location ? [location] : [];
     });
+    const data = await addNearbyImageFallbacks(rankedLocations);
     const total = usages[0]?.total ?? 0;
 
     return NextResponse.json({

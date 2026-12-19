@@ -10,6 +10,7 @@ import { listListings, listSavedListings, normalizeListing, removeSavedListing, 
 import { Text } from '@neup/components/ui/text';
 import { PropertyCardSkeleton } from '@/components/elements/propertyCard.skeleton';
 import { ListingCard, type ListingCardProperty } from '@/components/elements/listing-card';
+import { CardGroup, CardGroupVirtualItem } from '@/components/elements/card-group';
 import { RequirementsSection } from '@/components/section/requirements';
 import { getWelcomeCopy, WelcomeBlock } from '@/components/section/welcome-block';
 import { recordActivity } from '@neup/core/database/estate';
@@ -425,11 +426,13 @@ const loadProperties = async (isRefresh = false) => {
         <BackgroundLocationPrompt accountId={user.isAuthenticated ? user.account.id : null} itemCount={properties.length} variant="home" />
 
         {loading && properties.length === 0 &&
-          Array.from({ length: 3 }, (_, index) => (
-            <PropertyCardSkeleton
-              key={`property-skeleton-${index}`}
-            />
-          ))}
+          <CardGroup style={s.listingCards}>
+            {Array.from({ length: 3 }, (_, index) => (
+              <CardGroupVirtualItem key={`property-skeleton-${index}`} index={index} count={3}>
+                <PropertyCardSkeleton />
+              </CardGroupVirtualItem>
+            ))}
+          </CardGroup>}
 
         {error && !loading && !refreshing && (
           <Text style={s.status} color={colors.muted}>
@@ -437,22 +440,31 @@ const loadProperties = async (isRefresh = false) => {
           </Text>
         )}
 
-        {!loading && properties.map((h) => (
-          <ListingCard
-            key={h.id}
-            property={h}
-            areaUnitPreference={areaUnitPreference}
-            isSaved={savedListingIds.has(h.id)}
-            isSaving={savingListingIds.has(h.id)}
-            onOpen={() => router.push(listingPath(h))}
-            onToggleSaved={() => void toggleSavedListing(h.id)}
-          />
-        ))}
+        {!loading && properties.length > 0 &&
+          <CardGroup style={s.listingCards}>
+            {properties.map((h, index) => (
+              <CardGroupVirtualItem key={h.id} index={index} count={properties.length}>
+                <ListingCard
+                  property={h}
+                  areaUnitPreference={areaUnitPreference}
+                  isSaved={savedListingIds.has(h.id)}
+                  isSaving={savingListingIds.has(h.id)}
+                  onOpen={() => router.push(listingPath(h))}
+                  onToggleSaved={() => void toggleSavedListing(h.id)}
+                />
+              </CardGroupVirtualItem>
+            ))}
+          </CardGroup>}
 
         {loadingMore && (
           <View style={s.loadingMoreContainer}>
-            <PropertyCardSkeleton />
-            <PropertyCardSkeleton />
+            <CardGroup>
+              {[0, 1].map((index) => (
+                <CardGroupVirtualItem key={index} index={index} count={2}>
+                  <PropertyCardSkeleton />
+                </CardGroupVirtualItem>
+              ))}
+            </CardGroup>
           </View>
         )}
 
@@ -542,6 +554,9 @@ export const s = StyleSheet.create({
 
   listingsDescription: {
     marginTop: theme.spacing.space1,
+  },
+  listingCards: {
+    marginBottom: theme.spacing.space12,
   },
 
   locationPrompt: {

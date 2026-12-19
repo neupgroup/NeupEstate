@@ -7,6 +7,7 @@ import { Text } from '@neup/components/ui/text';
 import theme from '@base/theme.json';
 import { BaseIcon } from '@/components/elements/base-icon';
 import { HeaderFloating, HeaderStatic } from '@neup/components/ui/header';
+import { CardGroup, CardGroupItem } from '@/components/elements/card-group';
 import { useAppTheme } from '@neup/core/theme/AppThemeProvider';
 import { listMostListedExploreLocations, type ExploreLocation } from '@/services/locations/list-explore';
 
@@ -19,12 +20,6 @@ type TrendingDestination = {
 };
 
 const betweenSectionsGap = theme.spacing.betweenSections;
-const destinationImages = [
-  'https://images.unsplash.com/photo-1531218150217-54595bc2b934?w=800&q=85',
-  'https://images.unsplash.com/photo-1510798831971-661eb04b3739?w=800&q=85',
-  'https://images.unsplash.com/photo-1494526585095-c41746248156?w=800&q=85',
-];
-
 // Read a usable image URL from the JSON image values stored on a location.
 function getLocationImageUrl(value: unknown): string | null {
   if (typeof value === 'string' && value.trim()) return value;
@@ -44,7 +39,7 @@ function getLocationImageUrl(value: unknown): string | null {
 
 // Convert API location records into the compact cards used by Explore.
 function toTrendingDestinations(locations: ExploreLocation[]): TrendingDestination[] {
-  return locations.map((location, index) => {
+  return locations.map((location) => {
     return {
       id: String(location.id),
       slug: location.slug || location.title.toLocaleLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
@@ -53,7 +48,7 @@ function toTrendingDestinations(locations: ExploreLocation[]): TrendingDestinati
       image: getLocationImageUrl(location.images)
         ?? getLocationImageUrl(location.image)
         ?? getLocationImageUrl(location.imageUrl)
-        ?? destinationImages[index % destinationImages.length],
+        ?? '',
     };
   });
 }
@@ -111,21 +106,41 @@ export default function Explore() {
     <HeaderFloating scrollY={scrollY} headerHeight={headerHeight}><Text name="title2" size={20} lineHeight={27}>Let's find a Place!</Text></HeaderFloating>
     <Animated.ScrollView contentContainerStyle={s.content} onScroll={handleScroll} scrollEventThrottle={16}>
       <HeaderStatic onHeightChange={setHeaderHeight} style={[s.exploreHeader, s.compactHeaderSpacing]}><Text name="title">Let's find a Place!</Text><Text name="exploreSubtitle" style={s.introSubtitle}>Find a neighbourhood that feels like you.</Text></HeaderStatic>
-      <TouchableOpacity style={[s.search, { backgroundColor: colors['background-card'], borderColor: colors.border }]} activeOpacity={0.8} onPress={() => router.push('/search')}><BaseIcon name="search" size={18} color={colors.text} style={s.searchIcon} /><Text name="explorePlaceholder" color={colors.muted}>Search a city or neighborhood</Text></TouchableOpacity>
+      <CardGroup style={s.searchActions}>
+        <CardGroupItem style={s.searchCard}><TouchableOpacity style={s.search} activeOpacity={0.8} accessibilityRole="button" onPress={() => router.push('/search')}><BaseIcon name="search" size={18} color={colors.text} style={s.searchIcon} /><Text name="explorePlaceholder" color={colors.muted}>Search a city or neighborhood</Text></TouchableOpacity></CardGroupItem>
+        <CardGroupItem style={s.mapExploreCardSurface}><TouchableOpacity style={s.mapExploreCard} activeOpacity={0.85} accessibilityRole="button" accessibilityLabel="Explore locations in map view" onPress={() => router.push('/explore/maps')}>
+          <View style={[s.mapExploreIcon, { backgroundColor: colors['accent--subtle'] }]}><BaseIcon name="location" size={20} color={colors.accent} /></View>
+          <View style={s.mapExploreCopy}><Text name="title3" color={colors.text}>Explore in maps view</Text><Text name="caption" color={colors.muted}>See places on the map</Text></View>
+          <BaseIcon name="arrow-left" rotation={180} size={16} color={colors.accent} />
+        </TouchableOpacity></CardGroupItem>
+      </CardGroup>
       <Text name="title2">Trending Destinations</Text><Text name="exploreSubtitle" style={s.trendingSubtitle}>Explore places worth calling home.</Text>
-      {loading ? <View style={s.skeletonList}>{Array.from({ length: 3 }, (_, index) => <DestinationSkeletonCard key={index} />)}</View> : null}
+      {loading ? <CardGroup style={s.destinationList}>{Array.from({ length: 3 }, (_, index) => <DestinationSkeletonCard key={index} />)}</CardGroup> : null}
       {!loading && error ? <TouchableOpacity accessibilityRole="button" onPress={() => setRetryKey((current) => current + 1)}><Text name="exploreSubtitle" style={s.stateMessage}>Destinations are unavailable right now. Tap to retry.</Text></TouchableOpacity> : null}
       {!loading && !error && destinations.length === 0 ? <Text name="exploreSubtitle" style={s.stateMessage}>No destinations to show yet.</Text> : null}
-      {destinations.map(destination => <TouchableOpacity style={s.card} key={destination.id} activeOpacity={0.9} accessibilityRole="button" accessibilityLabel={`View ${destination.name}`} onPress={() => router.push(`/locations/${encodeURIComponent(destination.slug)}--${encodeURIComponent(destination.id)}`)}><Image source={{ uri: destination.image }} style={s.image} /><View style={s.overlay}><Text name="explorePlaceName">{destination.name}</Text><View style={s.placeCount}><Text name="explorePlaceCount">{destination.count}</Text><BaseIcon name="arrow-left" rotation={180} size={14} color="#fff" /></View></View></TouchableOpacity>)}
+      {destinations.length ? <CardGroup style={s.destinationList}>{destinations.map(destination => <DestinationCard key={destination.id} destination={destination} onPress={() => router.push(`/locations/${encodeURIComponent(destination.slug)}--${encodeURIComponent(destination.id)}`)} />)}</CardGroup> : null}
       <Text name="title2" color={colors.text} style={s.browseHeading}>Browse by lifestyle</Text><View style={s.tags}>{['Quiet & calm', 'Walkable', 'Room to grow', 'Design lovers'].map(t => <TouchableOpacity style={[s.tag, { backgroundColor: colors['background-card'], borderColor: colors.border }]} key={t}><Text name="exploreTag" color={colors.text}>{t}</Text></TouchableOpacity>)}</View>
     </Animated.ScrollView>
   </View>;
 }
 
+// Render a destination image card with corner radii based on its group position.
+function DestinationCard({ destination, onPress }: { destination: TrendingDestination; onPress: () => void }) {
+  const { colors } = useAppTheme();
+  const cardContent = <TouchableOpacity style={[s.cardPressable, !destination.image && s.textOnlyCard]} activeOpacity={0.9} accessibilityRole="button" accessibilityLabel={`View ${destination.name}`} onPress={onPress}>
+      {destination.image ? <Image source={{ uri: destination.image }} style={s.image} /> : null}
+      <View style={[s.overlay, destination.image ? [s.imageOverlay, { backgroundColor: `${colors['primary--text']}66` }] : s.textOnlyOverlay]}>
+        <Text name="explorePlaceName" color={destination.image ? '#fff' : colors.text}>{destination.name}</Text>
+        <View style={s.placeCount}><Text name="explorePlaceCount" color={destination.image ? '#fff' : colors.muted}>{destination.count}</Text><BaseIcon name="arrow-left" rotation={180} size={14} color={destination.image ? '#fff' : colors.accent} /></View>
+      </View>
+    </TouchableOpacity>;
+  return <CardGroupItem style={destination.image ? s.card : s.textOnlyCardSurface}>{cardContent}</CardGroupItem>;
+}
+
 // Render one image-card placeholder while trending destinations load.
 function DestinationSkeletonCard() {
   const { colors } = useAppTheme();
-  return <View style={[s.skeletonCard, { backgroundColor: colors['background--lvl2'] }]}><View style={[s.skeletonOverlay, { backgroundColor: colors['background--lvl1'] }]}><View style={[s.skeletonName, { backgroundColor: colors['background--lvl2'] }]} /><View style={[s.skeletonCount, { backgroundColor: colors['background--lvl2'] }]} /></View></View>;
+  return <CardGroupItem style={s.skeletonCard}><View style={[s.skeletonImage, { backgroundColor: colors['background--lvl2'] }]} /><View style={[s.skeletonOverlay, { backgroundColor: colors['background--lvl1'] }]}><View style={[s.skeletonName, { backgroundColor: colors['background--lvl2'] }]} /><View style={[s.skeletonCount, { backgroundColor: colors['background--lvl2'] }]} /></View></CardGroupItem>;
 }
 
-const s = StyleSheet.create({ page: { flex: 1 }, content: { paddingHorizontal: theme.spacing.space20, paddingBottom: theme.spacing.space100 }, exploreHeader: { marginHorizontal: -theme.spacing.space20 }, compactHeaderSpacing: { marginBottom: -theme.spacing.space10 }, introSubtitle: { marginTop: theme.spacing.headingDescriptionGap }, search: { height: 51, borderRadius: 14, borderWidth: 1, flexDirection: 'row', alignItems: 'center', paddingHorizontal: theme.spacing.space15, marginTop: 0, marginBottom: theme.spacing.space27 }, searchIcon: { marginRight: theme.spacing.space8 }, section: { marginBottom: theme.spacing.space14, marginTop: theme.spacing.space4 }, trendingSubtitle: { marginTop: theme.spacing.headingDescriptionGap, marginBottom: theme.spacing.space16 }, stateMessage: { marginBottom: theme.spacing.space16 }, skeletonList: { gap: theme.spacing.space14 }, skeletonCard: { height: 145, borderRadius: 24, overflow: 'hidden', marginBottom: theme.spacing.space12, justifyContent: 'flex-end' }, skeletonOverlay: { height: 68, padding: theme.spacing.space16, justifyContent: 'center', gap: theme.spacing.space10 }, skeletonName: { width: '48%', height: 15, borderRadius: 7 }, skeletonCount: { width: '30%', height: 10, borderRadius: 6 }, browseHeading: { marginTop: betweenSectionsGap }, card: { height: 145, borderRadius: 24, overflow: 'hidden', marginBottom: theme.spacing.space12 }, image: { width: '100%', height: '100%' }, overlay: { position: 'absolute', bottom: 0, left: 0, right: 0, padding: theme.spacing.space16, backgroundColor: 'rgba(14,43,36,.62)' }, placeCount: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space6 }, tags: { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space9 }, tag: { borderWidth: 1, borderRadius: 24, paddingHorizontal: theme.spacing.space15, paddingVertical: theme.spacing.space11 } });
+const s = StyleSheet.create({ page: { flex: 1 }, content: { paddingHorizontal: theme.spacing.space20, paddingBottom: theme.spacing.space100 }, exploreHeader: { marginHorizontal: -theme.spacing.space20 }, compactHeaderSpacing: { marginBottom: -theme.spacing.space10 }, introSubtitle: { marginTop: theme.spacing.headingDescriptionGap }, searchActions: { marginBottom: theme.spacing.space27 }, searchCard: { height: 51, padding: 0 }, search: { flex: 1, flexDirection: 'row', alignItems: 'center', paddingHorizontal: theme.spacing.space15 }, searchIcon: { marginRight: theme.spacing.space8 }, mapExploreCardSurface: { minHeight: 76, padding: 0 }, mapExploreCard: { flex: 1, minHeight: 76, paddingHorizontal: theme.spacing.space16, paddingVertical: theme.spacing.space12, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space12 }, mapExploreIcon: { width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center' }, mapExploreCopy: { flex: 1, gap: theme.spacing.space3 }, section: { marginBottom: theme.spacing.space14, marginTop: theme.spacing.space4 }, trendingSubtitle: { marginTop: theme.spacing.headingDescriptionGap, marginBottom: theme.spacing.space16 }, stateMessage: { marginBottom: theme.spacing.space16 }, destinationList: { marginBottom: theme.spacing.space12 }, skeletonCard: { height: 145, padding: 0 }, skeletonImage: { ...StyleSheet.absoluteFillObject }, skeletonOverlay: { position: 'absolute', bottom: 0, left: 0, right: 0, height: 68, padding: theme.spacing.space16, justifyContent: 'center', gap: theme.spacing.space10 }, skeletonName: { width: '48%', height: 15, borderRadius: 7 }, skeletonCount: { width: '30%', height: 10, borderRadius: 6 }, browseHeading: { marginTop: betweenSectionsGap }, card: { height: 145, padding: 0 }, textOnlyCardSurface: { height: 'auto', minHeight: 0, padding: 0 }, textOnlyCard: { flex: 1, padding: 0 }, cardPressable: { flex: 1 }, image: { width: '100%', height: '100%' }, overlay: { padding: theme.spacing.space16 }, imageOverlay: { position: 'absolute', bottom: 0, left: 0, right: 0 }, textOnlyOverlay: { gap: theme.spacing.space4, padding: theme.spacing.space16 }, placeCount: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space6 }, tags: { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space9 }, tag: { borderWidth: 1, borderRadius: 24, paddingHorizontal: theme.spacing.space15, paddingVertical: theme.spacing.space11 } });

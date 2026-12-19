@@ -6,6 +6,7 @@ import { formatPropertyArea, formatPropertyPrice, propertyAreaInSquareMeters, ty
 import { useNumberingSystem } from '@/components/numbering/NumberingSystemProvider';
 import { Image, StyleSheet, View } from 'react-native';
 import { useAppTheme } from '@neup/core/theme/AppThemeProvider';
+import { useCardGroupItemStyle } from '@/components/elements/card-group';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 export type ListingCardProperty = {
@@ -111,16 +112,17 @@ export function ListingCard({
   const area = formatArea(safeProperty.area, areaUnitPreference, safeProperty.areaUnit);
   const { numberingSystem } = useNumberingSystem();
   const price = formatPropertyPrice(safeProperty.price, safeProperty.priceArea, safeProperty.priceAreaUnit, areaUnitPreference, numberingSystem);
+  const groupStyle = useCardGroupItemStyle();
 
   return (
     <TouchableOpacity
       scaleContentOnPress
-      style={[styles.card, { backgroundColor: colors['background-card'] }]}
+      style={[styles.card, groupStyle, { backgroundColor: colors['background-card'] }]}
       accessibilityRole="button"
       accessibilityLabel={`View ${listingType.toLocaleLowerCase()} listing`}
       onPress={onOpen}
     >
-      <View style={styles.imageContainer}>
+      <View style={[styles.imageContainer, { borderTopLeftRadius: groupStyle.borderTopLeftRadius, borderTopRightRadius: groupStyle.borderTopRightRadius }]}>
         {typeof safeProperty.image === 'string' && safeProperty.image ? <Image source={{ uri: safeProperty.image }} style={styles.image} /> : <View style={[styles.imagePlaceholder, { backgroundColor: colors['background--lvl2'] }]} />}
         <TouchableOpacity
           accessibilityRole="button"
@@ -151,9 +153,7 @@ export function ListingCard({
 
 const styles = StyleSheet.create({
   card: {
-    marginBottom: theme.spacing.space12,
     paddingBottom: theme.spacing.space16,
-    borderRadius: 24,
     overflow: 'hidden',
   },
   cardContent: {

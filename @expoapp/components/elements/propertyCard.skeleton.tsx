@@ -1,12 +1,14 @@
 import { StyleSheet, View } from 'react-native';
 import theme from '@base/theme.json';
 import { useAppTheme } from '@neup/core/theme/AppThemeProvider';
+import { useCardGroupItemStyle } from '@/components/elements/card-group';
 
 export function PropertyCardSkeleton() {
   const { colors } = useAppTheme();
+  const groupStyle = useCardGroupItemStyle();
   return (
-    <View style={styles.card} accessibilityLabel="Loading property">
-      <View style={styles.imageContainer}>
+    <View style={[styles.card, groupStyle]} accessibilityLabel="Loading property">
+      <View style={[styles.imageContainer, { borderTopLeftRadius: groupStyle.borderTopLeftRadius, borderTopRightRadius: groupStyle.borderTopRightRadius }]}>
         <View style={[styles.image, { backgroundColor: colors['background--lvl2'] }]} />
         <View style={[styles.saveButtonSkeleton, { backgroundColor: colors['background-card--lvl1'] }]} />
       </View>
@@ -22,7 +24,7 @@ export function PropertyCardSkeleton() {
 
 const styles = StyleSheet.create({
   card: {
-    marginBottom: theme.spacing.space12,
+    overflow: 'hidden',
   },
   imageContainer: {
     position: 'relative',
