@@ -13,6 +13,7 @@ import { AccountRefreshButton } from '@/components/manage/account-refresh-button
 import { DeleteAccountButton } from '@/components/manage/delete-account-button';
 import { fetchApplicationUsers } from "@/services/neupid/application-users";
 import { DisplayCurrency, DisplayNumber } from '@/components/display-preferences';
+import { AccountMovementMap } from '@/components/manage/account-movement-map';
 
 type RolePermissionMap = Record<string, unknown>;
 
@@ -37,8 +38,14 @@ function isAgentAccountType(accountType?: string | null): boolean {
   return accountType?.trim().toLowerCase() === 'individual.agent';
 }
 
-export default async function ManageAccountPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function ManageAccountPage({ params, searchParams }: {
+  params: Promise<{ id: string }>;
+  searchParams?: Promise<{ account?: string | string[] }>;
+}) {
   const { id: accountId } = await params;
+  const query = (await searchParams) ?? {};
+  const queryAccount = Array.isArray(query.account) ? query.account[0] : query.account;
+  const workingAccountId = queryAccount?.trim() || accountId;
   const account = await getAccountById(accountId);
   if (!account) notFound();
   const isBrandAccount = isAgencyLikeAccountType(account.account_type);
@@ -61,7 +68,7 @@ export default async function ManageAccountPage({ params }: { params: Promise<{ 
   const permissions = [...new Set(roles.flatMap((role) => normalizePermissions(role.permissions)))];
   const roleIds = roles.map((role) => role.id);
 
-  const [requirements, savedListings, ownedListings, recentActivity, remoteUsersResult] = await Promise.all([
+  const [requirements, savedListings, ownedListings, recentActivity, movementHistory, remoteUsersResult] = await Promise.all([
     getRequirementByUserId(accountId),
     account?.registered ? getSavedListings(accountId) : Promise.resolve([]),
     getPaginatedListings(
@@ -76,8 +83,27 @@ export default async function ManageAccountPage({ params }: { params: Promise<{ 
       orderBy: { activityOn: 'desc' },
       take: 20,
     }),
+    prisma.movementHistory.findMany({
+      where: { ownerId: workingAccountId },
+      orderBy: { recordedAt: 'asc' },
+      take: 500,
+      select: { id: true, coordinates: true, recordedAt: true, activity: true },
+    }),
     fetchApplicationUsers({ offset: 0, limit: 200 }),
   ]);
+
+  const movementPoints = movementHistory.flatMap((sample) => {
+    const [latitude, longitude] = sample.coordinates.split(',').map(Number);
+    const activities = Array.isArray(sample.activity) ? sample.activity : [];
+    const activity = activities.find((item) => item && typeof item === 'object') as Record<string, unknown> | undefined;
+    const rawSpeed = activity?.speed;
+    const speedMetersPerSecond = typeof rawSpeed === 'number' && Number.isFinite(rawSpeed) ? rawSpeed : null;
+    const rawType = activity?.type;
+    const activityType = typeof rawType === 'string' ? rawType : null;
+    return Number.isFinite(latitude) && Number.isFinite(longitude) && Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180
+      ? [{ id: sample.id, latitude, longitude, recordedAt: sample.recordedAt.toISOString(), speedMetersPerSecond, activityType }]
+      : [];
+  });
 
   const isSynced = remoteUsersResult.success && remoteUsersResult.users.some(u => u.accountId === accountId);
 
@@ -210,6 +236,24 @@ export default async function ManageAccountPage({ params }: { params: Promise<{ 
                   </div>
                 ))}
               </div>
+            )}
+          </CardContent>
+        </Card>
+      </section>
+
+      <section className="space-y-3">
+        <div>
+          <h3 className="text-sm font-semibold">Movement history</h3>
+          <p className="text-xs text-muted-foreground">
+            Recorded locations for working account {workingAccountId} ({movementPoints.length} points).
+          </p>
+        </div>
+        <Card className="management-card shadow-sm">
+          <CardContent className="pt-6">
+            {movementPoints.length === 0 ? (
+              <p className="text-sm text-muted-foreground">No movement locations have been recorded for this account.</p>
+            ) : (
+              <AccountMovementMap points={movementPoints} />
             )}
           </CardContent>
         </Card>
