@@ -103,7 +103,7 @@ export default function Explore() {
 
   return <View style={[s.page, { backgroundColor: colors.background }]}>
     <StatusBar style="dark" />
-    <HeaderFloating scrollY={scrollY} headerHeight={headerHeight}><Text name="title2" size={20} lineHeight={27}>Let's find a Place!</Text></HeaderFloating>
+    <HeaderFloating scrollY={scrollY} headerHeight={headerHeight} style={{ backgroundColor: colors.background, borderBottomColor: colors.border }}><Text name="title2" size={20} lineHeight={27}>Let's find a Place!</Text></HeaderFloating>
     <Animated.ScrollView contentContainerStyle={s.content} onScroll={handleScroll} scrollEventThrottle={16}>
       <HeaderStatic onHeightChange={setHeaderHeight} style={[s.exploreHeader, s.compactHeaderSpacing]}><Text name="title">Let's find a Place!</Text><Text name="exploreSubtitle" style={s.introSubtitle}>Find a neighbourhood that feels like you.</Text></HeaderStatic>
       <CardGroup style={s.searchActions}>

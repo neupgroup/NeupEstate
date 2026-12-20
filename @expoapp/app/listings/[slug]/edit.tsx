@@ -50,7 +50,7 @@ export default function EditListingPage() {
   // Open one section of the existing listing in the shared canvas form.
   function openSection(step: string) {
     if (!slug) return;
-    router.push({ pathname: '/listings/canvas', params: { slug, step } } as never);
+    router.push({ pathname: '/listings/canvas', params: { slug, step, mode: 'edit' } } as never);
   }
 
   // Submit the edited listing for approval without leaving the edit page.

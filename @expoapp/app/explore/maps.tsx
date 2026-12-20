@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import MapView, { Marker, type MapPressEvent, type Region } from 'react-native-maps';
 import { useRouter } from 'expo-router';
 import { AppPressable } from '@/components/elements/touch-feedback';
@@ -27,7 +28,7 @@ export default function ExploreMaps() {
     setSelectedCoordinate(event.nativeEvent.coordinate);
   }
 
-  return <View style={[styles.page, { backgroundColor: colors.background }]}>
+  return <SafeAreaView style={[styles.page, { backgroundColor: colors.background }]}>
     <StatusBar style="dark" />
     <MapView
       style={StyleSheet.absoluteFill}
@@ -40,11 +41,11 @@ export default function ExploreMaps() {
       {selectedCoordinate ? <Marker coordinate={selectedCoordinate} pinColor={colors.accent} /> : null}
     </MapView>
 
-    <View style={styles.topBar}>
+    <View style={[styles.topBar, { backgroundColor: colors.background, borderBottomColor: colors.border }]}>
       <AppPressable style={[styles.iconButton, { backgroundColor: colors['background-card'] }]} accessibilityRole="button" accessibilityLabel="Go back" onPress={() => router.back()}>
         <BaseIcon name="arrow-left" size={18} color={colors.text} />
       </AppPressable>
-      <View style={[styles.titleCard, { backgroundColor: colors['background-card'] }]}>
+      <View style={styles.titleCard}>
         <Text name="title3" color={colors.text}>Explore map</Text>
       </View>
       <AppPressable style={[styles.iconButton, { backgroundColor: colors['background-card'] }]} accessibilityRole="button" accessibilityLabel="Search locations" onPress={() => router.push('/search')}>
@@ -61,14 +62,14 @@ export default function ExploreMaps() {
         <Text name="caption" color={colors.muted}>{selectedCoordinate ? 'Tap another spot to move the pin.' : 'Move the map and tap a spot to select it.'}</Text>
       </View>
     </View>
-  </View>;
+  </SafeAreaView>;
 }
 
 const styles = StyleSheet.create({
   page: { flex: 1 },
-  topBar: { position: 'absolute', top: theme.spacing.space60, left: theme.spacing.space16, right: theme.spacing.space16, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space10 },
-  iconButton: { width: 44, height: 44, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  titleCard: { flex: 1, minHeight: 44, borderRadius: 16, alignItems: 'center', justifyContent: 'center', paddingHorizontal: theme.spacing.space12 },
+  topBar: { zIndex: 1, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space10, paddingHorizontal: theme.spacing.space16, paddingVertical: theme.spacing.space10, borderBottomWidth: StyleSheet.hairlineWidth },
+  iconButton: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  titleCard: { flex: 1, minHeight: 40, alignItems: 'center', justifyContent: 'center', paddingHorizontal: theme.spacing.space12 },
   bottomCard: { position: 'absolute', left: theme.spacing.space16, right: theme.spacing.space16, bottom: theme.spacing.space24, minHeight: 78, borderRadius: 20, padding: theme.spacing.space14, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space12 },
   locationIcon: { width: 40, height: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   bottomCopy: { flex: 1, gap: theme.spacing.space4 },

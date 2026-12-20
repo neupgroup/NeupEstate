@@ -20,6 +20,7 @@ import ListingTitleDescriptionSection from '@/components/section/listings/new/ti
 import { Field } from '@/components/section/listings/new/_fields';
 import { createListing, createListingDraft, getListing, getStagedListingSlug, saveListingDraftSection, submitListingEdit, uploadListingPhoto, type ListingCreationPayload } from '@/data/listings';
 import { getListingCreationDraft, hydrateListingCreationDraft, resetListingCreationDraft, saveListingCreationDraft, type ListingCreationDraft } from '@/data/listing-creation-draft';
+import { logger } from '@neup/logica/logger';
 import theme from '@base/theme.json';
 
 const allSteps = ['basics', 'photos', 'details', 'construction-details', 'road-access', 'location', 'spacings', 'pricing', 'representative', 'listing-copy'] as const;
@@ -40,6 +41,7 @@ export default function ListingCreationStepPage() {
   const [manualLocation, setManualLocation] = useState(false);
   const slug = Array.isArray(routeSlug) ? routeSlug[0] : routeSlug;
   const isEditing = Boolean(slug);
+  const canvasMode = mode === 'edit' || Boolean(slug) ? 'edit' : 'creation';
   const isSubmitStage = isEditing && stage === 'owner' && mode === 'submit';
   const [initializing, setInitializing] = useState(true);
   const steps = allSteps.filter((item) => !(draft.basics.type === 'Land' && ['construction-details', 'spacings'].includes(item)));
@@ -181,22 +183,57 @@ export default function ListingCreationStepPage() {
     }
     setSaving(false);
     const nextStep = steps[stepIndex + 1];
-    if (nextStep) router.push({ pathname: '/listings/canvas', params: { ...(slug ? { slug } : {}), step: nextStep } } as never);
+    if (nextStep) router.push({ pathname: '/listings/canvas', params: { ...(slug ? { slug } : {}), step: nextStep, mode: canvasMode } } as never);
   }
 
   // Save the final listing section, submit the completed listing, and show the result.
   async function submitListing() {
     if (saving || uploading) return;
-    if (draft.media.length === 0 || !draft.location) {
+    if (canvasMode === 'edit' && !slug) {
+      Alert.alert('Could not edit listing', 'The listing identifier is missing. Reopen the listing and choose Edit again.');
+      return;
+    }
+    if (canvasMode === 'creation' && (draft.media.length === 0 || !draft.location)) {
       Alert.alert('Complete the listing', 'A location and at least one uploaded photo are required.');
       return;
     }
-    if (!draft.fields.title.trim() || draft.fields.title.trim().length < 3 || !draft.fields.description.trim() || draft.fields.description.trim().length < 10) {
+    if ((canvasMode === 'creation' || step === 'listing-copy') && (!draft.fields.title.trim() || draft.fields.title.trim().length < 3 || !draft.fields.description.trim() || draft.fields.description.trim().length < 10)) {
       Alert.alert('Complete listing copy', 'Add a title of at least 3 characters and a description of at least 10 characters.');
       return;
     }
-    if (!draft.fields.price.trim() || !Number.isFinite(Number(draft.fields.price)) || Number(draft.fields.price) <= 0) {
+    if ((canvasMode === 'creation' || step === 'pricing') && (!draft.fields.price.trim() || !Number.isFinite(Number(draft.fields.price)) || Number(draft.fields.price) <= 0)) {
       Alert.alert('Add an asking price', 'Enter a price greater than zero.');
+      return;
+    }
+
+    if (canvasMode === 'edit' && step === 'photos' && draft.media.length === 0) {
+      Alert.alert('Add a photo', 'Select or capture at least one photo before submitting changes.');
+      return;
+    }
+    if (canvasMode === 'edit' && step === 'location' && !draft.location) {
+      Alert.alert('Select a location', 'Choose a location from the search results before submitting changes.');
+      return;
+    }
+
+    if (canvasMode === 'edit' && slug) {
+      setSaving(true);
+      try {
+        await submitListingEdit(slug, '', editSectionPayload(step));
+        Alert.alert('Changes submitted', 'Your section changes are waiting for review.', [{ text: 'Done', onPress: () => router.back() }]);
+      } catch (error) {
+        const failure = {
+          error,
+          operation: 'submit-listing-section-edit',
+          listingSlug: slug,
+          section: step,
+          mode: canvasMode,
+        };
+        console.error('[Listings] Could not submit section changes.', failure);
+        void logger.error(failure).catch((loggingError) => console.error('[Listings] Failed to send error log.', loggingError));
+        Alert.alert('Could not submit changes', error instanceof Error ? error.message : 'Please try again.');
+      } finally {
+        setSaving(false);
+      }
       return;
     }
 
@@ -242,7 +279,7 @@ export default function ListingCreationStepPage() {
         const row = { ...(width !== undefined && Number.isFinite(width) ? { width } : {}), widthUnit: 'm', ...(road.type ? { type: road.type } : {}), ...(road.directionFromProperty.trim() ? { directionFromProperty: road.directionFromProperty.trim() } : {}) };
         return Object.keys(row).some((key) => key !== 'widthUnit') ? [row] : [];
       }),
-      location: { id: draft.location.id, ...(draft.locationGeo ? { geo: draft.locationGeo } : {}) },
+      location: draft.location ? { id: draft.location.id, ...(draft.locationGeo ? { geo: draft.locationGeo } : {}) } : { id: '' },
       pricing: { listed: Number(draft.fields.price), negotiable: draft.fields.isNegotiable === 'true' && draft.fields.negotiablePrice.trim() ? Number(draft.fields.negotiablePrice) : null, priceCurrency: draft.fields.currency, basis: draft.fields.priceBasis, priceDisplayMode: 'show-price' },
       listingCopy: { title: draft.fields.title.trim(), description: draft.fields.description.trim() },
       owner: draft.fields.ownerClientId.trim() ? { owners: [{ ownerClientId: draft.fields.ownerClientId.trim(), isPrimaryOwner: true, clientName: draft.fields.ownerName || undefined, clientEmail: draft.fields.ownerEmail || undefined, clientPhone: draft.fields.ownerPhone || undefined }] } : { owners: [] },
@@ -253,32 +290,8 @@ export default function ListingCreationStepPage() {
     setSaving(true);
     try {
       if (!draft.slug) throw new Error('Start the listing again from the basics step.');
-      if (isEditing && slug) {
-        await submitListingEdit(slug, '', {
-          title: payload.listingCopy.title,
-          description: payload.listingCopy.description,
-          purpose: payload.basics.purpose,
-          category: payload.basics.type,
-          types: payload.basics.nature,
-          images: payload.media.map((item) => item.resource),
-          features: payload.features ?? [],
-          pricing: payload.pricing,
-          specifics: payload.specifics,
-          construction: payload.construction,
-          earnings: payload.earnings,
-          distancing: payload.spacings,
-          locationId: payload.location.id,
-          roadAccess: payload.roadAccess,
-          owners: payload.owner?.owners ?? [],
-          representatives: payload.representative ?? [],
-          publishing: payload.publishing,
-          documents: payload.documents ?? [],
-        } as unknown as Record<string, unknown>);
-        Alert.alert('Changes submitted', 'Your listing changes are waiting for review.', [{ text: 'Done', onPress: () => router.back() }]);
-      } else {
-        await createListing(payload, draft.slug);
-        Alert.alert('Listing submitted', 'Your listing is waiting for review.', [{ text: 'Done', onPress: () => router.replace('/(tabs)/profile') }]);
-      }
+      await createListing(payload, draft.slug);
+      Alert.alert('Listing submitted', 'Your listing is waiting for review.', [{ text: 'Done', onPress: () => router.replace('/(tabs)/profile') }]);
     } catch (error) {
       Alert.alert('Could not create listing', error instanceof Error ? error.message : 'Please check the details and try again.');
     } finally {
@@ -286,10 +299,35 @@ export default function ListingCreationStepPage() {
     }
   }
 
+  // Build a review patch containing only fields owned by the active edit section.
+  function editSectionPayload(currentStep: ListingStep): Record<string, unknown> {
+    const numeric = (name: string) => draft.fields[name]?.trim() ? Number(draft.fields[name].replace(/,/g, '')) : undefined;
+    if (currentStep === 'basics') return { purpose: draft.basics.purpose, category: draft.basics.type, types: draft.basics.nature };
+    if (currentStep === 'photos') return { images: draft.media.map((item) => item.resource) };
+    if (currentStep === 'details') return {
+      specifics: { ...(numeric('area') !== undefined ? { area: { sqm: numeric('area') } } : {}), ...(draft.fields.facing ? { facing: draft.fields.facing } : {}), ...(draft.fields.subtype ? { subType: draft.fields.subtype } : {}), ...(draft.fields.floors.trim() ? { floors: numeric('floors') } : {}) },
+      features: draft.fields.features.split(',').map((feature) => feature.trim()).filter(Boolean),
+    };
+    if (currentStep === 'construction-details') return { construction: {
+      ...(numeric('constructionStartDate') !== undefined ? { startedOn: numeric('constructionStartDate'), startedOnType: draft.fields.constructionStartType } : {}),
+      ...(draft.fields.constructionEndDate.trim() ? { endedOn: draft.fields.constructionEndDate.trim(), endedOnType: draft.fields.constructionEndType } : {}),
+    } };
+    if (currentStep === 'road-access') return { roadAccess: draft.roads.map((road) => ({ ...(road.width.trim() ? { width: Number(road.width.replace(/,/g, '')) } : {}), ...(road.type ? { type: road.type } : {}), ...(road.directionFromProperty.trim() ? { directionFromProperty: road.directionFromProperty.trim() } : {}) })) };
+    if (currentStep === 'location') return { locationId: draft.location?.id };
+    if (currentStep === 'spacings') return { distancing: { bedrooms: numeric('bedrooms') ?? 0, bathrooms: numeric('bathrooms') ?? 0, kitchens: numeric('kitchens') ?? 0, livingRooms: numeric('livingRooms') ?? 0, diningRooms: numeric('diningRooms') ?? 0, carParkingSpots: numeric('carParkingSpots') ?? 0, bikeParkingSpots: numeric('bikeParkingSpots') ?? 0 } };
+    if (currentStep === 'pricing') return { pricing: { listed: numeric('price'), negotiable: draft.fields.isNegotiable === 'true' && numeric('negotiablePrice') ? numeric('negotiablePrice') : null, priceCurrency: draft.fields.currency, basis: draft.fields.priceBasis, priceDisplayMode: 'show-price' }, earnings: { ...(draft.fields.earningsType ? { type: draft.fields.earningsType } : {}), ...(numeric('monthlyEarnings') !== undefined ? { monthly: numeric('monthlyEarnings') } : {}), ...(numeric('yearlyEarnings') !== undefined ? { yearly: numeric('yearlyEarnings') } : {}), currency: draft.fields.currency } };
+    if (currentStep === 'representative') return {
+      owners: draft.fields.ownerClientId.trim() ? [{ ownerClientId: draft.fields.ownerClientId.trim(), isPrimaryOwner: true, clientName: draft.fields.ownerName || undefined, clientEmail: draft.fields.ownerEmail || undefined, clientPhone: draft.fields.ownerPhone || undefined }] : [],
+      representatives: draft.fields.representativeAccountId.trim() ? [{ accountId: draft.fields.representativeAccountId.trim(), role: 'listingSubParty' }] : [],
+      documents: draft.fields.documentName.trim() && draft.fields.documentUrl.trim() ? [{ name: draft.fields.documentName.trim(), urls: [{ value: draft.fields.documentUrl.trim() }] }] : [],
+    };
+    return { title: draft.fields.title.trim(), description: draft.fields.description.trim(), publishing: { isPrivate: draft.fields.isPrivate === 'true', showMap: draft.fields.showMap === 'true', showOwnerInformation: draft.fields.showOwnerInformation === 'true' } };
+  }
+
   // Return to the preceding step or to the Post tab from the first step.
   function goBack() {
     if (canGoBack) {
-      router.replace({ pathname: '/listings/canvas', params: { ...(slug ? { slug } : {}), step: steps[stepIndex - 1] } } as never);
+      router.replace({ pathname: '/listings/canvas', params: { ...(slug ? { slug } : {}), step: steps[stepIndex - 1], mode: canvasMode } } as never);
       return;
     }
     router.replace('/(tabs)/post' as never);
@@ -303,19 +341,19 @@ export default function ListingCreationStepPage() {
   return <View style={styles.page}><StatusBar style="dark" /><KeyboardAvoidingView style={styles.page} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
     <HeaderFloating scrollY={scrollY} headerHeight={headerHeight}>
       <Animated.View style={[styles.fixedHeader, { opacity: scrollY.interpolate({ inputRange: [Math.max(0, headerHeight - 1), Math.max(1, headerHeight)], outputRange: [0, 1], extrapolate: 'clamp' }) }]}>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Previous step" onPress={goBack} style={styles.floatingBack}><BaseIcon name="arrow-left" size={18} color="#173d35" /></TouchableOpacity>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={canvasMode === 'edit' ? 'Go back' : 'Previous step'} onPress={goBack} style={styles.floatingBack}><BaseIcon name="arrow-left" size={18} color="#173d35" /></TouchableOpacity>
         <Text name="title2">{isSubmitStage ? 'Submit Listing' : fixedHeaderTitle(step)}</Text>
       </Animated.View>
     </HeaderFloating>
     <Animated.ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} onScroll={handleScroll} scrollEventThrottle={16} scrollEnabled={!isPhotoDragging}>
       <HeaderStatic onHeightChange={setHeaderHeight} style={styles.intro}>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Previous step" onPress={goBack} style={styles.staticBack}><BaseIcon name="arrow-left" size={18} color="#173d35" /><Text name="regular" style={styles.backLabel}>Previous</Text></TouchableOpacity>
-        <Text name="postHeading">Create a listing</Text>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={canvasMode === 'edit' ? 'Go back' : 'Previous step'} onPress={goBack} style={styles.staticBack}><BaseIcon name="arrow-left" size={18} color="#173d35" /><Text name="regular" style={styles.backLabel}>{canvasMode === 'edit' ? 'Back' : 'Previous'}</Text></TouchableOpacity>
+        <Text name="postHeading">{canvasMode === 'edit' ? 'Edit listing' : 'Create a listing'}</Text>
         <Text name="postSubtitle" style={styles.subtitle}>{isSubmitStage ? 'Submit your listing changes for review.' : stepDescription(step)}</Text>
       </HeaderStatic>
       <View style={styles.sectionContent}>{initializing ? <Text name="regular">Loading listing…</Text> : isSubmitStage ? <Text name="regular">Your listing is ready to be submitted for review.</Text> : renderStepContent()}</View>
       <View style={styles.navButtons}>
-        <Button variant="solid" style={[styles.navButton, styles.primaryButton]} disabled={saving || uploading || initializing} loading={saving} onPress={() => isLastStep ? void submitListing() : void continueToNextStep()}><Text style={styles.primaryText}>{saving ? 'Saving…' : isLastStep ? 'Submit listing' : 'Continue'}</Text></Button>
+        <Button variant="solid" style={[styles.navButton, styles.primaryButton]} disabled={saving || uploading || initializing} loading={saving} onPress={() => canvasMode === 'edit' || isLastStep ? void submitListing() : void continueToNextStep()}><Text style={styles.primaryText}>{saving ? 'Saving…' : canvasMode === 'edit' ? 'Submit changes' : isLastStep ? 'Submit listing' : 'Continue'}</Text></Button>
       </View>
       {step === 'location' && <Button variant="outlined" style={styles.locationSearchAction} onPress={() => setManualLocation((isManual) => !isManual)}><Text>{manualLocation ? 'Search for Location' : 'Add manually'}</Text></Button>}
     </Animated.ScrollView>

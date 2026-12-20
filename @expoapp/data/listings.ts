@@ -225,7 +225,13 @@ export async function submitListingEdit(slug: string, accountId: string, data: R
   });
   const body = response.body as ListingResponse & { requestId?: string };
   if (!response.ok || body?.success === false || !body?.requestId) {
-    throw new Error(body?.error || 'Unable to submit listing changes.');
+    const error = body?.error;
+    const description = typeof error === 'string'
+      ? error
+      : error && typeof error === 'object' && typeof error.description === 'string'
+        ? error.description
+        : undefined;
+    throw new Error(description || 'Unable to submit listing changes.');
   }
   return body.requestId;
 }

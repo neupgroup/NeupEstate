@@ -32,16 +32,27 @@ export async function requestListingChange(input: ListingChangeRequestInput): Pr
   if (dataKeys.some((key) => ['agency', 'postingAgencyId', 'workingProfileId', 'createdForId', 'transferToId'].includes(key))) {
     requiredPermissions.add(PERMISSIONS.estate.listings.transfer);
   }
-  if (dataKeys.some((key) => !['owners', 'owner', 'representatives', 'listingAgentAccountId', 'listingAgent', 'listingOwner', 'listingParty', 'agency', 'postingAgencyId', 'workingProfileId', 'createdForId', 'transferToId'].includes(key)) || dataKeys.length === 0) {
-    requiredPermissions.add(PERMISSIONS.estate.listings.edit);
-  }
-  for (const permission of requiredPermissions) await requirePermission(permission);
   const parsedSlug = parseListingSlugId(input.slug);
   const listing = parsedSlug
-    ? await prisma.listing.findFirst({ where: { id: parsedSlug.id, slug: parsedSlug.slug }, select: { id: true, isApproved: true } })
+    ? await prisma.listing.findFirst({
+      where: { id: parsedSlug.id, slug: parsedSlug.slug },
+      select: {
+        id: true,
+        isApproved: true,
+        representatives: {
+          where: { representativeId: input.accountId, role: { in: ['listingOwner', 'listingParty'] } },
+          select: { id: true },
+          take: 1,
+        },
+      },
+    })
     : null;
   if (!listing) throw new Error('Property not found.');
   if (!listing.isApproved) throw new Error('Only approved properties can be edited by slug. Use requestId for pending create requests.');
+  const isListingRepresentative = listing.representatives.length > 0;
+  const hasGeneralListingChanges = dataKeys.some((key) => !['owners', 'owner', 'representatives', 'listingAgentAccountId', 'listingAgent', 'listingOwner', 'listingParty', 'agency', 'postingAgencyId', 'workingProfileId', 'createdForId', 'transferToId'].includes(key)) || dataKeys.length === 0;
+  if (hasGeneralListingChanges && !isListingRepresentative) requiredPermissions.add(PERMISSIONS.estate.listings.edit);
+  for (const permission of requiredPermissions) await requirePermission(permission);
   const existing = await prisma.listingChange.findFirst({ where: { propertyId: listing.id, accountId: input.accountId, requestType: 'update', status: 'pending' }, orderBy: { createdOn: 'desc' } });
   const editableData = { ...input.data };
   delete editableData.purpose;
