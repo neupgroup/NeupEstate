@@ -236,6 +236,22 @@ export async function submitListingEdit(slug: string, accountId: string, data: R
   return body.requestId;
 }
 
+// Save one canvas section through the shared approved-listing and pending-creation edit endpoint.
+export async function submitListingSectionEdit(slug: string, section: string, data: Record<string, unknown>) {
+  const response = await requestListingApi({
+    path: `/bridge/api.v1/listings/${encodeURIComponent(slug)}`,
+    method: 'PATCH',
+    body: { mode: 'editSection', section, data },
+  });
+  const body = response.body as ListingResponse & { requestId?: string };
+  if (!response.ok || body?.success === false || !body?.requestId) {
+    const error = body?.error;
+    const description = typeof error === 'string' ? error : error && typeof error === 'object' ? error.description : undefined;
+    throw new Error(description || `Unable to save ${section} changes.`);
+  }
+  return body.requestId;
+}
+
 // Load the authenticated viewer's role-filtered representative groups for one listing.
 export function getListingRepresentatives(slug: string) {
   return requestListingApi({ path: `/bridge/api.v1/listings/${encodeURIComponent(slug)}/representatives` });

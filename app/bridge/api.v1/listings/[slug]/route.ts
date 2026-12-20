@@ -14,8 +14,10 @@ Documents, representatives, and change logs are omitted from this endpoint respo
 Owners are returned as `owner` entries with id, name, contact methods, and primary status;
 marketing links are returned in `marketingContent` from the `marketing_content` table.
 
-POST and PATCH accept `{ key, payload }` to save one section, or a full section-based payload
-for an authenticated listing draft. Section payloads are delegated to the matching service.
+PATCH accepts `{ mode: 'editSection', section, data }` for both approved listings and pending
+creation requests. Approved edits update the account's latest pending request for that listing
+and section or create one; pending creation edits update the matching creation request.
+PATCH also accepts `{ key, payload }` for staged listing section saves.
 Initialized basics are immutable and ignored by full-payload updates. DELETE removes
 the property identified by the canonical slug--id value.
 GET returns the primary price as one `price` object with `currency`, `basis`,
@@ -36,7 +38,7 @@ import { NextRequest } from 'next/server';
 import { getListing } from '@/services/listings/single/get';
 import { getAuthenticatedAccount } from '@/services/auth/account';
 import { requireIdentity } from '@/services/listings/action-helpers';
-import { deleteListing, requestListingChange } from '@/services/listings/review';
+import { deleteListing, requestListingChange, requestListingSectionChange } from '@/services/listings/review';
 import { saveStagedListingPayload, saveStagedListingSection } from '@/services/listings/create';
 import { parseListingSlugId } from '@/services/listings/slug';
 import { getListingLocationsById } from '@/services/listings/location-response';
@@ -280,6 +282,13 @@ const patchHandler = async (req: NextRequest, context: Context) => {
     const slug = await resolveListingReference((await context.params).slug);
     const accountId = authResult.account.aid;
     const record = body as Record<string, unknown>;
+    if (record.mode === 'editSection') {
+      if (typeof record.section !== 'string' || !record.data || typeof record.data !== 'object' || Array.isArray(record.data)) {
+        return Response.json({ success: false, error: { code: 'invalid_payload', description: 'A section name and section data object are required.' } }, { status: 400 });
+      }
+      const result = await requestListingSectionChange({ slug, accountId, section: record.section, data: record.data as Record<string, unknown> });
+      return Response.json({ success: true, requestId: result.requestId });
+    }
     if (record.mode === 'submitChanges') {
       const data = record.data;
       if (!data || typeof data !== 'object' || Array.isArray(data)) {

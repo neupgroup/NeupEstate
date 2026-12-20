@@ -18,7 +18,7 @@ import ListingPricingSection from '@/components/section/listings/new/pricing';
 import ListingRoadAccessSection from '@/components/section/listings/new/road-access';
 import ListingTitleDescriptionSection from '@/components/section/listings/new/title-description';
 import { Field } from '@/components/section/listings/new/_fields';
-import { createListing, createListingDraft, getListing, getStagedListingSlug, saveListingDraftSection, submitListingEdit, uploadListingPhoto, type ListingCreationPayload } from '@/data/listings';
+import { createListing, createListingDraft, getListing, getStagedListingSlug, saveListingDraftSection, submitListingSectionEdit, uploadListingPhoto, type ListingCreationPayload } from '@/data/listings';
 import { getListingCreationDraft, hydrateListingCreationDraft, resetListingCreationDraft, saveListingCreationDraft, type ListingCreationDraft } from '@/data/listing-creation-draft';
 import { logger } from '@neup/logica/logger';
 import theme from '@base/theme.json';
@@ -230,7 +230,7 @@ export default function ListingCreationStepPage() {
     if (canvasMode === 'edit' && slug) {
       setSaving(true);
       try {
-        await submitListingEdit(slug, '', editSectionPayload(step));
+        await submitListingSectionEdit(slug, step, editSectionPayload(step));
         Alert.alert('Changes submitted', 'Your section changes are waiting for review.', [{ text: 'Done', onPress: () => router.back() }]);
       } catch (error) {
         logCanvasFailure(error, { operation: 'submit-listing-section-edit', listingSlug: slug, section: step, mode: canvasMode });

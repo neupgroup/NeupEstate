@@ -18,6 +18,7 @@ export type ReviewListingChangeInput = {
 };
 
 export type ListingChangeRequestInput = { slug: string; accountId: string; data: Record<string, unknown> };
+export type ListingSectionChangeInput = ListingChangeRequestInput & { section: string };
 export type DeleteListingInput = { slug: string };
 export type DeleteListingContext = { actorAccountId: string };
 
@@ -73,6 +74,112 @@ export async function requestListingChange(input: ListingChangeRequestInput): Pr
   return { requestId: draft.id };
 }
 
+// Save a listing section to its pending creation request or the latest matching approved-listing edit request.
+export async function requestListingSectionChange(input: ListingSectionChangeInput): Promise<{ requestId: string }> {
+  const section = input.section.trim();
+  const supportedSections = new Set(['basics', 'photos', 'details', 'construction-details', 'road-access', 'location', 'spacings', 'pricing', 'representative', 'listing-copy']);
+  if (!supportedSections.has(section)) throw new Error('Unsupported listing section.');
+  if (!section || !input.data || Object.keys(input.data).length === 0) throw new Error('A listing section and section data are required.');
+  const parsedSlug = parseListingSlugId(input.slug);
+  const listing = parsedSlug
+    ? await prisma.listing.findFirst({
+      where: { id: parsedSlug.id, slug: parsedSlug.slug },
+      select: {
+        id: true,
+        isApproved: true,
+        representatives: {
+          where: { representativeId: input.accountId, role: { in: ['listingOwner', 'listingParty'] } },
+          select: { id: true },
+          take: 1,
+        },
+      },
+    })
+    : null;
+  if (!listing) throw new Error('Property not found.');
+  const isSelfListing = listing.representatives.length > 0;
+  const keys = Object.keys(input.data);
+  if (!isSelfListing && keys.some((key) => key === 'owners' || key === 'owner')) await requirePermission(PERMISSIONS.estate.listings.editOwner);
+  if (!isSelfListing && keys.some((key) => ['representatives', 'listingAgentAccountId', 'listingAgent', 'listingOwner', 'listingParty'].includes(key))) await requirePermission(PERMISSIONS.estate.listings.editRepresentatives);
+  if (keys.some((key) => ['agency', 'postingAgencyId', 'workingProfileId', 'createdForId', 'transferToId'].includes(key))) await requirePermission(PERMISSIONS.estate.listings.transfer);
+  const privilegedKeys = new Set(['owners', 'owner', 'representatives', 'listingAgentAccountId', 'listingAgent', 'listingOwner', 'listingParty', 'agency', 'postingAgencyId', 'workingProfileId', 'createdForId', 'transferToId']);
+  if (!isSelfListing && keys.some((key) => !privilegedKeys.has(key))) await requirePermission(PERMISSIONS.estate.listings.edit);
+
+  if (!listing.isApproved) {
+    const storedSection = section === 'representative' ? 'ownership' : section;
+    const creationRequests = await prisma.listingChange.findMany({
+      where: { propertyId: listing.id, accountId: input.accountId, requestType: 'creation', status: { in: ['creating', 'pending'] } },
+      orderBy: { createdOn: 'desc' },
+    });
+    const existing = creationRequests.find((request) => isSingleSectionChange(request.data, storedSection));
+    const sectionData = { [storedSection]: toCreationSectionData(section, input.data) };
+    const request = existing
+      ? await prisma.listingChange.update({ where: { id: existing.id }, data: { data: sectionData as never } })
+      : await prisma.listingChange.create({ data: { propertyId: listing.id, accountId: input.accountId, requestType: 'creation', status: 'creating', data: sectionData as never } });
+    return { requestId: request.id };
+  }
+
+  const storedSection = section === 'representative' ? 'ownership' : section;
+  const pendingRequests = await prisma.listingChange.findMany({
+    where: { propertyId: listing.id, accountId: input.accountId, requestType: 'update', status: 'pending' },
+    orderBy: { createdOn: 'desc' },
+  });
+  const existing = pendingRequests.find((request) => isSingleSectionChange(request.data, storedSection));
+  const sectionData = { [storedSection]: input.data };
+  const request = existing
+    ? await prisma.listingChange.update({ where: { id: existing.id }, data: { data: sectionData as never } })
+    : await prisma.listingChange.create({ data: { propertyId: listing.id, accountId: input.accountId, requestType: 'update', status: 'pending', data: sectionData as never } });
+  return { requestId: request.id };
+}
+
+// Translate canvas section patches into the creation snapshot's field names.
+function toCreationSectionData(section: string, data: Record<string, unknown>): Record<string, unknown> {
+  if (section === 'photos' && Array.isArray(data.images)) {
+    return { media: data.images.map((image) => typeof image === 'string' ? { type: 'image/jpeg', meta: {}, resource: image, alt: '' } : image) };
+  }
+  if (section === 'location' && typeof data.locationId === 'string') return { location: { id: data.locationId } };
+  if (section === 'spacings' && data.distancing && typeof data.distancing === 'object') return { spacings: data.distancing };
+  return data;
+}
+
+// Identify a pending change log that contains only the requested section block.
+function isSingleSectionChange(value: unknown, section: string): boolean {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  const entries = Object.entries(value as Record<string, unknown>);
+  return entries.length === 1 && entries[0]?.[0] === section;
+}
+
+// Unwrap one section block into the field names used by listing approval persistence.
+function unwrapListingSectionChange(value: Record<string, unknown>): Record<string, unknown> {
+  if (Object.keys(value).length !== 1) return value;
+  const [section, payload] = Object.entries(value)[0] ?? [];
+  if (!section || !payload || typeof payload !== 'object' || Array.isArray(payload)) return value;
+  const data = payload as Record<string, unknown>;
+  if (section === 'ownership') {
+    return {
+      ...(Array.isArray(data.owners) ? { owners: data.owners } : {}),
+      ...(Array.isArray(data.representatives) ? { representatives: data.representatives } : {}),
+      ...(Array.isArray(data.documents) ? { documents: data.documents } : {}),
+    };
+  }
+  return data;
+}
+
+// Merge one section-only creation log into the complete creation payload used on approval.
+function unwrapCreationSectionChange(value: Record<string, unknown>): Record<string, unknown> {
+  if (Object.keys(value).length !== 1) return value;
+  const [section, payload] = Object.entries(value)[0] ?? [];
+  if (!section || !payload || typeof payload !== 'object' || Array.isArray(payload)) return value;
+  const data = payload as Record<string, unknown>;
+  if (section === 'ownership') {
+    return {
+      ...(Array.isArray(data.owners) ? { owners: data.owners } : {}),
+      ...(Array.isArray(data.representatives) ? { representatives: data.representatives } : {}),
+      ...(Array.isArray(data.documents) ? { documents: data.documents } : {}),
+    };
+  }
+  return data;
+}
+
 // Record an approved or accepted listing snapshot in the change log.
 export async function createListingLog(input: {
   propertyId: string;
@@ -117,7 +224,19 @@ export async function reviewListingChangeAction(input: ReviewListingChangeInput)
 
     const requestedBy = request.accountId;
     const isCreation = request.requestType === 'creation';
-    const requestData = normalizeListingChangeData(request.data as Record<string, any>);
+    const creationRequests = isCreation && request.propertyId
+      ? await prisma.listingChange.findMany({
+        where: { propertyId: request.propertyId, requestType: 'creation', status: { in: ['creating', 'pending'] } },
+        orderBy: { createdOn: 'asc' },
+      })
+      : [request];
+    const combinedData = creationRequests.reduce<Record<string, unknown>>((combined, change) => {
+      const changeData = change.data && typeof change.data === 'object' && !Array.isArray(change.data)
+        ? change.data as Record<string, unknown>
+        : {};
+      return { ...combined, ...unwrapCreationSectionChange(changeData) };
+    }, {});
+    const requestData = normalizeListingChangeData(combinedData);
     const internalFields = new Set([
       'postingAgencyId', 'createdById', 'createdForId', 'workingProfileId', 'workingProfileType',
       'transferToId', 'created_by', 'transfer_to', 'previousStatus', 'stage', '_guidedStep', '_guidedFormData',
@@ -145,7 +264,10 @@ export async function reviewListingChangeAction(input: ReviewListingChangeInput)
           await approveListing(listingId);
         }
         await createListingLog({ propertyId: listingId, requestedBy, approvedBy: accountId, requestType: 'creation', approvedOn: new Date(), data: creationLogData });
-        await prisma.listingChange.update({ where: { id: request.id }, data: { propertyId: listingId, status: 'created', approvedBy: accountId, approvedOn: new Date() } });
+        await prisma.listingChange.updateMany({
+          where: { id: { in: creationRequests.map((change) => change.id) } },
+          data: { propertyId: listingId, status: 'created', approvedBy: accountId, approvedOn: new Date() },
+        });
         revalidatePath('/manage/listings');
         revalidatePath(`/manage/listings/${listingId}`);
         return { success: true, propertyId: listingId };
