@@ -105,7 +105,7 @@ export default function Search() {
     setLoadingMore(true);
     const nextPage = currentPage.current + 1;
     try {
-      const response = await searchListings({ q: query || undefined, location: location || undefined, offset: (nextPage - 1) * SEARCH_PAGE_SIZE, limit: SEARCH_PAGE_SIZE });
+      const response = await searchListings({ q: query || undefined, location: location || undefined, offset: (nextPage - 1) * SEARCH_PAGE_SIZE, limit: SEARCH_PAGE_SIZE, trackActivity: true });
       const nextProperties = response.ok && Array.isArray(response.body?.listings) ? response.body.listings.map(normalizeListing) : [];
       if (!nextProperties.length) {
         hasMoreRef.current = false;
@@ -133,7 +133,7 @@ export default function Search() {
     setResults([]);
     setTotalCount(null);
     setLoading(true);
-    void searchListings({ q: query || undefined, location: location || undefined, offset: 0, limit: SEARCH_PAGE_SIZE })
+    void searchListings({ q: query || undefined, location: location || undefined, offset: 0, limit: SEARCH_PAGE_SIZE, trackActivity: true })
       .then((response) => {
         const properties = response.ok && Array.isArray(response.body?.listings) ? response.body.listings.map(normalizeListing) : [];
         setResults(properties);

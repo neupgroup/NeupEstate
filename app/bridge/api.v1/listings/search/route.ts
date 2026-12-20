@@ -8,6 +8,8 @@ parameters from the URL. POST reads filters, pagination, and ordering from a
 JSON body and rejects search parameters in the URL. Use POST when the encoded
 GET URL would exceed 2,000 bytes. Pagination uses `offset` and `limit`; `limit`
 defaults to 15 and cannot exceed 15.
+Authenticated search activity is logged only when GET includes
+`trackActivity=true`; listing feed and recommendation requests omit it.
 
 ::public end
 ::end
@@ -32,11 +34,11 @@ const SEARCH_PARAMETERS = new Set([
   'maxBedrooms', 'minBathrooms', 'maxBathrooms', 'minKitchens', 'maxKitchens',
   'minDiningRooms', 'maxDiningRooms', 'minLivingRooms', 'maxLivingRooms',
   'minCarParkingSpots', 'maxCarParkingSpots', 'minBikeParkingSpots', 'maxBikeParkingSpots',
-  'limit', 'offset', 'orderBy', 'agency', 'agent', 'include', 'fields',
+  'limit', 'offset', 'orderBy', 'agency', 'agent', 'include', 'fields', 'trackActivity',
 ]);
 
 const RESERVED_SEARCH_PARAMETERS = new Set([
-  'include', 'fields', 'orderBy', 'limit', 'offset', 'agency', 'agent',
+  'include', 'fields', 'orderBy', 'limit', 'offset', 'agency', 'agent', 'trackActivity',
 ]);
 
 type SearchInput = {
@@ -48,6 +50,7 @@ type SearchInput = {
   orderBy?: 'newestFirst' | 'oldestFirst';
   agencyId?: string;
   agentId?: string;
+  trackActivity?: boolean;
 };
 
 // Convert URL list values to the same arrays accepted in POST filter objects.
@@ -83,6 +86,7 @@ function parseGetInput(request: NextRequest): { input?: SearchInput; response?: 
     orderBy: params.get('orderBy') === 'oldestFirst' ? 'oldestFirst' : 'newestFirst',
     agencyId: params.get('agency') ?? undefined,
     agentId: params.get('agent') ?? undefined,
+    trackActivity: params.get('trackActivity') === 'true',
   };
   return { input };
 }
@@ -97,6 +101,17 @@ function parseInteger(value: string | null, fallback: number): number {
 // Parse comma separated status and filter values.
 function parseList(value: string | null): string[] | undefined {
   return value === null ? undefined : value.split(',').map((item) => item.trim()).filter(Boolean);
+}
+
+// Check whether a request contains user-entered search intent rather than a generic listing load.
+function hasSearchCriteria(query: string | undefined, filters: Record<string, unknown>) {
+  if (query?.trim()) return true;
+  return Object.values(filters).some((value) => {
+    if (value === null || value === undefined) return false;
+    if (typeof value === 'string') return value.trim().length > 0;
+    if (Array.isArray(value)) return value.length > 0;
+    return true;
+  });
 }
 
 // Validate endpoint filters and call the shared property-search implementation.
@@ -133,7 +148,7 @@ async function runSearch(input: SearchInput, request: NextRequest) {
     return NextResponse.json({ success: false, error: result.error || 'Property search failed.' }, { status: 500 });
   }
 
-  if (offset === 0) {
+  if (input.trackActivity === true && offset === 0 && hasSearchCriteria(input.q, parsedFilters.data)) {
     try {
       const token = request.headers.get('x-auth')?.trim() || await getAuthCookieServer();
       if (token) {

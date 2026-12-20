@@ -42,6 +42,7 @@ export function SearchPageContent({ queryFromPath }: { queryFromPath: string }) 
 
     fetchParams['offset'] = String((page - 1) * PROPERTIES_PER_PAGE);
     fetchParams['limit'] = String(PROPERTIES_PER_PAGE);
+    fetchParams['trackActivity'] = 'true';
 
     if (queryFromPath) {
       fetchParams['query'] = queryFromPath;

@@ -255,7 +255,7 @@ export default function PropertyDetails() {
     if (!id) return;
     void getListing(slug).then(async (response) => {
       const loadedListing = response.body?.listing ?? response.body?.property;
-      if (response.ok && response.body?.success && loadedListing) {
+      if (response.ok && loadedListing) {
         if (listingViewSlugRef.current !== slug) {
           listingViewSlugRef.current = slug;
           listingViewActivityIdRef.current = '';
@@ -267,7 +267,7 @@ export default function PropertyDetails() {
             listingViewActivityIdRef.current = activityId;
             syncListingViewClock(false);
             syncListingViewClock(true);
-          }).catch(() => {});
+          }).catch((activityError) => logger.error('Unable to record listing view activity.', activityError));
         }
         let representatives = Array.isArray(loadedListing.representatives) ? loadedListing.representatives : [];
         try {

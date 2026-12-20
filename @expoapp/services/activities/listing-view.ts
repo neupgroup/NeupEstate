@@ -1,4 +1,5 @@
 import { getAuthAccountToken } from '@neup/core/auth/session';
+import * as SecureStore from 'expo-secure-store';
 
 const DEFAULT_API_BASE_URL = 'https://neupgroup.com/estate';
 
@@ -6,8 +7,8 @@ type ListingViewResponse = { success?: boolean; result?: { id?: string; activeFo
 
 // Send a signed-in listing view to the activity API and return its update ID.
 export async function createListingViewActivity(listingSlug: string) {
-  const token = await getAuthAccountToken();
-  if (!token || !listingSlug) return '';
+  const token = await getAuthAccountToken() ?? await SecureStore.getItemAsync('auth_account');
+  if (!token || !listingSlug) throw new Error('Sign in to record listing activity.');
   const apiBaseUrl = (process.env.EXPO_PUBLIC_API_BASE_URL || DEFAULT_API_BASE_URL).replace(/\/$/, '');
   const response = await fetch(`${apiBaseUrl}/bridge/api.v1/activities`, {
     method: 'POST',
@@ -21,7 +22,7 @@ export async function createListingViewActivity(listingSlug: string) {
 
 // Send cumulative active milliseconds for a recent listing view activity.
 export async function updateListingViewDuration(activityId: string, activeFor: number) {
-  const token = await getAuthAccountToken();
+  const token = await getAuthAccountToken() ?? await SecureStore.getItemAsync('auth_account');
   if (!token || !activityId) return false;
   const apiBaseUrl = (process.env.EXPO_PUBLIC_API_BASE_URL || DEFAULT_API_BASE_URL).replace(/\/$/, '');
   const response = await fetch(`${apiBaseUrl}/bridge/api.v1/activities`, {
