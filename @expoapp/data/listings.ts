@@ -212,6 +212,18 @@ export function searchListings(query: ApiQuery = {}) {
   return requestListingApi({ path: '/bridge/api.v1/listings/search', query });
 }
 
+// Load recent account searches and matching popular search phrases for the search screen.
+export async function getSearchHints(query?: string) {
+  const response = await requestListingApi({ path: '/bridge/api/.v1/search/hints', query: { query } });
+  return response.body as ListingResponse & { result?: { popular?: { query: string; count: number }[]; cached?: { query: string }[] } };
+}
+
+// Find public agents matching a submitted search phrase.
+export async function searchListingAgents(query: string) {
+  const response = await requestListingApi({ path: '/bridge/api.v1/agents', query: { query, limit: 3 } });
+  return Array.isArray((response.body as any)?.data) ? (response.body as any).data as Record<string, any>[] : [];
+}
+
 // Read a listing using its canonical public slug--id identifier.
 export function getListing(slug: string, include?: string) {
   return requestListingApi({ path: `/bridge/api.v1/listings/${encodeURIComponent(slug)}`, query: { include } });

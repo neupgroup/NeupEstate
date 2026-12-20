@@ -8,15 +8,16 @@ import { ListingCard } from "@/components/estate";
 import { Skeleton } from "@neup/components/ui/skeleton";
 import type { Listing, ListingFilters, Agent } from "@/types";
 import { Alert, AlertDescription, AlertTitle } from "@neup/components/ui/alert";
-import { AlertCircle, Search } from "lucide-react";
+import { AlertCircle, MapPin, Search } from "lucide-react";
 import { SearchSidebar } from "@/components/estate";
 import { Input } from "@neup/components/ui/input";
 import { Button } from "@neup/components/ui/button";
 import { Pagination } from "@/components/estate";
 import { AgentResults } from "@/components/estate";
 
-const PROPERTIES_PER_PAGE = 15;
+const PROPERTIES_PER_PAGE = 20;
 const basePath = process.env.NEXT_PUBLIC_APP_BASEPATH ?? '';
+type LocationSuggestion = { id: string; title: string; type: string; slug: string | null };
 
 export function SearchPageContent({ queryFromPath }: { queryFromPath: string }) {
   const router = useRouter();
@@ -24,6 +25,7 @@ export function SearchPageContent({ queryFromPath }: { queryFromPath: string }) 
   
   const page = Number(searchParams.get("page")) || 1;
   const [searchQuery, setSearchQuery] = useState(queryFromPath);
+  const [isEditingSearch, setIsEditingSearch] = useState(false);
 
   const [listings, setListings] = useState<Listing[]>([]);
   const [totalCount, setTotalCount] = useState(0);
@@ -31,6 +33,9 @@ export function SearchPageContent({ queryFromPath }: { queryFromPath: string }) 
   const [error, setError] = useState<string | null>(null);
   const [appliedFilters, setAppliedFilters] = useState<ListingFilters | undefined>(undefined);
   const [agents, setAgents] = useState<Agent[]>([]);
+  const [locationSuggestions, setLocationSuggestions] = useState<LocationSuggestion[]>([]);
+  const [showAllLocations, setShowAllLocations] = useState(false);
+  const [showAllAgents, setShowAllAgents] = useState(false);
 
   useEffect(() => {
     const fetchParams: { [key: string]: string | string[] } = {};
@@ -73,8 +78,9 @@ export function SearchPageContent({ queryFromPath }: { queryFromPath: string }) 
         setTotalCount(result.totalCount);
         setAppliedFilters(result.appliedFilters);
 
-        if (result.appliedFilters.location) {
-          const agentResult = await searchAgentsByLocationAction(result.appliedFilters.location);
+        const agentSearchLocation = result.appliedFilters.location || queryFromPath;
+        if (agentSearchLocation) {
+          const agentResult = await searchAgentsByLocationAction(agentSearchLocation);
           if (agentResult.success && agentResult.data) {
               setAgents(agentResult.data);
           }
@@ -92,7 +98,33 @@ export function SearchPageContent({ queryFromPath }: { queryFromPath: string }) 
 
   useEffect(() => {
     setSearchQuery(queryFromPath);
+    setIsEditingSearch(false);
   }, [queryFromPath]);
+
+  // Load matching locations after the submitted listing search has completed.
+  useEffect(() => {
+    const query = queryFromPath.trim();
+    if (isLoading || query.length < 2) {
+      setLocationSuggestions([]);
+      return;
+    }
+    const controller = new AbortController();
+    async function fetchLocationMatches() {
+      try {
+        const url = new URL(`${basePath}/bridge/api.v1/locations`, window.location.origin);
+        url.searchParams.set('query', query);
+        url.searchParams.set('limit', '100');
+        const response = await fetch(url, { signal: controller.signal });
+        const result = await response.json();
+        const locations = result.data ?? [];
+        if (!controller.signal.aborted) setLocationSuggestions(Array.isArray(locations) ? locations.slice(0, 4) : []);
+      } catch {
+        if (!controller.signal.aborted) setLocationSuggestions([]);
+      }
+    }
+    void fetchLocationMatches();
+    return () => controller.abort();
+  }, [isLoading, queryFromPath]);
 
   const handleSearchSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -125,12 +157,15 @@ export function SearchPageContent({ queryFromPath }: { queryFromPath: string }) 
                 <SearchSidebar initialFilters={appliedFilters} />
               </div>
             </details>
-            <form onSubmit={handleSearchSubmit}>
+            <form onSubmit={handleSearchSubmit} className="relative z-20">
               <div className="relative">
                 <Input
                   placeholder="Refine your search with natural language..."
                   value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    setIsEditingSearch(true);
+                  }}
                   className="pr-12"
                 />
                 <Button
@@ -179,13 +214,12 @@ export function SearchPageContent({ queryFromPath }: { queryFromPath: string }) 
                 </Alert>
               ) : listings.length > 0 ? (
                 <div className="space-y-8">
-                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-                        {listings.map((property) => (
-                            <ListingCard key={property.id} property={property} />
-                        ))}
-                    </div>
+                    <ListingGrid listings={listings.slice(0, 5)} />
+                    {!isEditingSearch && queryFromPath.trim().length >= 2 && locationSuggestions.length > 0 && <LocationResults locations={locationSuggestions} showAll={showAllLocations} onToggle={() => setShowAllLocations((current) => !current)} onSelect={(location) => router.push(`/search?location=${encodeURIComponent(location.id)}`)} />}
+                    <ListingGrid listings={listings.slice(5, 10)} />
+                    {agents.length > 0 && <AgentResults agents={showAllAgents ? agents : agents.slice(0, 3)} showViewAll={agents.length > 3} onViewAll={() => setShowAllAgents((current) => !current)} />}
+                    <ListingGrid listings={listings.slice(10)} />
                     {totalPages > 1 && <Pagination currentPage={page} totalPages={totalPages} />}
-                    <AgentResults agents={agents} />
                 </div>
               ) : (
                 <div className="text-center py-16 border-2 border-dashed rounded-lg">
@@ -201,4 +235,37 @@ export function SearchPageContent({ queryFromPath }: { queryFromPath: string }) 
       </div>
     </main>
   );
+}
+
+// Render listing batches as the search results page's repeated listing sections.
+function ListingGrid({ listings }: { listings: Listing[] }) {
+  if (!listings.length) return null;
+  return <section aria-label="Listings" className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">{listings.map((property) => <ListingCard key={property.id} property={property} />)}</section>;
+}
+
+// Render matching locations between listing batches with an expandable view-all action.
+function LocationResults({ locations, showAll, onToggle, onSelect }: { locations: LocationSuggestion[]; showAll: boolean; onToggle: () => void; onSelect: (location: LocationSuggestion) => void }) {
+  const visibleLocations = showAll ? locations : locations.slice(0, 3);
+  return (
+    <section aria-label="Locations" className="space-y-3">
+      <h2 className="text-2xl font-headline font-bold">Locations</h2>
+      <div className="space-y-1">
+        {visibleLocations.map((location, index) => (
+          <button key={location.id} type="button" onClick={() => onSelect(location)} className={`flex w-full items-center gap-3 bg-card p-4 text-left transition-colors hover:bg-muted focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${getGroupedCardRadius(index, visibleLocations.length)}`}>
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground"><MapPin className="h-4 w-4" /></span>
+            <span className="min-w-0"><span className="block truncate font-medium">{location.title}</span><span className="block text-xs capitalize text-muted-foreground">{location.type}</span></span>
+          </button>
+        ))}
+      </div>
+      {locations.length > 3 && <Button type="ghost" onClick={onToggle}>{showAll ? 'Show fewer locations' : 'View all locations'}</Button>}
+    </section>
+  );
+}
+
+// Apply segmented card corners based on each visible card's position in the group.
+function getGroupedCardRadius(index: number, count: number): string {
+  if (count === 1) return 'rounded-[24px]';
+  if (index === 0) return 'rounded-t-[24px] rounded-b-[6px]';
+  if (index === count - 1) return 'rounded-t-[6px] rounded-b-[24px]';
+  return 'rounded-[6px]';
 }

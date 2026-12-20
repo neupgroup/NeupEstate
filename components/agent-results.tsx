@@ -4,6 +4,7 @@
 import type { Agent } from "@/types";
 import { Link } from "@neup/components/ui/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@neup/components/ui/card";
+import { Button } from "@neup/components/ui/button";
 import { Badge } from "@neup/components/ui/badge";
 import { Mail, Phone } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@neup/components/ui/avatar";
@@ -13,14 +14,17 @@ function getInitials(name: string) {
     return name.split(' ').map(n => n[0]).join('').toUpperCase();
 }
 
-export function AgentResults({ agents }: { agents: Agent[] }) {
+export function AgentResults({ agents, showViewAll = false, onViewAll }: { agents: Agent[]; showViewAll?: boolean; onViewAll?: () => void }) {
     if (!agents || agents.length === 0) {
         return null;
     }
 
     return (
         <div className="space-y-6">
-            <h2 className="text-2xl font-headline font-bold">Agents in this Area</h2>
+            <div className="flex items-center justify-between gap-4">
+                <h2 className="text-2xl font-headline font-bold">Agents</h2>
+                {showViewAll && onViewAll && <Button type="ghost" onClick={onViewAll}>View all agents</Button>}
+            </div>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {agents.map((agent) => (
                     <Card key={agent.id}>
