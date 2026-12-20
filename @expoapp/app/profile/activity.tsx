@@ -104,7 +104,7 @@ export default function ActivityPage() {
         <PageHeader onBack={() => router.back()} />
         <Text name="title" style={[styles.title, { color: colors.text }]}>Activity</Text>
         <Text name="regular" style={[styles.description, { color: colors.muted }]}>Recent activity recorded for your account.</Text>
-        <CardGroup style={styles.categoryCards} detachedIndexes={[0, 1, 2, 3]} padding={0}>
+        <CardGroup style={styles.categoryCards} padding={0}>
           {activityCategories.map((category) => <CardGroupItem key={category.title} style={styles.cardItem}><AppPressable style={styles.categoryCard} accessibilityRole="button" onPress={() => router.push(category.path)}>
             <View style={[styles.locationActivityIcon, { backgroundColor: colors['accent--subtle'] }]}><BaseIcon name={category.icon} size={19} color={colors.accent} /></View>
             <View style={styles.locationActivityCopy}><Text name="title3" color={colors.text}>{category.title}</Text><Text name="caption" color={colors.muted}>{category.description}</Text></View>
@@ -112,7 +112,7 @@ export default function ActivityPage() {
           </AppPressable></CardGroupItem>)}
         </CardGroup>
         {error ? <Text name="caption" style={[styles.error, { color: colors.accent }]}>{error}</Text> : null}
-        <CardGroup style={styles.cards} detachedIndexes={[0]} padding={0}>
+        <CardGroup style={styles.cards} padding={0}>
           {loading ? Array.from({ length: 4 }, (_, index) => <CardGroupItem key={`activity-skeleton-${index}`} style={styles.skeleton}><View style={[styles.skeletonTitle, { backgroundColor: colors.subtle }]} /><View style={[styles.skeletonMeta, { backgroundColor: colors.subtle }]} /></CardGroupItem>) : records.length ? records.map((record) => (
             <CardGroupItem key={record.id} style={styles.record}>
               <Text name="title3" color={colors.text}>{formatActivityTitle(record.title)}</Text>

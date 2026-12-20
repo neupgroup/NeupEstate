@@ -17,6 +17,9 @@ import { ListingFiltersSchema } from '@/types';
 import { searchListings } from '@/services/listings/search';
 import { getListingSlugId } from '@/services/listings/slug';
 import { getListingLocationsById } from '@/services/listings/location-response';
+import { getAuthCookieServer } from '@/services/auth/cookie';
+import { logica } from '@neup/logica';
+import { logSearchActivity } from '@/services/activities/search';
 
 export const dynamic = 'force-dynamic';
 
@@ -97,7 +100,7 @@ function parseList(value: string | null): string[] | undefined {
 }
 
 // Validate endpoint filters and call the shared property-search implementation.
-async function runSearch(input: SearchInput) {
+async function runSearch(input: SearchInput, request: NextRequest) {
   const offset = input.offset ?? 0;
   const limit = input.limit ?? 15;
   if (!Number.isSafeInteger(offset) || offset < 0 || !Number.isSafeInteger(limit) || limit < 1 || limit > 15) {
@@ -130,6 +133,19 @@ async function runSearch(input: SearchInput) {
     return NextResponse.json({ success: false, error: result.error || 'Property search failed.' }, { status: 500 });
   }
 
+  if (offset === 0) {
+    try {
+      const token = request.headers.get('x-auth')?.trim() || await getAuthCookieServer();
+      if (token) {
+        const verification = await logica.account.auth.verify(token);
+        const accountId = verification?.valid ? verification.payload?.aid : undefined;
+        if (typeof accountId === 'string' && accountId.trim()) await logSearchActivity(accountId.trim());
+      }
+    } catch (error) {
+      console.error('[listings/search] Unable to record account search activity.', error);
+    }
+  }
+
   const locations = await getListingLocationsById(result.data.listings.map((listing) => typeof listing.locationId === 'string' ? listing.locationId : null));
   return NextResponse.json({
     success: true,
@@ -159,7 +175,7 @@ export async function GET(request: NextRequest) {
   try {
     const parsed = parseGetInput(request);
     if (parsed.response) return parsed.response;
-    return await runSearch(parsed.input!);
+    return await runSearch(parsed.input!, request);
   } catch (error) {
     return NextResponse.json({ success: false, error: 'Internal server error.' }, { status: 500 });
   }
@@ -210,7 +226,7 @@ export async function POST(request: NextRequest) {
       agencyId: bodyRecord.agencyId as string | undefined,
       agentId: bodyRecord.agentId as string | undefined,
     };
-    return await runSearch(input);
+    return await runSearch(input, request);
   } catch (error) {
     return NextResponse.json({ success: false, error: 'Internal server error.' }, { status: 500 });
   }

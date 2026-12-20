@@ -6,7 +6,6 @@ import { Text } from '@neup/components/ui/text';
 import { BaseIcon } from '@/components/elements/base-icon';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { normalizeListing, searchListingLocations, searchListings, type ListingLocationOption } from '@/data/listings';
-import { recordActivity } from '@neup/core/database/estate';
 import { HeaderFloating, HeaderStatic } from '@neup/components/ui/header';
 import theme from '@base/theme.json';
 import { listingPath } from '@/components/elements/listing-route';
@@ -128,7 +127,6 @@ export default function Search() {
     const query = submitted.trim();
     const location = locationFilter.trim();
     if (!query && !location) { setResults([]); setTotalCount(null); currentPage.current = 1; return; }
-    recordActivity('search.make', query || location);
     currentPage.current = 1;
     hasMoreRef.current = false;
     loadingMoreRef.current = false;
