@@ -79,7 +79,6 @@ async function requireUninitializedBasics(listingId: string) {
 
 // Validate and save the listing purpose, type, and nature fields.
 export async function saveBasics(context: CanvasContext, input: unknown) {
-  await requirePermission(PERMISSIONS.estate.listings.create);
   const data = getBasicsInput(input);
   const type = ListingBaseTypeSchema.parse(data.type ?? data.category);
   const purpose = ListingPurposeSchema.parse(data.purpose);

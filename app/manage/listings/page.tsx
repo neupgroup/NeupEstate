@@ -42,15 +42,14 @@ function ListingCreationCard() {
 
 // Mirrors the database-backed listing results while retaining the create action.
 async function ListingsResultsLoading() {
-  const canCreateListing = await hasPermission(PERMISSIONS.estate.listings.create);
-  return ListingsResultsLoadingWithCreate(canCreateListing);
+  return ListingsResultsLoadingWithCreate();
 }
 
-function ListingsResultsLoadingWithCreate(canCreateListing: boolean) {
+function ListingsResultsLoadingWithCreate() {
   return (
     <div className="space-y-6" aria-label="Loading listings" aria-busy="true">
       <CardGroup padding="0px">
-        {canCreateListing && <ListingCreationCard />}
+        <ListingCreationCard />
         {Array.from({ length: 6 }, (_, index) => (
           <CardGroupItem key={index} className="overflow-hidden p-0">
             <div className="flex items-center gap-4 px-5 py-4">
@@ -181,7 +180,6 @@ async function ManageListingsContent({
   const sp = await searchParams ?? {};
   const canViewOwnListings = await hasPermission(PERMISSIONS.estate.listings.view);
   const canViewAllListings = await hasPermission(PERMISSIONS.root.listingsView);
-  const canCreateListing = await hasPermission(PERMISSIONS.estate.listings.create);
   const canViewAllAwaitingReviews = await hasPermission(PERMISSIONS.estate.listings.approvalView);
   const workingContext = currentAccountId
     ? await resolveListingCreateContext({ actorAccountId: currentAccountId, requestedWorkingProfileId: sp.workingProfile })
@@ -374,7 +372,7 @@ async function ManageListingsContent({
     <div className="space-y-6">
       {/* List */}
       <CardGroup padding="0px">
-        {canCreateListing && <ListingCreationCard />}
+        <ListingCreationCard />
 
         {/* Property rows */}
         {draftRows.length > 0 && (

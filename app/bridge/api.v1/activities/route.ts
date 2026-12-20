@@ -1,6 +1,10 @@
 /*
 ::neup.documentation::bridge-activities
-::api POST /bridge/api.v1/activities
+::api GET|POST /bridge/api.v1/activities
+GET returns the authenticated account's activity in descending activityOn
+order. Optional query parameters are `limit` (1–100, default 50) and `offset`
+(non-negative, default 0). The response includes totalCount and excludes IP data.
+
 ::public
 
 Accepts property activity events for an authenticated user.
@@ -13,6 +17,7 @@ import { logListingViews } from '@/services/listings/single/views';
 import type { ListingActivityEvent } from '@/types';
 import { getAuthCookieServer } from '@/services/auth/cookie';
 import { logica } from '@neup/logica';
+import { listAccountActivities } from '@/services/activities/list';
 
 export const dynamic = 'force-dynamic';
 
@@ -55,3 +60,31 @@ const postHandler = async (request: NextRequest) => {
 };
 
 export const POST = postHandler;
+
+// Return a bounded page of activity records for the authenticated account.
+export async function GET(request: NextRequest) {
+  const token = request.headers.get('x-auth')?.trim() || await getAuthCookieServer();
+  if (!token) return NextResponse.json({ success: false, error: { code: 'unauthorized', description: 'Sign in to view activity.' } }, { status: 401 });
+
+  try {
+    const verification = await logica.account.auth.verify(token);
+    const accountId = verification?.payload?.aid;
+    if (!verification?.valid || typeof accountId !== 'string' || !accountId.trim()) {
+      return NextResponse.json({ success: false, error: { code: 'unauthorized', description: 'The authentication token is invalid or expired.' } }, { status: 401 });
+    }
+
+    const limitValue = request.nextUrl.searchParams.get('limit');
+    const offsetValue = request.nextUrl.searchParams.get('offset');
+    const limit = limitValue === null ? 50 : Number(limitValue);
+    const offset = offsetValue === null ? 0 : Number(offsetValue);
+    if (!Number.isInteger(limit) || limit < 1 || limit > 100 || !Number.isInteger(offset) || offset < 0) {
+      return NextResponse.json({ success: false, error: { code: 'invalid_argument', description: 'limit must be from 1 to 100 and offset must be a non-negative integer.' } }, { status: 400 });
+    }
+
+    const result = await listAccountActivities(accountId.trim(), { limit, offset });
+    return NextResponse.json({ success: true, result: { ...result, limit, offset } });
+  } catch (error) {
+    console.error('[activities] Unable to list account activity.', error);
+    return NextResponse.json({ success: false, error: { code: 'internal_error', description: 'Unable to load account activity.' } }, { status: 500 });
+  }
+}

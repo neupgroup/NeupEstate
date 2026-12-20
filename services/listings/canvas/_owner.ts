@@ -126,7 +126,6 @@ export async function replacePropertyOwnersByListingId(
   listingId: string,
   owners: CreateListingInput['owners'] = [],
 ) {
-  await requirePermission(PERMISSIONS.estate.listings.create);
   const normalizedOwners = (Array.isArray(owners) ? owners : []).filter(
     (owner) => typeof owner.ownerClientId === 'string' && owner.ownerClientId.trim(),
   );

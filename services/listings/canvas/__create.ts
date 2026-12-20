@@ -11,12 +11,10 @@ import { resolveListingCreateContext } from '@/services/listings/create/context'
 import { cleanPricing, firstPositivePrice, formatLocationString, normalizeOwnerEntries } from '@/services/listings/action-helpers';
 import { saveBasics } from './_basics';
 import { logInitializedRepresentatives, saveCreationRepresentatives } from './_representative';
-import { requirePermission } from '@/services/permissions';
-import { PERMISSIONS } from '@/services/permission-names';
+import { logActivity } from '@/services/activities/log';
 
 // Create a listing row with only its required purpose value.
 export async function createListingEntry(input: { purpose: unknown }) {
-  await requirePermission(PERMISSIONS.estate.listings.create);
   const purpose = ListingPurposeSchema.parse(input.purpose);
   const listing = await prisma.listing.create({
     data: {
@@ -40,7 +38,6 @@ export async function createListing(
   partyId: string,
   ownerId: string,
 ) {
-  await requirePermission(PERMISSIONS.estate.listings.create);
   const purpose = ListingPurposeSchema.parse(purposeInput);
   const type = ListingBaseTypeSchema.parse(typeInput);
   const nature = ListingUsageTypeSchema.array().min(1).parse(natureInput);
@@ -124,7 +121,6 @@ export async function createListingDraft(input: {
   ownerId: string;
   formData: Record<string, unknown>;
 }) {
-  await requirePermission(PERMISSIONS.estate.listings.create);
   const formData = withInitialRepresentativeAssignments(input.formData, input.ownerId);
   const listing = await prisma.listing.create({
     data: { status: 'pending' },
@@ -279,7 +275,6 @@ export async function submitListingCreation(
   context: CreateListingContext,
   targetRequestId?: string,
 ): Promise<CreateListingResult> {
-  await requirePermission(PERMISSIONS.estate.listings.create);
   const actorId = context.actorId ?? context.actorAccountId;
   const validatedData = CreateListingSchema.parse(input);
   const postingContext = await resolveListingCreateContext({
@@ -363,6 +358,16 @@ export async function submitListingCreation(
       ? transaction.listingChange.update({ where: { id: existingReviewRequest.id }, data: reviewData })
       : transaction.listingChange.create({ data: reviewData });
   });
+
+  if (!targetRequestId) {
+    await logActivity({
+      userId: actorId,
+      activity: 'estate.listing.create',
+      page: '/manage/listings/create',
+      propertyId: listing.id,
+      activityOn: new Date().toISOString(),
+    });
+  }
 
   return { requestId: reviewRequest.id, propertyId: listing.id };
 }

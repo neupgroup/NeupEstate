@@ -57,7 +57,6 @@ export async function saveListingCreateDraftAction(input: {
   data: Record<string, any>;
 }): Promise<{ success: boolean; changeId?: string; propertyId?: string | null; error?: string }> {
   try {
-    await requirePermission(PERMISSIONS.estate.listings.create);
     const actorId = await requireIdentity();
     const postingContext = await resolveListingCreateContext({
       actorAccountId: actorId,
@@ -743,7 +742,6 @@ export async function createListingAction(
   workingProfileId?: string | null,
 ): Promise<{ success: boolean; error?: string | null; propertyId?: string | null; changeId?: string | null }> {
   try {
-    await requirePermission(PERMISSIONS.estate.listings.create);
     const actorId = await requireIdentity();
     const draft = changeId?.trim()
       ? await editUncreatedListingDraftRequest({

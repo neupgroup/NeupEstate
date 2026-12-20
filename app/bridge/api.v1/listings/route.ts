@@ -36,8 +36,6 @@ import { createListing } from '@/services/listings/create';
 import { getAuthenticatedAccount } from '@/services/auth/account';
 import { createListing as createCanvasListing } from '@/services/listings/canvas';
 import { resolveListingCreateContext } from '@/services/listings/create/context';
-import { requirePermission } from '@/services/permissions';
-import { PERMISSIONS } from '@/services/permission-names';
 
 export const dynamic = 'force-dynamic';
 
@@ -60,7 +58,6 @@ export async function POST(request: NextRequest) {
     const authResult = await getAuthenticatedAccount();
     if (!authResult.success || !authResult.account.aid.trim()) return NextResponse.json({ success: false, error: { code: 'unauthenticated', description: 'A valid signed-in account is required.' } }, { status: 401 });
     try {
-      await requirePermission(PERMISSIONS.estate.listings.create);
       const postingContext = await resolveListingCreateContext({
         actorAccountId: authResult.account.aid,
         requestedWorkingProfileId: typeof body.ownerId === 'string'
@@ -88,7 +85,6 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, error: { code: 'unauthenticated', description: 'The x-auth token or auth cookie is invalid or expired.' } }, { status: 401 });
     }
     try {
-      await requirePermission(PERMISSIONS.estate.listings.create);
       const response = await createListing(body.payload as never, {
         actorAccountId: authResult.account.aid,
         stagedListingSlug: typeof body.stagedSlug === 'string' ? body.stagedSlug : undefined,

@@ -138,7 +138,6 @@ export async function saveRepresentative(context: CanvasContext, input: unknown)
 
 // Write initial owner and party assignments as a separate informational listing log.
 export async function logInitializedRepresentatives(context: CanvasContext, input: unknown) {
-  await requirePermission(PERMISSIONS.estate.listings.create);
   const representatives = addDefaultRepresentatives(context, parseRepresentatives(input))
     .filter((item) => item.role === 'listingOwner' || item.role === 'listingParty');
   validateRepresentativeCounts(representatives);
@@ -170,7 +169,6 @@ export async function requestRepresentativeUpdate(context: CanvasContext, input:
 
 // Replace representative assignments for a creation draft after its caller has authorized creation.
 export async function saveCreationRepresentatives(context: CanvasContext, input: unknown) {
-  await requirePermission(PERMISSIONS.estate.listings.create);
   const representatives = addDefaultRepresentatives(context, parseRepresentatives(input));
   validateRepresentativeCounts(representatives);
   await validateRepresentativeAccounts(representatives);

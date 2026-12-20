@@ -74,6 +74,20 @@ export function getUnsentMovementHistory(accountId: string, limit = 100) {
   }));
 }
 
+// Read the newest locally recorded movement entries for a single owner profile.
+export function getMovementHistory(ownerId: string, limit = 5000) {
+  return estateDatabase.getAllSync<MovementHistoryEntry>(
+    `SELECT * FROM movement_history WHERE owner_id = ? ORDER BY recorded_at DESC LIMIT ?`,
+    ownerId,
+    Math.min(Math.max(limit, 1), 5000),
+  );
+}
+
+// Remove one local movement entry after its server copy has also been removed.
+export function deleteMovementHistory(id: string) {
+  estateDatabase.runSync('DELETE FROM movement_history WHERE id = ?', id);
+}
+
 // Mark only server-acknowledged rows as sent so failed uploads remain retryable.
 export function markMovementHistorySent(ids: string[], sentAt = new Date().toISOString()) {
   if (!ids.length) return;

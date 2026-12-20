@@ -161,3 +161,47 @@ export async function POST(request: NextRequest) {
     return errorResponse('internal_error', 'Unable to save movement history.', 500);
   }
 }
+
+// Return movement records for the signed-in account's own or authorized working profile.
+export async function GET(request: NextRequest) {
+  const accountId = await getSignedInAccountId(request);
+  if (!accountId) return errorResponse('unauthorized', 'Sign in to view movement history.', 401);
+  const ownerId = request.nextUrl.searchParams.get('ownerId') || accountId;
+  const token = request.headers.get('x-auth')!.trim();
+  const authorized = await getAuthorizedOwnerIds(accountId, token, [ownerId]);
+  if (!authorized.has(ownerId)) return errorResponse('forbidden', 'The selected owner profile is not available to the signed-in account.', 403);
+
+  try {
+    const records = await prisma.movementHistory.findMany({
+      where: { accountId, ownerId },
+      orderBy: { recordedAt: 'desc' },
+      take: 5000,
+      select: { id: true, ownerId: true, deviceId: true, coordinates: true, positionalInfo: true, activity: true, deviceInfo: true, recordedAt: true, receivedAt: true },
+    });
+    return NextResponse.json({ success: true, result: { records } });
+  } catch (error) {
+    console.error('[movement-history] Read failed.', { accountId, ownerId, error });
+    return errorResponse('internal_error', 'Unable to load movement history.', 500);
+  }
+}
+
+// Delete one server record only when it belongs to the signed-in account's authorized profile.
+export async function DELETE(request: NextRequest) {
+  const accountId = await getSignedInAccountId(request);
+  if (!accountId) return errorResponse('unauthorized', 'Sign in to delete movement history.', 401);
+  const id = request.nextUrl.searchParams.get('id');
+  if (!id || !z.string().uuid().safeParse(id).success) return errorResponse('invalid_argument', 'A valid movement record id is required.', 400);
+
+  try {
+    const record = await prisma.movementHistory.findFirst({ where: { id, accountId }, select: { id: true, ownerId: true } });
+    if (!record) return errorResponse('not_found', 'Movement record was not found.', 404);
+    const token = request.headers.get('x-auth')!.trim();
+    const authorized = await getAuthorizedOwnerIds(accountId, token, [record.ownerId]);
+    if (!authorized.has(record.ownerId)) return errorResponse('forbidden', 'The selected owner profile is not available to the signed-in account.', 403);
+    await prisma.movementHistory.delete({ where: { id } });
+    return NextResponse.json({ success: true, result: { id } });
+  } catch (error) {
+    console.error('[movement-history] Delete failed.', { accountId, id, error });
+    return errorResponse('internal_error', 'Unable to delete movement history.', 500);
+  }
+}

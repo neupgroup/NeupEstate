@@ -25,7 +25,6 @@ async function saveCreationDraftSection(listingId: string, accountId: string, se
 
 // Authorize a staged listing and split a complete payload across its owning section services.
 export async function saveStagedListingPayload(input: { slug: string; accountId: string; data: unknown }) {
-  await requirePermission(PERMISSIONS.estate.listings.create);
   const listing = await getCanvasListing({ slug: input.slug, accountId: input.accountId });
   const context = { listingId: listing.id, accountId: listing.accountId };
   const payload = input.data && typeof input.data === 'object' && !Array.isArray(input.data)
@@ -35,16 +34,6 @@ export async function saveStagedListingPayload(input: { slug: string; accountId:
   for (const [section, permission] of [
     ['owner', PERMISSIONS.estate.listings.editOwner],
     ['representative', PERMISSIONS.estate.listings.editRepresentatives],
-    ['basics', PERMISSIONS.estate.listings.create],
-    ['construction', PERMISSIONS.estate.listings.create],
-    ['earnings', PERMISSIONS.estate.listings.create],
-    ['roadAccess', PERMISSIONS.estate.listings.create],
-    ['publishing', PERMISSIONS.estate.listings.create],
-    ['location', PERMISSIONS.estate.listings.create],
-    ['pricing', PERMISSIONS.estate.listings.create],
-    ['media', PERMISSIONS.estate.listings.create],
-    ['specifics', PERMISSIONS.estate.listings.create],
-    ['spacings', PERMISSIONS.estate.listings.create],
   ] as const) {
     if (payload[section] === undefined) continue;
     await requirePermission(permission);
@@ -74,12 +63,8 @@ export async function saveStagedListingPayload(input: { slug: string; accountId:
 
 // Authorize a staged listing and delegate each canvas section to its owning service.
 export async function saveStagedListingSection(input: { slug: string; accountId: string; section: string; data: unknown }) {
-  const permission = input.section === 'owner'
-    ? PERMISSIONS.estate.listings.editOwner
-    : input.section === 'representative'
-      ? PERMISSIONS.estate.listings.editRepresentatives
-      : PERMISSIONS.estate.listings.create;
-  await requirePermission(permission);
+  if (input.section === 'owner') await requirePermission(PERMISSIONS.estate.listings.editOwner);
+  if (input.section === 'representative') await requirePermission(PERMISSIONS.estate.listings.editRepresentatives);
   const listing = await getCanvasListing({ slug: input.slug, accountId: input.accountId });
   if (nonCanvasSections.includes(input.section as typeof nonCanvasSections[number])) {
     if (!input.data || typeof input.data !== 'object' || Array.isArray(input.data)) {

@@ -1,13 +1,15 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import MapView, { Marker, type MapPressEvent, type Region } from 'react-native-maps';
+import MapView, { type Region } from 'react-native-maps';
+import * as Location from 'expo-location';
 import { useRouter } from 'expo-router';
 import { AppPressable } from '@/components/elements/touch-feedback';
 import { BaseIcon } from '@/components/elements/base-icon';
 import { Text } from '@neup/components/ui/text';
 import { useAppTheme } from '@neup/core/theme/AppThemeProvider';
+import { FixedHeader } from '@neup/components/elements/FixedHeader';
 import theme from '@base/theme.json';
 
 const KATHMANDU_REGION: Region = {
@@ -21,56 +23,95 @@ const KATHMANDU_REGION: Region = {
 export default function ExploreMaps() {
   const { colors } = useAppTheme();
   const router = useRouter();
-  const [selectedCoordinate, setSelectedCoordinate] = useState<{ latitude: number; longitude: number } | null>(null);
+  const mapRef = useRef<MapView>(null);
+  const [showsUserLocation, setShowsUserLocation] = useState(false);
+  const [currentRegion, setCurrentRegion] = useState<Region>(KATHMANDU_REGION);
+  const [currentLocation, setCurrentLocation] = useState<{ latitude: number; longitude: number } | null>(null);
+  const [locationRegion, setLocationRegion] = useState<Region | null>(null);
+  const previousRegion = useRef<Region | null>(null);
 
-  // Keep the selected map point in sync with taps on the map.
-  function handleMapPress(event: MapPressEvent) {
-    setSelectedCoordinate(event.nativeEvent.coordinate);
+  // Show device coordinates and center the map when location access is already enabled.
+  useEffect(() => {
+    let isCurrent = true;
+    async function loadEnabledLocation() {
+      try {
+        const permission = await Location.getForegroundPermissionsAsync();
+        if (!isCurrent || permission.status !== 'granted') return;
+        const position = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+        if (!isCurrent) return;
+        const coordinate = { latitude: position.coords.latitude, longitude: position.coords.longitude };
+        const region = { ...coordinate, latitudeDelta: 0.024, longitudeDelta: 0.024 };
+        setShowsUserLocation(true);
+        setCurrentLocation(coordinate);
+        setCurrentRegion(region);
+        setLocationRegion(region);
+        previousRegion.current = KATHMANDU_REGION;
+        mapRef.current?.animateToRegion(region, 500);
+      } catch {
+        // Keep the default map view when the device cannot provide a location fix.
+      }
+    }
+    void loadEnabledLocation();
+    return () => { isCurrent = false; };
+  }, []);
+
+  // Request access and center the map on the device's current position.
+  async function showCurrentLocation() {
+    if (locationRegion) {
+      const regionToRestore = previousRegion.current ?? KATHMANDU_REGION;
+      setLocationRegion(null);
+      previousRegion.current = null;
+      mapRef.current?.animateToRegion(regionToRestore, 500);
+      return;
+    }
+
+    const permission = await Location.requestForegroundPermissionsAsync();
+    if (permission.status !== 'granted') return;
+    setShowsUserLocation(true);
+    const position = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+    const coordinate = { latitude: position.coords.latitude, longitude: position.coords.longitude };
+    previousRegion.current = currentRegion;
+    const zoomedInRegion = { ...coordinate, latitudeDelta: 0.024, longitudeDelta: 0.024 };
+    setCurrentLocation(coordinate);
+    setCurrentRegion(zoomedInRegion);
+    setLocationRegion(zoomedInRegion);
+    mapRef.current?.animateToRegion(zoomedInRegion, 500);
   }
-
   return <SafeAreaView style={[styles.page, { backgroundColor: colors.background }]}>
     <StatusBar style="dark" />
     <MapView
+      ref={mapRef}
       style={StyleSheet.absoluteFill}
       initialRegion={KATHMANDU_REGION}
-      onPress={handleMapPress}
       showsCompass
       showsScale
+      showsUserLocation={showsUserLocation}
+      onRegionChangeComplete={setCurrentRegion}
       accessibilityLabel="Explore locations map"
-    >
-      {selectedCoordinate ? <Marker coordinate={selectedCoordinate} pinColor={colors.accent} /> : null}
-    </MapView>
+    />
 
-    <View style={[styles.topBar, { backgroundColor: colors.background, borderBottomColor: colors.border }]}>
-      <AppPressable style={[styles.iconButton, { backgroundColor: colors['background-card'] }]} accessibilityRole="button" accessibilityLabel="Go back" onPress={() => router.back()}>
-        <BaseIcon name="arrow-left" size={18} color={colors.text} />
-      </AppPressable>
-      <View style={styles.titleCard}>
-        <Text name="title3" color={colors.text}>Explore map</Text>
+    <FixedHeader style={{ backgroundColor: colors.background, borderBottomColor: colors.border }}>
+      <View style={styles.headerRow}>
+        <AppPressable style={styles.backButton} accessibilityRole="button" accessibilityLabel="Back to Explore" onPress={() => router.back()}>
+          <BaseIcon name="arrow-left" size={18} color={colors.text} />
+          <Text name="title2" size={20} lineHeight={27} color={colors.text} numberOfLines={1}>Explore Maps</Text>
+        </AppPressable>
+        <AppPressable style={styles.iconButton} accessibilityRole="button" accessibilityLabel="Search locations" onPress={() => router.push('/search')}>
+          <BaseIcon name="search" size={18} color={colors.text} />
+        </AppPressable>
       </View>
-      <AppPressable style={[styles.iconButton, { backgroundColor: colors['background-card'] }]} accessibilityRole="button" accessibilityLabel="Search locations" onPress={() => router.push('/search')}>
-        <BaseIcon name="search" size={18} color={colors.text} />
-      </AppPressable>
-    </View>
+    </FixedHeader>
 
-    <View style={[styles.bottomCard, { backgroundColor: colors['background-card'] }]}>
-      <View style={[styles.locationIcon, { backgroundColor: colors['accent--subtle'] }]}>
-        <BaseIcon name="location" size={18} color={colors.accent} />
-      </View>
-      <View style={styles.bottomCopy}>
-        <Text name="title3" color={colors.text}>{selectedCoordinate ? 'Area selected' : 'Explore places around Kathmandu'}</Text>
-        <Text name="caption" color={colors.muted}>{selectedCoordinate ? 'Tap another spot to move the pin.' : 'Move the map and tap a spot to select it.'}</Text>
-      </View>
-    </View>
+    <AppPressable style={[styles.locationButton, { backgroundColor: colors['background-card'], borderColor: colors.border }]} accessibilityRole="button" accessibilityLabel="Show current location" onPress={() => void showCurrentLocation()}>
+      <BaseIcon name="location" size={20} color={colors.accent} />
+    </AppPressable>
   </SafeAreaView>;
 }
 
 const styles = StyleSheet.create({
   page: { flex: 1 },
-  topBar: { zIndex: 1, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space10, paddingHorizontal: theme.spacing.space16, paddingVertical: theme.spacing.space10, borderBottomWidth: StyleSheet.hairlineWidth },
+  headerRow: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  backButton: { minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space8 },
   iconButton: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  titleCard: { flex: 1, minHeight: 40, alignItems: 'center', justifyContent: 'center', paddingHorizontal: theme.spacing.space12 },
-  bottomCard: { position: 'absolute', left: theme.spacing.space16, right: theme.spacing.space16, bottom: theme.spacing.space24, minHeight: 78, borderRadius: 20, padding: theme.spacing.space14, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space12 },
-  locationIcon: { width: 40, height: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  bottomCopy: { flex: 1, gap: theme.spacing.space4 },
+  locationButton: { position: 'absolute', zIndex: 4, right: theme.spacing.space16, bottom: theme.spacing.space24, width: 48, height: 48, borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, alignItems: 'center', justifyContent: 'center', elevation: 3 },
 });
