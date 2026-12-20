@@ -81,5 +81,6 @@ export interface UserActivity {
   propertyId?: string; // If the activity is related to a property
   activityOn: string; // ISO 8601 date string
   duration?: number; // Optional duration in seconds, for 'page_view'
+  details?: Record<string, unknown>;
 }
 export type CreateUserActivityInput = Omit<UserActivity, 'id'>;

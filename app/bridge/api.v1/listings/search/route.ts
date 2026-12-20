@@ -139,7 +139,19 @@ async function runSearch(input: SearchInput, request: NextRequest) {
       if (token) {
         const verification = await logica.account.auth.verify(token);
         const accountId = verification?.valid ? verification.payload?.aid : undefined;
-        if (typeof accountId === 'string' && accountId.trim()) await logSearchActivity(accountId.trim());
+        if (typeof accountId === 'string' && accountId.trim()) {
+          await logSearchActivity({
+            accountId: accountId.trim(),
+            query: input.q?.trim() ?? '',
+            filters: {
+              ...parsedFilters.data,
+              ...(input.statuses?.length ? { statuses: input.statuses } : {}),
+              ...(input.orderBy ? { orderBy: input.orderBy } : {}),
+              ...(input.agencyId ? { agencyId: input.agencyId } : {}),
+              ...(input.agentId ? { agentId: input.agentId } : {}),
+            },
+          });
+        }
       }
     } catch (error) {
       console.error('[listings/search] Unable to record account search activity.', error);
