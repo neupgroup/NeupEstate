@@ -28,6 +28,22 @@ function formatActivityTitle(value: string) {
   return value.split('.').map((part) => part.replaceAll('_', ' ')).join(' · ').replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
+// Present a search activity as a sentence without exposing stored event or filter keys.
+function getActivityDisplayTitle(activity: AccountActivity, type: AccountActivityType) {
+  if (type !== 'search') return formatActivityTitle(activity.title);
+  if (activity.details && typeof activity.details === 'object' && !Array.isArray(activity.details)) {
+    const details = activity.details as Record<string, unknown>;
+    const moreDetails = details.moreDetails && typeof details.moreDetails === 'object' && !Array.isArray(details.moreDetails)
+      ? details.moreDetails as Record<string, unknown>
+      : {};
+    const queryValue = details.query ?? details.searchTerm ?? details.q ?? moreDetails.query ?? moreDetails.searchTerm ?? moreDetails.q;
+    const query = typeof queryValue === 'string' ? queryValue.trim() : '';
+    if (query) return `You searched for ${query}`;
+    if (details.filters && typeof details.filters === 'object' || moreDetails.filters && typeof moreDetails.filters === 'object') return 'You searched using filters';
+  }
+  return 'You searched';
+}
+
 // Extract useful page and listing context from an activity details object.
 function getActivityDescription(details: unknown) {
   if (!details || typeof details !== 'object' || Array.isArray(details)) return '';
@@ -117,9 +133,9 @@ export default function ActivityCategoryPage() {
       {error ? <Text name="caption" style={[styles.error, { color: colors.accent }]}>{error}</Text> : null}
       <CardGroup style={styles.cards} padding={0}>
         {loading ? Array.from({ length: 4 }, (_, index) => <CardGroupItem key={`activity-skeleton-${index}`} style={styles.skeleton}><View style={[styles.skeletonTitle, { backgroundColor: colors.subtle }]} /><View style={[styles.skeletonMeta, { backgroundColor: colors.subtle }]} /></CardGroupItem>) : records.length ? records.map((record) => <CardGroupItem key={record.id} style={styles.record}>
-          <Text name="title3" color={colors.text}>{formatActivityTitle(record.title)}</Text>
+          <Text name="title3" color={colors.text}>{getActivityDisplayTitle(record, type ?? 'search')}</Text>
           <Text name="caption" style={styles.date} color={colors.muted}>{formatActivityDate(record.activityOn)}</Text>
-          {getActivityDescription(record.details) ? <Text name="caption" color={colors.muted}>{getActivityDescription(record.details)}</Text> : null}
+          {type !== 'search' && getActivityDescription(record.details) ? <Text name="caption" color={colors.muted}>{getActivityDescription(record.details)}</Text> : null}
         </CardGroupItem>) : <CardGroupItem style={styles.empty}>
           <Text name="title3" color={colors.text}>No activity yet</Text>
           <Text name="regular" style={styles.emptyDescription} color={colors.muted}>Activity in this category will appear here as you use the app.</Text>

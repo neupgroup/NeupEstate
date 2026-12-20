@@ -142,7 +142,7 @@ async function runSearch(input: SearchInput, request: NextRequest) {
         if (typeof accountId === 'string' && accountId.trim()) {
           await logSearchActivity({
             accountId: accountId.trim(),
-            query: input.q?.trim() ?? '',
+            query: input.q?.trim() || (typeof parsedFilters.data.searchTerm === 'string' ? parsedFilters.data.searchTerm.trim() : ''),
             filters: {
               ...parsedFilters.data,
               ...(input.statuses?.length ? { statuses: input.statuses } : {}),
