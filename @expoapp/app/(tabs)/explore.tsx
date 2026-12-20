@@ -1,6 +1,6 @@
 import { AppPressable as TouchableOpacity } from '@/components/elements/touch-feedback';
 import { StatusBar } from 'expo-status-bar';
-import { Animated, Image, NativeScrollEvent, NativeSyntheticEvent, StyleSheet, View } from 'react-native';
+import { Animated, Image, NativeScrollEvent, NativeSyntheticEvent, ScrollView, StyleSheet, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { Text } from '@neup/components/ui/text';
@@ -10,6 +10,9 @@ import { HeaderFloating, HeaderStatic } from '@neup/components/ui/header';
 import { CardGroup, CardGroupItem } from '@/components/elements/card-group';
 import { useAppTheme } from '@neup/core/theme/AppThemeProvider';
 import { listMostListedExploreLocations, type ExploreLocation } from '@/services/locations/list-explore';
+import { useTabReselect } from '@/data/tab-reselect';
+
+const TAB_DOUBLE_TAP_INTERVAL_MS = 350;
 
 type TrendingDestination = {
   id: string;
@@ -94,7 +97,19 @@ export default function Explore() {
   const [headerHeight, setHeaderHeight] = useState(0);
   const [retryKey, setRetryKey] = useState(0);
   const scrollY = useRef(new Animated.Value(0)).current;
+  const scrollRef = useRef<ScrollView>(null);
+  const lastTabPressAt = useRef(0);
   const { destinations, loading, error } = useMostListedDestinations(retryKey);
+  useTabReselect('explore', () => {
+    const now = Date.now();
+    if (now - lastTabPressAt.current <= TAB_DOUBLE_TAP_INTERVAL_MS) {
+      lastTabPressAt.current = 0;
+      router.push('/search');
+      return;
+    }
+    lastTabPressAt.current = now;
+    scrollRef.current?.scrollTo({ y: 0, animated: true });
+  });
 
   // Keep the shared sticky header synchronized with Explore scrolling.
   function handleScroll(event: NativeSyntheticEvent<NativeScrollEvent>) {
@@ -104,7 +119,7 @@ export default function Explore() {
   return <View style={[s.page, { backgroundColor: colors.background }]}>
     <StatusBar style="dark" />
     <HeaderFloating scrollY={scrollY} headerHeight={headerHeight} style={{ backgroundColor: colors.background, borderBottomColor: colors.border }}><Text name="title2" size={20} lineHeight={27}>Let's find a Place!</Text></HeaderFloating>
-    <Animated.ScrollView contentContainerStyle={s.content} onScroll={handleScroll} scrollEventThrottle={16}>
+    <Animated.ScrollView ref={scrollRef} contentContainerStyle={s.content} onScroll={handleScroll} scrollEventThrottle={16}>
       <HeaderStatic onHeightChange={setHeaderHeight} style={[s.exploreHeader, s.compactHeaderSpacing]}><Text name="title">Let's find a Place!</Text><Text name="exploreSubtitle" style={s.introSubtitle}>Find a neighbourhood that feels like you.</Text></HeaderStatic>
       <CardGroup style={s.searchActions}>
         <CardGroupItem style={s.searchCard}><TouchableOpacity style={s.search} activeOpacity={0.8} accessibilityRole="button" onPress={() => router.push('/search')}><BaseIcon name="search" size={18} color={colors.text} style={s.searchIcon} /><Text name="explorePlaceholder" color={colors.muted}>Search a city or neighborhood</Text></TouchableOpacity></CardGroupItem>

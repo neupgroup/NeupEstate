@@ -1,6 +1,6 @@
 import { AppPressable as TouchableOpacity } from '@/components/elements/touch-feedback';
 import { StatusBar } from 'expo-status-bar';
-import { Animated, NativeScrollEvent, NativeSyntheticEvent, StyleSheet, View } from 'react-native';
+import { Animated, NativeScrollEvent, NativeSyntheticEvent, ScrollView, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
 
@@ -10,6 +10,7 @@ import { useAppTheme } from '@neup/core/theme/AppThemeProvider';
 import { BaseIcon, type BaseIconName } from '@/components/elements/base-icon';
 import { HeaderFloating, HeaderStatic } from '@neup/components/ui/header';
 import { CardGroup, CardGroupItem } from '@/components/elements/card-group';
+import { useTabReselect } from '@/data/tab-reselect';
 const headingDescriptionGap = theme.spacing.headingDescriptionGap;
 
 function PostCard({ icon, title, description, accent = false, onPress }: { icon: BaseIconName; title: string; description?: string; accent?: boolean; onPress?: () => void }) {
@@ -29,6 +30,8 @@ export default function Post() {
   const router = useRouter();
   const [headerHeight, setHeaderHeight] = useState(0);
   const scrollY = useRef(new Animated.Value(0)).current;
+  const scrollRef = useRef<ScrollView>(null);
+  useTabReselect('post', () => scrollRef.current?.scrollTo({ y: 0, animated: true }));
 
   // Keep the shared floating header synchronized with Post scrolling.
   function handleScroll(event: NativeSyntheticEvent<NativeScrollEvent>) {
@@ -37,7 +40,7 @@ export default function Post() {
 
   return <View style={[styles.page, { backgroundColor: colors.background }]}><StatusBar style={isDark ? 'light' : 'dark'} />
     <HeaderFloating scrollY={scrollY} headerHeight={headerHeight} style={{ backgroundColor: colors.background, borderBottomColor: colors.border }}><Text name="title2" color={colors.text} size={20} lineHeight={27}>Post</Text></HeaderFloating>
-    <Animated.ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} onScroll={handleScroll} scrollEventThrottle={16}>
+    <Animated.ScrollView ref={scrollRef} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} onScroll={handleScroll} scrollEventThrottle={16}>
     <HeaderStatic onHeightChange={setHeaderHeight} style={styles.intro}>
       <Text name="postHeading" color={colors.text}>What would you like to post?</Text>
       <Text name="postSubtitle" color={colors.muted} style={styles.subtitle}>Share a property, tell us what you’re looking for, or earn from a lead.</Text>

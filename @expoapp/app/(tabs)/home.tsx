@@ -23,6 +23,7 @@ import { useAppTheme } from '@neup/core/theme/AppThemeProvider';
 import * as Location from 'expo-location';
 import { BackgroundLocationPrompt } from '@/components/elements/background-location-prompt';
 import { waitForRefreshStatusMinimum } from '@/components/elements/refresh-status-card';
+import { useTabReselect } from '@/data/tab-reselect';
 
 const betweenSectionsGap = theme.spacing.betweenSections;
 
@@ -142,6 +143,9 @@ export default function Home() {
   const hasMoreRef = useRef(true);
   const refreshStartedAt = useRef<number | null>(null);
   const scrollY = useRef(new Animated.Value(0)).current;
+  const scrollRef = useRef<ScrollView>(null);
+
+  useTabReselect('home', () => scrollRef.current?.scrollTo({ y: 0, animated: true }));
 
   // Save or remove a listing and update its card heart after the API confirms the change.
   async function toggleSavedListing(propertyId: string) {
@@ -375,6 +379,7 @@ const loadProperties = async (isRefresh = false) => {
       </HeaderFloating>
 
       <ScrollView
+        ref={scrollRef}
         contentContainerStyle={s.content}
         showsVerticalScrollIndicator={false}
         refreshControl={

@@ -14,6 +14,9 @@ import { HeaderFloating } from '@neup/components/ui/header';
 import * as WebBrowser from 'expo-web-browser';
 import { CardGroup, CardGroupItem } from '@/components/elements/card-group';
 import { useAppTheme } from '@neup/core/theme/AppThemeProvider';
+import { useTabReselect } from '@/data/tab-reselect';
+
+const TAB_DOUBLE_TAP_INTERVAL_MS = 350;
 
 export default function Profile() {
   const { colors } = useAppTheme();
@@ -27,6 +30,18 @@ export default function Profile() {
   const lastAuthenticated = useRef(authenticated);
   const router = useRouter();
   const scrollY = useRef(new Animated.Value(0)).current;
+  const scrollRef = useRef<ScrollView>(null);
+  const lastTabPressAt = useRef(0);
+  useTabReselect('profile', () => {
+    const now = Date.now();
+    if (now - lastTabPressAt.current <= TAB_DOUBLE_TAP_INTERVAL_MS) {
+      lastTabPressAt.current = 0;
+      router.push('/switch');
+      return;
+    }
+    lastTabPressAt.current = now;
+    scrollRef.current?.scrollTo({ y: 0, animated: true });
+  });
   if (!loading) {
     lastProfile.current = profile;
     lastAuthenticated.current = authenticated;
@@ -37,7 +52,7 @@ export default function Profile() {
     ? (displayedProfile.name || displayedProfile.neupid || '?').split(/\s+/).map((part) => Array.from(part)[0]).slice(0, 2).join('').toUpperCase()
     : getInitials(user) || '?';
   const displayName = displayedProfile.name || displayedProfile.neupid || (displayedAuthenticated ? 'Your account' : error ? 'Account unavailable' : 'Guest User');
-  return <SafeAreaView style={[s.safe, { backgroundColor: colors.background }]} edges={['top']}><StatusBar style="dark" /><HeaderFloating scrollY={scrollY} headerHeight={headerHeight}><Text name="title2" size={20} lineHeight={27} numberOfLines={1}>{displayName}</Text></HeaderFloating><Animated.ScrollView contentContainerStyle={s.content} showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={loading} onRefresh={() => void retry()} />} onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: false })} scrollEventThrottle={100}>
+  return <SafeAreaView style={[s.safe, { backgroundColor: colors.background }]} edges={['top']}><StatusBar style="dark" /><HeaderFloating scrollY={scrollY} headerHeight={headerHeight}><Text name="title2" size={20} lineHeight={27} numberOfLines={1}>{displayName}</Text></HeaderFloating><Animated.ScrollView ref={scrollRef} contentContainerStyle={s.content} showsVerticalScrollIndicator={false} refreshControl={<RefreshControl refreshing={loading} onRefresh={() => void retry()} />} onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: false })} scrollEventThrottle={100}>
     <View style={s.identityRow} onLayout={(event) => setHeaderHeight(event.nativeEvent.layout.y + event.nativeEvent.layout.height)}>
       <View style={[s.avatar, { backgroundColor: colors.accent, borderColor: colors['background-card'] }]}>{displayedProfile.image && failedImage !== displayedProfile.image ? <Image source={{ uri: displayedProfile.image }} style={s.avatarImage} onError={() => setFailedImage(displayedProfile.image)} /> : <Text style={[s.avatarText, { color: colors['accent--foreground'] }]}>{initials}</Text>}</View>
     </View>

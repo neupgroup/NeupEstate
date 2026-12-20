@@ -1,6 +1,6 @@
 import { AppPressable as TouchableOpacity } from '@/components/elements/touch-feedback';
 import { StatusBar } from 'expo-status-bar';
-import { Animated, NativeScrollEvent, NativeSyntheticEvent, StyleSheet, View } from 'react-native';
+import { Animated, NativeScrollEvent, NativeSyntheticEvent, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Text } from '@neup/components/ui/text';
 import { useAuthSession } from '@neup/auth/AuthSessionProvider';
@@ -13,6 +13,7 @@ import { BaseIcon, type BaseIconName } from '@/components/elements/base-icon';
 import { HeaderFloating, HeaderStatic } from '@neup/components/ui/header';
 import { SignInPromptCard } from '@/components/elements/sign-in-prompt-card';
 import { CardGroup, CardGroupItem, useCardGroupItemStyle } from '@/components/elements/card-group';
+import { useTabReselect } from '@/data/tab-reselect';
 
 const updatesPath = '/bridge/api.v1/notification/me';
 
@@ -65,6 +66,8 @@ export default function Updates() {
   const { token, authenticated, loading: accountLoading } = useAuthSession();
   const [headerHeight, setHeaderHeight] = useState(0);
   const scrollY = useRef(new Animated.Value(0)).current;
+  const scrollRef = useRef<ScrollView>(null);
+  useTabReselect('updates', () => scrollRef.current?.scrollTo({ y: 0, animated: true }));
   const accountToken = authenticated && !accountLoading ? token : null;
   const currentAccountToken = useRef(accountToken);
   currentAccountToken.current = accountToken;
@@ -130,7 +133,7 @@ export default function Updates() {
   return <SafeAreaView edges={['left', 'right', 'top']} style={[s.safe, { backgroundColor: colors.background }]}> 
     <StatusBar style={colors.background === '#101815' ? 'light' : 'dark'} />
     <HeaderFloating scrollY={scrollY} headerHeight={headerHeight}><Text name="title2" size={20} lineHeight={27}>Updates</Text></HeaderFloating>
-    <Animated.ScrollView style={[s.scroll, { backgroundColor: colors.background }]} contentContainerStyle={[s.content, { backgroundColor: colors.background }]} showsVerticalScrollIndicator={false} onScroll={handleScroll} scrollEventThrottle={16}>
+    <Animated.ScrollView ref={scrollRef} style={[s.scroll, { backgroundColor: colors.background }]} contentContainerStyle={[s.content, { backgroundColor: colors.background }]} showsVerticalScrollIndicator={false} onScroll={handleScroll} scrollEventThrottle={16}>
       <HeaderStatic onHeightChange={setHeaderHeight} style={s.pageHeader}>
         <Text name="title">Updates</Text>
         <Text name="homeSubtitle" style={s.subtitle}>Stay up to date with your account activity.</Text>
