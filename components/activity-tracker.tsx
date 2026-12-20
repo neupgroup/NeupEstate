@@ -28,7 +28,7 @@ export function ActivityTracker() {
     const sendData = useCallback(async () => {
         const now = Date.now();
         const { path, startTime, activeDuration } = pageViewRef.current;
-        if (path && now > startTime) {
+        if (path && !listingSlug && now > startTime) {
             const finalDuration = activeDuration;
             if (finalDuration > 0) {
                 activityEvents.current.push({ type: 'page_view', page: path, duration: Math.round(finalDuration / 1000) });

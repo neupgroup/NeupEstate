@@ -22,14 +22,14 @@ export async function createListingViewActivity(accountId: string, listingSlug: 
   if (!accountId || !parsedSlug || !listingSlug.includes('--') || !listingWhere) return null;
   const listing = await prisma.listing.findFirst({
     where: listingWhere,
-    select: { id: true, slug: true },
+    select: { id: true, slug: true, title: true },
   });
   if (!listing) return null;
   const activityId = await logActivity({
     userId: accountId,
     activity: 'estate.listings.view',
     activityOn: new Date().toISOString(),
-    details: { id: listing.id, slug: getListingSlugId(listing), activeFor: 0, lastUpdated: new Date().toISOString() },
+    details: { id: listing.id, slug: getListingSlugId(listing), title: listing.title, activeFor: 0, lastUpdated: new Date().toISOString() },
   });
   return activityId || null;
 }

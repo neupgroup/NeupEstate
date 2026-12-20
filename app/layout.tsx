@@ -5,6 +5,7 @@ import { cn } from '@neup/core/utils';
 import SharedRootLayout from '@neup/components/layout/RootLayout';
 import { LayoutClient } from './layout.client';
 import { ActivityTracker } from '@/components/activity-tracker';
+import { ListingViewTracker } from '@/components/listing-view-tracker';
 import { createAccount } from '@/services/accounts/create';
 import { getAuthenticatedMeData } from '@/services/auth/me';
 import { canShowManagePanelLink } from '@/services/permissions';
@@ -64,6 +65,7 @@ export default async function RootLayout({
         )}
       >
         <ActivityTracker />
+        <ListingViewTracker />
         <LayoutClient
           initialUser={initialUser}
           displayConfiguration={displayConfiguration}

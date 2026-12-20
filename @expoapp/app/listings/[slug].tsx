@@ -325,16 +325,6 @@ export default function PropertyDetails() {
     }
   }
 
-  useEffect(() => {
-    if (!id) return;
-
-    const logView = () => recordActivity('property.view', String(id), { timeViewed: new Date().toISOString() });
-    logView();
-    const interval = setInterval(logView, 10_000);
-
-    return () => clearInterval(interval);
-  }, [id]);
-
   const shareProperty = async () => {
     const propertyType = formatSharePropertyType(property?.type ?? property?.category);
     const location = formatLocation(property?.location);

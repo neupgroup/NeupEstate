@@ -23,5 +23,23 @@ export async function listAccountActivities(accountId: string, input: { limit: n
     }),
     prisma.activity.count({ where }),
   ]);
-  return { activities, totalCount };
+  if (input.type !== 'listing') return { activities, totalCount };
+
+  const missingTitleIds = activities.flatMap((activity) => {
+    if (activity.title !== 'estate.listings.view' || !activity.details || typeof activity.details !== 'object' || Array.isArray(activity.details)) return [];
+    const details = activity.details as Record<string, unknown>;
+    return typeof details.title === 'string' && details.title.trim() ? [] : typeof details.id === 'string' ? [details.id] : [];
+  });
+  if (missingTitleIds.length === 0) return { activities, totalCount };
+
+  const listings = await prisma.listing.findMany({ where: { id: { in: missingTitleIds } }, select: { id: true, title: true } });
+  const listingTitles = new Map(listings.map((listing) => [listing.id, listing.title]));
+  const titledActivities = activities.map((activity) => {
+    if (activity.title !== 'estate.listings.view' || !activity.details || typeof activity.details !== 'object' || Array.isArray(activity.details)) return activity;
+    const details = activity.details as Record<string, unknown>;
+    if (typeof details.title === 'string' && details.title.trim()) return activity;
+    const title = typeof details.id === 'string' ? listingTitles.get(details.id) : undefined;
+    return title ? { ...activity, details: { ...details, title } } : activity;
+  });
+  return { activities: titledActivities, totalCount };
 }

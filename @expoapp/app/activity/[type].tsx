@@ -68,6 +68,13 @@ function getActivityListingSlug(details: unknown) {
   return typeof slug === 'string' ? slug : '';
 }
 
+// Read the listing title saved with a listing view activity.
+function getActivityListingTitle(details: unknown) {
+  if (!details || typeof details !== 'object' || Array.isArray(details)) return 'listing';
+  const title = (details as Record<string, unknown>).title;
+  return typeof title === 'string' && title.trim() ? title.trim() : 'listing';
+}
+
 // Present an authenticated activity category with paginated records.
 export default function ActivityCategoryPage() {
   const router = useRouter();
@@ -142,11 +149,10 @@ export default function ActivityCategoryPage() {
       <CardGroup style={styles.cards} padding={0}>
         {loading ? Array.from({ length: 4 }, (_, index) => <CardGroupItem key={`activity-skeleton-${index}`} style={styles.skeleton}><View style={[styles.skeletonTitle, { backgroundColor: colors.subtle }]} /><View style={[styles.skeletonMeta, { backgroundColor: colors.subtle }]} /></CardGroupItem>) : records.length ? records.map((record) => <CardGroupItem key={record.id} style={styles.record}>
           {type === 'listing' && record.title === 'estate.listings.view' && getActivityListingSlug(record.details) ? <View style={styles.inlineActivity}>
-            <Text name="title3" color={colors.text}>You viewed a </Text>
-            <AppPressable accessibilityRole="link" onPress={() => router.push({ pathname: '/listings/[slug]', params: { slug: getActivityListingSlug(record.details) } })}><Text name="title3" style={{ color: colors.accent, textDecorationLine: 'underline' }}>listing</Text></AppPressable>
-            <Text name="title3" color={colors.text}>.</Text>
+            <Text name="title3" color={colors.text}>You viewed </Text>
+            <AppPressable accessibilityRole="link" onPress={() => router.push({ pathname: '/listings/[slug]', params: { slug: getActivityListingSlug(record.details) } })}><Text name="title3" style={{ color: colors.accent, textDecorationLine: 'underline' }}>{getActivityListingTitle(record.details)}</Text></AppPressable>
           </View> : <Text name="title3" color={colors.text}>{getActivityDisplayTitle(record, type ?? 'search')}</Text>}
-          <Text name="caption" style={styles.date} color={colors.muted}>{formatActivityDate(record.activityOn)}</Text>
+          {!(type === 'listing' && record.title === 'estate.listings.view') ? <Text name="caption" style={styles.date} color={colors.muted}>{formatActivityDate(record.activityOn)}</Text> : null}
           {type !== 'search' && getActivityDescription(record.details) ? <Text name="caption" color={colors.muted}>{getActivityDescription(record.details)}</Text> : null}
         </CardGroupItem>) : <CardGroupItem style={styles.empty}>
           <Text name="title3" color={colors.text}>No activity yet</Text>
