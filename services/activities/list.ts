@@ -6,7 +6,7 @@ export type AccountActivityType = 'listing' | 'inquiry' | 'search';
 // Match an account activity to the requested activity category.
 function getActivityTypeWhere(type?: AccountActivityType) {
   if (!type) return {};
-  if (type === 'listing') return { OR: [{ title: { startsWith: 'estate.listing.' } }, { title: { startsWith: 'property.' } }] };
+  if (type === 'listing') return { OR: [{ title: { startsWith: 'estate.listing.' } }, { title: { startsWith: 'estate.listings.' } }, { title: { startsWith: 'property.' } }] };
   return { title: { contains: type, mode: 'insensitive' as const } };
 }
 

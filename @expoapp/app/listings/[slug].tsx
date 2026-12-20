@@ -1,10 +1,10 @@
 import { AppPressable as Pressable, AppPressable as TouchableOpacity } from '@/components/elements/touch-feedback';
 import { AppButton as Button } from '@/components/elements/app-button';
 import { StatusBar } from 'expo-status-bar';
-import { Alert, Animated, Image, LayoutAnimation, ScrollView, Share, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Alert, Animated, AppState, Image, LayoutAnimation, ScrollView, Share, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Reanimated, { useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAppTheme } from '@neup/core/theme/AppThemeProvider';
 import { formatPropertyArea, formatPropertyPrice, getAreaUnitPreference, type AreaUnitPreference } from '@base/area-units';
@@ -14,6 +14,7 @@ import logica from '@neup/logica';
 import { logger } from '@neup/logica/logger';
 import { getListing, getListingLocation, listSavedListings, normalizeListing, removeSavedListing, saveListing, searchListings, type ListingLocationOption } from '@/data/listings';
 import { getListingRepresentatives } from '@/services/listings';
+import { createListingViewActivity, updateListingViewDuration } from '@/services/activities/listing-view';
 import { Text } from '@neup/components/ui/text';
 import { ImagePagination } from '@neup/components/element/image-pagination';
 import { LocationIcon } from '@/components/elements/location-icon';
@@ -198,6 +199,53 @@ export default function PropertyDetails() {
   const imageScrollX = useSharedValue(0);
   const onImageScroll = useAnimatedScrollHandler((event) => { imageScrollX.value = event.contentOffset.x; });
   const carouselRef = useRef<any>(null);
+  const listingViewSlugRef = useRef('');
+  const listingViewActivityIdRef = useRef('');
+  const listingViewActiveForRef = useRef(0);
+  const listingViewActiveSinceRef = useRef<number | null>(null);
+  const listingScreenFocusedRef = useRef(false);
+  const listingAppActiveRef = useRef(AppState.currentState === 'active');
+
+  // Accumulate foreground time and persist its cumulative millisecond count.
+  const syncListingViewClock = useCallback((flush: boolean) => {
+    const now = Date.now();
+    const shouldCount = listingScreenFocusedRef.current && listingAppActiveRef.current;
+    if (shouldCount) {
+      if (listingViewActiveSinceRef.current === null) listingViewActiveSinceRef.current = now;
+      if (!flush) return;
+      listingViewActiveForRef.current += now - listingViewActiveSinceRef.current;
+      listingViewActiveSinceRef.current = now;
+    } else if (listingViewActiveSinceRef.current !== null) {
+      listingViewActiveForRef.current += now - listingViewActiveSinceRef.current;
+      listingViewActiveSinceRef.current = null;
+    }
+    const activityId = listingViewActivityIdRef.current;
+    if (activityId && listingViewActiveForRef.current > 0) {
+      void updateListingViewDuration(activityId, Math.floor(listingViewActiveForRef.current)).catch(() => {});
+    }
+  }, []);
+
+  useFocusEffect(useCallback(() => {
+    listingScreenFocusedRef.current = true;
+    syncListingViewClock(false);
+    return () => {
+      listingScreenFocusedRef.current = false;
+      syncListingViewClock(true);
+    };
+  }, [syncListingViewClock]));
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (nextState) => {
+      listingAppActiveRef.current = nextState === 'active';
+      syncListingViewClock(!listingAppActiveRef.current);
+    });
+    const interval = setInterval(() => syncListingViewClock(true), 30_000);
+    return () => {
+      clearInterval(interval);
+      subscription.remove();
+      syncListingViewClock(true);
+    };
+  }, [syncListingViewClock]);
 
   useEffect(() => {
     void getAreaUnitPreference().then(setAreaUnitPreference);
@@ -205,10 +253,22 @@ export default function PropertyDetails() {
 
   useEffect(() => {
     if (!id) return;
-    recordActivity('page.open', `/listings/${slug}`, { source: 'listingPage' });
     void getListing(slug).then(async (response) => {
       const loadedListing = response.body?.listing ?? response.body?.property;
       if (response.ok && response.body?.success && loadedListing) {
+        if (listingViewSlugRef.current !== slug) {
+          listingViewSlugRef.current = slug;
+          listingViewActivityIdRef.current = '';
+          listingViewActiveForRef.current = 0;
+          listingViewActiveSinceRef.current = null;
+          syncListingViewClock(false);
+          void createListingViewActivity(slug).then((activityId) => {
+            if (listingViewSlugRef.current !== slug || !activityId) return;
+            listingViewActivityIdRef.current = activityId;
+            syncListingViewClock(false);
+            syncListingViewClock(true);
+          }).catch(() => {});
+        }
         let representatives = Array.isArray(loadedListing.representatives) ? loadedListing.representatives : [];
         try {
           representatives = await getListingRepresentatives(slug);
@@ -237,7 +297,7 @@ export default function PropertyDetails() {
       if (storedProperty) setProperty(storedProperty);
       else setError(true);
     }).finally(() => setLoading(false));
-  }, [id, slug]);
+  }, [id, slug, syncListingViewClock]);
 
   useEffect(() => {
     if (!id) return;

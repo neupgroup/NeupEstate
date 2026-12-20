@@ -8,6 +8,9 @@ order. Optional query parameters are `limit` (1–100, default 50) and `offset`
 ::public
 
 Accepts property activity events for an authenticated user.
+It also creates and updates listing-view activities. Listing-view duration is
+sent as cumulative milliseconds and updates are accepted only when they do not
+decrease and the activity was last updated within two minutes.
 
 ::public end
 ::end
@@ -18,18 +21,45 @@ import type { ListingActivityEvent } from '@/types';
 import { getAuthCookieServer } from '@/services/auth/cookie';
 import { logica } from '@neup/logica';
 import { listAccountActivities, type AccountActivityType } from '@/services/activities/list';
+import { createListingViewActivity, updateListingViewActivity } from '@/services/activities/listing-view';
 
 export const dynamic = 'force-dynamic';
 
 // Validate and record activity events for the authenticated account.
 const postHandler = async (request: NextRequest) => {
   try {
-    const body = await request.json();
-    const { slug, events } = body as {
+    const body = await request.json() as {
+      activity?: unknown;
+      activeFor?: unknown;
+      details?: { slug?: unknown };
       slug?: string;
-      events: ListingActivityEvent[];
+      events?: ListingActivityEvent[];
     };
+    const token = request.headers.get('x-auth')?.trim() || await getAuthCookieServer();
+    if (!token) return NextResponse.json({ success: false, error: { code: 'unauthorized', description: 'Sign in to record activity.' } }, { status: 401 });
+    const verification = await logica.account.auth.verify(token);
+    const userId = verification?.valid ? verification.payload?.aid : undefined;
+    if (typeof userId !== 'string' || !userId.trim()) {
+      return NextResponse.json({ success: false, error: { code: 'unauthorized', description: 'The authentication token is invalid or expired.' } }, { status: 401 });
+    }
 
+    if (body.activity === 'estate.listings.view') {
+      const listingSlug = body.details?.slug;
+      if (typeof listingSlug !== 'string' || !listingSlug.trim()) {
+        return NextResponse.json({ success: false, error: { code: 'invalid_argument', description: 'details.slug must be a canonical listing slug--id value.' } }, { status: 400 });
+      }
+      const activityId = await createListingViewActivity(userId.trim(), listingSlug.trim());
+      if (!activityId) return NextResponse.json({ success: false, error: { code: 'listing_not_found', description: 'Unable to record this listing view.' } }, { status: 404 });
+      return NextResponse.json({ success: true, result: { id: activityId } }, { status: 201 });
+    }
+
+    if (typeof body.activity === 'string' && typeof body.activeFor === 'number') {
+      const result = await updateListingViewActivity(userId.trim(), body.activity, body.activeFor);
+      if (!result.success) return NextResponse.json({ success: false, error: { code: result.code, description: result.description } }, { status: result.code === 'invalid_activity' ? 400 : 409 });
+      return NextResponse.json({ success: true, result: { id: body.activity, activeFor: body.activeFor } });
+    }
+
+    const { slug, events } = body;
     if (!Array.isArray(events) || events.length === 0) {
       return NextResponse.json({ message: 'Missing required fields.' }, { status: 400 });
     }
@@ -37,18 +67,7 @@ const postHandler = async (request: NextRequest) => {
       return NextResponse.json({ success: false, error: 'slug must be a non-empty canonical listing slug--id value.' }, { status: 400 });
     }
 
-    const token = await getAuthCookieServer();
-    if (!token) {
-      return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
-    }
-
-    const verification = await logica.account.auth.verify(token);
-    const userId = verification?.payload?.aid as string | undefined;
-    if (!userId) {
-      return NextResponse.json({ success: false, error: 'Invalid token' }, { status: 401 });
-    }
-
-    const result = await logListingViews(userId, events, slug);
+    const result = await logListingViews(userId.trim(), events, slug);
     if (!result.success) {
       return NextResponse.json({ success: false, error: result.error || 'Unable to record activity.' }, { status: result.error === 'Property not found.' ? 404 : 400 });
     }

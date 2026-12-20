@@ -30,6 +30,7 @@ function formatActivityTitle(value: string) {
 
 // Present a search activity as a sentence without exposing stored event or filter keys.
 function getActivityDisplayTitle(activity: AccountActivity, type: AccountActivityType) {
+  if (type === 'listing' && activity.title === 'estate.listings.view') return 'You viewed a listing.';
   if (type !== 'search') return formatActivityTitle(activity.title);
   if (activity.details && typeof activity.details === 'object' && !Array.isArray(activity.details)) {
     const details = activity.details as Record<string, unknown>;
@@ -56,8 +57,15 @@ function getActivityDescription(details: unknown) {
 // Apply the category match in the app too, so this screen stays distinct if an older API ignores type.
 function matchesActivityType(activity: AccountActivity, type: AccountActivityType) {
   const title = activity.title.toLowerCase();
-  if (type === 'listing') return title.startsWith('estate.listing.') || title.startsWith('property.');
+  if (type === 'listing') return title.startsWith('estate.listing.') || title.startsWith('estate.listings.') || title.startsWith('property.');
   return title.includes(type);
+}
+
+// Read the canonical listing route from a listing view's stored details.
+function getActivityListingSlug(details: unknown) {
+  if (!details || typeof details !== 'object' || Array.isArray(details)) return '';
+  const slug = (details as Record<string, unknown>).slug;
+  return typeof slug === 'string' ? slug : '';
 }
 
 // Present an authenticated activity category with paginated records.
@@ -133,7 +141,11 @@ export default function ActivityCategoryPage() {
       {error ? <Text name="caption" style={[styles.error, { color: colors.accent }]}>{error}</Text> : null}
       <CardGroup style={styles.cards} padding={0}>
         {loading ? Array.from({ length: 4 }, (_, index) => <CardGroupItem key={`activity-skeleton-${index}`} style={styles.skeleton}><View style={[styles.skeletonTitle, { backgroundColor: colors.subtle }]} /><View style={[styles.skeletonMeta, { backgroundColor: colors.subtle }]} /></CardGroupItem>) : records.length ? records.map((record) => <CardGroupItem key={record.id} style={styles.record}>
-          <Text name="title3" color={colors.text}>{getActivityDisplayTitle(record, type ?? 'search')}</Text>
+          {type === 'listing' && record.title === 'estate.listings.view' && getActivityListingSlug(record.details) ? <View style={styles.inlineActivity}>
+            <Text name="title3" color={colors.text}>You viewed a </Text>
+            <AppPressable accessibilityRole="link" onPress={() => router.push({ pathname: '/listings/[slug]', params: { slug: getActivityListingSlug(record.details) } })}><Text name="title3" style={{ color: colors.accent, textDecorationLine: 'underline' }}>listing</Text></AppPressable>
+            <Text name="title3" color={colors.text}>.</Text>
+          </View> : <Text name="title3" color={colors.text}>{getActivityDisplayTitle(record, type ?? 'search')}</Text>}
           <Text name="caption" style={styles.date} color={colors.muted}>{formatActivityDate(record.activityOn)}</Text>
           {type !== 'search' && getActivityDescription(record.details) ? <Text name="caption" color={colors.muted}>{getActivityDescription(record.details)}</Text> : null}
         </CardGroupItem>) : <CardGroupItem style={styles.empty}>
@@ -153,6 +165,7 @@ const styles = StyleSheet.create({
   icon: { width: 38, height: 38, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
   title: { flex: 1 }, description: { marginHorizontal: theme.spacing.space20, marginTop: theme.spacing.headingDescriptionGap, marginBottom: theme.spacing.space18 },
   cards: { marginHorizontal: theme.spacing.space20 }, record: { padding: theme.spacing.space16 },
+  inlineActivity: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' },
   date: { marginTop: theme.spacing.space6, marginBottom: theme.spacing.space4 },
   empty: { padding: theme.spacing.space16 }, emptyDescription: { marginTop: theme.spacing.space6 },
   error: { marginHorizontal: theme.spacing.space20, marginBottom: theme.spacing.space12 },
