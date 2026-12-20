@@ -32,7 +32,7 @@ type CardGroupProps = {
 export function CardGroup({ children, style, outerRadius = 24, innerRadius = 6, gap = 4, separationGap = 12, detachedIndexes = [], padding = 16 }: CardGroupProps) {
   const { colors } = useAppTheme();
   const items = Children.toArray(children);
-  return <View style={[styles.group, { rowGap: detachedIndexes.length ? 0 : gap }, style]}>
+  return <View style={[styles.group, styles.groupSpacing, style]}>
     {items.map((child, index) => {
       const isDetached = detachedIndexes.includes(index);
       const isFirst = isDetached || index === 0 || detachedIndexes.includes(index - 1);
@@ -80,6 +80,7 @@ export function CardGroupVirtualItem({ children, index, count, style }: { childr
 
 const styles = StyleSheet.create({
   group: { minWidth: 0, alignSelf: 'stretch' },
+  groupSpacing: { rowGap: 0 },
   itemWrapper: { minWidth: 0, alignSelf: 'stretch' },
   card: { width: '100%', minWidth: 0, maxWidth: '100%', alignSelf: 'stretch', flexShrink: 1 },
 });

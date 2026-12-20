@@ -8,6 +8,7 @@ import { formatPropertyPrice } from '@base/area-units';
 import { getAreaUnitPreference, type AreaUnitPreference } from '@base/area-units';
 import { useNumberingSystem } from '@/components/numbering/NumberingSystemProvider';
 import { useAppTheme } from '@neup/core/theme/AppThemeProvider';
+import { useCardGroupItemStyle } from '@/components/elements/card-group';
 
 export type ProfileProperty = Record<string, any> & { id: string };
 
@@ -28,15 +29,16 @@ function propertyLocation(value: unknown): string {
   return 'Location unavailable';
 }
 
-export function ProfilePropertyCard({ property, onPress }: { property: ProfileProperty; onPress: () => void }) {
+export function ProfilePropertyCard({ property, onPress, grouped = false }: { property: ProfileProperty; onPress: () => void; grouped?: boolean }) {
   const { colors } = useAppTheme();
   const { numberingSystem } = useNumberingSystem();
   const [areaPreference, setAreaPreference] = useState<AreaUnitPreference>('Aana system');
   const photo = imageUri(Array.isArray(property.images) ? property.images[0] : property.image);
+  const groupStyle = useCardGroupItemStyle();
   useEffect(() => { void getAreaUnitPreference().then(setAreaPreference); }, []);
   return (
-    <AppPressable accessibilityRole="button" activeOpacity={0.82} style={[styles.card, { backgroundColor: colors['background-card'], borderColor: colors.border }]} onPress={onPress}>
-      {photo ? <Image source={{ uri: photo }} style={styles.image} /> : <View style={[styles.image, { backgroundColor: colors['background--lvl1'] }]} />}
+    <AppPressable accessibilityRole="button" activeOpacity={0.82} style={[styles.card, grouped ? groupStyle : undefined, { backgroundColor: colors['background-card'], borderColor: colors.border }, grouped ? styles.groupedCard : undefined]} onPress={onPress}>
+      {photo ? <Image source={{ uri: photo }} style={[styles.image, grouped ? styles.groupedImage : undefined]} /> : <View style={[styles.image, grouped ? styles.groupedImage : undefined, { backgroundColor: colors['background--lvl1'] }]} />}
       <View style={[styles.details, { backgroundColor: colors['background-card'] }]}>
         <Text name="title3" color={colors.text} numberOfLines={2} style={styles.title}>{property.title || property.description || 'Property listing'}</Text>
         <View style={styles.locationRow}><LocationIcon /><Text name="caption" color={colors.muted} numberOfLines={1} style={styles.location}>{propertyLocation(property.location)}</Text></View>
@@ -54,6 +56,8 @@ export function ProfilePropertySkeletonCard() {
 
 const styles = StyleSheet.create({
   card: { flexDirection: 'row', alignItems: 'stretch', marginBottom: theme.spacing.space12, borderWidth: 1, borderRadius: 24, overflow: 'hidden' },
+  groupedCard: { height: 108, maxHeight: 108, marginBottom: 0, borderWidth: 0, overflow: 'hidden' },
+  groupedImage: { height: '100%', maxHeight: 108, borderRadius: 0, borderTopLeftRadius: 0, borderTopRightRadius: 0, borderBottomLeftRadius: 0, borderBottomRightRadius: 0 },
   image: { width: 108, height: 108, borderTopLeftRadius: 24, borderBottomLeftRadius: 24 },
   details: { flex: 1, justifyContent: 'center', padding: theme.spacing.space16, borderTopRightRadius: 24, borderBottomRightRadius: 24 },
   title: {},
