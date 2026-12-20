@@ -30,6 +30,51 @@ function formatActivityTitle(value: string) {
   return value.split('.').map((part) => part.replaceAll('_', ' ')).join(' · ').replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
+// Read activity details as a record when the stored value is an object.
+function activityDetails(details: unknown): Record<string, unknown> {
+  return details && typeof details === 'object' && !Array.isArray(details) ? details as Record<string, unknown> : {};
+}
+
+// Recognize old and current listing view event names in account activity.
+function isListingViewActivity(title: string) {
+  return title === 'estate.listings.viewActivity' || title === 'estate.listings.view';
+}
+
+// Render search and listing view events as user-facing sentences.
+function getActivityDisplayTitle(record: AccountActivity) {
+  const details = activityDetails(record.details);
+  if (isListingViewActivity(record.title)) {
+    const title = typeof details.title === 'string' && details.title.trim() ? details.title.trim() : 'listing';
+    return `You viewed ${title}`;
+  }
+  if (record.title === 'estate.search.make') {
+    const moreDetails = activityDetails(details.moreDetails);
+    const queryValue = details.query ?? details.searchTerm ?? details.q ?? moreDetails.query ?? moreDetails.searchTerm ?? moreDetails.q;
+    const query = typeof queryValue === 'string' ? queryValue.trim() : '';
+    const hasFilters = Object.keys(activityDetails(details.filters ?? moreDetails.filters)).length > 0;
+    if (query) return `You searched for ${query}${hasFilters ? ' with filters' : ''}.`;
+    if (hasFilters) return 'You searched using filters.';
+    return 'You searched.';
+  }
+  return formatActivityTitle(record.title);
+}
+
+// Read a canonical listing route from a listing view activity.
+function activityListingSlug(record: AccountActivity) {
+  const slug = activityDetails(record.details).slug;
+  return typeof slug === 'string' ? slug : '';
+}
+
+// Read the submitted term and filters from a search activity for replay.
+function activitySearchInput(record: AccountActivity) {
+  if (record.title !== 'estate.search.make') return null;
+  const details = activityDetails(record.details);
+  const queryValue = details.query ?? details.searchTerm ?? details.q;
+  const query = typeof queryValue === 'string' ? queryValue.trim() : '';
+  const filters = details.filters && typeof details.filters === 'object' && !Array.isArray(details.filters) ? details.filters as Record<string, unknown> : {};
+  return query || Object.keys(filters).length ? { query, filters } : null;
+}
+
 // Read optional page and listing context from a stored activity details object.
 function activityDescription(details: unknown) {
   if (!details || typeof details !== 'object' || Array.isArray(details)) return '';
@@ -113,13 +158,22 @@ export default function ActivityPage() {
         </CardGroup>
         {error ? <Text name="caption" style={[styles.error, { color: colors.accent }]}>{error}</Text> : null}
         <CardGroup style={styles.cards} padding={0}>
-          {loading ? Array.from({ length: 4 }, (_, index) => <CardGroupItem key={`activity-skeleton-${index}`} style={styles.skeleton}><View style={[styles.skeletonTitle, { backgroundColor: colors.subtle }]} /><View style={[styles.skeletonMeta, { backgroundColor: colors.subtle }]} /></CardGroupItem>) : records.length ? records.map((record) => (
-            <CardGroupItem key={record.id} style={styles.record}>
-              <Text name="title3" color={colors.text}>{formatActivityTitle(record.title)}</Text>
-              <Text name="caption" style={styles.coordinates} color={colors.muted}>{formatRecordedAt(record.activityOn)}</Text>
-              {activityDescription(record.details) ? <Text name="caption" color={colors.muted}>{activityDescription(record.details)}</Text> : null}
-            </CardGroupItem>
-          )) : (
+          {loading ? Array.from({ length: 4 }, (_, index) => <CardGroupItem key={`activity-skeleton-${index}`} style={styles.skeleton}><View style={[styles.skeletonTitle, { backgroundColor: colors.subtle }]} /><View style={[styles.skeletonMeta, { backgroundColor: colors.subtle }]} /></CardGroupItem>) : records.length ? records.map((record) => {
+            const listingSlug = activityListingSlug(record);
+            const isClickableListingView = isListingViewActivity(record.title) && Boolean(listingSlug);
+            const searchInput = activitySearchInput(record);
+            const isClickableSearch = Boolean(searchInput);
+            return <CardGroupItem key={record.id} style={[styles.record, (isClickableListingView || isClickableSearch) && styles.clickableRecord]}>
+              {isClickableListingView ? <AppPressable style={styles.recordPressable} accessibilityRole="link" onPress={() => router.push({ pathname: '/listings/[slug]', params: { slug: listingSlug } })}><Text name="title3" color={colors.text}>{getActivityDisplayTitle(record)}</Text></AppPressable> : <>
+                {isClickableSearch ? <AppPressable style={styles.recordPressable} accessibilityRole="link" onPress={() => router.push({ pathname: '/search', params: { ...(searchInput.query ? { q: searchInput.query } : {}), ...(Object.keys(searchInput.filters).length ? { filters: JSON.stringify(searchInput.filters) } : {}) } })}><Text name="title3" color={colors.text}>{getActivityDisplayTitle(record)}</Text><Text name="caption" style={styles.coordinates} color={colors.muted}>{formatRecordedAt(record.activityOn)}</Text></AppPressable> : null}
+                {!isClickableSearch ? <>
+                <Text name="title3" color={colors.text}>{getActivityDisplayTitle(record)}</Text>
+                {!isListingViewActivity(record.title) ? <Text name="caption" style={styles.coordinates} color={colors.muted}>{formatRecordedAt(record.activityOn)}</Text> : null}
+                {activityDescription(record.details) ? <Text name="caption" color={colors.muted}>{activityDescription(record.details)}</Text> : null}
+                </> : null}
+              </>}
+            </CardGroupItem>;
+          }) : (
             <CardGroupItem style={styles.empty}>
               <Text name="title3" color={colors.text}>No activity yet</Text>
               <Text name="regular" style={styles.emptyDescription} color={colors.muted}>Your account activity will appear here as you use the app.</Text>
@@ -143,7 +197,7 @@ const styles = StyleSheet.create({
   locationActivityCopy: { flex: 1, gap: theme.spacing.space3 },
   title: { marginHorizontal: theme.spacing.space20 },
   description: { marginHorizontal: theme.spacing.space20, marginTop: theme.spacing.headingDescriptionGap, marginBottom: theme.spacing.space18 },
-  record: { padding: theme.spacing.space16 },
+  record: { padding: theme.spacing.space16 }, clickableRecord: { padding: 0 }, recordPressable: { padding: theme.spacing.space16 },
   coordinates: { marginTop: theme.spacing.space6, marginBottom: theme.spacing.space4 },
   empty: { padding: theme.spacing.space16 },
   emptyDescription: { marginTop: theme.spacing.space6 },

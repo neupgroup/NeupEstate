@@ -26,15 +26,34 @@ function propertyImage(item: any) {
   return imageUri(Array.isArray(item.images) ? item.images[0] : item.image);
 }
 
+// Parse filters passed from a saved search activity card.
+function parseActivityFilters(value: string | string[] | undefined): Record<string, string | number | boolean | null | undefined> {
+  const serialized = Array.isArray(value) ? value[0] : value;
+  if (!serialized) return {};
+  try {
+    const parsed = JSON.parse(serialized);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
+    return Object.fromEntries(Object.entries(parsed as Record<string, unknown>).flatMap(([key, filterValue]) => {
+      const parameter = key === 'agencyId' ? 'agency' : key === 'agentId' ? 'agent' : key;
+      if (filterValue === null || typeof filterValue === 'string' || typeof filterValue === 'number' || typeof filterValue === 'boolean') return [[parameter, filterValue]];
+      if (Array.isArray(filterValue)) return [[parameter, filterValue.map(String).join(',')]];
+      return [];
+    }));
+  } catch {
+    return {};
+  }
+}
+
 export default function Search() {
   const { colors } = useAppTheme();
   const router = useRouter();
   const { numberingSystem } = useNumberingSystem();
   const [areaUnitPreference, setAreaUnitPreference] = useState<AreaUnitPreference>('Aana system');
-  const { location: locationParam } = useLocalSearchParams<{ location?: string | string[] }>();
+  const { location: locationParam, q: queryParam, filters: filtersParam } = useLocalSearchParams<{ location?: string | string[]; q?: string | string[]; filters?: string | string[] }>();
   const [term, setTerm] = useState('');
   const [submitted, setSubmitted] = useState('');
   const [locationFilter, setLocationFilter] = useState('');
+  const [activityFilters, setActivityFilters] = useState<Record<string, unknown>>({});
   const [locationOptions, setLocationOptions] = useState<ListingLocationOption[]>([]);
   const [loadingLocations, setLoadingLocations] = useState(false);
   const [results, setResults] = useState<any[]>([]);
@@ -56,10 +75,15 @@ export default function Search() {
 
   useEffect(() => {
     const location = Array.isArray(locationParam) ? locationParam[0]?.trim() : locationParam?.trim();
-    setLocationFilter(location ?? '');
-    setTerm(location ?? '');
-    setSubmitted('');
-  }, [locationParam]);
+    const query = Array.isArray(queryParam) ? queryParam[0]?.trim() : queryParam?.trim();
+    const filters = parseActivityFilters(filtersParam);
+    const filteredLocation = typeof filters.location === 'string' ? filters.location.trim() : '';
+    const initialLocation = location || filteredLocation;
+    setActivityFilters(filters);
+    setLocationFilter(initialLocation);
+    setTerm(query || initialLocation);
+    setSubmitted(query ?? '');
+  }, [locationParam, queryParam, filtersParam]);
 
   // Find matching locations while the user types in the search field.
   useEffect(() => {
@@ -99,13 +123,13 @@ export default function Search() {
   async function loadMoreResults() {
     const query = submitted.trim();
     const location = locationFilter.trim();
-    if ((!query && !location) || loading || loadingMoreRef.current || !hasMoreRef.current) return;
+    if ((!query && !location && !Object.keys(activityFilters).length) || loading || loadingMoreRef.current || !hasMoreRef.current) return;
 
     loadingMoreRef.current = true;
     setLoadingMore(true);
     const nextPage = currentPage.current + 1;
     try {
-      const response = await searchListings({ q: query || undefined, location: location || undefined, offset: (nextPage - 1) * SEARCH_PAGE_SIZE, limit: SEARCH_PAGE_SIZE, trackActivity: true });
+      const response = await searchListings({ ...activityFilters, q: query || undefined, location: location || undefined, offset: (nextPage - 1) * SEARCH_PAGE_SIZE, limit: SEARCH_PAGE_SIZE, trackActivity: true });
       const nextProperties = response.ok && Array.isArray(response.body?.listings) ? response.body.listings.map(normalizeListing) : [];
       if (!nextProperties.length) {
         hasMoreRef.current = false;
@@ -126,14 +150,14 @@ export default function Search() {
   useEffect(() => {
     const query = submitted.trim();
     const location = locationFilter.trim();
-    if (!query && !location) { setResults([]); setTotalCount(null); currentPage.current = 1; return; }
+    if (!query && !location && !Object.keys(activityFilters).length) { setResults([]); setTotalCount(null); currentPage.current = 1; return; }
     currentPage.current = 1;
     hasMoreRef.current = false;
     loadingMoreRef.current = false;
     setResults([]);
     setTotalCount(null);
     setLoading(true);
-    void searchListings({ q: query || undefined, location: location || undefined, offset: 0, limit: SEARCH_PAGE_SIZE, trackActivity: true })
+    void searchListings({ ...activityFilters, q: query || undefined, location: location || undefined, offset: 0, limit: SEARCH_PAGE_SIZE, trackActivity: true })
       .then((response) => {
         const properties = response.ok && Array.isArray(response.body?.listings) ? response.body.listings.map(normalizeListing) : [];
         setResults(properties);
@@ -142,7 +166,7 @@ export default function Search() {
       })
       .catch(() => { setResults([]); setTotalCount(0); hasMoreRef.current = false; })
       .finally(() => setLoading(false));
-  }, [submitted, locationFilter]);
+  }, [submitted, locationFilter, activityFilters]);
 
   return <View style={[styles.page, { backgroundColor: colors.background }]}>
     <HeaderFloating scrollY={scrollY} headerHeight={headerHeight}>

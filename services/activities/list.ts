@@ -3,6 +3,11 @@ import { prisma } from '@neup/core/database/prisma';
 // List a bounded page of activity records belonging to one account.
 export type AccountActivityType = 'listing' | 'inquiry' | 'search';
 
+// Recognize both persisted listing view event names during the activity transition.
+function isListingViewActivity(title: string) {
+  return title === 'estate.listings.viewActivity' || title === 'estate.listings.view';
+}
+
 // Match an account activity to the requested activity category.
 function getActivityTypeWhere(type?: AccountActivityType) {
   if (!type) return {};
@@ -26,7 +31,7 @@ export async function listAccountActivities(accountId: string, input: { limit: n
   if (input.type !== 'listing') return { activities, totalCount };
 
   const missingTitleIds = activities.flatMap((activity) => {
-    if (activity.title !== 'estate.listings.view' || !activity.details || typeof activity.details !== 'object' || Array.isArray(activity.details)) return [];
+    if (!isListingViewActivity(activity.title) || !activity.details || typeof activity.details !== 'object' || Array.isArray(activity.details)) return [];
     const details = activity.details as Record<string, unknown>;
     return typeof details.title === 'string' && details.title.trim() ? [] : typeof details.id === 'string' ? [details.id] : [];
   });
@@ -35,7 +40,7 @@ export async function listAccountActivities(accountId: string, input: { limit: n
   const listings = await prisma.listing.findMany({ where: { id: { in: missingTitleIds } }, select: { id: true, title: true } });
   const listingTitles = new Map(listings.map((listing) => [listing.id, listing.title]));
   const titledActivities = activities.map((activity) => {
-    if (activity.title !== 'estate.listings.view' || !activity.details || typeof activity.details !== 'object' || Array.isArray(activity.details)) return activity;
+    if (!isListingViewActivity(activity.title) || !activity.details || typeof activity.details !== 'object' || Array.isArray(activity.details)) return activity;
     const details = activity.details as Record<string, unknown>;
     if (typeof details.title === 'string' && details.title.trim()) return activity;
     const title = typeof details.id === 'string' ? listingTitles.get(details.id) : undefined;
