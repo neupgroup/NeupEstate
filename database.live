@@ -462,6 +462,9 @@ Fields:
 > id: uuid PK, NOT NULL, default: gen_random_uuid();
 > minBudget: integer;
 > maxBudget: integer;
+> min_area: numeric(18,8);
+> max_area: numeric(18,8);
+> nature: text[] NOT NULL, default ARRAY[]::text[];
 > location: text;
 > propertyType: text[] default ARRAY[]::text[];
 > purpose: text;
@@ -495,6 +498,7 @@ Fields:
 > id: uuid PK, NOT NULL, default: gen_random_uuid();
 > account_id: text NOT NULL, references accounts.id, ON DELETE CASCADE;
 > requirement_id: uuid NOT NULL, references requirements.id, ON DELETE CASCADE;
+> type: enum(identified, manual) NOT NULL, default: manual;
 Indexes:
 > UNIQUE account_requirements_account_id_requirement_id_key(account_id, requirement_id);
 > INDEX account_requirements_requirement_id_idx(requirement_id);

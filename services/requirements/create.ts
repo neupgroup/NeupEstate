@@ -9,7 +9,7 @@ export async function createRequirement(data: CreateRequirementFormValues): Prom
     const requirement = await prisma.requirement.create({
       data: {
         ...requirementData,
-        accounts: userId ? { create: { account: { connect: { id: userId } } } } : undefined,
+        accounts: userId ? { create: { account: { connect: { id: userId } }, type: 'manual' } } : undefined,
       },
       select: { id: true },
     });

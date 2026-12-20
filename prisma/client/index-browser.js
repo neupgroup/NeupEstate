@@ -418,6 +418,9 @@ exports.Prisma.RequirementScalarFieldEnum = {
   id: 'id',
   minBudget: 'minBudget',
   maxBudget: 'maxBudget',
+  minArea: 'minArea',
+  maxArea: 'maxArea',
+  nature: 'nature',
   location: 'location',
   propertyType: 'propertyType',
   purpose: 'purpose',
@@ -445,7 +448,8 @@ exports.Prisma.LeadRequirementScalarFieldEnum = {
 exports.Prisma.AccountRequirementScalarFieldEnum = {
   id: 'id',
   accountId: 'accountId',
-  requirementId: 'requirementId'
+  requirementId: 'requirementId',
+  type: 'type'
 };
 
 exports.Prisma.NaturalSearchScalarFieldEnum = {
@@ -780,6 +784,11 @@ exports.ListingChangeType = exports.$Enums.ListingChangeType = {
   update: 'update',
   deletion: 'deletion',
   snapshot: 'snapshot'
+};
+
+exports.AccountRequirementType = exports.$Enums.AccountRequirementType = {
+  identified: 'identified',
+  manual: 'manual'
 };
 
 exports.LeadType = exports.$Enums.LeadType = {

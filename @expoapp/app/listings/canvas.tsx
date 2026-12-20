@@ -21,6 +21,7 @@ import { Field } from '@/components/section/listings/new/_fields';
 import { createListing, createListingDraft, getListing, getStagedListingSlug, saveListingDraftSection, submitListingSectionEdit, uploadListingPhoto, type ListingCreationPayload } from '@/data/listings';
 import { getListingCreationDraft, hydrateListingCreationDraft, resetListingCreationDraft, saveListingCreationDraft, type ListingCreationDraft } from '@/data/listing-creation-draft';
 import { logger } from '@neup/logica/logger';
+import { useAppTheme } from '@neup/core/theme/AppThemeProvider';
 import theme from '@base/theme.json';
 
 const allSteps = ['basics', 'photos', 'details', 'construction-details', 'road-access', 'location', 'spacings', 'pricing', 'representative', 'listing-copy'] as const;
@@ -38,6 +39,7 @@ function logCanvasFailure(error: unknown, context: Record<string, unknown>) {
 
 // Render the listing creation route and pass each step's state into its section component.
 export default function ListingCreationStepPage() {
+  const { colors, isDark } = useAppTheme();
   const { step: routeStep, slug: routeSlug, stage, mode } = useLocalSearchParams<{ step?: string; slug?: string | string[]; stage?: string; mode?: string }>();
   const router = useRouter();
   const navigation = useNavigation();
@@ -343,22 +345,22 @@ export default function ListingCreationStepPage() {
     scrollY.setValue(Math.max(0, event.nativeEvent.contentOffset.y));
   }
 
-  return <View style={styles.page}><StatusBar style="dark" /><KeyboardAvoidingView style={styles.page} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+  return <View style={[styles.page, { backgroundColor: colors.background }]}><StatusBar style={isDark ? 'light' : 'dark'} /><KeyboardAvoidingView style={styles.page} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
     <HeaderFloating scrollY={scrollY} headerHeight={headerHeight}>
       <Animated.View style={[styles.fixedHeader, { opacity: scrollY.interpolate({ inputRange: [Math.max(0, headerHeight - 1), Math.max(1, headerHeight)], outputRange: [0, 1], extrapolate: 'clamp' }) }]}>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel={canvasMode === 'edit' ? 'Go back' : 'Previous step'} onPress={goBack} style={styles.floatingBack}><BaseIcon name="arrow-left" size={18} color="#173d35" /></TouchableOpacity>
-        <Text name="title2">{isSubmitStage ? 'Submit Listing' : fixedHeaderTitle(step)}</Text>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={canvasMode === 'edit' ? 'Go back' : 'Previous step'} onPress={goBack} style={styles.floatingBack}><BaseIcon name="arrow-left" size={18} color={colors.text} /></TouchableOpacity>
+        <Text name="title2" color={colors.text}>{isSubmitStage ? 'Submit Listing' : fixedHeaderTitle(step)}</Text>
       </Animated.View>
     </HeaderFloating>
     <Animated.ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} onScroll={handleScroll} scrollEventThrottle={16} scrollEnabled={!isPhotoDragging}>
       <HeaderStatic onHeightChange={setHeaderHeight} style={styles.intro}>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel={canvasMode === 'edit' ? 'Go back' : 'Previous step'} onPress={goBack} style={styles.staticBack}><BaseIcon name="arrow-left" size={18} color="#173d35" /><Text name="regular" style={styles.backLabel}>{canvasMode === 'edit' ? 'Back' : 'Previous'}</Text></TouchableOpacity>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={canvasMode === 'edit' ? 'Go back' : 'Previous step'} onPress={goBack} style={styles.staticBack}><BaseIcon name="arrow-left" size={18} color={colors.text} /><Text name="regular" color={colors.accent}>{canvasMode === 'edit' ? 'Back' : 'Previous'}</Text></TouchableOpacity>
         <Text name="postHeading">{canvasMode === 'edit' ? 'Edit listing' : 'Create a listing'}</Text>
         <Text name="postSubtitle" style={styles.subtitle}>{isSubmitStage ? 'Submit your listing changes for review.' : stepDescription(step)}</Text>
       </HeaderStatic>
-      <View style={styles.sectionContent}>{initializing ? <Text name="regular">Loading listing…</Text> : isSubmitStage ? <Text name="regular">Your listing is ready to be submitted for review.</Text> : renderStepContent()}</View>
+      <View style={styles.sectionContent}>{initializing ? <Text name="regular" color={colors.text}>Loading listing…</Text> : isSubmitStage ? <Text name="regular" color={colors.text}>Your listing is ready to be submitted for review.</Text> : renderStepContent()}</View>
       <View style={styles.navButtons}>
-        <Button variant="solid" style={[styles.navButton, styles.primaryButton]} disabled={saving || uploading || initializing} loading={saving} onPress={() => canvasMode === 'edit' || isLastStep ? void submitListing() : void continueToNextStep()}><Text style={styles.primaryText}>{saving ? 'Saving…' : canvasMode === 'edit' ? 'Submit changes' : isLastStep ? 'Submit listing' : 'Continue'}</Text></Button>
+        <Button variant="solid" style={[styles.navButton, styles.primaryButton, { backgroundColor: colors.accent }]} disabled={saving || uploading || initializing} loading={saving} onPress={() => canvasMode === 'edit' || isLastStep ? void submitListing() : void continueToNextStep()}><Text color={colors['accent--foreground']} style={styles.primaryText}>{saving ? 'Saving…' : canvasMode === 'edit' ? 'Submit changes' : isLastStep ? 'Submit listing' : 'Continue'}</Text></Button>
       </View>
       {step === 'location' && <Button variant="outlined" style={styles.locationSearchAction} onPress={() => setManualLocation((isManual) => !isManual)}><Text>{manualLocation ? 'Search for Location' : 'Add manually'}</Text></Button>}
     </Animated.ScrollView>
@@ -478,18 +480,18 @@ function exifNumber(value: unknown): number | null {
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: '#fff' },
+  page: { flex: 1 },
   content: { paddingHorizontal: theme.spacing.space20, paddingBottom: theme.spacing.space50, gap: theme.spacing.space12 },
   intro: { marginHorizontal: -theme.spacing.space20, marginBottom: theme.spacing.space12 },
   fixedHeader: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space12 },
   floatingBack: { minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space6 },
   staticBack: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: theme.spacing.space8, marginBottom: theme.spacing.space12 },
-  backLabel: { color: '#42604b' },
+  backLabel: {},
   subtitle: { maxWidth: 330 },
   sectionContent: { gap: theme.spacing.space16, minHeight: 180 },
   navButtons: { flexDirection: 'row', justifyContent: 'space-between', gap: theme.spacing.space10, marginTop: theme.spacing.space4 },
   navButton: { minWidth: 120, justifyContent: 'center' },
   locationSearchAction: { alignSelf: 'stretch', justifyContent: 'center' },
-  primaryButton: { flex: 1, backgroundColor: '#173d35' },
-  primaryText: { color: '#d8f36a', fontWeight: '800' },
+  primaryButton: { flex: 1 },
+  primaryText: { fontWeight: '800' },
 });

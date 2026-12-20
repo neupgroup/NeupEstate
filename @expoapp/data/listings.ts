@@ -15,7 +15,7 @@ type ListingResponse = {
   representatives?: ListingRepresentativeGroups;
   totalCount?: number;
   pagination?: { hasMore?: boolean; total?: number };
-  result?: ListingAnalytics;
+  result?: any;
   error?: string;
 };
 
@@ -23,6 +23,7 @@ export type ListingAnalyticsMetrics = { views: number; inquiries: number; visitR
 export type ListingAnalyticsInterval = { from?: string; to?: string };
 export type ListingAnalytics = { listing: { slug: string; title: string }; interval: { from: string; to: string }; metrics: ListingAnalyticsMetrics };
 export type ListingChangeLogEntry = { id: string; status: string; isApproved: boolean | null; createdOn: string; modifiedOn: string; approvedOn: string | null; requestedBy: string | null; fields: string[] };
+export type ListingRecommendations = { similar: Record<string, any>[]; recommended: Record<string, any>[] };
 
 type ListingRequest = { path: string; query?: ApiQuery; method?: 'GET' | 'POST' | 'PATCH' | 'DELETE'; body?: BodyInit | Record<string, unknown> | unknown[] | null };
 
@@ -223,7 +224,7 @@ export async function submitListingEdit(slug: string, accountId: string, data: R
     method: 'PATCH',
     body: { mode: 'submitChanges', accountId, data },
   });
-  const body = response.body as ListingResponse & { requestId?: string };
+  const body = response.body as Omit<ListingResponse, 'error'> & { requestId?: string; error?: string | { description?: string } };
   if (!response.ok || body?.success === false || !body?.requestId) {
     const error = body?.error;
     const description = typeof error === 'string'
@@ -243,7 +244,7 @@ export async function submitListingSectionEdit(slug: string, section: string, da
     method: 'PATCH',
     body: { mode: 'editSection', section, data },
   });
-  const body = response.body as ListingResponse & { requestId?: string };
+  const body = response.body as Omit<ListingResponse, 'error'> & { requestId?: string; error?: string | { description?: string } };
   if (!response.ok || body?.success === false || !body?.requestId) {
     const error = body?.error;
     const description = typeof error === 'string' ? error : error && typeof error === 'object' ? error.description : undefined;
@@ -277,6 +278,17 @@ export async function requestListingChangeLog(slug: string): Promise<ListingChan
     throw new Error(description || 'Unable to load listing change history.');
   }
   return body.result.entries;
+}
+
+// Request similar and personalized listing recommendations for a canonical listing slug.
+export async function requestListingRecommendations(slug: string): Promise<ListingRecommendations> {
+  const response = await requestListingApi({ path: `/bridge/api.v1/listings/${encodeURIComponent(slug)}/recommendations` });
+  const body = response.body as { success?: boolean; result?: ListingRecommendations; error?: string | { description?: string } };
+  if (!response.ok || !body?.success || !body.result) {
+    const error = body?.error;
+    throw new Error(typeof error === 'string' ? error : error?.description || 'Unable to load listing recommendations.');
+  }
+  return body.result;
 }
 
 // List the signed-in account's saved listing slugs.

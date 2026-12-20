@@ -121,7 +121,7 @@ export async function POST(request: NextRequest) {
     }
     const { userId: _ignoredUserId, ...requirementData } = parsed.data;
     const created = await prisma.requirement.create({
-      data: { ...requirementData, accounts: { create: { account: { connect: { id: userId } } } } },
+      data: { ...requirementData, accounts: { create: { account: { connect: { id: userId } }, type: 'manual' } } },
       include: { accounts: { select: { accountId: true } } },
     });
     const { accounts, ...requirement } = created;

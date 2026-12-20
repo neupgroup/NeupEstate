@@ -1,4 +1,4 @@
-import { getListing, getListingRepresentatives as requestListingRepresentatives, listAccountListings, listSavedListings, normalizeListing, requestListingAnalytics, requestListingChangeLog, type ListingAnalytics, type ListingAnalyticsInterval, type ListingChangeLogEntry, type ListingRepresentative, type ListingRepresentativeGroups } from '@/data/listings';
+import { getListing, getListingRepresentatives as requestListingRepresentatives, listAccountListings, listSavedListings, normalizeListing, requestListingAnalytics, requestListingChangeLog, requestListingRecommendations, type ListingAnalytics, type ListingAnalyticsInterval, type ListingChangeLogEntry, type ListingRepresentative, type ListingRepresentativeGroups } from '@/data/listings';
 import { getStoredProperty } from '@neup/core/database/estate';
 
 export type ListingServiceOptions = { limit?: number; offset?: number };
@@ -14,6 +14,13 @@ export function getListingAnalytics(slug: string, interval: ListingAnalyticsInte
 // Load the change history for a listing the viewer is authorized to manage.
 export function getListingChangeLog(slug: string): Promise<ListingChangeLogEntry[]> {
   return requestListingChangeLog(slug);
+}
+
+// Fetch related listings and normalize their app-facing slug identifiers before rendering.
+export async function getListingRecommendations(slug: string): Promise<{ similar: AccountListing[]; recommended: AccountListing[] }> {
+  const result = await requestListingRecommendations(slug);
+  const normalize = (listings: Record<string, any>[]) => listings.map((listing) => normalizeListing(listing));
+  return { similar: normalize(result.similar), recommended: normalize(result.recommended) };
 }
 
 // Keep singular representative roles to one entry while preserving all multi-person roles.

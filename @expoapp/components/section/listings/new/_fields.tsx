@@ -1,15 +1,18 @@
-import { Pressable, StyleSheet, TextInput, View, type ReactNode } from 'react-native';
+import type { ReactNode } from 'react';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { Text } from '@neup/components/ui/text';
 import type { ListingLocationOption } from '@/data/listings';
 import { BaseIcon, type BaseIconName } from '@/components/elements/base-icon';
+import { useAppTheme } from '@neup/core/theme/AppThemeProvider';
 import theme from '@base/theme.json';
 
 // Render selectable values as chips and report the selected value to the owning section.
 export function Choices({ label, values, selected, onSelect, disabled = false, onDisabledPress }: { label: string; values: string[]; selected: string[]; onSelect: (value: string) => void; disabled?: boolean; onDisabledPress?: () => void }) {
-  return <View style={styles.field}><Text name="caption" style={styles.label}>{label}</Text><View style={styles.choices}>{values.map((value) => {
+  const { colors } = useAppTheme();
+  return <View style={styles.field}><Text name="caption" color={colors.text}>{label}</Text><View style={styles.choices}>{values.map((value) => {
     const isSelected = selected.includes(value);
-    return <Pressable key={value} accessibilityRole="checkbox" accessibilityState={{ checked: isSelected, disabled }} style={({ pressed }) => [styles.choice, isSelected && styles.choiceSelected, disabled && styles.choiceDisabled, pressed && styles.choicePressed]} onPress={() => disabled ? onDisabledPress?.() : onSelect(isSelected ? '' : value)}>
-      <Text style={[styles.choiceText, isSelected && styles.choiceTextSelected]}>{value}</Text>
+    return <Pressable key={value} accessibilityRole="checkbox" accessibilityState={{ checked: isSelected, disabled }} style={({ pressed }) => [styles.choice, { borderColor: isSelected ? colors.accent : colors.border, backgroundColor: isSelected ? colors['accent--subtle'] : colors['background-card'] }, disabled && styles.choiceDisabled, pressed && styles.choicePressed]} onPress={() => disabled ? onDisabledPress?.() : onSelect(isSelected ? '' : value)}>
+      <Text color={isSelected ? colors['accent--text'] : colors.text} style={[styles.choiceText, isSelected && styles.choiceTextSelected]}>{value}</Text>
     </Pressable>;
   })}</View></View>;
 }
@@ -37,7 +40,8 @@ export function ReadOnlyLocationHierarchy({ location, labelForType }: { location
 
 // Render a compact listing feature chip with its domain icon.
 export function FeatureChip({ icon, label, onPress }: { icon: BaseIconName; label: string; onPress: () => void }) {
-  return <Pressable accessibilityRole="button" style={({ pressed }) => [styles.choice, pressed && styles.choicePressed]} onPress={onPress}><BaseIcon name={icon} size={16} color="#557d54" /><Text name="caption" style={styles.choiceText}>{label}</Text></Pressable>;
+  const { colors } = useAppTheme();
+  return <Pressable accessibilityRole="button" style={({ pressed }) => [styles.choice, { borderColor: colors.border, backgroundColor: colors['background-card'] }, pressed && styles.choicePressed]} onPress={onPress}><BaseIcon name={icon} size={16} color={colors.accent} /><Text name="caption" color={colors.text} style={styles.choiceText}>{label}</Text></Pressable>;
 }
 
 const styles = StyleSheet.create({
@@ -48,12 +52,11 @@ const styles = StyleSheet.create({
   inputActionField: { paddingRight: 54 },
   multiline: { minHeight: 120, paddingTop: theme.spacing.space12, textAlignVertical: 'top' },
   choices: { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space8, paddingVertical: theme.spacing.space2 },
-  choice: { minHeight: 34, flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space6, borderWidth: 1, borderColor: '#c4d2ca', backgroundColor: '#fff', paddingHorizontal: theme.spacing.space11, paddingVertical: theme.spacing.space6, borderRadius: 999, justifyContent: 'center', alignItems: 'center' },
-  choiceSelected: { borderColor: '#658b4f', backgroundColor: '#eaf2e3' },
+  choice: { minHeight: 34, flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.space6, borderWidth: 1, paddingHorizontal: theme.spacing.space11, paddingVertical: theme.spacing.space6, borderRadius: 999, justifyContent: 'center', alignItems: 'center' },
   choiceDisabled: { opacity: 0.62 },
   choicePressed: { opacity: 0.72, transform: [{ scale: 0.97 }] },
-  choiceText: { color: '#42604b', fontWeight: '600', fontSize: 13, lineHeight: 18 },
-  choiceTextSelected: { color: '#173d35', fontWeight: '800' },
+  choiceText: { fontWeight: '600', fontSize: 13, lineHeight: 18 },
+  choiceTextSelected: { fontWeight: '800' },
   locationHierarchy: { gap: theme.spacing.space8, padding: theme.spacing.space12, borderRadius: 12, backgroundColor: '#f7f9f7' },
   readOnlyLocationField: { gap: theme.spacing.space4 },
   readOnlyLocationValue: { minHeight: 42, borderWidth: 1, borderColor: '#d7e1dc', borderRadius: 10, paddingHorizontal: theme.spacing.space12, paddingVertical: theme.spacing.space10, color: '#53645c', backgroundColor: '#eef2ef' },

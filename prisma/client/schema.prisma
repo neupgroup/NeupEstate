@@ -31,6 +31,11 @@ enum PropertyPurpose {
   LEASE
 }
 
+enum AccountRequirementType {
+  identified
+  manual
+}
+
 enum ListingPriceBasis {
   total
   perUnit
@@ -610,6 +615,9 @@ model Requirement {
   id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   minBudget      Int?
   maxBudget      Int?
+  minArea        Decimal? @map("min_area") @db.Decimal(18, 8)
+  maxArea        Decimal? @map("max_area") @db.Decimal(18, 8)
+  nature         String[] @default([])
   location       String?
   propertyType   String[] @default([])
   purpose        String?
@@ -647,11 +655,12 @@ model LeadRequirement {
 }
 
 model AccountRequirement {
-  id            String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  accountId     String      @map("account_id")
-  requirementId String      @map("requirement_id") @db.Uuid
-  account       Account     @relation(fields: [accountId], references: [id], onDelete: Cascade)
-  requirement   Requirement @relation(fields: [requirementId], references: [id], onDelete: Cascade)
+  id            String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  accountId     String                 @map("account_id")
+  requirementId String                 @map("requirement_id") @db.Uuid
+  type          AccountRequirementType @default(manual)
+  account       Account                @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  requirement   Requirement            @relation(fields: [requirementId], references: [id], onDelete: Cascade)
 
   @@unique([accountId, requirementId])
   @@index([requirementId])

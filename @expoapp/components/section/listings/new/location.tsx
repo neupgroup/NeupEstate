@@ -7,9 +7,11 @@ import { getListingLocationSuggestions, searchListingLocations, type ListingLoca
 import type { ListingCreationDraft } from '@/data/listing-creation-draft';
 import { Field, ReadOnlyLocationHierarchy } from './_fields';
 import theme from '@base/theme.json';
+import { useAppTheme } from '@neup/core/theme/AppThemeProvider';
 
 // Manage location search, nearby suggestions, and adding a missing listing location.
 export default function ListingLocationSection({ draft, onDraftChange, manualLocation, onManualLocationChange }: { draft: ListingCreationDraft; onDraftChange: (patch: Partial<ListingCreationDraft>) => void; manualLocation: boolean; onManualLocationChange: (enabled: boolean) => void }) {
+  const { colors } = useAppTheme();
   const [locationOptions, setLocationOptions] = useState<ListingLocationOption[]>([]);
   const [locationLoading, setLocationLoading] = useState(false);
   const [locationSuggestions, setLocationSuggestions] = useState<ListingLocationSuggestions | null>(null);
@@ -95,7 +97,7 @@ export default function ListingLocationSection({ draft, onDraftChange, manualLoc
     </View>}
     {locationLoading && <ActivityIndicator color="#557d54" />}
     {locationOptions.length > 0 && <View style={styles.locationResults}>
-      <View style={styles.locationTokens}>{locationOptions.map((location, index) => <Pressable key={location.id} accessibilityRole="button" accessibilityLabel={`Select ${locationPathLabel(location)}`} style={({ pressed }) => [styles.locationToken, index === 0 && styles.firstLocationToken, index === locationOptions.length - 1 && styles.lastLocationToken, index < locationOptions.length - 1 && styles.dividedLocationToken, pressed && styles.locationTokenPressed]} onPress={() => selectLocation(location)}><Text name="regular" style={styles.locationTokenText}>{locationPathLabel(location)}</Text></Pressable>)}</View>
+      <View style={[styles.locationTokens, { borderColor: colors.border, backgroundColor: colors['background-card'] }]}>{locationOptions.map((location, index) => <Pressable key={location.id} accessibilityRole="button" accessibilityLabel={`Select ${locationPathLabel(location)}`} style={({ pressed }) => [styles.locationToken, { backgroundColor: pressed ? colors['accent--subtle'] : colors['background-card'] }, index === 0 && styles.firstLocationToken, index === locationOptions.length - 1 && styles.lastLocationToken, index < locationOptions.length - 1 && [styles.dividedLocationToken, { borderBottomColor: colors.border }]]} onPress={() => selectLocation(location)}><Text name="regular" color={colors.text}>{locationPathLabel(location)}</Text></Pressable>)}</View>
     </View>}
     {!locationLoading && manualLocation && manualQuery.length >= 2 && locationOptions.length === 0 && <Text name="caption" style={styles.noLocationResults}>No matching locations found.</Text>}
     {draft.location && <ReadOnlyLocationHierarchy location={draft.location} labelForType={locationTypeLabel} />}
@@ -128,13 +130,11 @@ const styles = StyleSheet.create({
   locationOption: { alignSelf: 'stretch', justifyContent: 'flex-start' },
   locationSearchButton: { position: 'absolute', right: theme.spacing.space6, width: 38, height: 38, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   locationResults: { gap: theme.spacing.space8, marginTop: theme.spacing.space4 },
-  locationTokens: { width: '100%', overflow: 'hidden', borderWidth: 1, borderColor: '#d7e1dc', borderRadius: 14, backgroundColor: '#f7f9f7' },
-  locationToken: { width: '100%', minHeight: 52, justifyContent: 'center', paddingHorizontal: theme.spacing.space14, paddingVertical: theme.spacing.space10, backgroundColor: '#f7f9f7' },
+  locationTokens: { width: '100%', overflow: 'hidden', borderWidth: 1, borderRadius: 14 },
+  locationToken: { width: '100%', minHeight: 52, justifyContent: 'center', paddingHorizontal: theme.spacing.space14, paddingVertical: theme.spacing.space10 },
   firstLocationToken: { borderTopLeftRadius: 14, borderTopRightRadius: 14 },
   lastLocationToken: { borderBottomLeftRadius: 14, borderBottomRightRadius: 14 },
-  dividedLocationToken: { borderBottomWidth: 1, borderBottomColor: '#d7e1dc' },
-  locationTokenPressed: { backgroundColor: '#eaf2e3' },
-  locationTokenText: { color: '#315747' },
+  dividedLocationToken: { borderBottomWidth: 1 },
   noLocationResults: { color: '#87958f', marginTop: theme.spacing.space4 },
   manualLocationFields: { gap: theme.spacing.space14 },
 });
