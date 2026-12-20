@@ -41,9 +41,20 @@ import { saveStagedListingPayload, saveStagedListingSection } from '@/services/l
 import { parseListingSlugId } from '@/services/listings/slug';
 import { getListingLocationsById } from '@/services/listings/location-response';
 import { prisma } from '@neup/core/database/prisma';
+import { logger } from '@neup/logica/logger';
 
 export const dynamic = 'force-dynamic';
 type Context = { params: Promise<{ slug: string }> };
+
+// Send listing API failures through the shared Logica logger without changing the API response.
+function logListingRouteFailure(error: unknown, operation: string, slug?: string) {
+  try {
+    void logger.error({ error, application: 'nextjs', area: 'listing-api', operation, ...(slug ? { listingSlug: slug } : {}) })
+      .catch((loggingError) => console.error('[Listings API] Failed to send error log.', loggingError));
+  } catch (loggingError) {
+    console.error('[Listings API] Failed to initialize error logging.', loggingError);
+  }
+}
 
 // Resolve an ID-only edit reference to the canonical slug--id value used internally.
 async function resolveListingReference(reference: string): Promise<string> {
@@ -248,6 +259,7 @@ const getHandler = async (req: NextRequest, context: Context) => {
     return Response.json({ success: true, listing: responseListing });
   }
   catch (err) {
+    logListingRouteFailure(err, 'get-listing', (await context.params).slug);
     return Response.json({ success: false, error: 'Internal server error.' }, { status: 500 });
   }
 };
@@ -285,6 +297,7 @@ const patchHandler = async (req: NextRequest, context: Context) => {
   }
   catch (error) {
     const failure = error as Error & { code?: string; status?: number };
+    logListingRouteFailure(error, 'save-or-submit-listing', (await context.params).slug);
     return Response.json({ success: false, error: { code: failure.code ?? 'listing_update_failed', description: failure.message } }, { status: failure.status ?? 400 });
   }
 };
@@ -304,6 +317,7 @@ const deleteHandler = async (req: NextRequest, context: Context) => {
     await deleteListing({ slug: (await context.params).slug }, { actorAccountId });
     return Response.json({ success: true }, { status: 200 });
   } catch (err) {
+    logListingRouteFailure(err, 'delete-listing', (await context.params).slug);
     return Response.json({ success: false, error: 'Failed to delete property.' }, { status: 500 });
   }
 };

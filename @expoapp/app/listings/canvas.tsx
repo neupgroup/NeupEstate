@@ -26,6 +26,16 @@ import theme from '@base/theme.json';
 const allSteps = ['basics', 'photos', 'details', 'construction-details', 'road-access', 'location', 'spacings', 'pricing', 'representative', 'listing-copy'] as const;
 type ListingStep = typeof allSteps[number];
 
+// Send canvas operation failures through the shared Logica logger without masking the original error.
+function logCanvasFailure(error: unknown, context: Record<string, unknown>) {
+  try {
+    void logger.error({ error, application: 'expoapp', area: 'listing-canvas', ...context })
+      .catch((loggingError) => console.error('[Listings] Failed to send error log.', loggingError));
+  } catch (loggingError) {
+    console.error('[Listings] Failed to initialize error logging.', loggingError);
+  }
+}
+
 // Render the listing creation route and pass each step's state into its section component.
 export default function ListingCreationStepPage() {
   const { step: routeStep, slug: routeSlug, stage, mode } = useLocalSearchParams<{ step?: string; slug?: string | string[]; stage?: string; mode?: string }>();
@@ -64,7 +74,7 @@ export default function ListingCreationStepPage() {
         if (!active) return;
         if (!response.ok || !listing) throw new Error('Unable to load this listing.');
         setDraft(hydrateListingCreationDraft(listing));
-      }).catch((error) => { if (active) Alert.alert('Could not load listing', error instanceof Error ? error.message : 'Please try again.'); })
+      }).catch((error) => { if (active) { logCanvasFailure(error, { operation: 'load-listing', listingSlug: slug }); Alert.alert('Could not load listing', error instanceof Error ? error.message : 'Please try again.'); } })
         .finally(() => { if (active) setInitializing(false); });
     } else {
       resetListingCreationDraft();
@@ -135,6 +145,7 @@ export default function ListingCreationStepPage() {
       })));
       updateDraft({ media: [...draft.media, ...media], ...(coordinates && !draft.location && !draft.locationGeo ? { locationGeo: coordinates } : {}) });
     } catch (error) {
+      logCanvasFailure(error, { operation: 'upload-listing-photos', listingSlug: slug });
       Alert.alert('Photo upload failed', error instanceof Error ? error.message : 'Unable to upload the selected photos.');
     } finally {
       setUploading(false);
@@ -177,6 +188,7 @@ export default function ListingCreationStepPage() {
         await saveListingDraftSection(draft.slug, apiSectionFor(step), sectionPayload(step));
       }
     } catch (error) {
+      logCanvasFailure(error, { operation: 'save-listing-step', listingSlug: slug, section: step, mode: canvasMode });
       Alert.alert('Could not save this step', error instanceof Error ? error.message : 'Please try again.');
       setSaving(false);
       return;
@@ -221,15 +233,7 @@ export default function ListingCreationStepPage() {
         await submitListingEdit(slug, '', editSectionPayload(step));
         Alert.alert('Changes submitted', 'Your section changes are waiting for review.', [{ text: 'Done', onPress: () => router.back() }]);
       } catch (error) {
-        const failure = {
-          error,
-          operation: 'submit-listing-section-edit',
-          listingSlug: slug,
-          section: step,
-          mode: canvasMode,
-        };
-        console.error('[Listings] Could not submit section changes.', failure);
-        void logger.error(failure).catch((loggingError) => console.error('[Listings] Failed to send error log.', loggingError));
+        logCanvasFailure(error, { operation: 'submit-listing-section-edit', listingSlug: slug, section: step, mode: canvasMode });
         Alert.alert('Could not submit changes', error instanceof Error ? error.message : 'Please try again.');
       } finally {
         setSaving(false);
@@ -293,6 +297,7 @@ export default function ListingCreationStepPage() {
       await createListing(payload, draft.slug);
       Alert.alert('Listing submitted', 'Your listing is waiting for review.', [{ text: 'Done', onPress: () => router.replace('/(tabs)/profile') }]);
     } catch (error) {
+      logCanvasFailure(error, { operation: 'submit-listing-creation', listingSlug: draft.slug, section: step, mode: canvasMode });
       Alert.alert('Could not create listing', error instanceof Error ? error.message : 'Please check the details and try again.');
     } finally {
       setSaving(false);

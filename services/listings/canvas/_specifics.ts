@@ -186,8 +186,41 @@ export async function requestUpdateSpecifics(context: CanvasContext, input: unkn
     remaining.landDetails = { ...landDetails };
     delete (remaining.landDetails as Record<string, unknown>).area;
   }
-  if (Object.keys(remaining).length) requests.push(await saveSpecifics(context, remaining));
+  if (Object.keys(remaining).length) requests.push(await saveDraftSpecifics(context, remaining));
   return { listingId: context.listingId, requests };
+}
+
+// Store remaining specifics and features on the pending creation draft for approval-time application.
+async function saveDraftSpecifics(context: CanvasContext, specifics: Record<string, unknown>) {
+  const change = await prisma.listingChange.findFirst({
+    where: {
+      propertyId: context.listingId,
+      accountId: context.accountId,
+      requestType: 'creation',
+      status: 'creating',
+    },
+    orderBy: { createdOn: 'desc' },
+    select: { id: true, data: true },
+  });
+  if (!change) throw Object.assign(new Error('Pending listing creation change was not found.'), { code: 'change_not_found', status: 404 });
+  const data = change.data && typeof change.data === 'object' && !Array.isArray(change.data)
+    ? change.data as Record<string, unknown>
+    : {};
+  const currentSpecifics = data.specifics && typeof data.specifics === 'object' && !Array.isArray(data.specifics)
+    ? data.specifics as Record<string, unknown>
+    : {};
+  const { features, ...specificsFields } = specifics;
+  await prisma.listingChange.update({
+    where: { id: change.id },
+    data: {
+      data: {
+        ...data,
+        specifics: { ...currentSpecifics, ...specificsFields },
+        ...(features !== undefined ? { features } : {}),
+      } as Prisma.InputJsonValue,
+    },
+  });
+  return { listingId: context.listingId, changeId: change.id, specifics: specificsFields, ...(features !== undefined ? { features } : {}) };
 }
 
 // Request a subtype change on the pending listing change log.
