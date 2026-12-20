@@ -17,7 +17,7 @@ import { logListingViews } from '@/services/listings/single/views';
 import type { ListingActivityEvent } from '@/types';
 import { getAuthCookieServer } from '@/services/auth/cookie';
 import { logica } from '@neup/logica';
-import { listAccountActivities } from '@/services/activities/list';
+import { listAccountActivities, type AccountActivityType } from '@/services/activities/list';
 
 export const dynamic = 'force-dynamic';
 
@@ -75,13 +75,17 @@ export async function GET(request: NextRequest) {
 
     const limitValue = request.nextUrl.searchParams.get('limit');
     const offsetValue = request.nextUrl.searchParams.get('offset');
+    const typeValue = request.nextUrl.searchParams.get('type');
     const limit = limitValue === null ? 50 : Number(limitValue);
     const offset = offsetValue === null ? 0 : Number(offsetValue);
     if (!Number.isInteger(limit) || limit < 1 || limit > 100 || !Number.isInteger(offset) || offset < 0) {
       return NextResponse.json({ success: false, error: { code: 'invalid_argument', description: 'limit must be from 1 to 100 and offset must be a non-negative integer.' } }, { status: 400 });
     }
+    if (typeValue !== null && !['listing', 'inquiry', 'search'].includes(typeValue)) {
+      return NextResponse.json({ success: false, error: { code: 'invalid_argument', description: 'type must be listing, inquiry, or search.' } }, { status: 400 });
+    }
 
-    const result = await listAccountActivities(accountId.trim(), { limit, offset });
+    const result = await listAccountActivities(accountId.trim(), { limit, offset, type: typeValue as AccountActivityType | null ?? undefined });
     return NextResponse.json({ success: true, result: { ...result, limit, offset } });
   } catch (error) {
     console.error('[activities] Unable to list account activity.', error);
